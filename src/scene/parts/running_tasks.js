@@ -6,6 +6,7 @@
 // Siklus 370: pemetaan nama↔id SATU SUMBER dari agent_identity.js —
 // tabel manual 26 entri (drift dgn gateway & OfficeScene/App) dihapus.
 import { SCENE_NAME_TO_ID } from './agent_identity.js';
+import { normalizeTaskStatus } from './projectboard_data.js'; // siklus 589: satu sumber status (paritas 586-588)
 
 export { SCENE_NAME_TO_ID };
 
@@ -61,7 +62,8 @@ export function buildRunningByAgent(agents, tasks) {
   const list = Array.isArray(tasks) ? tasks : ((tasks && tasks.tasks) || []);
   list.forEach((t) => {
     // guard null/undefined entry (data gateway bisa malformed) — konsisten dgn guard agents di atas
-    if (!t || t.status !== 'running') return;
+    // siklus 589: status ternormalisasi — sinonim sah ('in_progress'/'working') tetap terhitung running
+    if (!t || normalizeTaskStatus(t.status) !== 'running') return;
     const gid = t.agent_id;
     if (byAgent[gid]) byAgent[gid] = { id: t.id, title: t.title, n: byAgent[gid].n };
   });

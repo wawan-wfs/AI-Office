@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback, Suspense, lazy } from 'react'
 import { clip, normalizeClipText as normText, normalizeClipText as normErr } from './lib/clip.js'
+// Siklus 588: status mentah dari API dgn bentuk sah sinonim ('Done'/'in_progress')
+// harus dinormalisasi sebelum masuk logika toast/suara/badge/HUD — satu sumber
+// normalizeTaskStatus (paritas metrik sprint, siklus 586/587).
+import { normalizeTaskStatus } from './scene/parts/kanban_spec.js'
+// Siklus 600: label status satu sumber (sebelumnya peta lokal 'selesai/gagal/…')
+import { taskStatusLabel } from './lib/task_status_colors.js'
 import { createAppBadgeManager } from './lib/app_badge.js'
 import { SCENE_ID_TO_NAME } from './scene/parts/agent_identity.js'
 import { viewModePref, setViewModePref, neonPrefOn, audioMutedPref, loadActivityLog, saveActivityLog, dedupeLogHead, takeOpenDashboardFlag } from './lib/storage_prefs.js'
@@ -358,11 +364,14 @@ export default function App() {
       const prev = prevStatus.current
       const cur = {}
       ;(t.tasks || []).forEach(x => {
+        x = { ...x, status: normalizeTaskStatus(x.status) }
         cur[x.id] = x.status
         if (prev && prev[x.id] !== undefined && prev[x.id] !== x.status) {
-          const L = { done: 'selesai', failed: 'gagal', running: 'berjalan', review: 'perlu review', pending: 'antri' }
-          pushLog({ t: clockStampMs() ?? 0, id: x.id, status: x.status, label: normText(L[x.status] || x.status), title: clip(x.title, 50) })
-          flash(`Task #${normText(x.id)} ${normText(L[x.status] || x.status)}: ${clip(x.title, 40)}`, x.status === 'failed')
+          // Siklus 600: label satu sumber taskStatusLabel (paritas 373/599),
+          // fallback teks mentah hilang — status ternormalisasi selalu terpetakan.
+          const label = normText(taskStatusLabel(x.status) || x.status)
+          pushLog({ t: clockStampMs() ?? 0, id: x.id, status: x.status, label, title: clip(x.title, 50) })
+          flash(`Task #${normText(x.id)} ${label}: ${clip(x.title, 40)}`, x.status === 'failed')
           const s = sceneRef.current
           if (s) {
             if (x.status === 'done' && s.playTaskDone) s.playTaskDone()

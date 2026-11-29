@@ -5,6 +5,7 @@ import { parseTimestampMs, resolveNow } from '../../lib/kanban_date.js'
 import { fmtStampId } from '../../lib/format_time.js'
 import { TASK_STATUS_COLORS } from '../../lib/task_status_colors.js'
 import { safeText } from './nameplate_spec.js'
+import { isSandboxUp } from './agent_status.js'
 import { AMBER_ACCENT, SCENE_MUTED, TV_BG_COLOR, TV_DIM_COLOR, TV_BAR_TRACK, LB_TEXT, GREEN_ACCENT } from '../../lib/ui_palette.js';
 
 // Warna palet & koordinat layout (satu sumber kebenaran untuk render & test).
@@ -112,7 +113,7 @@ export function drawTvDashboard(ctx,data,opts={}){
   // agents
   ctx.fillStyle=TV_BLUE;ctx.fillText('AGENT',12,120);
   ctx.fillStyle=TV_GREEN;
-  ctx.fillText(AG.map(a=>safeText(a.name)+(a.status==='Up'?'●':'○')).join(' ')||'-',56,120);
+  ctx.fillText(AG.map(a=>safeText(a.name)+(isSandboxUp(a.status)?'●':'○')).join(' ')||'-',56,120);
   ctx.fillStyle=TV_DIM;ctx.font='9px monospace';
   ctx.fillText('update '+(fmtStampId(stampTs) ?? ''),12,138);
   // Siklus 529: badge agen on-site (paritas layar lobi 528) — digambar di baris

@@ -74,8 +74,28 @@ export const loadActivityLog = () => {
   try {
     const raw = safeGet(PREF_ACTIVITY_KEY)
     const arr = raw ? JSON.parse(raw) : []
-    return Array.isArray(arr) ? arr : []
+    // Siklus 583 — ANTI-POISONING GERBANG PERSISTENSI: entri bentuk rusak
+    // (bukan objek, tanpa id string/number — mis. JSON korup/anti parse
+    // lama) sebelumnya lolos mentah: id undefined → badge unread abadi di
+    // ActivityBadge (filter !seen.has(String(undefined))) & baris kosong di
+    // dialog. Kini difilter + field dipaksa string di GERBANG (paritas 580/581).
+    return Array.isArray(arr) ? arr.map(sanitizeActivityEntry).filter(Boolean) : []
   } catch { return [] }
+}
+
+// Entri sah: objek dgn id string/number. label/title/status dipaksa string
+// (normalizeClipText), t dipertahankan apa adanya (formatLogText sudah
+// toleran). Bukan objek / tanpa id valid → null (dibuang).
+export const sanitizeActivityEntry = (x) => {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null
+  if (typeof x.id !== 'string' && typeof x.id !== 'number') return null
+  return {
+    id: x.id,
+    status: normalizeClipText(x.status),
+    label: normalizeClipText(x.label),
+    title: normalizeClipText(x.title),
+    t: x.t,
+  }
 }
 
 export const saveActivityLog = (items) => {

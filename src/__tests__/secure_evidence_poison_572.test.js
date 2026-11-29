@@ -17,6 +17,6 @@ describe('secure evidence files poison 572', () => {
     expect(src).toMatch(/Array\.isArray\(evidence\.files\)/)
     expect(src).toMatch(/normalizeSecondary\(f && f\.path\)/)
     expect(src).toMatch(/normalizeSecondary\(f && f\.sha256\)/)
-    expect(src).toMatch(/key=\{fpath \|\| fsha \|\| 'file'\}/)
+    expect(src).toMatch(/key=\{`qa-\$\{fi\}-\$\{fpath \|\| fsha \|\| 'file'\}`\}/)
   })
 })

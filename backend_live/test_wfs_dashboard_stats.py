@@ -53,9 +53,11 @@ def _seed(tmp: str) -> Path:
     """)
     c.execute("INSERT INTO projects(name,brief,status,created) VALUES('P1','b','running',?)", (NOW,))
     c.execute("INSERT INTO projects(name,brief,status,created) VALUES('P2','b','backlog',?)", (NOW,))
+    c.execute("INSERT INTO projects(name,brief,status,created) VALUES('P3','b','in_progress',?)", (NOW,))  # sinonim 597
     for i, (title, status, agent) in enumerate([
-            ("t1", "done", "be1"), ("t2", "done", "fe1"), ("t3", "running", "sec1"),
-            ("t4", "pending", "qa1"), ("t5", "pending", None)]):
+            ("t1", "done", "be1"), ("t2", "completed", "fe1"),  # t2 sinonim 597
+            ("t3", "running", "sec1"), ("t4", "in_progress", "qa1"),  # t4 sinonim 597
+            ("t5", "pending", None)]):
         # t5 paling baru → harus nomor 1 di logs (urutan terbaru dulu)
         ts = NOW + i
         c.execute("INSERT INTO tasks(project,title,role,agent_id,status,prompt,created,updated)"
@@ -70,8 +72,8 @@ def test_counts_from_real_rows():
     os.environ["WFS_TASKS_DB"] = str(_seed(tmp))
     with _no_server_module():
         s = m.build_stats()
-    assert s["projects_total"] == 2 and s["projects_running"] == 1
-    assert s["tasks_total"] == 5 and s["tasks_running"] == 1 and s["tasks_completed"] == 2
+    assert s["projects_total"] == 3 and s["projects_running"] == 2  # running+in_progress (597)
+    assert s["tasks_total"] == 5 and s["tasks_running"] == 2 and s["tasks_completed"] == 2  # 597 sinonim
     assert s["agents_count"] == 4  # fallback: distinct agent_id (be1,fe1,sec1,qa1)
     assert s["software_house"] == "WFS PROJECT"
     assert len(s["logs"]) == 5

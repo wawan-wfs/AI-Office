@@ -40,7 +40,9 @@ it('load: default [] dan JSON rusak → [] (anti-poisoning)', () => {
   store['wfs_activity'] = '"string bukan array"'
   expect(loadActivityLog()).toEqual([])
   store['wfs_activity'] = '[{"m":"a"},{"m":"b"}]'
-  expect(loadActivityLog()).toEqual([{ m: 'a' }, { m: 'b' }])
+  // Siklus 583: gerbang kini menyaring entri tanpa id string/number —
+  // dulu lolos mentah (badge unread abadi), kini dibuang di gerbang.
+  expect(loadActivityLog()).toEqual([])
 })
 
 it('save: prepend + potong ke ACTIVITY_LOG_MAX (paritas slice(0,50) lama)', () => {

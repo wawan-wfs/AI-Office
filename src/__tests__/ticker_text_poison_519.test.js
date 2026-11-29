@@ -16,7 +16,9 @@ describe('ticker_text_poison_519 — Ticker string turunan', () => {
     expect(ticker).not.toMatch(/\[\$\{x\.status\}\]/)
     expect(ticker).not.toMatch(/name\[x\.agent_id\] \|\| x\.agent_id\)\s*:\s*'Tanpa agen'/)
     expect(ticker).toMatch(/normalizeClipText\(name\[x\.agent_id\] \|\| x\.agent_id\)/)
-    expect(ticker).toMatch(/normalizeClipText\(x\.status\)/)
+    // Siklus 599: status teks kini delegasi taskStatusLabel(normalizeTaskStatus(...))
+    expect(ticker).toMatch(/taskStatusLabel\(st\)/)
+    expect(ticker).toMatch(/normalizeTaskStatus\(x\.status\)/)
   })
 
   it('liveText & livePresence (aria-live) dibangun dari nilai dinormalisasi', () => {

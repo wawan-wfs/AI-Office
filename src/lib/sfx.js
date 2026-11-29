@@ -9,6 +9,8 @@
 // Anti-poisoning: method yang tak ada / engine mati / lempar → no-op aman
 // (return false), bukan crash panel task.
 
+import { normalizeTaskStatus, getTaskPriorityInfo } from '../scene/parts/kanban_spec.js'
+
 const call = (method, ...args) => {
   if (typeof window === 'undefined') return false
   const s = window.__officeSound
@@ -27,8 +29,13 @@ export const sfx = {
 // Drop kartu kanban: done → nada selesai, urgent → nada urgen, sisanya nada
 // drop (fallback select). Satu sumber rantai prioritas ini (dulu salinan
 // if/else inline di handleDrop TaskBoard).
+// Siklus 590 — status dinormalisasi: sinonim sah ('Done'/'completed') dulu tak
+// memicu nada selesai. playDropFor juga tahan bentuk non-string (anti-poisoning).
 export function playDropFor(task) {
-  if (task && task.status === 'done') return sfx.playTaskDone()
-  if (task && task.priority === 'urgent') return sfx.playTaskUrgent()
+  const st = (task && typeof task.status === 'string')
+    ? normalizeTaskStatus(task.status)
+    : null
+  if (task && st === 'done') return sfx.playTaskDone()
+  if (task && getTaskPriorityInfo(task.priority).key === 'urgent') return sfx.playTaskUrgent()
   return (sfx.playCardDrop() || sfx.playSelect())
 }

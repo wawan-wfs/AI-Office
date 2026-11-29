@@ -30,8 +30,9 @@ describe('secure notice/status poisoning 554', () => {
   })
 
   it('normalizeSecondary tetap benar untuk bentuk tak sah', async () => {
-    // reimpor perilaku via regex kontrak sumber: fungsi ada & handle objek
-    expect(src).toMatch(/function normalizeSecondary\(v\)/)
-    expect(src).toMatch(/JSON\.stringify\(v\)/)
+    // Siklus 579: fungsi satu sumber di-import langsung, perilaku diuji nyata.
+    const { normalizeSecondary: fn } = await import('../lib/normalize_secondary.js')
+    expect(fn({ a: 1 })).toBe('{"a":1}')
+    expect(fn({ a: { b: 2 } })).toBe('{"a":{"b":2}}')
   })
 })

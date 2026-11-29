@@ -91,6 +91,24 @@ def build_overview(db_path: str | None = None) -> dict:
 
         task_by = {r[0]: int(r[1]) for r in cur.execute(
             "SELECT status, COUNT(*) FROM tasks GROUP BY status")}
+        # Siklus 596 — kunci status dinormalisasi satu sumber (mirror
+        # normalizeTaskStatus frontend): sinonim sah DB 'in_progress'/'error'
+        #/'qa' dll. digulung ke kanonik, dan "running_subtasks" hitung dari
+        # bucket ternormalisasi (dulu hanya 'running' mentah → subtask
+        # 'in_progress' tak terhitung).
+        _canon = {
+            "done": ("done", "completed", "finished", "resolved", "success"),
+            "running": ("running", "in_progress", "active", "working"),
+            "failed": ("failed", "error"),
+            "review": ("review", "qa"),
+            "pending": ("pending", "ready", "queued", "waiting", "todo", "backlog", "assigned", "planning"),
+        }
+        _merged = {k: 0 for k in _canon}
+        for _st, _n in task_by.items():
+            _s = str(_st or "").lower().strip()
+            _k = next((k for k, syns in _canon.items() if _s in syns), "pending")
+            _merged[_k] += _n
+        task_by = _merged
         logs = []
         try:
             rows = cur.execute(
@@ -124,8 +142,7 @@ def build_overview(db_path: str | None = None) -> dict:
             "task_by_status": task_by,
             "agents": sum(agents_by.values()),
             "agent_by_status": agents_by,
-            "running_subtasks": one(
-                "SELECT COUNT(*) FROM tasks WHERE status = 'running'"),
+            "running_subtasks": task_by.get("running", 0),
             "total_logs": one("SELECT COUNT(*) FROM tasks"),
             "derived": True,  # angka diturunkan dari tasks.db read-only
             "recent_logs": logs,

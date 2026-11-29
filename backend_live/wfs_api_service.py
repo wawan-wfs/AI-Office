@@ -372,13 +372,18 @@ def handle_api_request(handler, method, path):
         cur = conn.cursor()
         cur.execute("SELECT COUNT(*) FROM projects")
         total_p = cur.fetchone()[0]
-        cur.execute("SELECT COUNT(*) FROM projects WHERE status = 'running'")
+        # siklus 597: sinonim kanonik (mirror normalizeTaskStatus frontend) —
+        # 'in_progress'/'active'/'working' ikut terhitung, bukan hanya 'running'.
+        cur.execute("SELECT COUNT(*) FROM projects WHERE status IN"
+                    " ('running','in_progress','active','working')")
         running_p = cur.fetchone()[0]
         cur.execute("SELECT COUNT(*) FROM tasks")
         total_t = cur.fetchone()[0]
-        cur.execute("SELECT COUNT(*) FROM tasks WHERE status = 'completed'")
+        cur.execute("SELECT COUNT(*) FROM tasks WHERE status IN"
+                    " ('done','completed','finished','resolved','success')")
         done_t = cur.fetchone()[0]
-        cur.execute("SELECT COUNT(*) FROM tasks WHERE status = 'running'")
+        cur.execute("SELECT COUNT(*) FROM tasks WHERE status IN"
+                    " ('running','in_progress','active','working')")
         running_t = cur.fetchone()[0]
         conn.close()
 

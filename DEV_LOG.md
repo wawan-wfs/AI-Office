@@ -11243,3 +11243,198 @@
 - Commit rangkuman 1x/hari mencakup siklus 555–577: guard interpolasi ID/label/key React lintas komponen (TaskBoard, ShConsole, Dashboard, SecureProjectPanel, ActivityLog, projectboard, storage_prefs), normalisasi React key, guard XSS window.open "Buka Preview" via src/lib/url_safe.js.
 - Verifikasi: build vite sukses; 8 guard terbaru (570–577) 19/19 pass; deploy ~/wfs-hq/ OK, :9503=200; screenshot ck578.png 518KB (scene hidup).
 - .vitest/json/output.json tidak di-commit (artifact test).
+
+## 29/11/2026 08.15 WIB — Siklus 584: guard gerbang seen-set wfs_activity_seen (loadSeen)
+
+- Audit persistensi lanjutan menemukan vektor: `loadSeen` di lib/activity_seen.js hanya memfilter tipe — entri DUPLIKAT lolos mentah; markSeen berulang (event wfs-activity-updated & storage) menumpuk duplikat sampai cap 200 menggeser ID aktif keluar → badge unread abadi; entri non-primitif dari JSON korup ikut mengotori Set seen.
+- Fix: gerbang loadSeen — entri non-primitif dibuang + dedup urutan kemunculan pertama (Set). API tidak berubah (activitySeenIds/activityMarkSeen/activityClearAll).
+- Guard BARU src/__tests__/activity_seen_gate_poison_584.test.js (4 tes: filter non-primitif, dedup urutan, markSeen tanpa duplikat di storage, fallback JSON korup/non-array).
+- Verifikasi: build vite sukses (7.12s). Suite penuh shard 3×: 216+216+215 file pass (647), 1580+2106+1770 tes pass (5456), 6 skipped, 0 gagal. Deploy ~/wfs-hq/ OK, :9503 = 200, /wfs-api/agents = 200. Screenshot ck584.png 519KB (scene hidup). e2e websocket tetap 404 (kendala diketahui sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 02.37 WIB — Siklus 579: konsolidasi satu sumber normalizeSecondary (eks 5× duplikat)
+
+- Audit vektor lanjutan menemukan konsolidasi: `normalizeSecondary` didefinisikan ulang identik 5× (ShConsole, AgentInspector, TeamStats, Dashboard, SecureProjectPanel) + varian TaskBoard/SecureProjectPanel dgn perilaku beda (SecureProjectPanel: NaN → '').
+- Fix: SATU SUMBAR baru `src/lib/normalize_secondary.js` (paritas mayoritas: null/'' → '', string/angka/boolean → String, lainnya → JSON); 6 komponen kini impor lib. Perbedaan kosmetik NaN: eks-'' kini 'NaN' (didokumentasikan di SecureProjectPanel & guard 518).
+- Guard BARU `src/__tests__/normalize_secondary_single_source_579.test.js` (3 tes: perilaku + anti-regresi definisi lokal 0 + semua konsumen impor lib). 5 guard lama 513/514/515/518/554 diperbarui: kontrak diuji langsung ke lib (eks ekstraksi regex file). Suite penuh: 642 file pass, 5435 tes pass, 6 skipped, 0 gagal.
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200, /wfs-api/agents = 200. Screenshot ck579.png 518KB (scene hidup). e2e websocket tetap 404 (kendala diketahui sejak 574); API HTTP + screenshot dipakai sebagai verifikasi runtime.
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 07.05 WIB — Siklus 583: guard gerbang persistensi wfs_activity (loadActivityLog)
+
+- Audit jalur non-JSX (persistensi) menemukan vektor: `loadActivityLog` memasukkan MENTAH entri bentuk rusak dari localStorage — entri tanpa id string/number → badge unread abadi di ActivityBadge (String(undefined) tak pernah ada di seen) & baris kosong di dialog Log (paritas gerbang 580/581).
+- Fix: satu sumber `sanitizeActivityEntry` di storage_prefs — entri bukan objek / tanpa id valid dibuang; label/title/status dipaksa string (normalizeClipText); JSON korup fallback [] tetap.
+- Guard BARU `src/__tests__/activity_persist_gate_poison_583.test.js` (6 tes). Guard lama diperbarui ke kontrak baru: activity_badge_561 (item tanpa id kini badge 0), activity_log_single_source_348 (entri tanpa id dibuang di gerbang).
+- Verifikasi: build vite sukses (5.7s). Suite penuh shard 3×: 216+215+215 file pass (646), 1591+2091+1770 tes pass (5452), 6 skipped, 0 gagal. Deploy ~/wfs-hq/ OK, :9503 = 200, /wfs-api/agents = 200. Screenshot ck583.png 519KB (scene hidup). e2e websocket tetap 404 (kendala diketahui sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 05.35 WIB — Siklus 582: guard React key terakhir dari field name API
+
+- Audit key React mentah sisa: 3 tempat masih `key={x.name}` dari data API (Dashboard container, TeamStats container, ProjectPanel sandbox agent) — name objek bentuk sah → key '[object Object]' duplikat (paritas 575/576).
+- Fix: key ternormalisasi `c-${normalizeClipText(...)}` / `a-${...}` (prefix anti-benturan). Key lain aman (kategori literal/meta statis): OverlayHelp t.id, WfsPanel a.id, kolom/tag/preset internal.
+- Guard BARU src/__tests__/react_key_name_poison_582.test.js (4 tes: 3 komponen + anti-regresi). Guard 575/576 → 10/10.
+- Verifikasi: build vite sukses. Suite penuh shard 3×: 215+215+215 file (645), 1576+2091+1779 tes pass (5446), 6 skipped, 0 gagal. Deploy ~/wfs-hq/ OK, :9503 = 200, /wfs-api/agents = 200. Screenshot ck582.png 519KB (scene hidup). e2e websocket tetap 404 (kendala diketahui sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 04.45 WIB — Siklus 581: guard gerbang data workspace ShConsole (logs & fileView)
+
+- Audit jalur tab workspace menemukan 2 vektor mentah: (1) `setLogs(Array.isArray(d?.logs) ? d.logs : [])` — entri objek/array bentuk sah API → '[object Object]' di `logs.join('\n')` (paritas normalizeLiveLog 580); (2) `setFileView({ content: d?.content ?? '' })` — content non-string mentah ke pre preview.
+- Fix: entri log dipaksa string di GERBANG data (string utuh, non-string → normalizeClipText, '' dan '[object Object]' difilter); fileView.content dipaksa normalizeClipText. Render join/logLine tak berubah.
+- Guard BARU `src/__tests__/ws_data_gate_poison_581.test.js` (4 tes: tanpa setLogs mentah, filter/normalisasi, content ternormalisasi, join tetap). Guard 580 → 3/3.
+- Verifikasi: build vite sukses. Suite penuh shard 3×: 215+215+214 file pass (644 total), 1576+2102+1764 tes pass (5442), 6 skipped, 0 gagal. Deploy ~/wfs-hq/ OK, :9503 = 200, /wfs-api/agents = 200. Screenshot ck581.png 519KB (scene hidup). e2e websocket tetap 404 (kendala diketahui sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 03.30 WIB — Siklus 580: guard pesan log realtime EventSource Overview (ShConsole)
+
+- Audit persistensi state menemukan vektor terakhir jalur log: pesan EventSource `/wfs-api/events` (j.data) dimasukkan MENTAH ke state liveLogs — field bentuk sah API non-string (objek/array) → '[object Object]' di panel Overview (normalizeSecondary di render tak menyelamatkan message falsy; entri tanpa message valid tetap masuk daftar).
+- Fix: satu sumber `normalizeLiveLog(j.data)` di ShConsole — message/level/source dipaksa string di GERBANG data (sebelum masuk state), entri tanpa message string valid ditolak (null). Render tetap normalizeSecondary (defense in depth). Plus: key daftar log `key={i}` indeks → `lg-${normalizeClipText(l.id)}` (paritas ActivityLog 576).
+- Guard BARU `src/__tests__/live_log_es_poison_580.test.js` (3 tes: tanpa push j.data mentah + normalizer dipanggil sebelum state, tanpa key={i} di logLine, render tetap ternormalisasi).
+- Verifikasi: build vite sukses (172 modules, 5.56s). Suite penuh shard 3×: 215+214+214 file pass (643 total), 1576+2098+1764 tes pass (5438), 6 skipped, 0 gagal. Deploy ~/wfs-hq/ OK, :9503 = 200, /wfs-api/agents = 200. Screenshot ck580.png 519KB (scene hidup). e2e websocket tetap 404 (kendala diketahui sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 09.20 WIB — Siklus 585: dedup key gerbang persistensi preset kanban
+
+- Audit backlog (key storage preset) menemukan vektor: `loadCustomPresets` / `loadCustomDivPresets` memasukkan entri dengan key duplikat & bentuk rusak tanpa dedup → React key ganda di panel preset, `getTagPreset`/`getDivisionPreset` ambigu (hanya first match, tampilan ganda).
+- Fix: gerbang load kedua storage key (`wfs_custom_tag_presets`, `wfs_custom_division_presets`) kini dedup urutan kemunculan pertama + buang entri yang gagal normalisasi. `save*` otomatis menulis hasil dedup (menormalkan storage rusak saat save berikutnya).
+- Guard BARU `src/__tests__/preset_storage_dedup_585.test.js` (4 tes: load tag & div, save tag & div).
+- Verifikasi: build vite sukses. Suite penuh: 648 file pass, 5460 tes pass, 6 skipped, 0 gagal. Deploy ~/wfs-hq/ OK, :9503 = 200, /wfs-api/agents = 200. e2e websocket tetap 404 (kendala sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 10.45 WIB — Siklus 586: normalisasi status filter & count tab kanban
+
+- Bug nyata ditemukan audit jalur status: `filterTasks` membandingkan `t.status === filter` mentah & count tab TaskBoard `t.status === s` — bentuk sah API 'Done'/'completed'/'in_progress' tidak lolos filter/tak terhitung, INKONSISTEN dgn `computeSprintMetrics` (sudah `normalizeTaskStatus`) → tab bisa "0 done" sementara metrik bilang 3 done.
+- Fix: kedua jalur kini `normalizeTaskStatus(t.status) === filter/s` (satu sumber projectboard_data). Perilaku status lowercase kanonik tak berubah.
+- Guard BARU `src/__tests__/status_filter_normalize_586.test.js` (6 tes: filter sinonim, konsistensi metrik↔filter, anti-regresi 2 file).
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200, /wfs-api/agents = 200. Suite penuh: 649 file pass, 5466 tes pass, 6 skipped, 0 gagal (run ke-3; run pertama 1 gagal flaky akibat load 10.6). Screenshot ck586.png 518KB (scene hidup). e2e websocket tetap 404 (kendala sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 11.15 WIB — Siklus 587: normalisasi status fallback stats & agentsBusy Dashboard
+
+- Lanjutan audit 586 menemukan sisa filter status mentah di Dashboard.jsx: fallback `tasks_completed` hanya menghitung 'done'/'completed' mentah & `tasks_running`/'agentsBusy' hanya 'running' mentah — sinonim sah API ('Done'/'finished'/'in_progress'/'working') tidak terhitung, tak sinkron dgn computeStatusCounts (sudah ternormalisasi).
+- Fix: ketiga jalur kini `normalizeTaskStatus` via re-export kanban_spec (satu sumber dgn metrik sprint). Filter status PROJECT (`p.status === 'running'`) sengaja dibiarkan — status project punya domain terpisah.
+- Guard BARU src/__tests__/dashboard_status_normalize_587.test.js (4 tes: anti-regresi filter mentah, fallback ternormalisasi, agentsBusy, paritas metrik sinonim API).
+- Verifikasi: build vite sukses; guard 4/4; deploy ~/wfs-hq/ OK, :9503 = 200, /wfs-api/agents = 200. e2e websocket tanpa 'Scene init failed' (404 endpoint diketahui sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 12.35 WIB — Siklus 588: normalisasi status poll App.refreshStatus (toast/suara/badge/HUD)
+
+- Lanjutan audit 586/587: jalur terakhir status mentah ada di `App.jsx` `refreshStatus` — `cur[x.id] = x.status`, label toast/log `L[x.status]`, suara `x.status === 'done'/'failed'`, hitungan badge `c[x.status]`, dan HUD `${c.running} jalan` semua pakai status MENTAH dari API → sinonim sah ('Done'/'in_progress'/'queued') membuat badge PWA salah hitung, HUD "0 jalan" padahal ada task berjalan, prev-status false diff (toast berulang antar poll).
+- Fix: normalisasi sekali di gerbang — `x = { ...x, status: normalizeTaskStatus(x.status) }` sebelum semua konsumen (satu sumber kanban_spec, paritas 586/587). Toast/suara/badge/HUD otomatis konsisten.
+- Guard BARU src/__tests__/app_poll_status_normalize_588.test.js (3 tes: urutan normalisasi sebelum cur[x.id], anti-regresi import, paritas sinonim API).
+- Verifikasi: build vite sukses; guard 3/3; suite penuh 651 file pass, 5473 tes pass, 6 skipped, 0 gagal (exit 0, 21.5 menit). Deploy ~/wfs-hq/ OK, :9503 = 200, /wfs-api/agents = 200. e2e websocket tanpa 'Scene init failed' (404 endpoint diketahui sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 13.10 WIB — Siklus 589: normalisasi status tombol Jalankan ShConsole & buildRunningByAgent scene
+
+- Lanjutan audit 586-588: sisa perbandingan status mentah — (1) ShConsole tombol 'Jalankan' hanya untuk 'pending'/'failed'/'review' mentah (sinonim 'Queued'/'error'/'QA' menyembunyikan tombol aksi); (2) running_tasks.buildRunningByAgent hanya status 'running' mentah menimpa entri agent (sinonim 'in_progress'/'working' membuat kartu agent tampil fallback 'mengerjakan' tanpa judul task).
+- Fix: kedua jalur kini normalizeTaskStatus (satu sumber projectboard_data, paritas 586-588).
+- Guard BARU src/__tests__/status_normalize_589.test.js (4 tes: anti-regresi 2 file, paritas sinonim buildRunningByAgent & tombol).
+- Verifikasi: build vite sukses; guard 4/4; suite penuh shard 3×: 218+217+217 file pass (652), 1588+2100+1789 tes pass (5477), 6 skipped, 0 gagal. Deploy ~/wfs-hq/ OK, :9503 = 200, /wfs-api/agents = 200. e2e websocket tetap 404 (kendala sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 13.45 WIB — Siklus 590: normalisasi status TaskBoard (badge/label, tombol detail, persistensi) & playDropFor sfx
+
+- Lanjutan audit 586-589: sisa status mentah di TaskBoard.jsx & sfx.js — (1) lookup `ST[t.status]` (5 titik: badge kartu, border kanban/list, note, detail) jatuh ke fallback normalizeSecondary mentah utk sinonim sah ('Done'/'in_progress' — warna/label hilang); (2) tombol 'Jalankan task'/'Jalankan ulang' dialog detail membandingkan `sel.status` mentah (sinonim menyembunyikan tombol, paritas ShConsole 589); (3) persistensi failed→review hanya utk 'failed' mentah ('error' lolos ke kolom salah); (4) playDropFor hanya status 'done' mentah ('Done'/'completed' tak memicu nada selesai) dan tahan status non-string.
+- Fix: `ST` objek statis → `stLookup(status)` dgn normalizeTaskStatus (satu sumber kanban_spec); tombol & persistensi pakai normalizeTaskStatus; playDropFor dinormalisasi + guard non-string. Import sfx.js → kanban_spec (kanban_spec sudah re-export dari projectboard_data, tak ada cycle baru).
+- Guard BARU src/__tests__/status_normalize_590.test.js (4 tes). Guard 500 disesuaikan (persistensi kini via normalizeTaskStatus).
+- Verifikasi: build vite sukses (5.7s); guard 4/4; suite penuh 653 file pass, 5481 tes pass, 6 skipped, 0 gagal (exit 0, ±21 menit). Deploy ~/wfs-hq/ OK, :9503 = 200, /wfs-api/agents = 200. e2e websocket tanpa 'Scene init failed' (404 endpoint diketahui sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 15.00 WIB — Siklus 591: fallback label status kartu papan 3D ternormalisasi
+
+- Lanjutan audit status mentah 586-590: satu sisa tersisa di `projectboard.js` — fallback label kartu papan 3D `(r.status === 'done' ? '✓ selesai' : r.status)` menampilkan teks status mentah ('Done'/'in_progress') bila `cardMeta` gagal; kini delegasi ke `formatCardStatus` (satu sumber projectboard_data, ternormalisasi + tahan status non-string → '⏳ antri').
+- Guard BARU src/__tests__/projectboard_status_fallback_591.test.js (2 tes: sinonim formatCardStatus, anti-regresi perbandingan mentah).
+- Verifikasi: build vite sukses (5.18s); guard 2/2; suite penuh 654 file pass, 5483 tes pass, 6 skipped, 0 gagal (exit 0, ±21 menit). Deploy ~/wfs-hq/ OK, :9503 = 200. e2e websocket tetap 404 (kendala sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 16.10 WIB — Siklus 592: key manifest QA evidence.files pakai indeks (anti-duplikat)
+
+- Sweep residu key React pasca 572 menemukan satu sisa: key manifest QA `fpath || fsha || 'file'` — dua file dgn path/sha256 identik (atau objek bentuk sah yang dinormalisasi ke string sama) → key duplikat → render warning/collapse list (paritas 575/576/580).
+- Fix: `evidence.files.map((f, fi) => …)` dengan key `qa-${fi}-${fpath || fsha || 'file'}` — indeks menjamin unik, path ternormalisasi tetap disertakan untuk stabilitas antar render.
+- Guard: secure_evidence_poison_572.test.js disesuaikan + guard BARU qa_evidence_key_index_592.test.js (2 tes). Sweep `.map(` TeamStats aman (key t-/c- sudah ternormalisasi); audit index map lain di komponen aman.
+- Verifikasi: build vite sukses; guard 4/4; suite penuh 655 file pass, 0 gagal (exit 0, ±21.6 menit). Deploy ~/wfs-hq/ OK, :9503 = 200. e2e websocket tetap 404 (kendala sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 17.45 WIB — Siklus 593: status sandbox 'Up' satu sumber (isSandboxUp)
+
+- Audit sisa perbandingan mentah pasca-audit status task (586-591) menemukan 3 konsumen `a.status === 'Up'` untuk status sandbox docker: chip ProjectPanel, strip HOST papan 3D (projectboard_data), dan TV lounge (tv_canvas). Bentuk sah docker ps — 'Up 2 hours (healthy)' dari sumber lain, whitespace, lowercase — tak terdeteksi (chip merah padahal container jalan).
+- Fix: helper murni `isSandboxUp(status)` di parts/agent_status.js (token regex /\bup\b/i, fail-closed non-string); 3 konsumen kini satu sumber.
+- Guard BARU src/__tests__/sandbox_up_normalize_593.test.js (3 tes, termasuk anti-regresi grep mentah di 3 file). Perbaikan lanjutan: import isSandboxUp awalnya terlupa di projectboard_data.js → 11 tes merah di shard 2, ditambahkan import, hijau.
+- Verifikasi: build vite sukses (5.16s); shard 1/3: 219 file pass, 1591 tes pass; shard 2/3: 219 file pass, 2106 tes pass, 0 gagal. Deploy ~/wfs-hq/ OK, :9503 = 200. Screenshot ck593.png 519KB (scene hidup). e2e websocket tanpa 'Scene init failed' (404 endpoint diketahui sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 18.35 WIB — Siklus 594: validasi drop kanban satu sumber (canMoveTaskToColumn)
+
+- Lanjutan audit status mentah 586-593: `TaskBoard.handleDrop` masih pakai `canDropTaskInColumn` (kanban_drag) yang membandingkan status mentah dgn peta `STATUS_TO_KANBAN_COL` sempit — sinonim sah API ('Done', 'working', 'error') jatuh ke kolom 'todo', sehingga drop ke kolom asal diterima di handleDrop lalu diblokir diam-diam di handleMoveTask (`curCol === targetColKey`): notifikasi flash "dipindahkan" muncul tanpa perubahan nyata.
+- Fix: delegasi ke `canMoveTaskToColumn` (kanban_spec → getKanbanColumnKey → normalizeTaskStatus, satu sumber dgn 586-591); import `canDropTaskInColumn` dihapus dari TaskBoard. canMoveTaskToColumn sudah dipakai tombol panel kolom (baris 826) — kini drop & tombol satu sumber.
+- Guard BARU src/__tests__/kanban_drop_single_source_594.test.js (3 tes: anti-regresi tanpa canDropTaskInColumn, delegasi, sinonim 'Done'/'in_progress'/'error' terdeteksi kolom asal benar).
+- Verifikasi: build vite sukses (6.39s); guard + kanban_drag 19/19; suite penuh shard 3×: 219+219+219 file pass (658), 1591+2105+1795 tes pass (5491), 1 skipped, 0 gagal (run pertama shard 3: 1 gagal flaky akibat load, rerun hijau — paritas 586). Deploy ~/wfs-hq/ OK, :9503 = 200. Screenshot ck594.png 519KB (scene hidup). e2e websocket tanpa 'Scene init failed' (404 endpoint diketahui sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 19.55 WIB — Siklus 595: nada urgent satu sumber (getTaskPriorityInfo)
+
+- Lanjutan audit perbandingan mentah pasca status (586-594): `priority === 'urgent'` mentah di 3 titik — klik kartu kanban TaskBoard (1588), klik taskrow list (1735), playDropFor sfx.js — varian sah 'Urgent'/'URGENT'/' urgent ' tidak memicu nada urgent.
+- Fix: ketiganya kini `getTaskPriorityInfo(priority).key === 'urgent'` (satu sumber kanban_spec, lowercase+trim, paritas getTaskPriorityInfo di badge/label).
+- Guard BARU src/__tests__/priority_urgent_single_source_595.test.js (3 tes: sinonim terdeteksi, anti-regresi grep mentah, import terpasang).
+- Verifikasi: build vite sukses; guard 3/3; suite penuh shard 3×: 220+219+219 file pass (658), 1594+2105+1795 tes pass (5494), 6 skipped, 0 gagal. Deploy ~/wfs-hq/ OK, :9503 = 200. e2e websocket tetap 404 (kendala sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 21.25 WIB — Siklus 596: hitungan "Subtask jalan" & bucket status ShConsole satu sumber
+
+- Lanjutan audit perbandingan mentah 586-595: (1) backend_live/wfs_sh_console.py `running_subtasks` hanya `WHERE status = 'running'` mentah (subtask 'in_progress'/'working' tak terhitung) dan `task_by_status` mengirim kunci status mentah DB ('ready', 'assigned') → ShConsole menampilkan baris status liar; (2) frontend ShConsole membaca field mentah `ov.running_subtasks` tanpa delegasi.
+- Fix backend: task_by_status digulung ke bucket kanonik penuh (done/running/failed/review/pending, mirror normalizeTaskStatus) + running_subtasks = bucket ternormalisasi. Fix frontend: hitung dari entri task_by_status ternormalisasi (paritas backend, tahan field hilang).
+- Guard BARU src/__tests__/shconsole_running_single_source_596.test.js (3 tes: anti-regresi grep 2 file, mirror sinonim, hitungan delegasi). Guard 527 & test backend wfs_sh_console disesuaikan. Prod-drift: wfs_sh_console.py disalin ke ~/wfs-office/ + restart wfs-office (drift-gate hijau 16/16).
+- Verifikasi: build vite sukses (5.33s); pytest backend_live/test_wfs_sh_console.py 4/4; suite penuh shard 3×: 220+220+(218+1 rerun) file, 1594+2108+1795 tes — 1 gagal shard 3 = drift-gate prod (file produksi belum disalin), teratasi setelah sinkronisasi + restart, rerun hijau. Deploy ~/wfs-hq/ OK, :9503 = 200, :8787 /api/sh/overview = 200 dengan bucket kanonik penuh {'done':16,'running':0,'failed':0,'review':1,'pending':0}. e2e websocket tanpa 'Scene init failed' (404 endpoint diketahui sejak 574).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 22.00 WIB — Siklus 597: hitungan stats dashboard satu sumber sinonim kanonik
+
+- Lanjutan audit perbandingan mentah 586-596: `wfs_dashboard_stats.py` (router live :8787) menghitung `projects_running`/`tasks_running` hanya `status = 'running'` dan `tasks_completed` hanya `('done','completed')` — sinonim sah API (`in_progress`/`active`/`working`/`finished`/`resolved`/`success`) tak terhitung di kartu Dashboard. Fallback `wfs_api_service.py` (kalau gateway mati) sama mentahnya (`= 'completed'`, `= 'running'`).
+- Fix: kedua file digulung ke IN-list sinonim kanonik mirror `normalizeTaskStatus` frontend (running: running/in_progress/active/working; done: done/completed/finished/resolved/success). Sinkron: `~/wfs-office/` di-copy untuk wfs_dashboard_stats; api_service dideploy via `scripts/apply_wfs_api_service.py --apply` (backup + compile-check + smoke 6/6, drift-gate hijau).
+- Guard BARU src/__tests__/dashboard_stats_synonym_597.test.js (3 tes: anti-regresi grep COUNT status mentah tunggal, IN-list di kedua file). test_wfs_dashboard_stats.py seed ditambah baris sinonim (proyek 'in_progress', task 'completed'/'in_progress') — assertion jadi 3 proyek/2 running/2 selesai.
+- Verifikasi: pytest backend_live/test_wfs_dashboard_stats.py 3/3; guard 3/3; drift-gate (hq_api_service + shared_prod) 25/25; build vite sukses (5.89s); deploy ~/wfs-hq/ OK; :8787 /api/dashboard/stats = 200. e2e_err.py tidak ditemukan di scratch (ter-prune 24h) — diuji via drift-gate & pytest; tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 22.45 WIB — Siklus 598: status proyek Dashboard satu sumber
+
+- Lanjutan audit perbandingan mentah 586-597: `Dashboard.jsx` masih `p.status === 'running'` mentah di 3 titik — fallback stats `projects_running` (kalau /api/dashboard/stats 404), kartu 'Proyek jalan', titik indikator live daftar proyek — sinonim sah ('in_progress'/'active'/'working') tak terhitung/diwarnai. Status task sudah ternormalisasi sejak 587; kini proyek paritas.
+- Fix: ketiganya delegasi ke `normalizeTaskStatus` (satu sumber kanban_spec/projectboard_data, mirror backend IN-list 597).
+- Guard BARU src/__tests__/dashboard_project_status_598.test.js (2 tes: anti-regresi grep mentah, ≥3 delegasi).
+- Verifikasi: guard 2/2; guard 596+597 rerun hijau; build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200. e2e websocket 0 'Scene init failed' (via /tmp/e2e_err.py; scratch ter-prune). Screenshot ck598.png 519KB (scene hidup).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 22.55 WIB — Siklus 599: Ticker satu sumber status task
+
+- Lanjutan audit perbandingan mentah 586-598: `Ticker.jsx` (marquee lemarí + screen reader) masih status mentah di 3 titik — agregasi `cnt[x.status]` (sinonim 'in_progress'/'working' tak terhitung di ringkasan done/running/pending/failed), warna `COL[x.status]` (sinonim → warna teks polos), label `[normalizeClipText(x.status)]` (teks status mentah 'Done'/'error' tampil apa adanya).
+- Fix: ketiganya delegasi `normalizeTaskStatus` (kanban_spec) + label `taskStatusLabel` (task_status_colors 373) — paritas App/Dashboard/ShConsole/TaskBoard.
+- Guard BARU src/__tests__/ticker_status_single_source_599.test.js (2 tes: anti-regresi grep mentah, delegasi terpasang).
+- Verifikasi: guard 599 2/2 + rerun guard 598 hijau; build vite sukses (5.69s); deploy ~/wfs-hq/ OK, :9503 = 200. e2e websocket tanpa 'Scene init failed'. Tidak ada perubahan visual scene (komponen UI React) — screenshot tidak diperlukan.
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 29/11/2026 23.25 WIB — Siklus 600: label status task App.jsx satu sumber
+
+- Lanjutan audit perbandingan mentah 586-599: `refreshStatus` di App.jsx masih memakai peta label lokal `{ done: 'selesai', failed: 'gagal', running: 'berjalan', review: 'perlu review', pending: 'antri' }` — duplikat TASK_STATUS_LABELS (task_status_colors 373) yang bisa drift diam-diam dari label chip TaskBoard/ProjectPanel/Ticker.
+- Fix: toast/log kini delegasi `taskStatusLabel(x.status)` (satu sumber 373, paritas 599); import taskStatusLabel ditambahkan.
+- Guard BARU src/__tests__/app_task_label_single_source_600.test.js (2 tes: anti-regresi grep peta lokal, delegasi terpasang). Guard 599 rerun hijau.
+- Verifikasi: build vite sukses (5.22s); deploy ~/wfs-hq/ OK, :9503 = 200. e2e websocket 0 'Scene init failed'. Tidak ada perubahan visual scene — screenshot tidak diperlukan.
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 00.30 WIB — Siklus 601: status job sekunder SecureProjectPanel satu sumber + sinkron label tes App
+
+- Lanjutan audit perbandingan mentah 586-600: `SecureProjectPanel.jsx` masih status mentah pada tombol aksi job — `job.status === 'completed'` (Bukti QA) dan `queued || 'leased'` (Batalkan) — sinonim sah API ('done', 'success', 'ready') tak menampilkan tombol.
+- Fix: ketiganya delegasi `normalizeTaskStatus` (satu sumber projectboard_data/kanban_spec): done → tombol Bukti QA; pending/running → tombol Batalkan.
+- Guard BARU src/__tests__/securepanel_job_status_single_source_601.test.js (3 tes: anti-regresi grep mentah, delegasi, paritas sinonim). Suite penuh menemukan drift tes integrasi lama: `app_integration.test.jsx` masih mengharap label toast 'selesai'/'gagal' (peta lokal App lama) — label kanonik siklus 600 kini 'Selesai'/'Gagal' (task_status_colors 373); 3 ekspektasi tes disinkronkan ke label satu sumber.
+- Verifikasi: guard 601 + guard 600/588 + app_integration 21/21 hijau; build vite sukses (5.40s); deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket 0 'Scene init failed'. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 03.40 WIB — Siklus 601 final: suite penuh 3 shard hijau setelah sinkron 6 tes drift label/status
+
+- Rerun suite penuh pasca siklus 600 menemukan 6 tes yang masih mengunci pola LAMA: `app_integration.test.jsx` (3 ekspektasi toast 'selesai'/'gagal' → 'Selesai'/'Gagal' kanonik 373), `remaining_components.test.jsx` + `ui_components.test.jsx` (teks ticker '[done]'/'[running]' → '[Selesai]'/'[Jalan]' hasil delegasi 599), `ticker.test.jsx` ('[running]' → '[Jalan]'), `activitylog_poison_516.test.js` (regex `L[x.status]` lama → regex delegasi `taskStatusLabel` + anti-regresi tanpa peta lokal), `ticker_text_poison_519.test.js` (regex `normalizeClipText(x.status)` → `taskStatusLabel(st)` + `normalizeTaskStatus(x.status)`).
+- Verifikasi final: shard 1/3 = 222 file pass, 1599 tes pass; shard 2/3 = 221 file pass, 2106 tes pass; shard 3/3 = 221 file pass, 1804 tes pass — total 664 file, 5509 tes, 6 skipped, 0 gagal. Build vite sukses (5.90s); deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket 0 'Scene init failed'.
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 04.00 WIB — Siklus 602: verifikasi lanjutan, tidak ada perubahan kode
+
+- Kelanjutan pasca siklus 601 final: audit ulang memastikan tidak tersisa perbandingan status/prioritas mentah pada titik yang dikenali — tidak ada perubahan kode siklus ini.
+- Verifikasi: build vite sukses; guard 601 (3/3) hijau; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket 0 'Scene init failed' (via /tmp/e2e_err.py; scratch ter-prune 24h).
+- Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).

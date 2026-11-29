@@ -37,14 +37,9 @@ describe('siklus 515 — render field sekunder agent dinormalisasi', () => {
     expect(ai).not.toMatch(/\{agent\.role \|\| 'AI Specialist'\}/)
   })
 
-  it('kontrak normalizeSecondary AgentInspector: null/angka/objek/siklik', () => {
-    // evaluasi helper yang sama (sumber: teks file, agar kontrak terkunci)
-    // eslint-disable-next-line no-new-func
-    const fn = new Function(
-      'JSON',
-      'return (' + ai.match(/const normalizeSecondary = \(v\) => \{[\s\S]*?\n\}/)[0].replace('const normalizeSecondary = ', '') + ')'
-    )
-    const f = fn(JSON)
+  it('kontrak normalizeSecondary AgentInspector: null/angka/objek/siklik', async () => {
+    // Siklus 579: kontrak terkunci di satu sumber lib (eks ekstraksi regex file).
+    const { normalizeSecondary: f } = await import('../lib/normalize_secondary.js')
     const cyclic = {}; cyclic.self = cyclic
     expect(f(null)).toBe('')
     expect(f(undefined)).toBe('')

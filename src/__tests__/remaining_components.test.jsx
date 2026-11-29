@@ -167,8 +167,8 @@ describe('Ticker', () => {
     const { container } = render(<Ticker />)
     const sum = await screen.findAllByText(/2 task · 1 done · 1 running/)
  expect(sum.length).toBeGreaterThanOrEqual(1)
- expect(screen.getAllByText(/Budi — Fix UI \[done\]/).length).toBeGreaterThanOrEqual(1)
- expect(screen.getAllByText(/Feri — Deploy \[running\]/).length).toBeGreaterThanOrEqual(1)
+ expect(screen.getAllByText(/Budi — Fix UI \[Selesai\]/).length).toBeGreaterThanOrEqual(1)
+ expect(screen.getAllByText(/Feri — Deploy \[Jalan\]/).length).toBeGreaterThanOrEqual(1)
  expect(screen.getAllByText(/Host RAM tersedia 3000\/8000 MB/).length).toBeGreaterThanOrEqual(1)
  // live region screen reader berisi teks gabungan
  const live = container.querySelector('#ticker-live')

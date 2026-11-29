@@ -4,6 +4,8 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react'
 import { normalizeClipText, normalizeClipText as normErr } from '../lib/clip.js'
 import { isSafeHttpUrl } from '../lib/url_safe.js'
+import { normalizeSecondary } from '../lib/normalize_secondary.js' // siklus 579: satu sumber (eks duplikat lokal)
+import { normalizeTaskStatus } from '../scene/parts/projectboard_data' // siklus 589: satu sumber status (paritas 586-588)
 import { api } from '../lib/api'
 import { useDialogA11y, useVisibilityPoll } from '../lib/dialogA11y'
 import { useModalFlag } from '../lib/modal'
@@ -16,13 +18,6 @@ import { formatTaskDate } from '../lib/kanban_date'
 
 /* Siklus 513: field sekunder task non-string (bentuk sah API) → aman sebagai
    React child; konsisten dgn normalizeSecondary TaskBoard (siklus 512). */
-const normalizeSecondary = (v) => {
-  if (v == null || v === '') return ''
-  if (typeof v === 'string') return v
-  if (typeof v === 'number' || typeof v === 'boolean') return String(v)
-  try { return JSON.stringify(v) } catch { return '' }
-}
-
 const STYLE = {
   overlay: { position: 'fixed', inset: 0, zIndex: 2000, background: shadowAlpha(0.45) },
   drawer: {
@@ -209,7 +204,14 @@ export default function ShConsole({ show, onClose }) {
     try {
       const d = await api('projects/' + pid + '/logs?lines=100')
       if (!guardWs('logs', rid)) return
-      setLogs(Array.isArray(d?.logs) ? d.logs : []); setErr('')
+      // Siklus 581: entri log dipaksa string di GERBANG data (bukan mentah ke
+      // state) — objek/array bentuk sah API → '[object Object]' di join render
+      // (paritas normalizeLiveLog 580). Entri tanpa string valid ditolak.
+      const rawLogs = Array.isArray(d?.logs) ? d.logs : []
+      const cleanLogs = rawLogs
+        .map((l) => (typeof l === 'string' ? l : normalizeClipText(l)))
+        .filter((l) => l !== '' && l !== '[object Object]')
+      setLogs(cleanLogs); setErr('')
     } catch (e) { if (!guardWs('logs', rid)) return; setErr(normErr(e.message)) }
   }, [])
   const loadWsGit = useCallback(async (pid) => {
@@ -283,7 +285,13 @@ export default function ShConsole({ show, onClose }) {
           es.onmessage = (ev) => {
             try {
               const j = JSON.parse(ev.data)
-              if (j.type === 'log' && j.data && esAlive) setLiveLogs((p) => [j.data, ...p].slice(0, 30))
+              // Siklus 580: anti-poisoning di gerbang data — pesan {type:'log'}
+              // dipaksa bentuk aman SEBELUM masuk state (render tetap pakai
+              // normalizeSecondary sbg defense in depth).
+              if (j.type === 'log' && esAlive) {
+                const sanitized = normalizeLiveLog(j.data)
+                if (sanitized) setLiveLogs((p) => [sanitized, ...p].slice(0, 30))
+              }
             } catch { /* abaikan */ }
           }
         } catch { /* EventSource tidak tersedia */ }
@@ -395,7 +403,8 @@ export default function ShConsole({ show, onClose }) {
     try {
       const d = await api('projects/' + pid + '/file?path=' + encodeURIComponent(path))
       if (!guardWs('file', rid)) return // file LAMA tiba belakangan — tak menimpa file yang baru dibuka
-      setFileView({ name: path, content: d?.content ?? '' }); setErr('')
+      // Siklus 581: content bentuk sah non-string API dipaksa string di gerbang
+      setFileView({ name: path, content: normalizeClipText(d?.content ?? '') }); setErr('')
     } catch (e) { if (!guardWs('file', rid)) return; setErr(normErr(e.message)) }
   }
   const runTerm = async (pid) => {
@@ -476,9 +485,10 @@ export default function ShConsole({ show, onClose }) {
                       <div style={{ fontSize: 12, color: MUTED_TEXT }}>role: {normalizeSecondary(t.role) || '—'} · agent: {normalizeSecondary(t.agent_id) || '—'} · {formatTaskDate(t)}</div>
                     </div>
                     <span style={STYLE.tag}>{normalizeSecondary(t.status)}</span>
-                    {(t.status === 'pending' || t.status === 'failed' || t.status === 'review') && (
+                    {/* siklus 589: satu perbandingan ternormalisasi (paritas 586-588) */}
+                    {(() => { const st = normalizeTaskStatus(t.status); return (st === 'pending' || st === 'failed' || st === 'review') && (
                       <button type="button" style={STYLE.btnGhost} onClick={() => runTask(t.id)} disabled={runningTask.has(t.id)} aria-busy={runningTask.has(t.id)} title={runningTask.has(t.id) ? 'Mengirim ke agent…' : 'Jalankan task ini'}>{runningTask.has(t.id) ? 'Menjalankan…' : 'Jalankan'}</button>
-                    )}
+                    ); })()}
                   </div>
                 ))}
               </div>
@@ -648,6 +658,22 @@ export default function ShConsole({ show, onClose }) {
   )
 }
 
+// Siklus 580: bentuk aman satu pesan log realtime (EventSource). Server
+// {id, message, level, source} — field non-string bentuk sah API dipaksa
+// string (paritas normalizeSecondary), entri tanpa message string valid
+// ditolak (null) agar tak pernah masuk state/render.
+function normalizeLiveLog(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null
+  const message = typeof d.message === 'string' ? d.message : normalizeSecondary(d.message)
+  if (!message) return null
+  return {
+    id: d.id,
+    message,
+    level: normalizeSecondary(d.level),
+    source: normalizeSecondary(d.source),
+  }
+}
+
 function Overview({ ov, liveLogs, esState }) {
   if (!ov) return <p style={{ color: MUTED_TEXT }}>Memuat statistik…</p>
   const live = (liveLogs && liveLogs.length) || 0
@@ -661,9 +687,21 @@ function Overview({ ov, liveLogs, esState }) {
     : 'menyambungkan…'
   // Siklus 527: nilai stat dinormalisasi (normalizeClipText) — field API bentuk
   // sah non-string/objek tak lagi jatuh sebagai React child mentah.
+  // Siklus 596: hitungan "Subtask jalan" delegasi backend: jumlah entri
+  // task_by_status yang ternormalisasi = 'running' (sinonim sah API
+  // 'in_progress'/'active'/'working' ikut terhitung — paritas 586-595).
+  const runningSubtasks = (() => {
+    const by = typeof ov.task_by_status === 'object' && ov.task_by_status !== null && !Array.isArray(ov.task_by_status) ? ov.task_by_status : {}
+    let n = 0
+    Object.entries(by).forEach(([k, v]) => {
+      const q = Number(v)
+      if (Number.isFinite(q) && normalizeTaskStatus(k) === 'running') n += q
+    })
+    return n
+  })()
   const stats = [
     ['Projects', normalizeClipText(ov.projects)], ['Task total', normalizeClipText(ov.tasks)],
-    ['Agent total', normalizeClipText(ov.agents)], ['Subtask jalan', normalizeClipText(ov.running_subtasks)], ['Log event', normalizeClipText(ov.total_logs)],
+    ['Agent total', normalizeClipText(ov.agents)], ['Subtask jalan', normalizeClipText(runningSubtasks)], ['Log event', normalizeClipText(ov.total_logs)],
   ]
   return (
     <div>
@@ -707,7 +745,7 @@ function Overview({ ov, liveLogs, esState }) {
           )}
           {(liveLogs && liveLogs.length) ? null : (ov.recent_logs || []).length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada log.</div>}
           {(liveLogs && liveLogs.length ? liveLogs : (ov.recent_logs || [])).map((l, i) => (
-            <div key={i} style={STYLE.logLine}><b>{normalizeSecondary(l.level) || 'INFO'}</b> · {normalizeSecondary(l.message)} <span style={{ color: FAINT_META }}>({normalizeSecondary(l.source) || 'system'})</span></div>
+            <div key={`lg-${normalizeClipText(l.id)}`} style={STYLE.logLine}><b>{normalizeSecondary(l.level) || 'INFO'}</b> · {normalizeSecondary(l.message)} <span style={{ color: FAINT_META }}>({normalizeSecondary(l.source) || 'system'})</span></div>
           ))}
         </div>
       </div>

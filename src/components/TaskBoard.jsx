@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { api } from '../lib/api'
 import { clip, normalizeClipText, normalizeClipText as normPresetLabel, normalizeClipText as normErr } from '../lib/clip'
+import { normalizeSecondary } from '../lib/normalize_secondary.js' // siklus 579: satu sumber (eks duplikat lokal)
 import { useModalFlag } from '../lib/modal'
 import { useDialogA11y, useEscapeClose, useVisibilityPoll, useWindowEvent } from '../lib/dialogA11y'
 import { parseFileList } from '../lib/files'
-import { setupCardDragData, canDropTaskInColumn, formatDragDropNotification } from '../lib/kanban_drag'
+import { setupCardDragData, formatDragDropNotification } from '../lib/kanban_drag'
 import { sfx, playDropFor } from '../lib/sfx'
+// normalizeTaskStatus sudah diekspor dari import kanban_spec di atas (baris 30-an)
 import { calcSearchStats, getSearchMatchSegments, getKanbanColumnSearchEmptyState } from '../lib/kanban_search'
 import { exportTasks } from '../lib/kanban_export'
 import {
@@ -62,6 +64,7 @@ import {
   cycleDivisionPreset,
   toggleDivisionInFilter,
   formatDivisionFilterSummary,
+  normalizeTaskStatus,
 } from '../scene/parts/kanban_spec'
 import { TEAMS, findTeamByRole, findTeamByAgent } from '../scene/parts/team_spec'
 import { taskStatusColor, taskStatusLabel, TASK_STATUS_COLORS } from '../lib/task_status_colors'
@@ -69,15 +72,15 @@ import { SKY_DIVISION, NOTE_TEXT, CHIP_TEXT, UNKNOWN_STROKE } from '../lib/ui_pa
 // Siklus 512 — field sekunder non-string (bentuk sah API: agent_id/role/status/
 // prompt/result numerik-atau-objek) dinormalisasi sebelum masuk React child /
 // atribut — objek tidak crash papan dan tidak tampil "[object Object]".
-const normalizeSecondary = (v) => (v == null || v === '' ? '' : typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' ? String(v) : (() => { try { return JSON.stringify(v) } catch { return '' } })())
+// Siklus 579: delegasi satu sumber normalize_secondary.js.
 
 // ST delegasi ke satu sumber warna/label status (siklus 373).
-const ST = {
-  done: [taskStatusLabel('done'), taskStatusColor('done')],
-  running: [taskStatusLabel('running'), taskStatusColor('running')],
-  review: [taskStatusLabel('review'), taskStatusColor('review')],
-  failed: [taskStatusLabel('failed'), taskStatusColor('failed')],
-  pending: [taskStatusLabel('pending'), taskStatusColor('pending')],
+// Siklus 590 — lookup dipanggil dengan status ternormalisasi (normalizeTaskStatus):
+// sinonim sah API ('Done'/'in_progress'/'error'/'Queued') dulu jatuh ke fallback
+// normalizeSecondary mentah (warna/label hilang padahal bentuk sah).
+const stLookup = (status) => {
+  const st = normalizeTaskStatus(status)
+  return [taskStatusLabel(st), taskStatusColor(st)]
 }
 const FILTERS = [['all', 'Semua'], ['pending', taskStatusLabel('pending')], ['running', taskStatusLabel('running')], ['done', taskStatusLabel('done')], ['failed', taskStatusLabel('failed')]]
 
@@ -447,7 +450,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
     // Kini PATCH /tasks/{id}/status (delegasi engine.move_task, approval-gate
     // paritas run). Status dikirim PERSIS status engine (failed tetap failed —
     // bukan dipetakan ke review), flash gagal jujur saat persist ditolak.
-    const persistedStatus = task.status === 'failed' && targetColKey === 'review' ? 'failed' : targetColKey
+    const persistedStatus = normalizeTaskStatus(task.status) === 'failed' && targetColKey === 'review' ? 'failed' : targetColKey
     // siklus 500: PATCH status BERBAYAR (approval-gate paritas run) — dobel drop /
     // pointerup cepat pada kartu yang sama tak mengirim PATCH kedua (lock ref per-task).
     if (statusInFlight.current.has(task.id)) return
@@ -504,7 +507,12 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
     setDragOverCol(null)
     if (!taskId || !tasks) return
     const task = tasks.find(t => String(t.id) === String(taskId))
-    if (task && canDropTaskInColumn(task, targetColKey)) {
+    // Siklus 594 — satu sumber: delegasi ke canMoveTaskToColumn (kanban_spec,
+    // ternormalisasi via getKanbanColumnKey). Pembanding lama membandingkan status
+    // mentah dgn peta STATUS_TO_KANBAN_COL sempit — sinonim sah API
+    // ('Done'/'working'/'error') jatuh ke 'todo' sehingga drop ke kolom asal
+    // (mis. 'Done' → kolom done) diterima lalu langsung diblokir di handleMoveTask.
+    if (task && canMoveTaskToColumn(task, targetColKey)) {
       handleMoveTask(task, targetColKey)
     }
   }, [draggedTaskId, tasks, handleMoveTask])
@@ -579,7 +587,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
     () => filterTasks(tasks, { filter, q, division, sortBy, tag: selectedTag, tagMode, dateRange, customRange, customDivPresets }),
     [tasks, filter, q, division, sortBy, selectedTag, tagMode, dateRange, customRange, customDivPresets]
   )
-  const count = s => (tasks || []).filter(t => (s === 'all' || t.status === s) && (isDivAll || matchTaskDivision(t, division, customDivPresets))).length
+  const count = s => (tasks || []).filter(t => (s === 'all' || normalizeTaskStatus(t.status) === s) && (isDivAll || matchTaskDivision(t, division, customDivPresets))).length
 
   const exportableTasks = useMemo(() => {
     if (!tasks) return []
@@ -726,7 +734,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
               }} style={{ marginBottom: 10 }}>← Kembali</button>
               <h3 style={{ fontSize: 15, marginBottom: 6 }}>#{normalizeClipText(sel.id)} {normalizeClipText(sel.title)}</h3>
               <p className="note" style={{ marginBottom: 8 }}>
-                Agent: {normalizeSecondary(sel.agent_id) || '—'} · Role: {normalizeSecondary(sel.role) || '—'} ({getTaskRoleLabel(sel.role)}) · Prioritas: <b style={{ color: getTaskPriorityInfo(sel.priority).color }}>{getTaskPriorityInfo(sel.priority).icon} {getTaskPriorityInfo(sel.priority).label}</b> · <b style={{ color: ST[sel.status]?.[1] }}>{ST[sel.status]?.[0] || normalizeSecondary(sel.status)}</b>{parseTaskTimestamp(sel) ? <> · Waktu: <b>{formatTaskDate(sel)}</b></> : null}
+                Agent: {normalizeSecondary(sel.agent_id) || '—'} · Role: {normalizeSecondary(sel.role) || '—'} ({getTaskRoleLabel(sel.role)}) · Prioritas: <b style={{ color: getTaskPriorityInfo(sel.priority).color }}>{getTaskPriorityInfo(sel.priority).icon} {getTaskPriorityInfo(sel.priority).label}</b> · <b style={{ color: stLookup(sel.status)[1] }}>{stLookup(sel.status)[0] || normalizeSecondary(sel.status)}</b>{parseTaskTimestamp(sel) ? <> · Waktu: <b>{formatTaskDate(sel)}</b></> : null}
               </p>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
                 <button
@@ -832,13 +840,13 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                   )
                 })}
               </div>
-              {sel.status !== 'running' && sel.status !== 'done' && (
+              {normalizeTaskStatus(sel.status) !== 'running' && normalizeTaskStatus(sel.status) !== 'done' && (
                 <button type="button" className="btn primary" style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={() => ask(sel)}>
                   <IconPlay size={14} />
                   <span>Jalankan task</span>
                 </button>
               )}
-              {sel.status === 'done' && (
+              {normalizeTaskStatus(sel.status) === 'done' && (
                 <button type="button" className="btn" style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={() => ask(sel)}>
                   <IconRotate size={14} />
                   <span>Jalankan ulang</span>
@@ -1577,12 +1585,12 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                                   onDragStart={(e) => handleDragStart(e, t)}
                                   onDragEnd={handleDragEnd}
                                   onClick={() => {
-                                    if (t.priority === 'urgent') sfx.playTaskUrgent()
+                                    if (getTaskPriorityInfo(t.priority).key === 'urgent') sfx.playTaskUrgent()
                                     else sfx.playSelect()
                                     setSel(t)
                                   }}
                                   style={{
-                                    borderLeft: `3px solid ${ST[t.status]?.[1] || col.color}`,
+                                    borderLeft: `3px solid ${stLookup(t.status)[1] || col.color}`,
                                     animationDelay: `${Math.min(idx * 30, 240)}ms`,
                                   }}
                                   aria-label={`Task #${normalizeClipText(t.id)}: ${normalizeClipText(t.title)}`}
@@ -1694,7 +1702,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                                         </span>
                                       )}
                                     </div>
-                                    <span className="kanban-status-badge" style={{ color: ST[t.status]?.[1] || col.color }}>{ST[t.status]?.[0] || normalizeSecondary(t.status)}</span>
+                                    <span className="kanban-status-badge" style={{ color: stLookup(t.status)[1] || col.color }}>{stLookup(t.status)[0] || normalizeSecondary(t.status)}</span>
                                   </div>
                                 </button>
                               )
@@ -1724,11 +1732,11 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                         aria-label={`Task #${normalizeClipText(t.id)}: ${normalizeClipText(t.title)}`}
                         title={`Buka task #${normalizeClipText(t.id)}: ${normalizeClipText(t.title)}`}
                         onClick={() => {
-                          if (t.priority === 'urgent') sfx.playTaskUrgent()
+                          if (getTaskPriorityInfo(t.priority).key === 'urgent') sfx.playTaskUrgent()
                           else sfx.playSelect()
                           setSel(t)
                         }}
-                        style={{ borderLeft: `4px solid ${ST[t.status]?.[1] || UNKNOWN_STROKE}` }}
+                        style={{ borderLeft: `4px solid ${stLookup(t.status)[1] || UNKNOWN_STROKE}` }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 }}>
                           <div style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.35 }}>
@@ -1753,7 +1761,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                             </span>
                           )}
                         </div>
-                        <div className="note">{normalizeSecondary(t.agent_id) || 'unassigned'} · {ST[t.status]?.[0] || normalizeSecondary(t.status)}</div>
+                        <div className="note">{normalizeSecondary(t.agent_id) || 'unassigned'} · {stLookup(t.status)[0] || normalizeSecondary(t.status)}</div>
                         {(() => {
                           const rowBadges = getTaskCardBadges(t)
                           return rowBadges.tags.length > 0 ? (

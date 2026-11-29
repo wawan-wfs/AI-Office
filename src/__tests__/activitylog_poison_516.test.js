@@ -49,9 +49,12 @@ describe('dedupeLogHead kontrak lama utuh', () => {
 })
 
 describe('sweep titik render/push dibungkus normalisasi', () => {
-  it('App.pushLog membungkus label dgn normalisasi', () => {
+  it('App.pushLog membungkus label dgn normalisasi (satu sumber siklus 600)', () => {
     const app = R('../App.jsx')
-    expect(app).toMatch(/label:\s*normText\(L\[x\.status\]\s*\|\|\s*x\.status\)/)
+    // Siklus 600: label kini delegasi taskStatusLabel (satu sumber 373);
+    // peta lokal L[x.status] lama sudah dihapus.
+    expect(app).toMatch(/label = normText\(taskStatusLabel\(x\.status\)\s*\|\|\s*x\.status\)/)
+    expect(app).not.toMatch(/L\[x\.status\]/)
     expect(app).toMatch(/normalizeClipText as normText/)
   })
   it('ActivityLog membungkus x.label, tidak ada child mentah', () => {

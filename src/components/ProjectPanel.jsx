@@ -6,6 +6,7 @@ import { useDialogA11y, useEscapeClose, useVisibilityPoll, useWindowEvent } from
 import { fetchWithTimeout } from '../lib/fetch_timeout.js'
 import { IconRocket, IconClose } from './Icons'
 import { normalizeTaskStatus, formatTaskId } from '../scene/parts/projectboard_data'
+import { isSandboxUp } from '../scene/parts/agent_status'
 import { pctDone } from '../scene/parts/kanban_spec.js'
 import { POLL_PANEL_MS } from '../lib/connection_spec.js'
 import { taskStatusColor, taskStatusLabel, TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
@@ -187,12 +188,12 @@ export default function ProjectPanel() {
                 <label className="note">Sandbox agent</label>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
                   {(d.agents || []).map(a => (
-                    <span key={a.name} className="note" style={{
-                      background: a.status === 'Up' ? greenAlpha(0.12) : failedAlpha(0.12),
-                      color: a.status === 'Up' ? TASK_STATUS_COLORS.done : TASK_STATUS_COLORS.failed,
-                      border: `1px solid ${a.status === 'Up' ? greenAlpha(0.3) : failedAlpha(0.3)}`,
+                    <span key={`a-${normalizeClipText(a.name)}`} className="note" style={{
+                      background: isSandboxUp(a.status) ? greenAlpha(0.12) : failedAlpha(0.12),
+                      color: isSandboxUp(a.status) ? TASK_STATUS_COLORS.done : TASK_STATUS_COLORS.failed,
+                      border: `1px solid ${isSandboxUp(a.status) ? greenAlpha(0.3) : failedAlpha(0.3)}`,
                       borderRadius: 8, padding: '3px 10px', fontWeight: 600,
-                    }}>{a.status === 'Up' ? '●' : '○'} {normalizeClipText(a.name)}</span>
+                    }}>{isSandboxUp(a.status) ? '●' : '○'} {normalizeClipText(a.name)}</span>
                   ))}
                   {!(d.agents || []).length && <span className="note">Tidak ada agent aktif</span>}
                 </div>

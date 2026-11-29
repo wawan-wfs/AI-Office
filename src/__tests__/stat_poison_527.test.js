@@ -35,11 +35,11 @@ describe('siklus 527 — kartu & stat angka satu sumber normalizer', () => {
 
   it('ShConsole: stat overview & nilai by-status dinormalisasi, entries di-guard objek', () => {
     const src = read('src/components/ShConsole.jsx');
-    for (const f of ['ov.projects', 'ov.tasks', 'ov.agents', 'ov.running_subtasks', 'ov.total_logs']) {
+    for (const f of ['ov.projects', 'ov.tasks', 'ov.agents', 'ov.total_logs']) {
       expect(src).toMatch(new RegExp('normalizeClipText\\(' + f.replaceAll('.', '\\.') + '\\)'));
     }
     expect(src.match(/normalizeClipText\(v\)/g).length).toBeGreaterThanOrEqual(2);
-    expect(src.match(/typeof ov\.task_by_status === 'object'/g).length).toBe(2);
+    expect(src.match(/typeof ov\.task_by_status === 'object'/g).length).toBe(3);
     expect(src.match(/typeof ov\.agent_by_status === 'object'/g).length).toBe(1);
     expect(src).toMatch(/normalizeClipText\(live\)/);
   });

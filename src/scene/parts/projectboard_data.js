@@ -2,6 +2,9 @@
 // projectboard.js agar bisa di-unit-test: persen progres, banner review/gagal,
 // item per kolom kanban, dan segmen strip status bawah.
 
+// Siklus 593: status sandbox ternormalisasi via satu sumber (agent_status).
+import { isSandboxUp } from './agent_status.js'
+
 // tata letak kartu kolom: y kartu ke-i (0..5) + tinggi, dijamin tidak menabrak strip bawah (y=794)
 const CARD_TOP = 248, CARD_STEP = 88
 export const CARD_H = 78, COLUMN_BOTTOM = 788
@@ -235,7 +238,9 @@ export function stripSegments(snap, hostRes = null) {
       const nm = clip(safeText(a.name), 12) // siklus 546: nama objek → segmen kosong, bukan '[object Object]'
       if (!nm) continue
       shown++
-      segs.push({ txt: nm + ' ' + (a.status === 'Up' ? '●' : '○'), col: a.status === 'Up' ? ok : err })
+      // Siklus 593: status sandbox ternormalisasi (isSandboxUp) — 'Up 2 hours'
+      // / whitespace / lowercase tetap hijau, bukan hanya string 'Up' persis.
+      segs.push({ txt: nm + ' ' + (isSandboxUp(a.status) ? '●' : '○'), col: isSandboxUp(a.status) ? ok : err })
     }
     if (ags.length > shown) segs.push({ txt: '+' + (ags.length - shown) + ' lagi', col: dim, __drop: 'agmore' })
   }

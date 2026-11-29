@@ -46,9 +46,9 @@ describe('sweep titik render 513', () => {
     expect(src).toContain('normalizeSecondary')
     for (const p of patterns) expect(src).not.toContain(p)
   })
-  it('semua 3 komponen punya helper normalizeSecondary sendiri', () => {
+  it('semua 3 komponen mengimpor normalizeSecondary satu sumber (579)', () => {
     for (const f of ['src/components/TeamStats.jsx', 'src/components/Dashboard.jsx', 'src/components/ShConsole.jsx']) {
-      expect(read(f)).toMatch(/const normalizeSecondary = \(v\) =>/)
+      expect(read(f)).toMatch(/from '\.\.\/lib\/normalize_secondary/)
     }
   })
 })

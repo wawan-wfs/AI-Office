@@ -458,7 +458,15 @@ export function loadCustomPresets(storage = (typeof localStorage !== 'undefined'
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.map(normalizeCustomPreset).filter(Boolean);
+    // Siklus 585 — dedup key (urutan kemunculan pertama menang) & buang entri bentuk rusak.
+    const seen = new Set();
+    return parsed
+      .map(normalizeCustomPreset)
+      .filter((p) => {
+        if (!p || seen.has(p.key)) return false;
+        seen.add(p.key);
+        return true;
+      });
   } catch {
     return [];
   }
@@ -902,7 +910,15 @@ export function loadCustomDivPresets(storage = (typeof localStorage !== 'undefin
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.map(normalizeCustomDivPreset).filter(Boolean);
+    // Siklus 585 — dedup key (urutan kemunculan pertama menang) & buang entri bentuk rusak.
+    const seen = new Set();
+    return parsed
+      .map(normalizeCustomDivPreset)
+      .filter((p) => {
+        if (!p || seen.has(p.key)) return false;
+        seen.add(p.key);
+        return true;
+      });
   } catch {
     return [];
   }
@@ -1239,7 +1255,10 @@ export function filterTasks(tasks, { filter = 'all', q = '', division = 'all', r
   const isAllDiv = !effectiveDiv || effectiveDiv === 'all' || (Array.isArray(effectiveDiv) && effectiveDiv.includes('all'));
   const filtered = tasks.filter((t) => {
     if (!t) return false;
-    const statusMatch = filter === 'all' || t.status === filter;
+    // Siklus 586 — status dinormalisasi (normalizeTaskStatus): bentuk sah API
+    // 'Done'/'completed'/'in_progress' tidak lagi lolos/kaget dgn filter mentah
+    // perbandingan status mentah (inkonsisten dgn computeSprintMetrics).
+    const statusMatch = filter === 'all' || normalizeTaskStatus(t.status) === filter;
     if (!statusMatch) return false;
     if (!isAllDiv && !matchTaskDivision(t, effectiveDiv, customDivPresets)) return false;
     if (tag && tag !== 'all' && !matchTaskTags(t, tag, tagMode)) return false;

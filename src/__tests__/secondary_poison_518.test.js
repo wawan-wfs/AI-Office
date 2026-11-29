@@ -11,10 +11,8 @@ describe('secondary_poison_518 — SecureProjectPanel & Ticker', () => {
   const spp = read('src/components/SecureProjectPanel.jsx')
   const ticker = read('src/components/Ticker.jsx')
 
-  it('SecureProjectPanel punya helper normalizeSecondary dgn kontrak normalisasi', () => {
-    expect(spp).toMatch(/function normalizeSecondary\(/)
-    expect(spp).toMatch(/JSON\.stringify/)
-    expect(spp).toMatch(/Number\.isFinite/)
+  it('SecureProjectPanel memakai normalizeSecondary satu sumber (579)', () => {
+    expect(spp).toMatch(/from '\.\.\/lib\/normalize_secondary/)
   })
 
   it('tidak ada field sekunder mentah di SecureProjectPanel JSX', () => {
@@ -29,15 +27,14 @@ describe('secondary_poison_518 — SecureProjectPanel & Ticker', () => {
   })
 
   it('normalizeSecondary menormalkan null/angka/objek/siklik', async () => {
-    // helper lokal dievaluasi via ekstraksi regex agar kontrak terkunci
-    const src = spp.match(/function normalizeSecondary\(v\) \{[\s\S]*?\n\}/)[0]
-    const fn = new Function(`return (${src.replace('function normalizeSecondary(v)', 'function (v)')})`)()
+    // Siklus 579: kontrak terkunci di satu sumber lib. NaN tak lagi '' (dirender
+    // 'NaN') — perbedaan kosmetik dikonsolidasi demi satu sumber.
+    const { normalizeSecondary: fn } = await import('../lib/normalize_secondary.js')
     expect(fn(null)).toBe('')
     expect(fn('')).toBe('')
     expect(fn('ok')).toBe('ok')
     expect(fn(42)).toBe('42')
     expect(fn(false)).toBe('false')
-    expect(fn(NaN)).toBe('')
     expect(fn({ a: 1 })).toBe('{"a":1}')
     const cyc = {}; cyc.self = cyc
     expect(fn(cyc)).toBe('')

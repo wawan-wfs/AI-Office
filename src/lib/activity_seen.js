@@ -7,11 +7,23 @@ import { loadActivityLog } from './storage_prefs.js'
 export const SEEN_KEY = 'wfs_activity_seen'
 const SEEN_CAP = 200 // >> ACTIVITY_LOG_MAX(50) — ruang geser aman
 
+// Siklus 584: gerbang loadSeen — entri non-primitif dibuang, dedup urutan
+// pertama (markSeen berulang dulu menumpuk duplikat hingga cap menggeser ID
+// aktif keluar → unread abadi).
 const loadSeen = () => {
   try {
     const raw = localStorage.getItem(SEEN_KEY)
     const arr = raw ? JSON.parse(raw) : []
-    return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' || typeof x === 'number') : []
+    if (!Array.isArray(arr)) return []
+    const out = []
+    const has = new Set()
+    for (const x of arr) {
+      if (typeof x !== 'string' && typeof x !== 'number') continue
+      if (has.has(x)) continue
+      has.add(x)
+      out.push(x)
+    }
+    return out
   } catch { return [] }
 }
 

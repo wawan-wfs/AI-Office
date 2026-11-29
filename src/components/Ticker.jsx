@@ -5,7 +5,8 @@ import { clip } from '../lib/clip.js'
 import { tickerPresenceSummary, STATUS_HEX } from '../scene/parts/agent_status.js'
 import { useVisibilityPoll } from '../lib/dialogA11y'
 
-import { taskStatusColor, TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
+import { taskStatusColor, taskStatusLabel, TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
+import { normalizeTaskStatus } from '../scene/parts/kanban_spec.js'
 import { VIOLET_STATS , PURE_TEXT} from '../lib/ui_palette.js'
 
 const FALLBACK = [{ text: 'Gateway belum terhubung — menunggu data…', color: TASK_STATUS_COLORS.pending }]
@@ -54,12 +55,18 @@ export default function Ticker({ conn }) {
         const tasks = t.tasks || []
         const out = []
         const cnt = {}
-        tasks.forEach(x => { cnt[x.status] = (cnt[x.status] || 0) + 1 })
+        // Siklus 599: status ternormalisasi satu sumber (paritas 586-598) —
+        // sinonim sah ('in_progress'/'Done'/'error') ikut terhitung/diwarnai,
+        // bukan baris teks status mentah tanpa warna.
+        tasks.forEach(x => { const st = normalizeTaskStatus(x.status); cnt[st] = (cnt[st] || 0) + 1 })
         out.push({ text: `${tasks.length} task · ${cnt.done || 0} done · ${cnt.running || 0} running · ${cnt.pending || 0} pending · ${cnt.failed || 0} failed`, color: taskStatusColor('review') || PURE_TEXT })
-        tasks.slice(-8).reverse().forEach(x => out.push({
-          text: `${x.agent_id ? clip(normalizeClipText(name[x.agent_id] || x.agent_id), 24) : 'Tanpa agen'} — ${clip(normalizeClipText(x.title), 48)} [${normalizeClipText(x.status)}]`,
-          color: COL[x.status] || PURE_TEXT,
-        }))
+        tasks.slice(-8).reverse().forEach(x => {
+          const st = normalizeTaskStatus(x.status)
+          return out.push({
+            text: `${x.agent_id ? clip(normalizeClipText(name[x.agent_id] || x.agent_id), 24) : 'Tanpa agen'} — ${clip(normalizeClipText(x.title), 48)} [${taskStatusLabel(st) || st}]`,
+            color: COL[st] || PURE_TEXT,
+          })
+        })
         if (s && s.mem_total_mb) out.push({ text: `Host RAM tersedia ${normalizeClipText(s.mem_available_mb)}/${normalizeClipText(s.mem_total_mb)} MB · disk ${normalizeClipText(s.disk_used_gb)}/${normalizeClipText(s.disk_total_gb)} GB`, color: VIOLET_STATS })
       if (!apiStop.current && my === apiRid.current) setMsgs(out)
     } catch {

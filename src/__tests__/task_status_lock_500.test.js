@@ -32,8 +32,8 @@ describe('siklus 500 — statusInFlight lock PATCH status TaskBoard', () => {
     expect((src.match(/api\(`tasks\/\$\{task\.id\}\/status`/g) || []).length).toBe(1)
     expect(src).toMatch(/method: 'PATCH', body: \{ status: persistedStatus \}/)
     expect(src).toMatch(/Gagal memindahkan task #\$\{normalizeClipText\(task\.id\)\}/)
-    // failed→review tetap failed (bukan dipetakan)
-    expect(src).toMatch(/task\.status === 'failed' && targetColKey === 'review' \? 'failed' : targetColKey/)
+    // failed→review tetap failed (bukan dipetakan) — siklus 590: via normalizeTaskStatus
+    expect(src).toMatch(/normalizeTaskStatus\(task\.status\) === 'failed' && targetColKey === 'review' \? 'failed' : targetColKey/)
   })
 
   it('optimis state & sfx drop tetap berjalan (bukan digantung oleh lock)', () => {

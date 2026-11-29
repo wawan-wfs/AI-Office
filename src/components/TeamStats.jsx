@@ -1,14 +1,9 @@
 import { clip, normalizeClipText } from '../lib/clip.js'
+import { normalizeSecondary } from '../lib/normalize_secondary.js' // siklus 579: satu sumber
 
 /* Siklus 513: field sekunder task (agent_id/status) bisa non-string (bentuk
    sah API) — objek/angka mentah sebagai React child → crash; normalisasi
    konsisten dgn normalizeSecondary TaskBoard (siklus 512). */
-const normalizeSecondary = (v) => {
-  if (v == null || v === '') return ''
-  if (typeof v === 'string') return v
-  if (typeof v === 'number' || typeof v === 'boolean') return String(v)
-  try { return JSON.stringify(v) } catch { return '' }
-}
 import { NOTE_TEXT, ITEM_TITLE_TEXT , PURE_TEXT, whiteAlpha, amberAlpha} from '../lib/ui_palette.js'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { api } from '../lib/api'
@@ -235,7 +230,7 @@ export default function TeamStats() {
               <div style={{ marginTop: 10, background: whiteAlpha(0.05), borderRadius: 8, padding: '8px 10px', fontSize: 12 }}>
                 <div style={{ color: TASK_STATUS_COLORS.done, fontWeight: 700, marginBottom: 4 }}>🖥 HOST: load {normalizeSecondary(res.load)} · RAM {normalizeSecondary(res.ram_mb)} MB</div>
                 {(res.containers || []).slice(0, 9).map(c => (
-                  <div key={c.name} style={{ display: 'flex', justifyContent: 'space-between', padding: '1px 0', color: 'var(--text-tertiary)' }}>
+                  <div key={`c-${normalizeClipText(c.name)}`} style={{ display: 'flex', justifyContent: 'space-between', padding: '1px 0', color: 'var(--text-tertiary)' }}>
                     <span>{normalizeClipText(String(c.name ?? '').replace('saas-dibantuin-', '').replace('wfs-sandbox-', '').replace('wfs-agent-', 'sbx-'))}</span>
                     <span style={{ color: PURE_TEXT }}>{normalizeSecondary(c.cpu)} · {normalizeSecondary(c.mem)}</span>
                   </div>

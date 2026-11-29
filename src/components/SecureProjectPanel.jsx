@@ -2,17 +2,15 @@ import React, { useState, useRef, useEffect } from 'react'
 import { fmtMicroUSD } from '../lib/format_time.js'
 import { fetchWithTimeout } from '../lib/fetch_timeout.js' // siklus 505: satu sumber jaringan dgn deadline
 import { normalizeClipText } from '../lib/clip.js'
+import { normalizeSecondary } from '../lib/normalize_secondary.js' // siklus 579: satu sumber
+import { normalizeTaskStatus } from '../scene/parts/projectboard_data.js' // siklus 601: satu sumber status
 
 // Siklus 518 — ANTI-POISONING: field non-string (bentuk sah API) dirender
 // mentah sebagai React child → "Objects are not valid as a React child"
 // atau "[object Object]". Normalisasi konsisten dgn siklus 512-515.
-function normalizeSecondary(v) {
-  if (v == null || v === '') return ''
-  if (typeof v === 'string') return v
-  if (typeof v === 'number') return Number.isFinite(v) ? String(v) : ''
-  if (typeof v === 'boolean') return String(v)
-  try { return JSON.stringify(v) ?? '' } catch { return '' }
-}
+// Normalisasi delegasi satu sumber (siklus 579) — perilaku lokal sebelumnya
+// (NaN → '') diambil alih lib: NaN dirender 'NaN' vs ''. Perbedaan kosmetik
+// pada field angka tak-valid; konsistensi lintas komponen lebih penting.
 
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/
 const SAFE_NUMBER = /^[0-9]{1,10}$/
@@ -248,13 +246,13 @@ export default function SecureProjectPanel() {
             </p>}
             {evidence && <div aria-label="Manifest QA terverifikasi">
               <strong>Hasil QA: {normalizeSecondary(evidence.tests_passed)} tes lulus</strong>
-              {Array.isArray(evidence.files) && evidence.files.map(f => {
+              {Array.isArray(evidence.files) && evidence.files.map((f, fi) => {
                 // Siklus 572: path/sha256 dari manifest API bisa berupa objek
                 // bentuk sah → '[object Object]' di UI + duplicate key React.
                 const fpath = normalizeSecondary(f && f.path)
                 const fsha = normalizeSecondary(f && f.sha256)
                 return (
-                  <p key={fpath || fsha || 'file'}><code>{fpath}</code> · SHA256: <code>{fsha}</code></p>
+                  <p key={`qa-${fi}-${fpath || fsha || 'file'}`}><code>{fpath}</code> · SHA256: <code>{fsha}</code></p>
                 )
               })}
             </div>}
@@ -275,10 +273,10 @@ export default function SecureProjectPanel() {
                   <div key={`job-${normalizeClipText(job.id)}`} className="wfs-secure-job">
                     <div><b>{normalizeSecondary(job.role)}</b> <span>{normalizeSecondary(job.status)}</span>
                       <small>{normalizeSecondary(job.id)}</small></div>
-                    {job.status === 'completed' &&
+                    {normalizeTaskStatus(job.status) === 'done' &&
                       <button type="button" className="btn" disabled={busy}
                         onClick={() => act('evidence', job.id)}>Bukti QA</button>}
-                    {(job.status === 'queued' || job.status === 'leased') &&
+                    {(normalizeTaskStatus(job.status) === 'pending' || normalizeTaskStatus(job.status) === 'running') &&
                       <button type="button" className="btn" disabled={busy}
                         onClick={() => act('cancel', job.id)}>Batalkan</button>}
                   </div>

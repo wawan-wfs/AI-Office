@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react'
 import { normalizeClipText } from '../lib/clip.js'
+import { normalizeSecondary } from '../lib/normalize_secondary.js' // siklus 579: satu sumber
 import { IconClose, IconChat, IconUser } from './Icons'
 import { getAgentCompetency } from '../scene/parts/agent_competencies.js'
 import { TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
@@ -13,13 +14,6 @@ import { useDialogA11y, useEscapeClose, useVisibilityPoll } from '../lib/dialogA
 
 /* Siklus 515: field sekunder agent non-string (bentuk sah API) → aman sebagai
    React child; konsisten dgn normalizeSecondary TaskBoard/ShConsole. */
-const normalizeSecondary = (v) => {
-  if (v == null || v === '') return ''
-  if (typeof v === 'string') return v
-  if (typeof v === 'number' || typeof v === 'boolean') return String(v)
-  try { return JSON.stringify(v) } catch { return '' }
-}
-
 // Kartu Inspektur Agen Interaktif — Tampil saat agen 3D diklik di ruangan
 export default function AgentInspector({ agent, onClose, onChatWith, onFocusFloor, onOpenConsole }) {
   // Siklus 529: badge lantai satu sumber + aman non-angka (objek bentuk sah API)

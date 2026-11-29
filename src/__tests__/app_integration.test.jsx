@@ -66,7 +66,7 @@ describe('App — integrasi UI', () => {
     await waitFor(() => expect(screen.getAllByText('Gateway offline').length).toBeGreaterThan(0))
   })
 
-  it('perubahan status task antar poll → toast "Task #2 selesai"', async () => {
+  it('perubahan status task antar poll → toast "Task #2 Selesai"', async () => {
     let flip = false
     // Ticker juga fetch /tasks (3 call ekstra) — flip di-set oleh listener 'online'
     // yang terpasang SEBELUM render, jadi hanya poll App setelah event yang berubah.
@@ -84,11 +84,11 @@ describe('App — integrasi UI', () => {
     await waitFor(() => expect(screen.getByText('1 jalan · 1 antri')).toBeTruthy(), { timeout: 3000 })
     // poll ulang via event 'online' yang memicu tick() (lebih cepat daripada interval 15 dtk)
     await act(async () => { window.dispatchEvent(new Event('online')) })
-    await waitFor(() => expect(screen.getByText(/Task #2 selesai: Fix UI/)).toBeTruthy(), { timeout: 3000 })
+    await waitFor(() => expect(screen.getByText(/Task #2 Selesai: Fix UI/)).toBeTruthy(), { timeout: 3000 })
     expect(mockSceneInstance.playTaskDone).toHaveBeenCalled()
   })
 
-  it('perubahan status task ke failed antar poll → toast gagal & audio playTaskFail dipanggil', async () => {
+  it('perubahan status task ke failed antar poll → toast Gagal & audio playTaskFail dipanggil', async () => {
     let flip = false
     window.addEventListener('online', () => { flip = true })
     vi.stubGlobal('fetch', vi.fn(async (url) => {
@@ -103,7 +103,7 @@ describe('App — integrasi UI', () => {
     localStorage.setItem('wfs_view_mode', '3d'); render(<App />)
     await waitFor(() => expect(screen.getByText('1 jalan · 1 antri')).toBeTruthy(), { timeout: 3000 })
     await act(async () => { window.dispatchEvent(new Event('online')) })
-    await waitFor(() => expect(screen.getByText(/Task #2 gagal: Fix UI/)).toBeTruthy(), { timeout: 3000 })
+    await waitFor(() => expect(screen.getByText(/Task #2 Gagal: Fix UI/)).toBeTruthy(), { timeout: 3000 })
     expect(mockSceneInstance.playTaskFail).toHaveBeenCalled()
   })
 
@@ -247,7 +247,7 @@ describe('App — integrasi UI', () => {
     render(<App />)
     await waitFor(() => expect(screen.getByText('1 jalan · 1 antri')).toBeTruthy(), { timeout: 3000 })
     await act(async () => { window.dispatchEvent(new Event('online')) })
-    await waitFor(() => expect(screen.getByText(/Task #2 selesai/)).toBeTruthy(), { timeout: 3000 })
+    await waitFor(() => expect(screen.getByText(/Task #2 Selesai/)).toBeTruthy(), { timeout: 3000 })
     // Log dialog menampilkan item baru meski persist gagal
     fireEvent.keyDown(window, { key: 'l' })
     await waitFor(() => expect(screen.getAllByText(/#2/).length).toBeGreaterThan(0))

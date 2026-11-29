@@ -54,7 +54,7 @@ describe('Ticker', () => {
     expect(liveRegionText()).toContain('1 failed')
     // nama agen ter-resolve + status
     expect(liveRegionText()).toContain('BUDI')
-    expect(liveRegionText()).toContain('[running]')
+    expect(liveRegionText()).toContain('[Jalan]')
     // baris host RAM
     expect(liveRegionText()).toContain('4200/8000 MB')
     expect(liveRegionText()).toContain('120/200 GB')

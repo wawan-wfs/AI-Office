@@ -107,10 +107,10 @@ describe('ActivityBadge unread (per-ID seen)', () => {
     expect(getByTestId('n').textContent).toBe('1')
   })
 
-  it('guard: item tanpa id dihitung unread (tidak hilang diam-diam)', () => {
+  it('guard 583: item tanpa id dibuang di gerbang loadActivityLog (dulu: unread abadi)', () => {
     localStorage.setItem(LOG_KEY, JSON.stringify([{ t: '10.00', status: 'done', title: 'no-id' }]))
     const { getByTestId } = render(<Host open={false} />)
-    expect(getByTestId('n').textContent).toBe('1')
+    expect(getByTestId('n').textContent).toBe('0')
   })
 
   it('guard: log korup → badge 0, tanpa crash', () => {

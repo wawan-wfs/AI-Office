@@ -212,3 +212,15 @@ export function dashboardPresenceSummary(agentData) {
     .map((k) => `${cnt[k]} ${PRESENCE_LABELS[k]}`);
   return { total, text: parts.join(' · ') };
 }
+
+// ── Siklus 593 — status sandbox 'Up' satu sumber ────────────────────────────
+// Dulu 3 konsumen (ProjectPanel chip, strip HOST projectboard_data, TV lounge
+// tv_canvas) membandingkan `a.status === 'Up'` MENTAH. docker ps mengirim
+// 'Up 2 hours', 'Exited (137)…', dst; bentuk sah lain — spasi terdepan,
+// whitespace, 'up' lowercase — membuat chip sandbox tampil merah '○' padahal
+// container jalan. Helper murni: string mengandung token 'up' → true; bukan
+// string / kosong → false (gagal = down, konsisten dgn gaya fail-closed).
+export function isSandboxUp(status) {
+  if (typeof status !== 'string') return false;
+  return /\bup\b/i.test(status.trim());
+}

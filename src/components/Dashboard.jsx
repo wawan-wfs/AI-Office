@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { api } from '../lib/api'
+import { normalizeSecondary } from '../lib/normalize_secondary.js' // siklus 579: satu sumber
 import SecureProjectPanel from './SecureProjectPanel'
 import { useModalFlag } from '../lib/modal'
 import { useDialogA11y, useVisibilityPoll, useWindowEvent } from '../lib/dialogA11y'
@@ -12,14 +13,8 @@ import { clip, normalizeClipText } from '../lib/clip.js'
 
 /* Siklus 513: field sekunder task non-string (bentuk sah API) → aman sebagai
    React child; konsisten dgn normalizeSecondary TaskBoard (siklus 512). */
-const normalizeSecondary = (v) => {
-  if (v == null || v === '') return ''
-  if (typeof v === 'string') return v
-  if (typeof v === 'number' || typeof v === 'boolean') return String(v)
-  try { return JSON.stringify(v) } catch { return '' }
-}
 import { fileCount } from '../lib/files'
-import { computeStatusCounts } from '../scene/parts/kanban_spec.js'
+import { computeStatusCounts, normalizeTaskStatus } from '../scene/parts/kanban_spec.js'
 import { fmtTime } from '../lib/format_time.js'
 import { dashboardPresenceSummary } from '../scene/parts/agent_status.js'
 
@@ -64,10 +59,12 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
     if (!sval && (tasks || projects || res || stat)) {
       sval = {
         projects_total: projects ? projects.length : undefined,
-        projects_running: projects ? projects.filter(x => x.status === 'running').length : undefined,
+        projects_running: projects ? projects.filter(x => normalizeTaskStatus(x.status) === 'running').length : undefined,
         tasks_total: tasks ? tasks.length : undefined,
-        tasks_running: tasks ? tasks.filter(x => x.status === 'running').length : undefined,
-        tasks_completed: tasks ? tasks.filter(x => x.status === 'done' || x.status === 'completed').length : undefined,
+        // Siklus 587: status dinormalisasi (paritas metrik sprint) — sinonim API
+        // 'in_progress'/'completed'/'Done' ikut terhitung di fallback stats.
+        tasks_running: tasks ? tasks.filter(x => normalizeTaskStatus(x.status) === 'running').length : undefined,
+        tasks_completed: tasks ? tasks.filter(x => normalizeTaskStatus(x.status) === 'done').length : undefined,
         agents_count: stat ? stat.agents : undefined,
         logs: [],
         derived: true,
@@ -109,7 +106,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
   const byStatus = { done: statusCounts.done, running: statusCounts.running, completed: 0 }
   const totalFiles = (tasks || []).reduce((n, t) => n + fileCount(t?.files), 0)
   const running = statusCounts.running
-  const agentsBusy = (tasks || []).filter(t => t && t.status === 'running' && t.agent_id).map(t => t.agent_id)
+  const agentsBusy = (tasks || []).filter(t => t && normalizeTaskStatus(t.status) === 'running' && t.agent_id).map(t => t.agent_id)
   const card = (label, val, color) => (
     <div key={label} className="dash-card" role="group" aria-label={label}>
       <b style={{ color }}>{val}</b>
@@ -144,7 +141,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                       field API bentuk sah non-string/objek tak lagi jatuh sebagai
                       React child mentah ('[object Object]'/crash child). */}
                   {card('Proyek', normalizeClipText(stats.projects_total ?? (projects ? projects.length : '—')), ACCENT_BLUE)}
-                  {card('Proyek jalan', normalizeClipText(stats.projects_running ?? (projects ? projects.filter(p => p.status === 'running').length : '—')), TASK_STATUS_COLORS.running)}
+                  {card('Proyek jalan', normalizeClipText(stats.projects_running ?? (projects ? projects.filter(p => normalizeTaskStatus(p.status) === 'running').length : '—')), TASK_STATUS_COLORS.running)}
                   {card('Task', normalizeClipText(stats.tasks_total ?? (tasks ? tasks.length : '—')), VIOLET_CARD)}
                   {card('Task jalan', normalizeClipText(stats.tasks_running ?? (tasks ? running : '—')), TASK_STATUS_COLORS.running)}
                   {card('Selesai', normalizeClipText(stats.tasks_completed ?? (tasks ? (byStatus.done || byStatus.completed || 0) : '—')), TASK_STATUS_COLORS.done)}
@@ -166,7 +163,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                         aria-label={`Proyek ${normalizeClipText(p.name)} status ${normalizeSecondary(p.status)}`}
                         title={p.preview_url ? `Preview: ${normalizeClipText(p.preview_url)}` : 'Belum ada sandbox'}>
                         <span className="dash-row-t">
-                          <b style={{ color: p.status === 'running' ? TASK_STATUS_COLORS.done : IDLE_DOT }}>●</b> {clip(p.name, 26)}
+                          <b style={{ color: normalizeTaskStatus(p.status) === 'running' ? TASK_STATUS_COLORS.done : IDLE_DOT }}>●</b> {clip(p.name, 26)}
                         </span>
                         <span className="dash-row-s">{normalizeSecondary(p.status)}{p.preview_port ? ` :${normalizeSecondary(p.preview_port)}` : ''}</span>
                       </button>
@@ -202,7 +199,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                     {!res && <p>Data container tidak tersedia.</p>}
                     {res && (res.containers || []).length === 0 && <div className="skeleton">Tidak ada container.</div>}
                     {(res?.containers || []).filter(c => /wfs-sandbox|sbx|dibantuin|omniroute/.test(normalizeClipText(c.name))).slice(0, 8).map(c => (
-                      <div key={c.name} className="dash-row" style={{ cursor: 'default' }}>
+                      <div key={`c-${normalizeClipText(c.name)}`} className="dash-row" style={{ cursor: 'default' }}>
                         <span className="dash-row-t">{normalizeClipText(String(c.name ?? '').replace('wfs-sandbox-', 'sbx · ').replace('saas-dibantuin-', 'dbt · ').replace('wfs-office-', ''))}</span>
                         <span className="dash-row-s">{normalizeSecondary(c.cpu)} · {normalizeSecondary(c.mem)}</span>
                       </div>

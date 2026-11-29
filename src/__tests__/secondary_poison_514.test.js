@@ -23,10 +23,10 @@ describe('secondary_poison_514 — agent_id tersisa TaskBoard dinormalisasi', ()
     expect(tb).toContain('{normalizeSecondary(t.agent_id)}')
   })
 
-  it('kontrak normalizeSecondary: null → "", angka → String, objek → JSON', () => {
-    const m = tb.match(/const normalizeSecondary = \(v\) =>[^\n]+/)
-    expect(m).toBeTruthy()
-    const fn = eval('(' + m[0].replace('const normalizeSecondary = ', '') + ')')
+  it('kontrak normalizeSecondary: null → "", angka → String, objek → JSON', async () => {
+    // Siklus 579: kontrak terkunci di satu sumber lib, bukan lagi ekstraksi TaskBoard.
+    const { normalizeSecondary: fn } = await import('../lib/normalize_secondary.js')
+    expect(fn).toBeTruthy()
     expect(fn(null)).toBe('')
     expect(fn(undefined)).toBe('')
     expect(fn('')).toBe('')

@@ -95,11 +95,16 @@ def build_stats(db_path: str | None = None) -> dict:
         return {
             "software_house": "WFS PROJECT",
             "projects_total": one("SELECT COUNT(*) FROM projects"),
-            "projects_running": one("SELECT COUNT(*) FROM projects WHERE status = 'running'"),
+            "projects_running": one(
+                "SELECT COUNT(*) FROM projects WHERE status IN"
+                " ('running','in_progress','active','working')"),  # siklus 597: sinonim kanonik
             "tasks_total": one("SELECT COUNT(*) FROM tasks"),
-            "tasks_running": one("SELECT COUNT(*) FROM tasks WHERE status = 'running'"),
+            "tasks_running": one(
+                "SELECT COUNT(*) FROM tasks WHERE status IN"
+                " ('running','in_progress','active','working')"),  # siklus 597: sinonim kanonik
             "tasks_completed": one(
-                "SELECT COUNT(*) FROM tasks WHERE status IN ('done','completed')"),
+                "SELECT COUNT(*) FROM tasks WHERE status IN"
+                " ('done','completed','finished','resolved','success')"),  # siklus 597
             "agents_count": _agents_count(cur),
             "logs": logs,
         }

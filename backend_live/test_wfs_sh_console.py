@@ -77,7 +77,8 @@ def test_overview_from_real_rows():
     with _no_server_module():
         o = m.build_overview()
     assert o["projects"] == 2 and o["tasks"] == 5
-    assert o["task_by_status"] == {"done": 2, "running": 1, "pending": 2}
+    # Siklus 596: bucket kanonik penuh (failed/review 0 eksplisit)
+    assert o["task_by_status"] == {"done": 2, "running": 1, "pending": 2, "failed": 0, "review": 0}
     assert o["agents"] == 4 and o["agent_by_status"] == {"idle": 4}  # fallback
     assert o["running_subtasks"] == 1 and o["total_logs"] == 5
     assert o["derived"] is True and o["software_house"] == "WFS PROJECT"
