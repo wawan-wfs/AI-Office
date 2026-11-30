@@ -23,7 +23,8 @@ describe('shconsole sekunder_poison 520 — field log/agents/projects dinormalis
   })
 
   it('kartu projects membungkus status & description', () => {
-    expect(src).toMatch(/\{normalizeSecondary\(p\.status\) \|\| '—'\}/)
+    // Siklus 620: status kini satu sumber taskStatusLabel(normalizeTaskStatus(...)) dgn fallback normalizeSecondary
+    expect(src).toMatch(/taskStatusLabel\(normalizeTaskStatus\(p\.status\)\) \|\| normalizeSecondary\(p\.status\)/)
     expect(src).toMatch(/\{normalizeSecondary\(p\.description\)\}/)
     expect(src).not.toMatch(/\{p\.status \|\|/)
     expect(src).not.toMatch(/\{p\.description \|\|/)

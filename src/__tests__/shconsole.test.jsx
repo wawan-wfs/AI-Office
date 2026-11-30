@@ -42,7 +42,7 @@ describe('ShConsole — konsol software house', () => {
     expect(await screen.findByText('2')).toBeTruthy() // projects
     expect(screen.getByText('Agent total')).toBeTruthy()
     expect(screen.getByText('Task per status')).toBeTruthy()
-    expect(screen.getByText('running')).toBeTruthy()
+    expect(screen.getByText('Jalan')).toBeTruthy() // label kanonik task_by_status.running (satu sumber 373)
     // a11y: log realtime hidup dalam live region log (diumumkan ke pembaca layar)
     const logRegion = screen.getByRole('log')
     expect(logRegion.getAttribute('aria-live')).toBe('polite')
@@ -54,7 +54,7 @@ describe('ShConsole — konsol software house', () => {
     clickTab('Projects')
     expect(await screen.findByText('Demo')).toBeTruthy()
     expect(screen.getByText('Buka Preview ↗')).toBeTruthy()
-    expect(screen.getByText('running')).toBeTruthy()
+    expect(screen.getByText('Jalan')).toBeTruthy()
   })
 
   it('membuat project via POST lalu pindah ke daftar Projects', async () => {

@@ -15,6 +15,7 @@
 //   • warna 0x0D1B2E lebih terang dari void 0x010A28 + lip emas (bahasa terraces)
 // Semua di Y NEGATIF — tidak menambah permukaan walkable, agen & jalur tak tersentuh.
 import { drawPlatformShadow } from './pedestal_canvas.js';
+import { setCharGeoThree, geoBox as __gBox, geoPlane as __gPlane } from './char_geo_cache.js';
 import { PD_PLINTH, PD_LIP, PD_GLOW } from '../../lib/ui_palette.js';
 
 // Parameter satu sumber (diuji unit); nilai dalam satuan dunia scene (meter).
@@ -34,6 +35,7 @@ export const SHADOW = {
 export const GLOW = { W: 33.6, H: 0.1, COLOR: PD_GLOW, PROUD: 0.07 }; // cyan = bahasa LED L2
 
 export function createPedestal({ THREE, M, MB, group }) {
+  setCharGeoThree(THREE); // siklus 625: geometri statis pedestal lewat cache shared
   const g = new THREE.Group();
   const made = [];
   const P = PLINTH;
@@ -41,14 +43,14 @@ export function createPedestal({ THREE, M, MB, group }) {
   const cy = P.TOP_Y - P.H / 2;               // pusat Y plinth
 
   // 1) PLINTH — kotak tegas di bawah seluruh kampus
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(P.W, P.H, P.LEN), M(PD_PLINTH));
+  const plinth = new THREE.Mesh(__gBox(P.W, P.H, P.LEN), M(PD_PLINTH));
   plinth.position.set(0, cy, cz);
   plinth.receiveShadow = true;
   made.push(plinth);
   g.add(plinth);
 
   // 2) LIP emas di bibir atas plinth (kohesif dgn trim emas terasering)
-  const lip = new THREE.Mesh(new THREE.BoxGeometry(P.W, LIP.H, 0.06), M(LIP.COLOR));
+  const lip = new THREE.Mesh(__gBox(P.W, LIP.H, 0.06), M(LIP.COLOR));
   lip.position.set(0, P.TOP_Y + LIP.H / 2, P.FRONT_Z + 0.03);
   made.push(lip);
   g.add(lip);
@@ -58,7 +60,7 @@ export function createPedestal({ THREE, M, MB, group }) {
   drawPlatformShadow(sc.getContext('2d'));
   const shTex = new THREE.CanvasTexture(sc);
   const shadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(P.W + SHADOW.MARGIN * 2, P.LEN + SHADOW.MARGIN * 2),
+    __gPlane(P.W + SHADOW.MARGIN * 2, P.LEN + SHADOW.MARGIN * 2),
     new THREE.MeshBasicMaterial({ map: shTex, transparent: true, opacity: SHADOW.OPACITY, depthWrite: false })
   );
   shadow.rotation.x = -Math.PI / 2;
@@ -69,7 +71,7 @@ export function createPedestal({ THREE, M, MB, group }) {
   g.add(shadow);
 
   // 4) GLOW RIM BAWAH — strip cyan di wajah depan plinth (sisi kamera), sedikit proud
-  const glow = new THREE.Mesh(new THREE.BoxGeometry(GLOW.W, GLOW.H, 0.04), MB(GLOW.COLOR));
+  const glow = new THREE.Mesh(__gBox(GLOW.W, GLOW.H, 0.04), MB(GLOW.COLOR));
   glow.position.set(0, P.TOP_Y - P.H + GLOW.H / 2 + 0.06, P.FRONT_Z - GLOW.PROUD);
   glow.material.transparent = true;
   glow.material.opacity = 0.9;

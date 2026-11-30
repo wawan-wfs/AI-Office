@@ -3,6 +3,7 @@ import { L1_Y, L2_Y, L3_Y, floorOf } from './floor_elevation.js';
 import { ZONES, zoneLabelY, zoneLabelScale } from './floor_zones.js';
 import { drawZoneLabel, ZL_BG, ZL_BORDER } from './zone_label_canvas.js';
 import { uiTexture, uiMaterial } from './ui_colorspace.js';
+import { setCharGeoThree, geoBox as __gBox } from './char_geo_cache.js';
 
 // Auto-shrink font label zona: mulai 44px, turun 2px per langkah sampai teks
 // muat dalam 460px ATAU batas bawah 20px. Murni (ctx di-inject) agar bisa
@@ -23,11 +24,12 @@ export function fitZoneLabel(ctx, text) {
 
 export function createZones(ctx){
   const { THREE, office } = ctx;
+  setCharGeoThree(THREE); // siklus 626: patch zona lewat cache shared
   ZONES.forEach(z=>{
     // Siklus 371: batas zona satu sumber (floorOf) — tanpa ramp tangga,
     // patch zona selalu di elevasi datar lantainya.
     const zoneFloorY = { 1: L1_Y, 2: L2_Y, 3: L3_Y }[floorOf(z.z)];
-    const patch=new THREE.Mesh(new THREE.BoxGeometry(z.w,.02,z.d),
+    const patch=new THREE.Mesh(__gBox(z.w,.02,z.d),
       new THREE.MeshLambertMaterial({color:z.color,transparent:true,opacity:z.op||.55}));
     patch.position.set(z.x, zoneFloorY + .015, z.z);patch.receiveShadow=true;
     patch.userData = patch.userData || {}; // stub test tanpa init userData

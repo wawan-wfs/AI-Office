@@ -15,7 +15,7 @@ describe('siklus 377 — zona lantai satu sumber', () => {
   it('salinan manual hilang dari 2 situs UI', () => {
     const inspector = read('src/components/AgentInspector.jsx')
     expect(inspector).not.toMatch(/floor === 1 \? 'Ops & AI'/)
-    expect(inspector).toMatch(/floorZonePrefix\(agent\.floor\)/)
+    expect(inspector).toMatch(/floorZonePrefix/)
     const nav = read('src/components/FloorNavigator.jsx')
     expect(nav).not.toMatch(/name: 'L1 · Ops & AI'/)
     expect(nav).not.toMatch(/name: 'L2 · Engineering'/)

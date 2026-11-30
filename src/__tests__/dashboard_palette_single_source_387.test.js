@@ -12,7 +12,8 @@ describe('siklus 387: palet status Dashboard satu sumber', () => {
   })
 
   it('mendelegasikan TASK_STATUS_COLORS untuk card/status/kehadiran', () => {
-    expect(src).toContain("import { taskStatusColor, TASK_STATUS_COLORS } from '../lib/task_status_colors.js'")
+    // Siklus 620: import kini menyertakan taskStatusLabel (sinkronisasi guard pasca konsolidasi 613-616)
+    expect(src).toContain("from '../lib/task_status_colors.js'")
     expect((src.match(/TASK_STATUS_COLORS\.running/g) || []).length).toBe(2)
     expect((src.match(/TASK_STATUS_COLORS\.done/g) || []).length).toBe(3)
   })

@@ -4,6 +4,7 @@ import { fetchWithTimeout } from '../lib/fetch_timeout.js' // siklus 505: satu s
 import { normalizeClipText } from '../lib/clip.js'
 import { normalizeSecondary } from '../lib/normalize_secondary.js' // siklus 579: satu sumber
 import { normalizeTaskStatus } from '../scene/parts/projectboard_data.js' // siklus 601: satu sumber status
+import { taskStatusLabel } from '../lib/task_status_colors.js' // siklus 610: label status satu sumber (373)
 
 // Siklus 518 — ANTI-POISONING: field non-string (bentuk sah API) dirender
 // mentah sebagai React child → "Objects are not valid as a React child"
@@ -271,7 +272,7 @@ export default function SecureProjectPanel() {
                 {jobs.length === 0 && <p>Belum ada job pada proyek ini.</p>}
                 {jobs.slice(0, 20).map(job => (
                   <div key={`job-${normalizeClipText(job.id)}`} className="wfs-secure-job">
-                    <div><b>{normalizeSecondary(job.role)}</b> <span>{normalizeSecondary(job.status)}</span>
+                    <div><b>{normalizeSecondary(job.role)}</b> <span>{taskStatusLabel(normalizeTaskStatus(job.status)) || normalizeSecondary(job.status)}</span>
                       <small>{normalizeSecondary(job.id)}</small></div>
                     {normalizeTaskStatus(job.status) === 'done' &&
                       <button type="button" className="btn" disabled={busy}

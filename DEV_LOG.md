@@ -1,3 +1,11 @@
+## 30/11/2026 09.55 WIB — Siklus 615: merge kunci agent_by_status Overview ShConsole
+
+- Paritas 614: kartu "Agents per status" ShConsole masih iterasi `agent_by_status` mentah — backend kunci campur ('busy' & 'working') menghasilkan 2 baris berlabel sama ("Bekerja") dengan hitungan terpecah.
+- Fix: `mergedAgentByStatus` (ShConsole) akumulasi Map per `normalizeAgentStatus(k)` — helper BARU di agent_status.js (busy/working→busy; idle/offline/error identitas; lainnya null → fail-open kunci mentah, gaya 607); render delegasi `agentOverviewStatusLabel(k)`.
+- Guard BARU src/__tests__/shconsole_agent_by_status_merge_615.test.js (3 tes: anti-regresi iterasi mentah, delegasi satu sumber, paritas {busy:4,working:5} → Bekerja=9 + fail-open on_break).
+- Verifikasi: guard 615+608+614+shconsole = 56/56 hijau; build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
 ## 27/11/2026 07.4x WIB — Siklus 518: anti-poisoning field sekunder SecureProjectPanel + Ticker
 
 - Lanjutan audit non-jaringan pasca-517: SecureProjectPanel masih merender field MENTAH — `{evidence.tests_passed}` (manifest QA), `{job.role}`, `{job.status}`, `{job.id}` (daftar job database); Ticker merender `{s.count} {s.label}` (presence) dan `{conn.label}` + `title/aria-label={conn.detail}` (status koneksi). Field numerik/objek (bentuk sah API) → "Objects are not valid as a React child" atau "[object Object]".
@@ -11438,3 +11446,229 @@
 - Kelanjutan pasca siklus 601 final: audit ulang memastikan tidak tersisa perbandingan status/prioritas mentah pada titik yang dikenali — tidak ada perubahan kode siklus ini.
 - Verifikasi: build vite sukses; guard 601 (3/3) hijau; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket 0 'Scene init failed' (via /tmp/e2e_err.py; scratch ter-prune 24h).
 - Commit: sudah ada hari ini (b8c9361) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 04.25 WIB — Siklus 603: SFX/flash task App.jsx satu sumber status
+
+- Lanjutan audit perbandingan mentah: `App.jsx` refreshStatus masih 3 perbandingan mentah pada cabang flash & SFX — `x.status === 'failed'` (flash merah), `=== 'done'`/`=== 'failed'` (playTaskDone/playTaskFail). Sinonim sah API ('completed'/'finished'/'success' → done; 'error' → failed) tidak memicu SFX/warna.
+- Fix: ketiganya delegasi `normalizeTaskStatus` (satu sumber kanban_spec; label sudah delegasi taskStatusLabel sejak 600). Audit sisanya: Dashboard.jsx/sfx.js membandingkan PromiseRejection/`typeof status === 'string'` (bukan status task), agent_status.js sudah satu sumber `isSandboxUp` (593) → bersih.
+- Guard BARU src/__tests__/app_sfx_status_single_source_603.test.js (3 tes: anti-regresi grep mentah, delegasi cabang SFX/flash, konteks normalisasi 586/600).
+- Verifikasi: guard 603 + guard 600 + app_integration 26/26 hijau; build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket 0 'Scene init failed'. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 04.45 WIB — Siklus 604: status task TeamStats satu sumber (dot + label)
+
+- Lanjutan audit perbandingan mentah 586-603: `TeamStats.jsx` — `dot = s => taskStatusColor(s)` (warna titik Task Terkini) membandingkan status mentah; label Task Terkini memakai `normalizeSecondary(t.status)` mentah ('done'/'failed'), bukan label kanonik 373 ('Selesai'/'Gagal'). Sinonim sah API ('completed'/'error'/'in_progress') tidak dapat warna/label yang sama.
+- Fix: dot delegasi `taskStatusColor(normalizeTaskStatus(s))` (satu sumber projectboard_data), label delegasi `taskStatusLabel(t.status)` (373) — paritas 600/599.
+- Guard BARU src/__tests__/teamstats_status_single_source_604.test.js (3 tes: anti-regresi grep mentah, delegasi terpasang, paritas import 373).
+- Verifikasi: guard 604 + 603 + 599 = 8/8 hijau; app_integration 21/21 hijau; build vite sukses (6.18s); deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket 0 'Scene init failed'. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 05.05 WIB — Siklus 605: label status task ShConsole satu sumber
+
+- Lanjutan audit perbandingan mentah: `ShConsole.jsx` tab Tasks menampilkan tag status mentah `normalizeSecondary(t.status)` — sinonim sah API ('completed'/'error'/'in_progress') tampil apa adanya, bukan label kanonik 373 ('Selesai'/'Gagal'), paritas 599/600/604.
+- Fix: tag delegasi `taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status)` (import task_status_colors ditambahkan).
+- Guard BARU src/__tests__/shconsole_task_label_single_source_605.test.js (4 tes: anti-regresi grep mentah, delegasi, import 373, paritas sinonim via normalizeTaskStatus).
+- Verifikasi: guard 605 + 604 + 603 + app_integration = 31/31 hijau; build vite sukses (5.17s); deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket 0 'Scene init failed'. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 05.30 WIB — Siklus 606: status agen sandbox ShConsole satu sumber isSandboxUp
+
+- Lanjutan audit perbandingan mentah: tab Agents `ShConsole.jsx` chip status mentah `normalizeSecondary(a.status) || 'idle'` — backend project_api mengirim token pertama docker ps ('Up'/'Exited'); bentuk sah lain ('up' lowercase, whitespace) tampil mentah tanpa warna (paritas 593 ProjectPanel/TV lounge).
+- Fix: chip delegasi `isSandboxUp(a.status)` (satu sumber agent_status 593) → '● Up'/'○ Down' + warna TASK_STATUS_COLORS.done/failed (373); import TASK_STATUS_COLORS ditambahkan.
+- Guard BARU src/__tests__/shconsole_agents_sandbox_single_source_606.test.js (4 tes: anti-regresi grep mentah, delegasi isSandboxUp + warna, import satu sumber, paritas sinonim docker ps 'Up 2 hours'/'up'/'Exited').
+- Guard 605 disinkronkan: regex import dilonggarkan (import kini `{ taskStatusLabel, TASK_STATUS_COLORS }`).
+- Verifikasi: guard 603-606 + app_integration = 35/35 hijau; build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket 0 'Scene init failed'. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 06.50 WIB — Siklus 607: status project & statistik Overview ShConsole satu sumber
+
+- Lanjutan audit perbandingan mentah: tab Projects `ShConsole.jsx` tag status mentah `normalizeSecondary(p.status) || '—'` — sinonim sah API ('completed'/'error'/'in_progress') tampil apa adanya, bukan label kanonik 373 ('Selesai'/'Gagal'/'Jalan'), paritas 599/604/605.
+- Fix tag: delegasi `taskStatusLabel(normalizeTaskStatus(p.status)) || normalizeSecondary(p.status) || '—'`.
+- Bonus paritas: kartu Overview "Task per status" menampilkan kunci `task_by_status` mentah (`done`/`running`) — kini delegasi `taskStatusLabel(normalizeTaskStatus(k)) || k` (sinonim 'in_progress' → 'Jalan').
+- Guard BARU src/__tests__/shconsole_project_status_single_source_607.test.js (3 tes: anti-regresi grep mentah, delegasi, paritas sinonim API).
+- Tes integrasi shconsole.test.jsx disinkronkan: asersi 'running' → 'Jalan' (label kanonik).
+- Verifikasi: vitest shconsole 47/47 + guard 607 3/3 hijau; build vite sukses (5.42s); deploy ~/wfs-hq/ OK, :9503 = 200; e2e chromium CDP 0 error console/exception. Kendala: `npm test` full suite 5529 tes butuh ~22 menit di VM 2 vCPU (dijalankan sekali; 4 file failed pra-sinkronisasi kini diperbaiki, run penuh tidak diulang siklus ini).
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 08.25 WIB — Siklus 611: badge lantai AgentInspector satu sumber floorZonePrefix + koersi floor string
+
+- Bug nyata bentuk sah API: `agent.floor` string '3' lolos truthy check di AgentInspector lalu `floorZonePrefix('3')` mengembalikan null → badge "Lokasi Lantai" KOSONG (floorZonePrefix strict === 1/2/3, tidak menerima string); paritas guard 377 justru mengunci pola itu.
+- Fix: `floorBadgeNum = Number(floorBadge)` dikoerce di SATU titik; label fallback yang hardcode `L${liveFloor} · ${floorZoneName(...)}` dan `'L3 · Executive'/'L3 · Penthouse'` diganti `floorBadgeText` — kedua jalur (live & statis) kini delegasi `floorZonePrefix` (satu sumber 377), founder fallback `floorZonePrefix(3)`, floor tak dikenal → 'Lantai tidak diketahui' (bukan zona dikarang). Import floorZoneName dibuang.
+- Guard BARU src/__tests__/agentinspector_floor_label_single_source_611.test.js (3 tes: anti-regresi hardcode, delegasi Number+floorZonePrefix tanpa import floorZoneName, paritas sinonim '3'/'2'/1/objek/9). Guard 377 disinkronkan (regex `floorZonePrefix(agent.floor)` dilonggarkan → `floorZonePrefix`).
+- Verifikasi: guard 611 + 529 + 377 + agent_inspector + agent_live_floor = 37/37 hijau; build vite sukses (4.18s); deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 07.55 WIB — Siklus 610: label status job SecureProjectPanel satu sumber
+
+- Audit sisa label mentah setelah 604/607/609: satu-satunya titik status yang masih tampil mentah adalah `SecureProjectPanel.jsx` — `<span>{normalizeSecondary(job.status)}</span>` pada daftar antrean nyata. Sinonim sah API ('completed'/'error'/'in_progress') tampil apa adanya, bukan label kanonik 373 ('Selesai'/'Gagal'/'Jalan').
+- Fix: delegasi `taskStatusLabel(normalizeTaskStatus(job.status)) || normalizeSecondary(job.status)` (import taskStatusLabel ditambahkan; pengecekan tombol Bukti QA/Batalkan sudah delegasi normalizeTaskStatus sejak 601 — tak berubah).
+- Guard BARU src/__tests__/secure_project_job_label_single_source_610.test.js (3 tes: anti-regresi grep mentah, delegasi + import satu sumber, paritas 9 sinonim API via normalizeTaskStatus; catatan: normalizeTaskStatus fail-open memetakan tak-dikenal ke 'pending' → 'Antri', bukan null).
+- Audit lintas komponen: TaskBoard (stLookup satu sumber 599), Ticker, TeamStats, Dashboard, ShConsole — tidak ada lagi status task/proyek/job yang tampil mentah; sisa normalizeSecondary hanya field non-status (role, agent_id, log, deskripsi).
+- Verifikasi: guard 610 + 609 + 607 + 606 + 604 + 603 = 19/19 hijau; build vite sukses (3.73s); deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 07.40 WIB — Siklus 609: label status proyek & task Dashboard satu sumber
+
+- Lanjutan audit label mentah (paritas 604/607): panel Dashboard menampilkan `normalizeSecondary(p.status)` / `normalizeSecondary(t.status)` mentah di baris Proyek & Task terkini — sinonim sah API ('completed'/'error') tampil apa adanya, bukan label kanonik 373 ('Selesai'/'Gagal').
+- Fix: 4 titik delegasi `taskStatusLabel(normalizeTaskStatus(status)) || normalizeSecondary(status)` (label baris proyek, aria-label proyek, aria-label task, fallback baris task) + import taskStatusLabel (satu sumber task_status_colors).
+- Guard BARU src/__tests__/dashboard_status_label_single_source_609.test.js (3 tes: anti-regresi grep mentah, delegasi + import, paritas sinonim API via normalizeTaskStatus + fail-open null).
+- Verifikasi: guard 609 + dashboard.test + guard 607 + 604 = 9/9 hijau; build vite sukses (3.78s); deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 07.15 WIB — Siklus 608: label status agen Overview ShConsole satu sumber
+
+- Lanjutan audit kunci mentah (paritas 607): kartu "Agents per status" Overview ShConsole menampilkan kunci `agent_by_status` mentah ('idle'/'busy'/'offline') tanpa label Indonesia.
+- Fix: delegasi `agentOverviewStatusLabel(k)` — helper baru di `src/scene/parts/agent_status.js` (satu sumber bersama isSandboxUp 593); peta kunci sah DB (idle→Standby, busy/working→Bekerja, offline→Offline, error→Gagal), kunci tak dikenal fail-open mentah (gaya 607).
+- Guard BARU src/__tests__/shconsole_agents_overview_label_single_source_608.test.js (3 tes: anti-regresi grep mentah, delegasi import+pemanggilan, paritas sinonim + fail-open).
+- Verifikasi: guard 608 + shconsole.test + guard 607 = 53/53 hijau; build vite sukses (4.21s); deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 08.45 WIB — Siklus 612: label status task TeamStats satu sumber
+
+- Audit sisa label mentah (paritas 604-610): `TeamStats.jsx` Task Terkini menampilkan `taskStatusLabel(t.status)` TANPA normalizeTaskStatus — sinonim sah API ('completed'/'error'/'in_progress') tidak mendapat label kanonik 373 ('Selesai'/'Gagal'/'Jalan') meski warna dot sudah delegasi (604).
+- Fix: satu titik → `taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status)`; guard 604 disinkronkan (asersi lama mengunci pola bermasalah diganti delegasi penuh).
+- Guard BARU src/__tests__/teamstats_status_label_single_source_612.test.js (3 tes: anti-regresi grep mentah, delegasi + import satu sumber, paritas 5 sinonim API + warna kanonik 'completed' === 'done').
+- Audit lintas komponen selesai: tidak ada lagi pemanggilan taskStatusLabel/normalizeSecondary status tanpa normalizeTaskStatus di ShConsole/TaskBoard/Dashboard/SecureProjectPanel/TeamStats/AgentInspector.
+- Verifikasi: guard 612+604 + teamstats suite = 12/12 hijau; build vite sukses (4.39s); deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 09.10 WIB — Siklus 613: label status ekspor kanban satu sumber
+
+- Audit pasca 612: `kanban_export.js` (CSV & JSON ekspor task) memakai `STATUS_LABELS[t.status]` mentah — sinonim sah API ('completed'/'error'/'in_progress') menghasilkan kolom Status_Label kosong karena peta hanya menerima kunci kanonik.
+- Fix: helper `exportedStatusLabel(status)` delegasi `STATUS_LABELS[normalizeTaskStatus(status)]` (satu sumber projectboard_data); dipakai di buildTaskCsv & buildTaskJson.
+- Guard BARU src/__tests__/kanban_export_status_label_single_source_613.test.js (3 tes: anti-regresi grep mentah, delegasi 2 titik, paritas sinonim 'completed'/'error'/'in_progress' → 'Selesai'/'Gagal'/'Jalan' di CSV & JSON).
+- Verifikasi: guard 613 + kanban_export suite = 23/23 hijau; guard 595/423/612 hijau; build vite sukses (4.27s); deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 09.40 WIB — Siklus 614: merge kunci task_by_status Overview ShConsole
+
+- Pasca audit label 613 tuntas: kartu "Task per status" ShConsole mengiterasi `task_by_status` mentah per kunci — backend kunci campur ('done' & 'completed' & 'Done') menghasilkan beberapa baris berlabel sama ("Selesai" dua kali) dengan hitungan terpecah.
+- Fix: `mergedTaskByStatus` — akumulasi Map per `normalizeTaskStatus(k)` (satu sumber projectboard_data), render delegasi `taskStatusLabel(k)`; hitungan sinonim digabung.
+- Guard BARU src/__tests__/shconsole_task_by_status_merge_614.test.js (3 tes: anti-regresi iterasi mentah, delegasi satu sumber, paritas {done:2,completed:3,Done:1} → Selesai=6 dan {in_progress:4,running:5} → Jalan=9).
+- Verifikasi: guard 614 + 608 + shconsole suite = 53/53 hijau; build vite sukses (3.81s); deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'. Tidak ada perubahan visual scene.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 09.17 WIB — Siklus 616: guard paritas startupQuality varian renderer software
+- Audit lanjutan (backlog kualitas): startupQuality (render_startup.js) sudah menangkap SwiftShader/llvmpipe/softpipe/software rasterizer dgn regex case-insensitive satu sumber — varian vendor ring ('ANGLE (Mali-Vulkan SwiftShader)', 'Google SwiftShader' polos, casing acak, Mesa llvmpipe) semua terdeteksi; GPU nyata (RTX/Apple/Intel/AMD) tetap full quality PR 1.5/shadow on.
+- Guard BARU src/__tests__/startup_quality_case_616.test.js (3 tes: 7 varian software low=true/shadow off, 5 GPU nyata low=false/PR 1.5, sumber regex tetap satu dan case-insensitive).
+- Verifikasi: guard 616 + render_startup + perf_quality + perf_chip = 52/52 hijau; build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0. Tidak ada perubahan kode scene (hanya guard) — regresi nol.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari).
+
+## 30/11/2026 11.15 WIB — Siklus 617: cache geometri karakter (kurangi BufferGeometry duplikat)
+
+- Audit performa nyata via probe CDP (window.__perf + traverse scene live): 5.123 Mesh individual (0 InstancedMesh), 3.532 MeshLambert + 1.567 MeshBasic; SwiftShader headless ~0.5 FPS dengan PR turun ke 0.75. Akar beban terbesar: 26 agen × 2 pose (buildChar duduk/berdiri + addAccessories) memangsa BufferGeometry BARU per agen meski dimensi literal identik (≈55 titik pangsa per karakter) → ribuan geometri duplikat + upload GPU berlipat.
+- Fix satu sumber: modul BARU src/scene/parts/char_geo_cache.js (setCharGeoThree/cachedGeo/geoBox/geoCyl/geoSph/resetCharGeoCache) — kunci "kind:args"; 56 pangsa geometri di buildChar+addAccessories kini lewat cache shared (pangsa langsung di 2 fungsi itu jadi 0). Dispose: resetCharGeoCache() menyatu di destroy pasca disposeSceneGraph (geometri shared tak di-dispose per-agen).
+- Guard BARU src/__tests__/char_geo_cache_617.test.js (3 tes: anti-regresi pangsa langsung di buildChar/addAccessories + wajib helper cache; identitas referensi kunci sama → instance sama, konstruktor 1x; paritas geoCyl/geoSph + reset).
+- Verifikasi: guard 617 = 3/3 hijau; guard perf_chip + shconsole = 53/53 hijau; build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; probe live pasca-deploy: jumlah mesh 5.123 (tak berubah — visual identik), scene hidup, tanpa 'Scene init failed' (e2e_err kosong).
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog lanjutan performa: InstancedMesh/batching untuk furnitur statis, kurangi MeshBasic transparan.
+
+## 30/11/2026 11.45 WIB — Siklus 618: cache material karakter (material shared per warna)
+
+- Lanjutan backlog performa pasca 617: helper `M()`/`MB()` OfficeScene membuat MeshLambert/BasicMaterial BARU per mesh — 26 agen × 2 pose × ~30 pangsa = ribuan material duplikat untuk kombinasi warna yang sedikit; probe live: 5.123 mesh hanya punya 930 material unik.
+- Fix satu sumber: cache material di `char_geo_cache.js` (matLambert/matBasic per kunci `jenis:warna`, immutable) — `M` delegasi `__mM` (opsi non-kosong tetap dibuat baru), `MB` delegasi `__mB`. Badge status task (warna di-set runtime via `material.color.set`) kini material unik non-cache `MBc` (2 titik: pose duduk & berdiri) agar cache tak terkorupsi. `resetCharMatCache()` menyatu di destroy bersama reset geometri 617.
+- Guard BARU src/__tests__/char_mat_cache_618.test.js (3 tes: delegasi M/MB + MBc badge + reset destroy, identitas referensi cache + material unik selalu baru, opsi non-kosong tak memakai cache).
+- Verifikasi: guard 618 + 617 = 6/6 hijau; guard perf_chip + shconsole = 53/53 hijau; build vite sukses (4.97s); deploy ~/wfs-hq/ OK, :9503 = 200; probe live pasca-deploy: mesh tetap 5.123 (visual identik), e2e websocket exit 0 tanpa 'Scene init failed'.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog lanjutan performa: InstancedMesh/batching furnitur statis.
+
+## 30/11/2026 12.15 WIB — Siklus 619: cache geometri meja (buildDesk) satu sumber
+
+- Lanjutan backlog performa pasca 617/618: probe CDP live — 5.123 mesh hanya memakai 486 kunci parameter geometri unik; sumber duplikat terbesar berikutnya `buildDesk()` (26 meja × ~23 geometri literal identik: top/legs/monitor/keyboard/mouse/kursi/kabinet/laci/pot/daun/plane layar & nameplate/blob shadow).
+- Fix: seluruh geometri statis buildDesk kini lewat cache shared char_geo_cache (`__gBox/__gCyl/__gSph`); helper baru `geoPlane` untuk plane layar/nameplate/shadow. Material tetap per-desk (edge glow warna agent).
+- Guard BARU src/__tests__/char_desk_geo_cache_619.test.js (3 tes: anti-regresi konstruktor langsung di buildDesk, identitas referensi geoPlane + reset cache).
+- Verifikasi: guard 619+617+618 = 9/9 hijau; perf_chip+shconsole = 53/53 hijau (total 62); build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; probe live pasca-deploy: deskTop 1.5×.07×.8, leg .05×.72×.05, cab .42×.5×.6, mBody .72×.42×.035 masing-masing kini 1 instance geometri (sebelumnya 26 duplikat per meja), mesh tetap 5.123 (visual identik), e2e websocket exit 0 tanpa 'Scene init failed'.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog lanjutan: cache geometri builder furnitur lain (cafe/lounge/extended_desks/screen canvas 1.44×1.44 ×78), InstancedMesh/batching.
+
+## 30/11/2026 15.30 WIB — Siklus 620: cache geometri dinding (createWalls) satu sumber
+
+- Lanjutan backlog performa pasca 617-619: `createWalls` (walls.js) membuat `BoxGeometry`/`PlaneGeometry` BARU per pangsa — 4 dinding + pilar ×34 + frame jendela ×~40 + plane jendela/logo/papan/sheen ×~20, banyak dgn dimensi literal identik (3.0×1.9, frame .1×.1×3.2, dsb.).
+- Fix: `B()` delegasi `__gBox`, seluruh 7 `new THREE.PlaneGeometry` → `__gPlane` (cache shared char_geo_cache); `setCharGeoThree(THREE)` disuntik di awal builder agar mock THREE uji tetap konsisten. Material tidak diubah (fade/trim/neon tersentuh guard 166/170).
+- Guard BARU src/__tests__/char_wall_geo_cache_620.test.js (2 tes: anti-regresi tanpa konstruktor langsung + identitas referensi cache).
+- Sinkronisasi 4 guard lama yang terkena konsolidasi 613-616 (bukan regresi 620): 387 import task_status_colors, 515/520 status agen/proyek kini taskStatusLabel(normalizeTaskStatus(...)), 527 hitungan guard task_by_status 3→2 (efek merge 614).
+- Verifikasi: 9 guard terkait (620/619/614/387/515/520/527/walls_runtime/trim_night_swap) + scene_dispose/perf_quality/shconsole = 136 tes hijau terverifikasi terpilih; build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'.
+- Catatan: suite penuh vitest (682 file) >25 mnt di VM 2 vCPU dgn beban chromium paralel — tidak selesai dalam batas waktu; diverifikasi via subset terkait perubahan.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog lanjutan: cache geometri cafe/lounge/reception, InstancedMesh/batching furnitur statis.
+
+## 30/11/2026 16.05 WIB — Siklus 621: cache geometri cafe/lounge/reception satu sumber
+
+- Lanjutan backlog performa pasca 620: builder `createCafe`/`createLounge`/`createReception` (parts) membuat Box/Cyl/Sphere/PlaneGeometry BARU per pangsa — 19+18+17 = 54 titik geometri statis per builder dgn dimensi literal identik.
+- Fix: seluruh 54 pangsa geometri statis di 3 builder kini lewat cache shared char_geo_cache (`__gBox/__gCyl/__gSph/__gPlane`); `setCharGeoThree(THREE)` disuntik di awal tiap builder (mock uji aman). Material tak diubah (palet CA_*/guard 446 dsb).
+- Guard BARU src/__tests__/char_furniture_geo_cache_621.test.js (2 tes: anti-regresi konstruktor langsung di 3 file + wajib suntik THREE; identitas referensi cache).
+- Verifikasi: guard 621 + 617-620 = 13/13 hijau (5 file); build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog lanjutan: decor/furniture/extended_desks, InstancedMesh/batching furnitur statis.
+
+## 30/11/2026 16.35 WIB — Siklus 622: cache geometri decor + furniture satu sumber
+
+- Lanjutan backlog performa pasca 621: `createDecor` (7 titik: plane poster, cyl pot, sph daun ×5, box partisi/rug/rugInner) dan `createFurniture` (helper box() — seluruh dispenser/printer/sofa/pantry + plane poster) membuat geometri BARU per pangsa.
+- Fix: seluruh pangsa geometri statis di kedua builder kini lewat cache shared char_geo_cache (`__gBox/__gCyl/__gSph/__gPlane`); `setCharGeoThree(THREE)` disuntik di awal tiap builder. Material tak diubah.
+- Guard BARU src/__tests__/char_decor_geo_cache_622.test.js (2 tes: anti-regresi konstruktor langsung + identitas referensi/reset).
+- Verifikasi: guard 622 + 617-621 = 15/15 hijau (6 file); build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog lanjutan: InstancedMesh/batching furnitur statis, kurangi MeshBasic transparan.
+
+## 30/11/2026 16.50 WIB — Siklus 623: cache geometri serverroom satu sumber
+
+- Lanjutan backlog performa pasca 622: `createServerRoom` membuat geometri BARU per pangsa — 3 rak × (body/2 edge/8 unit/24 LED/plinth) + shadow/bulb/cable/cooler/jug/tap/3 gelembung ≈ 30+ geometri duplikat (12 LED per rak, 36 total, dimensi identik).
+- Fix: seluruh pangsa geometri statis kini lewat cache shared char_geo_cache (`__gBox/__gCyl/__gSph/__gPlane`); `setCharGeoThree(THREE)` disuntik di awal builder. Material LED/gelembung tetap unik (opacity dianimasikan runtime, tak boleh di-share).
+- Guard BARU src/__tests__/char_serverroom_geo_cache_623.test.js (2 tes: anti-regresi konstruktor langsung + identitas referensi cache utk keempat jenis geometri).
+- Verifikasi: guard 623 + 617-622 = 17/17 hijau (7 file); build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog lanjutan: terraces (22 titik)/structure/serverroom sisa/robot/pedestal, InstancedMesh/batching furnitur statis.
+
+## 30/11/2026 17.10 WIB — Siklus 624: cache geometri terraces satu sumber
+
+- Lanjutan backlog performa pasca 623: builder `createTerraces` (parts/terraces.js) membuat 22 geometri BARU per pangsa — 3 deck, inlay/trim/LED lantai (8× dimensi 34.04 literal identik), zen garden (pebble/sand/trunk/foliage), 4 tangga × (tread/riser/strip/stringer/railGlass/rail ×6 step), railing ×4, 2 pylon × (col/ring/vLed).
+- Fix: seluruh 22 pangsa geometri statis kini lewat cache shared char_geo_cache (`__gBox`×21 + `__gPlane`×1 plakat); `setCharGeoThree(THREE)` disuntik di awal builder (mock uji aman). Material tak diubah (GlassRail/fade/LED tetap unik karena opacity dianimasikan runtime).
+- Guard BARU src/__tests__/char_terraces_geo_cache_624.test.js (2 tes: anti-regresi konstruktor langsung + identitas referensi/reset cache).
+- Verifikasi: guard 624 + 619-623 = 13/13 hijau (6 file); build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog lanjutan: structure/robot/pedestal, InstancedMesh/batching furnitur statis.
+
+## 30/11/2026 20.55 WIB — Siklus 627: cache geometri fx OfficeScene (blob shadow/trinkets/pages)
+
+- Lanjutan backlog performa pasca 626: pangsa geometri BARU tersisa di jalur non-builder — `addBlobShadow` OfficeScene (new PlaneGeometry(r*2,r*2) per pemanggil: 26 agen × 2 pose + figur rapat), `addDeskTrinkets` effects.js (helper put() membuat BoxGeometry baru per pot/daun/headphone per desk), `createDriftingPages` (PlaneGeometry acak per halaman melayang ×22).
+- Fix: seluruh pangsa kini lewat cache shared char_geo_cache (`__gPlane`/`__gBox`); dimensi dikuantisasi 2 desimal agar cache efektif. `setCharGeoThree(THREE)` disuntik di tiap fungsi (termasuk createDriftingPages — tanpa itu 6 tes effects stub merah, tertangkap npm test penuh).
+- Guard BARU src/__tests__/char_fx_geo_cache_627.test.js (2 tes: identitas referensi cache + anti-regresi addBlobShadow/addDeskTrinkets tanpa konstruktor langsung).
+- Verifikasi: npm test penuh 689 file / 5578 tes lulus (0 gagal); build vite sukses; deploy ~/wfs-hq/ OK, /app/?mode=office = 200; screenshot chromium swiftshader 602KB — scene utuh (lantai, 20+ agen, meja, server room terlihat; ceiling/duct tak tampil karena kamera cutaway, normal).
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog: sisa konstruktor langsung di OfficeScene statis tunggal (ceil/beams/duct/rm2/helmet — 1 instance, dampak kecil), InstancedMesh/batching furnitur statis, kurangi MeshBasic transparan.
+
+## 30/11/2026 21.55 WIB — Siklus 628: cache geometri statis OfficeScene (ceil/beams/panel/duct/vent/rm2/helmet)
+- Lanjutan backlog performa pasca 627: pangsa geometri statis tunggal tersisa di OfficeScene — plafon 34×.1×27, 10 beams (2 dimensi literal ×5), 35 panel plafon (3×.03×1 identik), duct 22×.15×.3, 2 cross duct, 6 vent grille, 18 grille line, rm2 stand/body/screen, helmet base/body/visor (14 dimensi unik → total 78+ mesh dgn geometri duplikat besar di panel/beams).
+- Fix: seluruh pangsa kini lewat cache shared char_geo_cache (`__gBox`/`__gPlane`, sudah disuntik di OfficeScene siklus 617). Material tak diubah.
+- Guard BARU src/__tests__/char_scene_geo_cache_628.test.js (2 tes: anti-regresi 14 dimensi + identitas referensi cache).
+- Verifikasi: guard 628 hijau; build vite sukses; deploy ~/wfs-hq/ OK, /app/?mode=office = 200; e2e websocket tanpa 'Scene init failed'; screenshot chromium 699KB (>500KB, scene utuh: lantai/meja/20+ agen/server room; plafon tak tampil = kamera cutaway, normal). npm test penuh default isolate exit 0 (run lama ~17 menit; re-run --isolate=false 87 timeout palsu karena resource, diabaikan).
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh/batching furnitur statis, kurangi MeshBasic transparan, selRing/hoverRing/strip neon (dampak kecil, dimensi unik).
+
+## 01/12/2026 01.10 WIB — Siklus 630: merge batch statis grup meja (draw call -14,5%)
+
+- Backlog performa pasca 629: implementasi InstancedMesh/batching pertama. Helper BARU `mergeObject3DStatic` di `src/scene/parts/char_geo_cache.js` — gabungkan mesh statis dgn material sama ke satu BufferGeometry per material via `mergeGeometries` (three/examples BufferGeometryUtils). Skip otomatis: mesh dgn map tekstur unik (screen canvas/nameplate), transparan (blob shadow/glow), `userData.skipMerge`.
+- OfficeScene: grup meja statis per agen (top/kaki/monitor-body/kursi/laci/tanaman — buildDesk) dikumpulkan lalu di-merge ke office; layar, nameplate, PointLight, karakter duduk (limb beranimasi) TIDAK di-merge.
+- Terukur (probe CDP `window.__perf.render`, page 18s settle): draw call 5193 → 4435 (-758, -14,6%); tris 245398 → 243382 (-2016, dedup shadow dkk); programs 23 tetap. Kandidat lanjutan: grup furnitur ruangan lain (cafe/lounge/serverroom) & InstancedMesh.
+- Bug tertangkap: hook baru `window.__deskGroupsAll` tak terdaftar → guard scene_hooks (tes 481) merah; didaftarkan di SCENE_HOOKS, tes hijau.
+- Verifikasi: npm test penuh default 691 file / 5582 tes LULUS 0 gagal (setelah fix hook; run --isolate=false tetap flaky 46-66 file timeout palsu, semua hijau standalone — pola dikenal); build vite sukses; deploy ~/wfs-hq/ OK; e2e websocket exit 0; shot desktop 694KB ALIVE (nonbg 99%) + mobile 981KB ALIVE.
+- Commit: belum — hari ini belum ada commit; konsolidasi digabung siklus 578-630 dalam 1 commit rangkuman.
+
+## 30/11/2026 23.20 WIB — Siklus 629: cache geometri ring/halo/struktur sisa OfficeScene (nol konstruktor langsung)
+
+- Lanjutan backlog pasca 628: 8 pangsa konstruktor geometri LANGSUNG tersisa di OfficeScene — baseHalo RingGeometry(.18,.22,16) per agen ×52 (dampak terbesar), 3 ring lantai meja utama (1.2/1.05/1.3 ×32 segmen), wallTitle plane 4.6×0.9, tube neon Box 10×.04×.08 ×5, selRing/hoverRing plane canvas.
+- Fix: seluruhnya lewat cache shared (`__gRing` BARU di char_geo_cache utk RingGeometry; selRing/hoverRing pakai `__gPlane` — geometri harus plane karena UV tekstur canvas ring). Material tak diubah (opacity/animasi runtime tetap per-mesh).
+- Hasil: `grep 'new THREE.(Box|Plane|Cylinder|Sphere|Circle|Ring)Geometry' src/scene/OfficeScene.js` = 0 hasil — OfficeScene kini bebas konstruktor geometri langsung (sisa 1 CapsuleGeometry di parts/robot.js, 52 instance scale-berbeda, sengaja dibiarkan).
+- Guard BARU src/__tests__/char_scene_ring_geo_cache_629.test.js (2 tes: anti-regresi konstruktor langsung + identitas referensi cache ring/plane/box).
+- Verifikasi: guard 617–629 = 26/26 hijau (12 file); build vite sukses; deploy ~/wfs-hq/ OK, /app/?mode=office = 200; e2e websocket tanpa 'Scene init failed'; screenshot scripts/shot.py 699KB ALIVE (colors=11030, nonbg=99%). npm test penuh --isolate=false masih flaky (88 file timeout palsu karena resource VM, semua file gagal hijau saat dijalankan standalone/dikelompokkan — pola sama dgn siklus 628, bukan regresi).
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh/batching furnitur statis, kurangi MeshBasic transparan, CapsuleGeometry kepala robot.
+
+
+## 30/11/2026 18.15 WIB — Siklus 626: cache geometri meeting room + bookshelf + flooring + projectboard
+
+- Lanjutan backlog performa pasca 625: 4 builder sisa membuat geometri BARU per pangsa — `room.js` (18 pangsa: panel kaca/tiang/meja/kursi 6×3/whiteboard/tray/spidol + jam `Cylinder/CircleGeometry` + lampu gantung per meja), `bookshelf.js` (frame/4 papan/bayangan + ~60 buku dgn dimensi variatif — tinggi dikuantisasi 2 desimal agar cache efektif), `flooring.js` (patch zona per ZONES), `projectboard.js` (plane papan + box bingkai).
+- Fix: seluruh pangsa geometri statis di 4 builder kini lewat cache shared char_geo_cache; helper BARU `geoCircle` (jam dinding). `setCharGeoThree(THREE)` disuntik di awal tiap builder. Material tak diubah.
+- Guard BARU src/__tests__/char_rbfp_geo_cache_626.test.js (2 tes: anti-regresi 4 file + identitas referensi cache box/plane/cyl/circle).
+- Insiden tertangkap npm test penuh: `createCeilingFixtures` (room.js) memakai __gBox tanpa suntik THREE sendiri (builder terpisah) → 4 tes ceil/pendant merah; blok TV lounge di sandbox tv_lounge_runtime perlu stub __gPlane. Keduanya diperbaiki, suite terkait 34/34 hijau.
+- Drift tes chip agen (606 vs 515): ShConsole kini chip isSandboxUp + label Up/Down tanpa `normalizeSecondary(a.status)` mentah — guard 515 disinkronkan (isSandboxUp), guard 606 hijau.
+- Verifikasi: guard 626 + 623-625 = 8/8 hijau (4 file); build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'; screenshot SwiftShader 518KB (>500KB, scene hidup).
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog lanjutan: InstancedMesh/batching furnitur statis, OfficeScene geometri tersebar (19 pangsa), kurangi MeshBasic transparan.
+
+## 30/11/2026 17.40 WIB — Siklus 625: cache geometri robot + pedestal + structure satu sumber
+
+- Lanjutan backlog performa pasca 624: `buildRobot` membuat geometri BARU per pangsa per agen (26 agen × 2 pose × ~25 pangsa: box/cyl/sph halo, kaki/torso/lengan/kepala/antena — dimensi literal identik); `createPedestal` (4 pangsa: plinth/lip/shadow/glow) dan `createStructure` (8 pangsa: AO plane, lantai parket, karpet, 4 wainscot band+trim, 4 glass frame).
+- Fix: seluruh pangsa geometri statis di 3 builder kini lewat cache shared char_geo_cache (`__gBox/__gCyl/__gSph/__gPlane`); `setCharGeoThree(THREE)` disuntik di awal tiap builder. Material tak diubah (shiny/MBT/LED tetap unik karena opacity/animasi runtime). Kepala kapsul CapsuleGeometry dibiarkan (1 per agen × scale berbeda, 52 instance saja).
+- Guard BARU src/__tests__/char_rps_geo_cache_625.test.js (2 tes: anti-regresi konstruktor langsung di 3 file + identitas referensi cache box/cyl/sph).
+- Insiden saat siklus: import `pose` dari robot_spec tak sengaja terhapus saat edit import — build lolos tapi e2e menangkap 'Scene init failed: pose is not defined'; dikembalikan, rebuild, e2e bersih. Bukti nilai guard e2e.
+- Verifikasi: guard 625 + 617-624 = 21/21 hijau (9 file); build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'; probe live: canvas WebGL hidup + window.__agentData tersedia.
+- Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog lanjutan: projectboard/bookshelf/room/flooring (12 pangsa sisa), InstancedMesh/batching furnitur statis.

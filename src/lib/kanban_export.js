@@ -34,7 +34,17 @@ export const CSV_HEADERS = [
 ];
 
 import { TASK_STATUS_LABELS as STATUS_LABELS } from './task_status_colors.js';
+import { normalizeTaskStatus } from '../scene/parts/projectboard_data.js';
 export { STATUS_LABELS };
+
+// Siklus 613: label status ekspor satu sumber — STATUS_LABELS hanya menerima
+// kunci kanonik ('done'/'running'), sinonim sah API ('completed'/'error'/
+// 'in_progress') menghasilkan label kosong di CSV/JSON. Setiap label status
+// kini delegasi taskStatusLabel(normalizeTaskStatus(status)) (paritas 604-612).
+function exportedStatusLabel(status) {
+  const st = normalizeTaskStatus(status);
+  return STATUS_LABELS[st] || (typeof status === 'string' ? status : '');
+}
 
 /**
  * Format sel CSV individual: escape tanda kutip ganda dan bungkus dengan tanda kutip jika perlu.
@@ -75,7 +85,7 @@ export function buildTaskCsv(tasks, options = {}) {
     const divisionLabel = team ? team.fullName || team.name : 'Umum';
     const tags = extractTaskTags(t).join('; ');
     const fileCount = parseFileList(t.files).length;
-    const statusLabel = STATUS_LABELS[t.status] || t.status || '';
+    const statusLabel = exportedStatusLabel(t.status);
     const dateFormatted = formatTaskDate(t, options);
 
     const row = [
@@ -121,7 +131,7 @@ export function buildTaskJson(tasks, options = {}) {
       const divisionLabel = team ? team.fullName || team.name : 'Umum';
       const tags = extractTaskTags(t);
       const files = parseFileList(t.files);
-      const statusLabel = STATUS_LABELS[t.status] || t.status || '';
+      const statusLabel = exportedStatusLabel(t.status);
       // Siklus 507: field teks non-string (bentuk sah API — judul numerik,
       // deskripsi objek) dulu ditulis mentah → JSON ekspor berisi [object
       // Object] / angka tanpa konteks. Dipaksa aman dgn helper s(v): null →

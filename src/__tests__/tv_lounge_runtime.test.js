@@ -77,12 +77,14 @@ function buildSandbox({ snap = SNAP, fail = false, hidden = false } = {}) {
 function runTvCode(opts) {
   stubCreateElement()
   const { THREE } = buildSandbox(opts)
+  // siklus 626: blok TV memakai __gPlane (cache geometri) — stub injection.
+  const tvGeoPlaneStub = (...a) => new THREE.PlaneGeometry(...a)
   const code = extractTvSource()
   // fungsi + const dievaluasi via new Function; window.__tvData diakses via win.
   // Helper tracker koneksi di-inject (import ES modul tidak terlihat new Function).
   const fn = new Function('window', 'THREE', 'document', 'lounge', 'fetch', 'fetchWithTimeout', 'drawTvDashboard',
     'applyPollResult', 'nextPollDelay', 'uiTexture', 'uiMaterial',
-    'POLL_SCENE_HEALTHY_MS', 'CONN_TICK_MS', code + `
+    'POLL_SCENE_HEALTHY_MS', 'CONN_TICK_MS', '__gPlane', code + `
     ;return tvPull(true).then(() =>
       ({ drawTv, tvPull, tvC, tvTex, tvIv: tvPollTimer, tvSchedule, tvDestroy, tvOnVis, tvScr, connTick }))`)
   const lounge = { add() {}, children: [] }
@@ -90,7 +92,7 @@ function runTvCode(opts) {
   // unit ini cukup passthrough ke fetchMock (perilaku deadline diuji nyata di
   // fetch_timeout_hardening.test.js dgn timer asli, bukan di sini).
   const fetchWithTimeout = (path, opts) => fetchMock(path, opts)
-  return fn(win, THREE, document, lounge, fetchMock, fetchWithTimeout, drawTvDashboard, applyPollResult, nextPollDelay, uiTexture, uiMaterial, 60000, 30000)
+  return fn(win, THREE, document, lounge, fetchMock, fetchWithTimeout, drawTvDashboard, applyPollResult, nextPollDelay, uiTexture, uiMaterial, 60000, 30000, tvGeoPlaneStub)
 }
 
 beforeEach(() => {

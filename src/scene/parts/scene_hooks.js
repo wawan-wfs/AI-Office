@@ -70,6 +70,8 @@ export const SCENE_HOOKS = [
   '__lastSceneDispose',
   // ekspos utk probe E2E (verifikasi cakupan purge — siklus 123)
   '__SCENE_HOOKS', '__sceneHygienePurge',
+  // merge batch statis grup meja (siklus 630 — bukan milik pemilik lain)
+  '__deskGroupsAll',
 ];
 
 // Hapus semua hook scene dari window. Murni (win di-inject) agar diuji unit;

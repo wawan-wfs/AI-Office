@@ -6,7 +6,7 @@ import SecureProjectPanel from './SecureProjectPanel'
 import { useModalFlag } from '../lib/modal'
 import { useDialogA11y, useVisibilityPoll, useWindowEvent } from '../lib/dialogA11y'
 import { IconClose, IconStats } from './Icons'
-import { taskStatusColor, TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
+import { taskStatusColor, taskStatusLabel, TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
 import { ACCENT_BLUE, VIOLET_CARD, PALE_BLUE_CARD, IDLE_DOT } from '../lib/ui_palette.js'
 
 import { clip, normalizeClipText } from '../lib/clip.js'
@@ -160,12 +160,12 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                     {projects?.length === 0 && <div className="skeleton">Belum ada proyek.</div>}
                     {(projects || []).slice(0, 6).map(p => (
                       <button type="button" key={`p-${normalizeClipText(p.id)}`} className="dash-row" onClick={() => { setOpen(false); onOpenProjects && onOpenProjects() }}
-                        aria-label={`Proyek ${normalizeClipText(p.name)} status ${normalizeSecondary(p.status)}`}
+                        aria-label={`Proyek ${normalizeClipText(p.name)} status ${taskStatusLabel(normalizeTaskStatus(p.status)) || normalizeSecondary(p.status)}`}
                         title={p.preview_url ? `Preview: ${normalizeClipText(p.preview_url)}` : 'Belum ada sandbox'}>
                         <span className="dash-row-t">
                           <b style={{ color: normalizeTaskStatus(p.status) === 'running' ? TASK_STATUS_COLORS.done : IDLE_DOT }}>●</b> {clip(p.name, 26)}
                         </span>
-                        <span className="dash-row-s">{normalizeSecondary(p.status)}{p.preview_port ? ` :${normalizeSecondary(p.preview_port)}` : ''}</span>
+                        <span className="dash-row-s">{taskStatusLabel(normalizeTaskStatus(p.status)) || normalizeSecondary(p.status)}{p.preview_port ? ` :${normalizeSecondary(p.preview_port)}` : ''}</span>
                       </button>
                     ))}
                   </section>
@@ -177,9 +177,9 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                     {(tasks || []).slice(0, 7).map(t => (
                       <button type="button" key={`t-${normalizeClipText(t.id)}`} className="dash-row" style={{ borderLeft: `3px solid ${taskStatusColor(t.status) || TASK_STATUS_COLORS.review}` }}
                         onClick={() => { setOpen(false); onOpenBoard && onOpenBoard() }}
-                        aria-label={`Task ${normalizeClipText(t.id)}: ${normalizeClipText(t.title)} status ${normalizeSecondary(t.status)}`}>
+                        aria-label={`Task ${normalizeClipText(t.id)}: ${normalizeClipText(t.title)} status ${taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status)}`}>
                         <span className="dash-row-t">{clip(t.title, 30)}</span>
-                        <span className="dash-row-s">{normalizeSecondary(t.agent_id) || normalizeSecondary(t.status)}</span>
+                        <span className="dash-row-s">{normalizeSecondary(t.agent_id) || taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status)}</span>
                       </button>
                     ))}
                   </section>

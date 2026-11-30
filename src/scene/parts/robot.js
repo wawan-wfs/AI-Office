@@ -1,18 +1,20 @@
 // Robot asisten "Bantuin AI" — bukan manusia: badan logam, kepala kapsul, mata LED, antena, panel dada menyala.
 import { pose, ROBOT_COLORS } from './robot_spec.js';
+import { setCharGeoThree, geoBox as __gBox, geoCyl as __gCyl, geoSph as __gSph, geoPlane as __gPlane } from './char_geo_cache.js';
 import { RB_TORSO, RB_HEAD, RB_ANTENNA, RB_WHITE } from '../../lib/ui_palette.js';
 
 export function buildRobot(THREE, agent, standing, M, MB) {
+  setCharGeoThree(THREE); // siklus 625: geometri statis robot lewat cache shared (per-agen duplikat)
   const g = new THREE.Group();
   const glow = agent.color;                  // hijau neon Bantuin
   const metal = ROBOT_COLORS.metal, dark = ROBOT_COLORS.dark, mid = ROBOT_COLORS.mid, facePlate = ROBOT_COLORS.facePlate, screen = ROBOT_COLORS.screen;
   const { hipY, tz, fz, ty, hy } = pose(standing); // koordinat kunci per pose
   const shiny = (c) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.75, roughness: 0.28 });
-  const halo = (r, c, x, y, z) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.28, depthWrite: false })); m.position.set(x, y, z); g.add(m); return m; };
+  const halo = (r, c, x, y, z) => { const m = new THREE.Mesh(__gSph(r, 14, 12), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.28, depthWrite: false })); m.position.set(x, y, z); g.add(m); return m; };
   const MBT = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true }); // siklus 491: MB transparan utk efek opacity
-  const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
-  const cyl = (rt, rb, h, mat, x, y, z, seg = 14) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); g.add(m); return m; };
-  const sph = (r, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), mat); m.position.set(x, y, z); g.add(m); return m; };
+  const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(__gBox(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  const cyl = (rt, rb, h, mat, x, y, z, seg = 14) => { const m = new THREE.Mesh(__gCyl(rt, rb, h, seg), mat); m.position.set(x, y, z); g.add(m); return m; };
+  const sph = (r, mat, x, y, z) => { const m = new THREE.Mesh(__gSph(r, 14, 12), mat); m.position.set(x, y, z); g.add(m); return m; };
 
   // Koordinat dasar per pose (dari robot_spec.js)
 
@@ -33,7 +35,7 @@ export function buildRobot(THREE, agent, standing, M, MB) {
   box(0.26, 0.1, 0.16, M(dark), 0, hipY, tz);
 
   // ── Torso: dua pelat logam + panel dada menyala ──
-  { const tr = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 0.2), shiny(RB_TORSO)); tr.position.set(0, ty, tz); tr.castShadow = true; g.add(tr); }
+  { const tr = new THREE.Mesh(__gBox(0.34, 0.36, 0.2), shiny(RB_TORSO)); tr.position.set(0, ty, tz); tr.castShadow = true; g.add(tr); }
   box(0.36, 0.03, 0.22, MB(glow), 0, ty - 0.17, tz);          // garis aksen neon pinggang
   box(0.36, 0.05, 0.22, M(mid), 0, ty + 0.19, tz);           // bahu
   box(0.2, 0.14, 0.012, MB(facePlate), 0, ty + 0.02, tz + fz * 0.106);

@@ -371,11 +371,12 @@ export default function App() {
           // fallback teks mentah hilang — status ternormalisasi selalu terpetakan.
           const label = normText(taskStatusLabel(x.status) || x.status)
           pushLog({ t: clockStampMs() ?? 0, id: x.id, status: x.status, label, title: clip(x.title, 50) })
-          flash(`Task #${normText(x.id)} ${label}: ${clip(x.title, 40)}`, x.status === 'failed')
+          flash(`Task #${normText(x.id)} ${label}: ${clip(x.title, 40)}`, normalizeTaskStatus(x.status) === 'failed')
           const s = sceneRef.current
           if (s) {
-            if (x.status === 'done' && s.playTaskDone) s.playTaskDone()
-            else if (x.status === 'failed' && s.playTaskFail) s.playTaskFail()
+            const st = normalizeTaskStatus(x.status)
+            if (st === 'done' && s.playTaskDone) s.playTaskDone()
+            else if (st === 'failed' && s.playTaskFail) s.playTaskFail()
           }
         }
       })

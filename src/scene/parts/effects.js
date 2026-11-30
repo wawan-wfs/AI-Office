@@ -4,6 +4,7 @@ import { tvPct } from './tv_canvas.js';
 import { safeText } from './nameplate_spec.js';
 import { fmtUptime } from './projectboard_data.js';
 import { clamp01 } from '../../lib/math_util.js'; // Siklus 503: satu sumber clamp01
+import { setCharGeoThree, geoBox as __gBox, geoPlane as __gPlane } from './char_geo_cache.js'; // siklus 627: geometri statis fx lewat cache
 import { AMBER_ACCENT, PINK_ACCENT, SKY_DIVISION, EMERALD_ACCENT, SCENE_MUTED, PURE_TEXT, SCREEN_BG, SCREEN_OK, SCREEN_WARN, SCREEN_INFO, SCREEN_FAIL, SCREEN_PALETTE, FX_PAGE_TINTS, FX_POT_CLAY, FX_LEAF, FX_HP_BAND, FX_HP_CUP } from '../../lib/ui_palette.js';
 
 const GRID = (c, w, h, step, col, alpha) => {
@@ -590,11 +591,12 @@ export function drawScreenFrame(s, frame, elapsed) {
 // Dokumen melayang: gerak driftnya memakai gelombang bertumpuk, bukan driver acak per-sumbu.
 export function createDriftingPages(ctx, count = 22) {
   const { THREE, office, rng } = ctx;
+  setCharGeoThree(THREE); // siklus 627: suntik THREE untuk cache geometri
   const tints = FX_PAGE_TINTS;
   const pages = [];
   for (let i = 0; i < count; i++) {
     const mesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(rng.r(0.12, 0.2), rng.r(0.15, 0.25)),
+      __gPlane(+rng.r(0.12, 0.2).toFixed(2), +rng.r(0.15, 0.25).toFixed(2)), // siklus 627: cache
       new THREE.MeshLambertMaterial({ color: rng.pick(tints), side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
     );
     mesh.position.set(rng.r(-8, 6), rng.r(0.5, 3), rng.r(-6, 7));
@@ -629,7 +631,9 @@ export function createDriftingPages(ctx, count = 22) {
 // Detail kecil di meja: tanaman mini & headphone
 export function addDeskTrinkets(ctx, desks) {
   const { THREE, office, M, rng } = ctx;
-  const put = (w, h, d, col, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(col)); m.position.set(x, y, z); office.add(m); return m; };
+  // siklus 627: geometri trinkets lewat cache shared — dimensi dikuantisasi 2 desimal
+  setCharGeoThree(THREE);
+  const put = (w, h, d, col, x, y, z) => { const m = new THREE.Mesh(__gBox(+w.toFixed(2), +h.toFixed(2), +d.toFixed(2)), M(col)); m.position.set(x, y, z); office.add(m); return m; };
   desks.forEach((d, i) => {
     if (i % 2 === 0) {
       put(0.09, 0.09, 0.09, FX_POT_CLAY, d.x - 0.55, 0.8, d.z + 0.2);

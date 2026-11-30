@@ -4,15 +4,20 @@ import { drawWallLogo } from './logo_canvas.js';
 import { drawWelcomeSign } from './sign_canvas.js';
 import { uiTexture, uiMaterial } from './ui_colorspace.js';
 import { WALL_NAVY, WALL_TRIM, TERR_GOLD, WALL_WIN_FRAME, WALL_PLANTER_BOX, WALL_FLOWER_DAY, WALL_FLOWER_NIGHT, WALL_LOGO_BACKDROP, WALL_SPOT_BODY, WALL_BULB_WARM, WALL_SPOT_WARM } from '../../lib/ui_palette.js';
+// Siklus 620: geometri dinding statis lewat cache shared char_geo_cache —
+// dulu tiap dinding/pilar/jendela/frame membuat Box/PlaneGeometry BARU dgn
+// dimensi literal identik (puluhan duplikat); kini kunci "kind:args" satu instance.
+import { setCharGeoThree, geoBox as __gBox, geoPlane as __gPlane } from './char_geo_cache.js';
 
 // Builder murni dinding kampus WFS (diekstrak dari OfficeScene.js — pola sama dgn structure/cafe/reception):
 // 4 dinding solid 34x27m (WALL_X=17, WALL_Z=13.5) + tiang, jendela sky-view + frame, sheen kaca,
 // logo WFS, papan sambutan, lampu sorot logo, dan mekanisme fade dinding depan/kanan (wallDefs + collect + __wallFade).
 // Konteks di-inject; koordinat dinding mengikuti deck kampus 34m (terraces cascading) agar interior tertutup penuh.
 export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWinMats }){
+  setCharGeoThree(THREE); // siklus 620: cache geometri ikut THREE konteks (asli maupun mock uji)
   const __wallObjs=[];
   const W=(geo,mat,x,y,z,ry)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(ry)m.rotation.y=ry;office.add(m);__wallObjs.push(m);return m};
-  const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+  const B=(w,h,d)=>__gBox(w,h,d);
   // ── Siklus 165: tekstur dinding siang↔malam ──
   // Dulu tiap tekstur dinding digambar SEKALI dgn palet siang (#E6EAF1/#8A6244)
   // via MeshBasicMaterial — jam malam dinding tetap terang penuh (kelas bug
@@ -126,7 +131,7 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   [-12,-6,-0.5,5,10.5].forEach(x=>{
     const wm=new THREE.MeshBasicMaterial({map:skyTex,transparent:true});fadeMats.push(wm);
     if(skyWinMats)skyWinMats.push(wm); // daftar utk mode neon (tint malam)
-    const win=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1.9),wm);win.position.set(x,2.5,-13.38);office.add(win);wallFront.push(win);
+    const win=new THREE.Mesh(__gPlane(3.0,1.9),wm);win.position.set(x,2.5,-13.38);office.add(win);wallFront.push(win);
     const FR=WALL_WIN_FRAME;
     F(wallFront,B(3.2,.1,.1),FM(null,FR),x,3.5,-13.36);F(wallFront,B(3.2,.1,.1),FM(null,FR),x,1.5,-13.36);
     F(wallFront,B(.1,2.1,.1),FM(null,FR),x-1.55,2.5,-13.36);F(wallFront,B(.1,2.1,.1),FM(null,FR),x+1.55,2.5,-13.36);
@@ -142,7 +147,7 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   [-10,-4.5,1,6.5].forEach(z=>{
     const wm=new THREE.MeshBasicMaterial({map:skyTex,transparent:true});fadeMats.push(wm);
     if(skyWinMats)skyWinMats.push(wm);
-    const win=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1.9),wm);win.position.set(16.88,2.5,z);win.rotation.y=-Math.PI/2;office.add(win);wallRight.push(win);
+    const win=new THREE.Mesh(__gPlane(3.0,1.9),wm);win.position.set(16.88,2.5,z);win.rotation.y=-Math.PI/2;office.add(win);wallRight.push(win);
     const FR=WALL_WIN_FRAME;
     F(wallRight,B(.1,.1,3.2),FM(null,FR),16.86,3.5,z);F(wallRight,B(.1,.1,3.2),FM(null,FR),16.86,1.5,z);
     F(wallRight,B(.1,2.1,.1),FM(null,FR),16.86,2.5,z-1.55);F(wallRight,B(.1,2.1,.1),FM(null,FR),16.86,2.5,z+1.55);
@@ -224,7 +229,7 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   // Siklus 523: kanvas+tekstur logo diekspos via logoFx — redraw tagline saat
   // wallTaglineIdx berubah (pola welcomeTex 519 / posterCanvases 522).
   logoFx.canvasCtx=l; logoFx.canvasTex=lt;
-  const logo=new THREE.Mesh(new THREE.PlaneGeometry(8.6,2.69), uiMaterial(new THREE.MeshBasicMaterial({map:lt})));
+  const logo=new THREE.Mesh(__gPlane(8.6,2.69), uiMaterial(new THREE.MeshBasicMaterial({map:lt})));
   // Siklus 496: logo transparan agar glow sorot (logoGlow) bisa bernapas via OfficeScene.
   logo.material.transparent=true;
   logo.position.set(1.0,2.55,13.24);logo.rotation.y=Math.PI;logo.renderOrder=5;office.add(logo);__wallObjs.push(logo);
@@ -243,7 +248,7 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   [6.6,10.8].forEach(x=>{
     const wm=new THREE.MeshBasicMaterial({map:skyTex,transparent:true});fadeMats.push(wm);
     if(skyWinMats)skyWinMats.push(wm);
-    const win=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.9),wm);
+    const win=new THREE.Mesh(__gPlane(3.4,1.9),wm);
     win.position.set(x,2.6,13.26);win.rotation.y=Math.PI;office.add(win);wallBack.push(win);
     const FR=WALL_WIN_FRAME;
     W(B(3.6,.1,.1),new THREE.MeshBasicMaterial({color:FR}),x,3.6,13.24);WB(B(3.6,.1,.1),new THREE.MeshBasicMaterial({color:FR}),x,1.6,13.24);
@@ -255,12 +260,12 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   const nc=document.createElement('canvas');nc.width=1024;nc.height=320;const n=nc.getContext('2d');
   drawWelcomeSign(n);
   const welcomeTex = uiTexture(new THREE.CanvasTexture(nc)); // siklus 519: tagline berganti
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.125), uiMaterial(new THREE.MeshBasicMaterial({map:welcomeTex})));
+  const sign=new THREE.Mesh(__gPlane(3.6,1.125), uiMaterial(new THREE.MeshBasicMaterial({map:welcomeTex})));
   sign.position.set(-16.8,2.6,5.4);sign.renderOrder=5;sign.rotation.y=Math.PI/2;office.add(sign);__wallObjs.push(sign);
 
   // ---- Jendela di dinding kiri ----
   [-3.4,1.4].forEach(z=>{
-    const win=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1.9),new THREE.MeshBasicMaterial({map:skyTex}));
+    const win=new THREE.Mesh(__gPlane(3.0,1.9),new THREE.MeshBasicMaterial({map:skyTex}));
     if(skyWinMats)skyWinMats.push(win.material);
     win.position.set(-16.8,2.5,z);win.rotation.y=Math.PI/2;office.add(win);__wallObjs.push(win);
     const FR=WALL_WIN_FRAME;
@@ -272,7 +277,7 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
 
   // ---- Sheen kaca: overlay pantulan diagonal di semua jendela (tampak seperti kaca sungguhan) ----
   const sh=(x,y,z,ry,w,h)=>{
-    const s=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    const s=new THREE.Mesh(__gPlane(w,h),
       new THREE.MeshBasicMaterial({map:glassSheen,transparent:true,depthWrite:false}));
     s.position.set(x,y,z);s.rotation.y=ry;s.renderOrder=3;office.add(s);
   };

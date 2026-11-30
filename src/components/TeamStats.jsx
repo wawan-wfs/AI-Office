@@ -14,8 +14,8 @@ import { fileCount } from '../lib/files'
 import { POLL_PANEL_MS } from '../lib/connection_spec.js'
 import { IconStats, IconClose } from './Icons'
 import { computeTeamStats, teamPresenceSummary } from '../scene/parts/team_spec.js'
-import { computeStatusCounts } from '../scene/parts/kanban_spec.js'
-import { TASK_STATUS_COLORS, TASK_STATUS_LABELS, taskStatusColor } from '../lib/task_status_colors'
+import { computeStatusCounts, normalizeTaskStatus } from '../scene/parts/kanban_spec.js'
+import { TASK_STATUS_COLORS, TASK_STATUS_LABELS, taskStatusColor, taskStatusLabel } from '../lib/task_status_colors'
 
 /* Statistik Tim — data nyata dari task engine + resource host */
 export default function TeamStats() {
@@ -70,7 +70,10 @@ export default function TeamStats() {
   const byStatus = computeStatusCounts(data)
   const totalFiles = (data || []).reduce((n, t) => n + fileCount(t?.files), 0)
   const teamStats = data && data.length > 0 ? computeTeamStats(data) : []
-  const dot = s => taskStatusColor(s)
+  // Siklus 604: status task delegasi normalizeTaskStatus (satu sumber
+  // projectboard_data) — sinonim sah API 'completed'/'error'/'in_progress'
+  // kini memicu warna/label kanonik yang sama, paritas 586/599/603.
+  const dot = s => taskStatusColor(normalizeTaskStatus(s))
   // Hook tween DIPANGGIL tanpa syarat (5 baris tetap) agar urutan hook stabil antar render.
   const nDone = useTween(byStatus.done || 0)
   const nRunning = useTween(byStatus.running || 0)
@@ -219,7 +222,7 @@ export default function TeamStats() {
                     >
                       <div style={{ fontSize: 12.5, fontWeight: 600, color: ITEM_TITLE_TEXT }}>#{normalizeClipText(t.id)} {clip(t.title, 32)}</div>
                       <div className="note" style={{ fontSize: 11, marginTop: 2 }}>
-                        {normalizeSecondary(t.agent_id)} · <span style={{ color: dot(t.status), fontWeight: 600 }}>{normalizeSecondary(t.status)}</span>
+                        {normalizeSecondary(t.agent_id)} · <span style={{ color: dot(t.status), fontWeight: 600 }}>{normalizeClipText(taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status))}</span>
                       </div>
                     </button>
                   ))}

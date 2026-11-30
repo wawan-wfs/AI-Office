@@ -16,7 +16,9 @@ describe('siklus 515 — render field sekunder agent dinormalisasi', () => {
   it('ShConsole tab agents membungkus role/model/status', () => {
     expect(sc).toMatch(/normalizeSecondary\(a\.role\)/)
     expect(sc).toMatch(/normalizeSecondary\(a\.model\)/)
-    expect(sc).toMatch(/normalizeSecondary\(a\.status\)/)
+    // siklus 626: chip status kini isSandboxUp + label Up/Down — normalisasi
+    // mentah a.status dihapus (guard 606), field sekunder tersisa role/model.
+    expect(sc).toMatch(/isSandboxUp\(a\.status\)/)
   })
 
   it('ShConsole approvals membungkus action_type/description', () => {

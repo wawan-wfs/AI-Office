@@ -1,4 +1,5 @@
 import { drawTerrazzo } from './floor_canvas.js';
+import { setCharGeoThree, geoBox as __gBox, geoCyl as __gCyl, geoSph as __gSph, geoPlane as __gPlane } from './char_geo_cache.js';
 // parts/terraces.js — Arsitektur Gedung Bertingkat 3 Lantai Nyata (Cascading High-Rise Headquarter Terraces)
 // Posisi lantai bertingkat alami dari depan ke belakang (Lantai 1: Y=0, Lantai 2: Y=0.60, Lantai 3: Y=1.20),
 // tangga arsitektural naik, tekstur prosedural marmer Carrara & parket jati mewah tanpa z-fighting/flicker.
@@ -18,6 +19,7 @@ import { drawFloorBadge, FB_W, FB_H } from './floor_badge_canvas.js'; // siklus 
 export { L1_Y, L2_Y, L3_Y, floorElevationAt };
 
 export function createTerraces({ THREE, office, M, MB }) {
+  setCharGeoThree(THREE); // siklus 624: geometri statis terraces lewat cache shared
   const terraces = new THREE.Group();
   const badgeCanvases = []; // siklus 526: refs redraw plakat (cv, tex, meta)
 
@@ -43,7 +45,7 @@ export function createTerraces({ THREE, office, M, MB }) {
     const ctx = cv.getContext('2d');
     if (ctx) drawFloorBadge(ctx, accentColor, levelText, text);
     const tex = uiTexture(new THREE.CanvasTexture(cv));
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.74), uiMaterial(new THREE.MeshBasicMaterial({ map: tex, transparent: true })));
+    const m = new THREE.Mesh(__gPlane(4.2, 0.74), uiMaterial(new THREE.MeshBasicMaterial({ map: tex, transparent: true })));
     m.rotation.x = -Math.PI / 2;
     badgeCanvases.push({ cv, tex, level: levelText, accent: accentColor }); // siklus 526
     return m;
@@ -62,7 +64,7 @@ export function createTerraces({ THREE, office, M, MB }) {
   // LANTAI 1 (Level 01 — Ground Level / Depan Kamera, Z ∈ [-14, -0.8], Y = 0)
   // ══════════════════════════════════════════════════════════
   const l1Deck = new THREE.Mesh(
-    new THREE.BoxGeometry(34.0, 0.20, 13.0),
+    __gBox(34.0, 0.20, 13.0),
     terrazzoMat(LC_TEXT, 5, 2.4) // Terazzo putih bervena
   );
   l1Deck.position.set(0, -0.10, -7.4);
@@ -71,7 +73,7 @@ export function createTerraces({ THREE, office, M, MB }) {
 
   // Inlay lis emas elegan di Lantai 1
   const l1Inlay = new THREE.Mesh(
-    new THREE.BoxGeometry(33.8, 0.015, 0.08),
+    __gBox(33.8, 0.015, 0.08),
     M(TERR_GOLD)
   );
   l1Inlay.position.set(0, 0.01, -13.0);
@@ -91,10 +93,10 @@ export function createTerraces({ THREE, office, M, MB }) {
 
   // ── AREA INDOOR ZEN GARDEN LANTAI 1 (Bonsai & River Pebbles Halus di Sudut Atrium) ──
   const zenGroup = new THREE.Group();
-  const zenBase = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.08, 2.8), M(TERR_GOLD));
+  const zenBase = new THREE.Mesh(__gBox(3.6, 0.08, 2.8), M(TERR_GOLD));
   zenBase.position.set(-10.0, 0.04, -6.8);
   zenGroup.add(zenBase);
-  const sand = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.02, 2.5), M(TERR_SAND));
+  const sand = new THREE.Mesh(__gBox(3.3, 0.02, 2.5), M(TERR_SAND));
   sand.position.set(-10.0, 0.09, -6.8);
   sand.receiveShadow = true;
   zenGroup.add(sand);
@@ -137,7 +139,7 @@ export function createTerraces({ THREE, office, M, MB }) {
 
       // Pijakan anak tangga (tread) marmer abu-abu gelap
       const step = new THREE.Mesh(
-        new THREE.BoxGeometry(width, 0.08, Math.abs(dz) * 1.15),
+        __gBox(width, 0.08, Math.abs(dz) * 1.15),
         M(TERR_STEP_TREAD)
       );
       step.position.set(startX, stepY - 0.04, stepZ);
@@ -147,7 +149,7 @@ export function createTerraces({ THREE, office, M, MB }) {
 
       // Bidang tegak penutup anak tangga (riser) padat
       const riser = new THREE.Mesh(
-        new THREE.BoxGeometry(width * 0.98, riserHeight * 1.05, 0.04),
+        __gBox(width * 0.98, riserHeight * 1.05, 0.04),
         M(TERR_STEP_RISER)
       );
       riser.position.set(startX, stepY - riserHeight * 0.5 - 0.04, stepZ - dz * 0.46);
@@ -157,7 +159,7 @@ export function createTerraces({ THREE, office, M, MB }) {
 
       // Neon LED riser strip cyan menyala di hidung anak tangga
       const strip = new THREE.Mesh(
-        new THREE.BoxGeometry(width * 0.96, 0.02, 0.035),
+        __gBox(width * 0.96, 0.02, 0.035),
         MB(TERR_STAIR_LED)
       );
       strip.position.set(startX, stepY - 0.045, stepZ + dz * 0.42);
@@ -169,21 +171,21 @@ export function createTerraces({ THREE, office, M, MB }) {
     [-width / 2, width / 2].forEach(side => {
       // Dinding samping tangga (stringer solid)
       const stringer = new THREE.Mesh(
-        new THREE.BoxGeometry(0.08, Math.abs(endY - startY) * 0.6 + 0.2, Math.abs(endZ - startZ) * 1.05),
+        __gBox(0.08, Math.abs(endY - startY) * 0.6 + 0.2, Math.abs(endZ - startZ) * 1.05),
         M(TERR_STRINGER)
       );
       stringer.position.set(startX + side, (startY + endY) / 2 - 0.05, (startZ + endZ) / 2);
       flight.add(stringer);
 
       const railGlass = new THREE.Mesh(
-        new THREE.BoxGeometry(0.03, 0.65, Math.abs(endZ - startZ) * 1.08),
+        __gBox(0.03, 0.65, Math.abs(endZ - startZ) * 1.08),
         GlassRail()
       );
       railGlass.position.set(startX + side, (startY + endY) / 2 + 0.38, (startZ + endZ) / 2);
       flight.add(railGlass);
 
       const railMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.06, 0.04, Math.abs(endZ - startZ) * 1.1),
+        __gBox(0.06, 0.04, Math.abs(endZ - startZ) * 1.1),
         M(TERR_GOLD)
       );
       railMesh.position.set(startX + side, (startY + endY) / 2 + 0.72, (startZ + endZ) / 2);
@@ -204,7 +206,7 @@ export function createTerraces({ THREE, office, M, MB }) {
   // LANTAI 2 (Level 02 — Mid Mezzanine / Tengah Layar, Z ∈ [-0.6, 4.5], Y = 0.60)
   // ══════════════════════════════════════════════════════════
   const l2Deck = new THREE.Mesh(
-    new THREE.BoxGeometry(34.0, 0.20, 5.1),
+    __gBox(34.0, 0.20, 5.1),
     terrazzoMat(TERR_TINT_L2, 4, 1.2) // Oak blonde bervein lembut
   );
   l2Deck.position.set(0, L2_Y - 0.10, 1.95);
@@ -213,14 +215,14 @@ export function createTerraces({ THREE, office, M, MB }) {
 
   // Bibir list emas & LED Cyan di tepi depan Lantai 2 (Z = -0.6)
   const l2Trim = new THREE.Mesh(
-    new THREE.BoxGeometry(34.04, 0.06, 0.10),
+    __gBox(34.04, 0.06, 0.10),
     M(TERR_GOLD)
   );
   l2Trim.position.set(0, L2_Y, -0.6);
   terraces.add(l2Trim);
 
   const l2Led = new THREE.Mesh(
-    new THREE.BoxGeometry(34.04, 0.03, 0.05),
+    __gBox(34.04, 0.03, 0.05),
     MB(TERR_LED_L2) // LED neon cyan terang
   );
   l2Led.position.set(0, L2_Y - 0.03, -0.64);
@@ -235,10 +237,10 @@ export function createTerraces({ THREE, office, M, MB }) {
 
   // Railing kaca pengaman Lantai 2 (membentang di tepi Z = -0.6 kecuali celah tangga)
   const addRail = (x, z, y, len) => {
-    const glass = new THREE.Mesh(new THREE.BoxGeometry(len, 0.65, 0.03), GlassRail());
+    const glass = new THREE.Mesh(__gBox(len, 0.65, 0.03), GlassRail());
     glass.position.set(x, y + 0.33, z);
     terraces.add(glass);
-    const handrail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.04, 0.06), M(TERR_GOLD));
+    const handrail = new THREE.Mesh(__gBox(len, 0.04, 0.06), M(TERR_GOLD));
     handrail.position.set(x, y + 0.66, z);
     terraces.add(handrail);
   };
@@ -263,7 +265,7 @@ export function createTerraces({ THREE, office, M, MB }) {
   // LANTAI 3 (Level 03 — Executive Penthouse / Atas Layar, Z ∈ [5.0, 16], Y = 1.20)
   // ══════════════════════════════════════════════════════════
   const l3Deck = new THREE.Mesh(
-    new THREE.BoxGeometry(34.0, 0.20, 11.0),
+    __gBox(34.0, 0.20, 11.0),
     terrazzoMat(TERR_TINT_L3, 3.5, 1.6) // Slate biru eksekutif
   );
   l3Deck.position.set(0, L3_Y - 0.10, 10.5);
@@ -272,14 +274,14 @@ export function createTerraces({ THREE, office, M, MB }) {
 
   // Bibir list emas & LED Emerald di tepi depan Lantai 3 (Z = 5.0)
   const l3Trim = new THREE.Mesh(
-    new THREE.BoxGeometry(34.04, 0.06, 0.10),
+    __gBox(34.04, 0.06, 0.10),
     M(TERR_GOLD)
   );
   l3Trim.position.set(0, L3_Y, 5.0);
   terraces.add(l3Trim);
 
   const l3Led = new THREE.Mesh(
-    new THREE.BoxGeometry(34.04, 0.03, 0.05),
+    __gBox(34.04, 0.03, 0.05),
     MB(TERR_LED_L3) // LED emerald terang
   );
   l3Led.position.set(0, L3_Y - 0.03, 4.96);
@@ -307,17 +309,17 @@ export function createTerraces({ THREE, office, M, MB }) {
   // ══════════════════════════════════════════════════════════
   const addSkyscraperPylon = (x, z) => {
     const colGroup = new THREE.Group();
-    const col = new THREE.Mesh(new THREE.BoxGeometry(0.7, 7.5, 0.7), M(TERR_PYLON));
+    const col = new THREE.Mesh(__gBox(0.7, 7.5, 0.7), M(TERR_PYLON));
     col.position.set(0, 3.75, 0);
     colGroup.add(col);
 
     [0, L2_Y, L3_Y].forEach(y => {
-      const ring = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.10, 0.76), M(TERR_GOLD));
+      const ring = new THREE.Mesh(__gBox(0.76, 0.10, 0.76), M(TERR_GOLD));
       ring.position.set(0, y, 0);
       colGroup.add(ring);
     });
 
-    const vLed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 7.0, 0.72), MB(TERR_LED_L2));
+    const vLed = new THREE.Mesh(__gBox(0.05, 7.0, 0.72), MB(TERR_LED_L2));
     vLed.position.set(0, 3.75, 0);
     colGroup.add(vLed);
     ledLines.push(vLed);

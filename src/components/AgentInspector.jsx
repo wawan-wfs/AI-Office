@@ -7,7 +7,7 @@ import { TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
 import { ACCENT_BLUE, accentAlpha, amberAlpha, cyanAlpha, greenAlpha, whiteAlpha, AVATAR_TEXT, PANEL_SOFT_TEXT , PURE_TEXT, agentHexSafe} from '../lib/ui_palette.js'
 import { resolveAgentId } from '../scene/parts/running_tasks.js'
 import { findTeamByAgent } from '../scene/parts/team_spec.js'
-import { agentLiveStatus, findAgentLiveEntry, agentLiveLevel, floorZoneName, floorZonePrefix, FLOOR_ZONE_PREFIX } from '../scene/parts/agent_status.js'
+import { agentLiveStatus, findAgentLiveEntry, agentLiveLevel, floorZonePrefix, FLOOR_ZONE_PREFIX } from '../scene/parts/agent_status.js'
 import { dispatchTaskBoardEvent } from '../lib/taskboard_gate.js'
 import { useModalFlag } from '../lib/modal'
 import { useDialogA11y, useEscapeClose, useVisibilityPoll } from '../lib/dialogA11y'
@@ -61,6 +61,18 @@ export default function AgentInspector({ agent, onClose, onChatWith, onFocusFloo
   const isFounder = comp.isFounder || agent.name === 'Wahyu FS'
   // Siklus 529: badge lantai satu sumber + aman non-angka (objek bentuk sah API)
   const floorBadge = liveFloor || agent.floor || (isFounder ? 3 : 1)
+  // Siklus 611: fallback lantai statis delegasi floorZonePrefix (satu sumber
+  // 377) — dulu label live hardcode template L-liveFloor + floorZoneName dan
+  // fallback founder hardcode string L3-Executive. Bentuk sah API floor '3'
+  // (string) dulu lolos `agent.floor` truthy lalu `floorZonePrefix('3')`
+  // mengembalikan null → badge kosong; kini floorBadge dikoerce Number di
+  // SATU titik dan kedua jalur memakai prefix yang sama.
+  const floorBadgeNum = Number(floorBadge)
+  const floorBadgeLabel = Number.isFinite(floorBadgeNum)
+    ? floorZonePrefix(floorBadgeNum)
+    : floorZonePrefix(floorBadge)
+  const floorBadgeText = floorBadgeLabel
+    || (isFounder ? floorZonePrefix(3) : 'Lantai tidak diketahui')
 
   return (
     <aside
@@ -170,9 +182,7 @@ export default function AgentInspector({ agent, onClose, onChatWith, onFocusFloo
               {onFocusFloor && <span style={{ fontSize: 9, color: 'var(--teal)', fontWeight: 700 }}>FOKUS ↗</span>}
             </span>
             <div style={{ fontSize: 12, color: PURE_TEXT, fontWeight: 600 }}>
-              {liveFloor
-                ? `L${liveFloor} · ${floorZoneName(liveFloor)}`
-                : (agent.floor ? floorZonePrefix(agent.floor) : (isFounder ? 'L3 · Executive' : 'L3 · Penthouse'))}
+              {floorBadgeText}
             </div>
           </button>
         </div>

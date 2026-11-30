@@ -12,6 +12,7 @@ import { fmtStampId } from '../../lib/format_time.js'
 import { uiTexture, uiMaterial } from './ui_colorspace.js'
 import { TASK_STATUS_COLORS } from '../../lib/task_status_colors.js';
 import { numCount } from './projectboard_data.js';
+import { setCharGeoThree, geoBox as __gBox, geoPlane as __gPlane } from './char_geo_cache.js';
 import { SCENE_MUTED, PB_BG, PB_FOOT, PB_FRAME, PB_COL_BG, PB_CARD, NOTE_TEXT as PB_TXT_SOFT, PB_PENDING, PURE_TEXT, whiteAlpha, failedAlpha, PB_FRAME_3D } from '../../lib/ui_palette.js'
 
 // Polling adaptif papan 3D: cadence sehat 60 dtk (POLL_SCENE_HEALTHY_MS satu
@@ -20,6 +21,7 @@ import { SCENE_MUTED, PB_BG, PB_FOOT, PB_FRAME, PB_COL_BG, PB_CARD, NOTE_TEXT as
 // dari connection_spec — browser tak lagi menghantam gateway mati tiap 60 dtk.
 
 export function createProjectBoard(office, THREE) {
+  setCharGeoThree(THREE); // siklus 626: geometri statis papan proyek lewat cache shared
   // --- kanvas papan ---
   const W = 1536, H = 840
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H
@@ -28,13 +30,13 @@ export function createProjectBoard(office, THREE) {
   // Siklus 386: warna status kanvas delegasi TASK_STATUS_COLORS (satu sumber).
   const C = TASK_STATUS_COLORS
   const tex = uiTexture(new THREE.CanvasTexture(cv))
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 4.04), uiMaterial(new THREE.MeshBasicMaterial({ map: tex, fog: false })))
+  const mesh = new THREE.Mesh(__gPlane(7.4, 4.04), uiMaterial(new THREE.MeshBasicMaterial({ map: tex, fog: false })))
   mesh.position.set(-8.35, 2.6, 13.3)
   mesh.rotation.y = Math.PI
   mesh.renderOrder = 5
   office.add(mesh)
   // bingkai elegan (mengelilingi papan proyek secara presisi, tidak menabrak dinding samping)
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(7.65, 4.25, .05), new THREE.MeshLambertMaterial({ color: PB_FRAME_3D }))
+  const frame = new THREE.Mesh(__gBox(7.65, 4.25, .05), new THREE.MeshLambertMaterial({ color: PB_FRAME_3D }))
   frame.position.set(-8.35, 2.6, 13.28)
   frame.userData.__keep = 1 // jangan ikut fade dinding belakang (wallFade collect)
   office.add(frame)

@@ -60,6 +60,7 @@ import { createSoundEngine } from './parts/sound_engine.js';
 import { installAudioWake } from './parts/audio_wake.js';
 import { SCENE_HOOKS, purgeSceneHooks } from './parts/scene_hooks.js';
 import { disposeSceneGraph } from './parts/scene_dispose.js';
+import { setCharGeoThree, resetCharGeoCache, geoBox as __gBox, geoCyl as __gCyl, geoSph as __gSph, geoPlane as __gPlane, geoRing as __gRing, mergeObject3DStatic, matLambert as __mM, matBasic as __mB, matBasicUnique as __mBc, resetCharMatCache } from './parts/char_geo_cache.js';
 import { createProjectBoard } from './parts/projectboard.js';
 import { createBookshelf } from './parts/bookshelf.js';
 import { createReception } from './parts/reception.js';
@@ -582,7 +583,7 @@ let hoverRing=null;
 let selectedIdx=-1,selRing=null;
 function ensureSelRing(){if(selRing)return;const c=document.createElement('canvas');c.width=c.height=SEL_RING.SIZE;paintRing(c.getContext('2d'),SEL_RING,0.95);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
-  selRing=new THREE.Mesh(new THREE.PlaneGeometry(SEL_RING.PLANE,SEL_RING.PLANE),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:SEL_RING.OPACITY,depthWrite:false,color:SEL_RING.COLOR}));
+  selRing=new THREE.Mesh(__gPlane(SEL_RING.PLANE,SEL_RING.PLANE),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:SEL_RING.OPACITY,depthWrite:false,color:SEL_RING.COLOR}));
   selRing.rotation.x=-Math.PI/2;selRing.position.y=SEL_RING.Y;selRing.renderOrder=4;selRing.visible=false;office.add(selRing);window.__sceneSelRing=selRing;}
 function applySelected(){
   if(selRing)selRing.visible=false;
@@ -598,7 +599,7 @@ function applySelected(){
 
 function ensureHoverRing(){if(hoverRing)return;const c=document.createElement('canvas');c.width=c.height=HOVER_RING.SIZE;paintRing(c.getContext('2d'),HOVER_RING,0.9);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
-  hoverRing=new THREE.Mesh(new THREE.PlaneGeometry(HOVER_RING.PLANE,HOVER_RING.PLANE),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:HOVER_RING.OPACITY,depthWrite:false,color:HOVER_RING.COLOR}));
+  hoverRing=new THREE.Mesh(__gPlane(HOVER_RING.PLANE,HOVER_RING.PLANE),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:HOVER_RING.OPACITY,depthWrite:false,color:HOVER_RING.COLOR}));
   hoverRing.rotation.x=-Math.PI/2;hoverRing.position.y=HOVER_RING.Y;hoverRing.renderOrder=3;hoverRing.visible=false;office.add(hoverRing);window.__sceneRing=hoverRing;}
 __onCanvas('pointermove',e=>{
   hoverNdc=getCanvasPointerNdc(e,renderer&&renderer.domElement);
@@ -674,15 +675,21 @@ scene.add(new THREE.HemisphereLight(SCENE_HEMI_SKY,SCENE_HEMI_GROUND,0.55));
 
 // ─── HELPERS ───────────────────────────────────────
 const office=new THREE.Group();scene.add(office);
-const M=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
-const MB=c=>new THREE.MeshBasicMaterial({color:c});
+setCharGeoThree(THREE); // siklus 617: cache geometri karakter — suntik THREE sekali
+// siklus 618: M/MB delegasi cache material satu sumber (char_geo_cache) —
+// material per warna dishare lintas agen (immutable). MBc() = material unik
+// (non-cache) untuk mesh yang warnanya diubah runtime (badge status task).
+const M=(c,o={})=>{ if(o&&Object.keys(o).length)return new THREE.MeshLambertMaterial({color:c,...o}); return __mM(c); };
+const MB=c=>__mB(typeof c==='number'?c:(c&&c.isColor?c.getHex():c));
+const MBc=c=>__mBc(typeof c==='number'?c:(c&&c.isColor?c.getHex():c));
 const Glass=()=>new THREE.MeshPhysicalMaterial({color:SCENE_GLASS,transparent:true,opacity:0.08,roughness:0});
 // contact blob shadow — bidang radial gradient semi-transparan di lantai, anchor bayangan objek
 const __blobTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
   drawBlobShadow(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
 const __blobMat=new THREE.MeshBasicMaterial({map:__blobTex,transparent:true,depthWrite:false,opacity:1});
 function addBlobShadow(obj,r=0.55){
-  const b=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),__blobMat);
+  // siklus 627: geometri blob shadow lewat cache shared (26 agen × 2 pose + meja/meeting)
+  const b=new THREE.Mesh(__gPlane(+(r*2).toFixed(2),+(r*2).toFixed(2)),__blobMat);
   b.rotation.x=-Math.PI/2;b.position.y=0.012;b.renderOrder=2;
   b.userData.blob=true;obj.add(b);return b;
 }
@@ -721,15 +728,15 @@ const ceilCv=document.createElement('canvas');ceilCv.width=ceilCv.height=512;
 drawCeiling(ceilCv.getContext('2d'));
 const ceilTex=new THREE.CanvasTexture(ceilCv);
 ceilTex.wrapS=ceilTex.wrapT=THREE.RepeatWrapping;ceilTex.repeat.set(5,4);
-const ceil=new THREE.Mesh(new THREE.BoxGeometry(34,.1,27),new THREE.MeshLambertMaterial({color:SCENE_CEIL_WHITE,map:ceilTex,transparent:true,opacity:0.85}));
+const ceil=new THREE.Mesh(__gBox(34,.1,27),new THREE.MeshLambertMaterial({color:SCENE_CEIL_WHITE,map:ceilTex,transparent:true,opacity:0.85}));
 ceil.position.y=4.3;office.add(ceil);
 // balok rangka penopang (beams) — memecah kepolosan bidang langit
 [[0,-9],[0,-4.5],[0,0],[0,4.5],[0,9]].forEach(([,z])=>{
-  const b=new THREE.Mesh(new THREE.BoxGeometry(33.6,.22,.4),M(SCENE_WALL_DEEP));
+  const b=new THREE.Mesh(__gBox(33.6,.22,.4),M(SCENE_WALL_DEEP));
   b.position.set(0,4.2,z);office.add(b);__ceilObjsSafe.push(b);
 });
 [[-11.2],[-5.6],[0],[5.6],[11.2]].forEach(([x])=>{
-  const b=new THREE.Mesh(new THREE.BoxGeometry(.4,.22,26.4),M(SCENE_WALL_DEEP));
+  const b=new THREE.Mesh(__gBox(.4,.22,26.4),M(SCENE_WALL_DEEP));
   b.position.set(x,4.2,0);office.add(b);__ceilObjsSafe.push(b);
 });
 
@@ -743,7 +750,7 @@ const __ceilPanels=[];const __skyWinMats=[];
 // langsung (const desks dideklarasikan belakangan — TDZ).
 const __ceilRt=createCeilingFixtures({THREE,office,M,MB},DESKS);
 for(let i=-3;i<=3;i++){for(let j=-2;j<=2;j++){
-  const p=new THREE.Mesh(new THREE.BoxGeometry(3,.03,1),MB(CEIL_PANEL_DAY));
+  const p=new THREE.Mesh(__gBox(3,.03,1),MB(CEIL_PANEL_DAY));
   p.position.set(i*4.6,4.23,j*5.2);office.add(p);__ceilObjs.push(p);__ceilPanels.push(p);
   // Siklus 169: tag pasangan siang↔malam (nilai = warna siang) — paintCeilNight
   // dari createCeilingFixtures men-set warna material aktif (pola trim 166).
@@ -805,7 +812,7 @@ const desks = DESKS;
 function addAccessories(g,agent,headY,fz,torsoY){
   const L=looksOf(agent), has=a=>L.acc.includes(a);
   const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
-  const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+  const B=(w,h,d)=>__gBox(w,h,d);
   if(has('glasses')){
     [-1,1].forEach(sd=>add(B(.075,.06,.012),new THREE.MeshBasicMaterial({color:AG_GLASSES_DARK}),sd*.06,headY+.02,fz*.138));
     add(B(.04,.012,.012),new THREE.MeshBasicMaterial({color:AG_GLASSES_DARK}),0,headY+.025,fz*.138);
@@ -829,10 +836,10 @@ function addAccessories(g,agent,headY,fz,torsoY){
     [-1,1].forEach(sd=>add(B(.05,.1,.09),M(agent.color),sd*.14,headY,0));
   }
   if(has('beard')){ add(B(.18,.07,.04),M(AG_BEARD),0,headY-.1,fz*.115); }
-  if(has('bun')){ add(new THREE.SphereGeometry(.07,8,6),M(agent.hair),0,headY+.2,-fz*.05); }
+  if(has('bun')){ add(__gSph(.07,8,6),M(agent.hair),0,headY+.2,-fz*.05); }
   if(has('ponytail')){ add(B(.06,.22,.06),M(agent.hair),0,headY-.02,-fz*.15); add(B(.07,.05,.07),M(agent.color),0,headY+.1,-fz*.14); }
   if(has('visor')){ add(B(.22,.06,.02),new THREE.MeshBasicMaterial({color:agent.color}),0,headY+.03,fz*.118); }
-  if(has('antenna')){ add(B(.015,.12,.015),M(AG_ANTENNA_ROD),0,headY+.2,0); add(new THREE.SphereGeometry(.025,6,6),new THREE.MeshBasicMaterial({color:agent.color}),0,headY+.27,0); }
+  if(has('antenna')){ add(B(.015,.12,.015),M(AG_ANTENNA_ROD),0,headY+.2,0); add(__gSph(.025,6,6),new THREE.MeshBasicMaterial({color:agent.color}),0,headY+.27,0); }
   if(has('blazer')){ add(B(.34,.38,.2),M(AG_BLAZER),0,torsoY,0); [-1,1].forEach(sd=>add(B(.04,.3,.02),M(AG_SHIRT_WHITE),sd*.05,torsoY+.02,fz*.105)); }
   if(has('tie')){ add(B(.04,.22,.015),M(AG_TIE),0,torsoY+.02,fz*.115); }
   if(has('peci')){ add(B(.25,.1,.23),M(AG_GLASSES_DARK),0,headY+.14,0); }
@@ -851,190 +858,190 @@ function buildChar(agent, standing=false){
     // ── STANDING CHARACTER (Human Stylized 3D Avatar) ──
     // Kaki silinder mulus manusiawi (tapered)
     [-1,1].forEach(sd=>{
-      const leg=new THREE.Mesh(new THREE.CylinderGeometry(.052,.044,.52,12),M(pantsCol));
+      const leg=new THREE.Mesh(__gCyl(.052,.044,.52,12),M(pantsCol));
       leg.position.set(sd*.075,.26,0);leg.userData.isLeg=true;leg.userData.phase=sd>0?0:Math.PI;leg.castShadow=true;g.add(leg);
       // Sepatu Sneakers: sol putih + bodi berwarna + toe cap
-      const sole=new THREE.Mesh(new THREE.BoxGeometry(.11,.03,.20),M(AG_SHIRT_WHITE));
+      const sole=new THREE.Mesh(__gBox(.11,.03,.20),M(AG_SHIRT_WHITE));
       sole.position.set(sd*.075,.015,.02);g.add(sole);
-      const shoe=new THREE.Mesh(new THREE.BoxGeometry(.10,.05,.18),M(agent.color));
+      const shoe=new THREE.Mesh(__gBox(.10,.05,.18),M(agent.color));
       shoe.position.set(sd*.075,.055,.01);g.add(shoe);
-      const toe=new THREE.Mesh(new THREE.SphereGeometry(.048,10,8),M(AG_SHIRT_WHITE));
+      const toe=new THREE.Mesh(__gSph(.048,10,8),M(AG_SHIRT_WHITE));
       toe.position.set(sd*.075,.045,.09);g.add(toe);
     });
     // Pinggul & Torso ramping alami
-    const hips=new THREE.Mesh(new THREE.CylinderGeometry(.13,.12,.12,12),M(pantsCol));
+    const hips=new THREE.Mesh(__gCyl(.13,.12,.12,12),M(pantsCol));
     hips.position.set(0,.56,0);g.add(hips);
-    const torso=new THREE.Mesh(new THREE.CylinderGeometry(.15,.13,.34,14),M(shirtCol));
+    const torso=new THREE.Mesh(__gCyl(.15,.13,.34,14),M(shirtCol));
     torso.position.set(0,.79,0);torso.castShadow=true;g.add(torso);
     // Kerah baju melingkar halus
-    const col=new THREE.Mesh(new THREE.CylinderGeometry(.09,.08,.04,12),M(AG_SHIRT_WHITE));
+    const col=new THREE.Mesh(__gCyl(.09,.08,.04,12),M(AG_SHIRT_WHITE));
     col.position.set(0,.965,0);g.add(col);
-    const btn=new THREE.Mesh(new THREE.BoxGeometry(.025,.09,.01),MB(new THREE.Color(shirtCol).multiplyScalar(.75)));
+    const btn=new THREE.Mesh(__gBox(.025,.09,.01),MB(new THREE.Color(shirtCol).multiplyScalar(.75)));
     btn.position.set(0,.8,.095);g.add(btn);
     // Lengan silinder halus & tangan bulat manusiawi
     [-1,1].forEach(sd=>{
-      const ua=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.18,10),M(shirtCol));
+      const ua=new THREE.Mesh(__gCyl(.045,.04,.18,10),M(shirtCol));
       ua.position.set(sd*.215,.8,0);ua.userData.isArm=true;ua.userData.phase=sd>0?0:Math.PI;g.add(ua);
-      const fa=new THREE.Mesh(new THREE.CylinderGeometry(.038,.035,.17,10),M(skin));
+      const fa=new THREE.Mesh(__gCyl(.038,.035,.17,10),M(skin));
       fa.position.set(sd*.215,.62,0);g.add(fa);
-      const hand=new THREE.Mesh(new THREE.SphereGeometry(.038,10,8),M(skin));
+      const hand=new THREE.Mesh(__gSph(.038,10,8),M(skin));
       hand.position.set(sd*.215,.51,0);g.add(hand);
     });
     // Leher silinder
-    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.08,12),M(skin));
+    const neck=new THREE.Mesh(__gCyl(.045,.05,.08,12),M(skin));
     neck.position.set(0,.99,0);g.add(neck);
     // Kepala manusia oval mulus (Stylized Human Head)
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.125,20,16),M(skin));
+    const head=new THREE.Mesh(__gSph(.125,20,16),M(skin));
     head.scale.set(0.96,1.12,1.0);
     head.position.set(0,1.14,0);head.castShadow=true;g.add(head);
     // Telinga halus
     [-1,1].forEach(sd=>{
-      const ear=new THREE.Mesh(new THREE.SphereGeometry(.032,10,8),M(skin));
+      const ear=new THREE.Mesh(__gSph(.032,10,8),M(skin));
       ear.scale.set(0.5,1.0,0.8);
       ear.position.set(sd*.13,1.13,0);g.add(ear);
     });
     // Hidung mungil halus
-    const nose=new THREE.Mesh(new THREE.SphereGeometry(.022,8,8),M(new THREE.Color(skin).multiplyScalar(.90).getHex()));
+    const nose=new THREE.Mesh(__gSph(.022,8,8),M(new THREE.Color(skin).multiplyScalar(.90).getHex()));
     nose.position.set(0,1.13,.125);g.add(nose);
     // Pipi bersemu merah alami (Blush)
     [-1,1].forEach(sd=>{
-      const blush=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),M(AG_BLUSH));
+      const blush=new THREE.Mesh(__gSph(.025,8,8),M(AG_BLUSH));
       blush.scale.set(1.0,0.6,0.3);
       blush.position.set(sd*.08,1.10,.115);g.add(blush);
     });
     // Mata hidup: sklera putih + pupil espresso + specular glint
     [-1,1].forEach(sd=>{
-      const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),MB(AG_SHIRT_WHITE));
+      const eye=new THREE.Mesh(__gSph(.025,10,8),MB(AG_SHIRT_WHITE));
       eye.scale.set(1.0,1.1,0.4);
       eye.position.set(sd*.058,1.16,.118);g.add(eye);
-      const pup=new THREE.Mesh(new THREE.SphereGeometry(.016,8,8),MB(AG_PUPIL));
+      const pup=new THREE.Mesh(__gSph(.016,8,8),MB(AG_PUPIL));
       pup.scale.set(1.0,1.1,0.4);
       pup.position.set(sd*.058,1.158,.125);g.add(pup);
-      const glint=new THREE.Mesh(new THREE.SphereGeometry(.006,6,6),MB(AG_SHIRT_WHITE));
+      const glint=new THREE.Mesh(__gSph(.006,6,6),MB(AG_SHIRT_WHITE));
       glint.position.set(sd*.058+.006,1.166,.132);g.add(glint);
-      const brow=new THREE.Mesh(new THREE.BoxGeometry(.045,.015,.012),M(agent.hair));
+      const brow=new THREE.Mesh(__gBox(.045,.015,.012),M(agent.hair));
       brow.rotation.z=sd*-.12;
       brow.position.set(sd*.058,1.21,.115);g.add(brow);
     });
     // Mulut senyum ramah
-    const mouth=new THREE.Mesh(new THREE.BoxGeometry(.055,.014,.012),MB(AG_MOUTH));
+    const mouth=new THREE.Mesh(__gBox(.055,.014,.012),MB(AG_MOUTH));
     mouth.position.set(0,1.06,.12);g.add(mouth);
     // Rambut bersiluet alami melengkung
-    const hairVol=new THREE.Mesh(new THREE.SphereGeometry(.135,18,14),M(agent.hair));
+    const hairVol=new THREE.Mesh(__gSph(.135,18,14),M(agent.hair));
     hairVol.scale.set(0.98,1.12,1.02);
     hairVol.position.set(0,1.16,-.01);g.add(hairVol);
-    const fringe=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),M(agent.hair));
+    const fringe=new THREE.Mesh(__gSph(.065,12,10),M(agent.hair));
     fringe.scale.set(1.8,0.7,0.8);
     fringe.position.set(0,1.24,.075);g.add(fringe);
     if(isHairLong){
       [-1,1].forEach(sd=>{
-        const strand=new THREE.Mesh(new THREE.CylinderGeometry(.032,.022,.35,10),M(agent.hair));
+        const strand=new THREE.Mesh(__gCyl(.032,.022,.35,10),M(agent.hair));
         strand.position.set(sd*.115,1.02,-.04);strand.rotation.z=sd*-.08;g.add(strand);
       });
     }
     // Badge & Lanyard
-    const badge=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,.015),MB(agent.color));
+    const badge=new THREE.Mesh(__gBox(.06,.06,.015),MBc(agent.color));
     badge.position.set(STANDING.badge.x,STANDING.badge.y,STANDING.badge.z);g.add(badge);
     g.userData.badge = badge;
-    const lany=new THREE.Mesh(new THREE.BoxGeometry(.03,.16,.01),MB(AG_LANYARD));
+    const lany=new THREE.Mesh(__gBox(.03,.16,.01),MB(AG_LANYARD));
     lany.position.set(STANDING.lanyard.x,STANDING.lanyard.y,STANDING.lanyard.z);g.add(lany);
   } else {
     // ── SITTING CHARACTER (Menghadap -Z ke monitor) ──
     // Paha silinder halus mengarah ke meja (-Z)
     [-1,1].forEach(sd=>{
-      const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.055,.05,.26,12),M(pantsCol));
+      const thigh=new THREE.Mesh(__gCyl(.055,.05,.26,12),M(pantsCol));
       thigh.rotation.x=Math.PI/2;
       thigh.position.set(sd*.085,.44,-.08);thigh.castShadow=true;g.add(thigh);
-      const shin=new THREE.Mesh(new THREE.CylinderGeometry(.048,.044,.30,12),M(pantsCol));
+      const shin=new THREE.Mesh(__gCyl(.048,.044,.30,12),M(pantsCol));
       shin.position.set(sd*.085,.24,-.2);g.add(shin);
       // Sepatu di bawah meja
-      const sole=new THREE.Mesh(new THREE.BoxGeometry(.11,.03,.18),M(AG_SHIRT_WHITE));
+      const sole=new THREE.Mesh(__gBox(.11,.03,.18),M(AG_SHIRT_WHITE));
       sole.position.set(sd*.085,.015,-.24);g.add(sole);
-      const shoe=new THREE.Mesh(new THREE.BoxGeometry(.10,.05,.16),M(agent.color));
+      const shoe=new THREE.Mesh(__gBox(.10,.05,.16),M(agent.color));
       shoe.position.set(sd*.085,.055,-.24);g.add(shoe);
     });
-    const hips=new THREE.Mesh(new THREE.CylinderGeometry(.14,.13,.12,12),M(pantsCol));
+    const hips=new THREE.Mesh(__gCyl(.14,.13,.12,12),M(pantsCol));
     hips.position.set(0,.5,.02);g.add(hips);
     // Torso manusiawi tegak
-    const torso=new THREE.Mesh(new THREE.CylinderGeometry(.15,.13,.36,14),M(shirtCol));
+    const torso=new THREE.Mesh(__gCyl(.15,.13,.36,14),M(shirtCol));
     torso.position.set(0,.74,.02);torso.castShadow=true;g.add(torso);
     torso.userData.isTorso=true; torso.userData.baseY=.74;
-    const col=new THREE.Mesh(new THREE.CylinderGeometry(.09,.08,.04,12),M(AG_SHIRT_WHITE));
+    const col=new THREE.Mesh(__gCyl(.09,.08,.04,12),M(AG_SHIRT_WHITE));
     col.position.set(0,.93,.02);g.add(col);
-    const btn=new THREE.Mesh(new THREE.BoxGeometry(.025,.1,.01),MB(new THREE.Color(shirtCol).multiplyScalar(.75)));
+    const btn=new THREE.Mesh(__gBox(.025,.1,.01),MB(new THREE.Color(shirtCol).multiplyScalar(.75)));
     btn.position.set(0,.76,.115);g.add(btn);
     // Lengan santai menjangkau keyboard
     [-1,1].forEach(sd=>{
-      const ua=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.20,10),M(shirtCol));
+      const ua=new THREE.Mesh(__gCyl(.045,.04,.20,10),M(shirtCol));
       ua.position.set(sd*.215,.68,-.03);ua.rotation.x=.35;g.add(ua);
-      const fa=new THREE.Mesh(new THREE.CylinderGeometry(.038,.035,.18,10),M(skin));
+      const fa=new THREE.Mesh(__gCyl(.038,.035,.18,10),M(skin));
       fa.position.set(sd*.215,.56,-.2);fa.rotation.x=Math.PI/2.4;g.add(fa);
-      const hand=new THREE.Mesh(new THREE.SphereGeometry(.038,10,8),M(skin));
+      const hand=new THREE.Mesh(__gSph(.038,10,8),M(skin));
       hand.position.set(sd*.16,.55,-.31);g.add(hand);
       hand.userData.isTypeHand=true; hand.userData.side=sd; hand.userData.baseY=.55;
     });
     // Leher silinder
-    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.08,12),M(skin));
+    const neck=new THREE.Mesh(__gCyl(.045,.05,.08,12),M(skin));
     neck.position.set(0,.955,.02);g.add(neck);
     // Kepala manusia oval mulus
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.125,20,16),M(skin));
+    const head=new THREE.Mesh(__gSph(.125,20,16),M(skin));
     head.scale.set(0.96,1.12,1.0);
     head.position.set(0,1.1,.02);head.castShadow=true;g.add(head);
     head.userData.isHead=true; head.userData.baseY=1.1;
     // Telinga halus
     [-1,1].forEach(sd=>{
-      const ear=new THREE.Mesh(new THREE.SphereGeometry(.032,10,8),M(skin));
+      const ear=new THREE.Mesh(__gSph(.032,10,8),M(skin));
       ear.scale.set(0.5,1.0,0.8);
       ear.position.set(sd*.13,1.09,.02);g.add(ear);
     });
     // Hidung mungil halus (arah -Z)
-    const nose=new THREE.Mesh(new THREE.SphereGeometry(.022,8,8),M(new THREE.Color(skin).multiplyScalar(.90).getHex()));
+    const nose=new THREE.Mesh(__gSph(.022,8,8),M(new THREE.Color(skin).multiplyScalar(.90).getHex()));
     nose.position.set(0,1.09,-.105);g.add(nose);
     // Pipi bersemu merah (arah -Z)
     [-1,1].forEach(sd=>{
-      const blush=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),M(AG_BLUSH));
+      const blush=new THREE.Mesh(__gSph(.025,8,8),M(AG_BLUSH));
       blush.scale.set(1.0,0.6,0.3);
       blush.position.set(sd*.08,1.06,-.095);g.add(blush);
     });
     // Mata menghadap monitor (-Z)
     [-1,1].forEach(sd=>{
-      const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),MB(AG_SHIRT_WHITE));
+      const eye=new THREE.Mesh(__gSph(.025,10,8),MB(AG_SHIRT_WHITE));
       eye.scale.set(1.0,1.1,0.4);
       eye.position.set(sd*.058,1.12,-.108);g.add(eye);
-      const pup=new THREE.Mesh(new THREE.SphereGeometry(.016,8,8),MB(AG_PUPIL));
+      const pup=new THREE.Mesh(__gSph(.016,8,8),MB(AG_PUPIL));
       pup.scale.set(1.0,1.1,0.4);
       pup.position.set(sd*.058,1.118,-.115);g.add(pup);
-      const glint=new THREE.Mesh(new THREE.SphereGeometry(.006,6,6),MB(AG_SHIRT_WHITE));
+      const glint=new THREE.Mesh(__gSph(.006,6,6),MB(AG_SHIRT_WHITE));
       glint.position.set(sd*.058+.006,1.126,-.122);g.add(glint);
-      const brow=new THREE.Mesh(new THREE.BoxGeometry(.045,.015,.012),M(agent.hair));
+      const brow=new THREE.Mesh(__gBox(.045,.015,.012),M(agent.hair));
       brow.rotation.z=sd*-.12;
       brow.position.set(sd*.058,1.17,-.105);g.add(brow);
     });
     // Mulut senyum (arah -Z)
-    const mouth=new THREE.Mesh(new THREE.BoxGeometry(.055,.014,.012),MB(AG_MOUTH));
+    const mouth=new THREE.Mesh(__gBox(.055,.014,.012),MB(AG_MOUTH));
     mouth.position.set(0,1.02,-.11);g.add(mouth);
     // Rambut bersiluet alami (arah belakang = +Z)
-    const hairVol=new THREE.Mesh(new THREE.SphereGeometry(.135,18,14),M(agent.hair));
+    const hairVol=new THREE.Mesh(__gSph(.135,18,14),M(agent.hair));
     hairVol.scale.set(0.98,1.12,1.02);
     hairVol.position.set(0,1.12,.03);g.add(hairVol);
-    const fringe=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),M(agent.hair));
+    const fringe=new THREE.Mesh(__gSph(.065,12,10),M(agent.hair));
     fringe.scale.set(1.8,0.7,0.8);
     fringe.position.set(0,1.20,-.065);g.add(fringe);
     if(isHairLong){
       [-1,1].forEach(sd=>{
-        const strand=new THREE.Mesh(new THREE.CylinderGeometry(.032,.022,.35,10),M(agent.hair));
+        const strand=new THREE.Mesh(__gCyl(.032,.022,.35,10),M(agent.hair));
         strand.position.set(sd*.115,.98,.06);strand.rotation.z=sd*-.08;g.add(strand);
       });
     }
-    const badge=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,.015),MB(agent.color));
+    const badge=new THREE.Mesh(__gBox(.06,.06,.015),MBc(agent.color));
     badge.position.set(SITTING.badge.x,SITTING.badge.y,SITTING.badge.z);g.add(badge);
     g.userData.badge = badge;
-    const lany=new THREE.Mesh(new THREE.BoxGeometry(.03,.16,.01),MB(AG_LANYARD));
+    const lany=new THREE.Mesh(__gBox(.03,.16,.01),MB(AG_LANYARD));
     lany.position.set(SITTING.lanyard.x,SITTING.lanyard.y,SITTING.lanyard.z);g.add(lany);
   }
   { const a = accessoryAnchor(standing); addAccessories(g,agent,a.headY,a.fz,a.torsoY); }
   // Selection halo indicator di bawah kaki/kursi agent (cincin halus agar figur terbaca jelas)
-  const baseHalo=new THREE.Mesh(new THREE.RingGeometry(.18,.22,16),new THREE.MeshBasicMaterial({color:agent.color,side:THREE.DoubleSide,transparent:true,opacity:.35}));
+  const baseHalo=new THREE.Mesh(__gRing(.18,.22,16),new THREE.MeshBasicMaterial({color:agent.color,side:THREE.DoubleSide,transparent:true,opacity:.35}));
   baseHalo.rotation.x=-Math.PI/2; baseHalo.position.set(0,.01,0); g.add(baseHalo);
   return g;
 }
@@ -1154,44 +1161,46 @@ function sizeLabels(){
 function buildDesk(agent,dp){
   const g=new THREE.Group();
   // Meja kayu oak skandinavia cerah modern
-  const top=new THREE.Mesh(new THREE.BoxGeometry(1.5,.07,.8),M(FURN_DESK_TOP));
+  // Siklus 619: geometri desk statis lewat cache shared (char_geo_cache) — 26 desk ×
+  // ~20 geometri literal identik tak lagi dibuat baru per desk. Material tetap per-desk.
+  const top=new THREE.Mesh(__gBox(1.5,.07,.8),M(FURN_DESK_TOP));
   top.position.set(0,.74,0);top.castShadow=true;top.receiveShadow=true;g.add(top);
-  const edge=new THREE.Mesh(new THREE.BoxGeometry(1.52,.02,.82),new THREE.MeshBasicMaterial({color:agent.color}));
+  const edge=new THREE.Mesh(__gBox(1.52,.02,.82),new THREE.MeshBasicMaterial({color:agent.color}));
   edge.position.set(0,.705,0);g.add(edge);
   [[-.68,-.33],[.68,-.33],[-.68,.33],[.68,.33]].forEach(([lx,lz])=>{
-    const leg=new THREE.Mesh(new THREE.BoxGeometry(.05,.72,.05),M(FURN_DESK_LEG));
+    const leg=new THREE.Mesh(__gBox(.05,.72,.05),M(FURN_DESK_LEG));
     leg.position.set(lx,.36,lz);g.add(leg);
   });
   // Monitor — digeser ke samping kanan (+X=0.32) agar wajah & badan agent di X=0 terlihat jelas tanpa terhalang
-  const mBase=new THREE.Mesh(new THREE.BoxGeometry(.22,.02,.14),M(FURN_MONO_METAL));
+  const mBase=new THREE.Mesh(__gBox(.22,.02,.14),M(FURN_MONO_METAL));
   mBase.position.set(.32,.78,-.22);g.add(mBase);
-  const mStand=new THREE.Mesh(new THREE.BoxGeometry(.04,.2,.04),M(FURN_MONO_METAL));
+  const mStand=new THREE.Mesh(__gBox(.04,.2,.04),M(FURN_MONO_METAL));
   mStand.position.set(.32,.88,-.24);g.add(mStand);
-  const mBody=new THREE.Mesh(new THREE.BoxGeometry(.72,.42,.035),M(FURN_SCREEN_BODY));
+  const mBody=new THREE.Mesh(__gBox(.72,.42,.035),M(FURN_SCREEN_BODY));
   mBody.position.set(.32,1.08,-.24);mBody.castShadow=true;g.add(mBody);
   // Layar (canvas screen)
   const sc=document.createElement('canvas');sc.width=128;sc.height=76;
   const sctx=sc.getContext('2d');
   const stx=uiTexture(new THREE.CanvasTexture(sc));stx.minFilter=THREE.LinearFilter;
-  const screen=new THREE.Mesh(new THREE.PlaneGeometry(.66,.36), uiMaterial(new THREE.MeshBasicMaterial({map:stx})));
+  const screen=new THREE.Mesh(__gPlane(.66,.36), uiMaterial(new THREE.MeshBasicMaterial({map:stx})));
   screen.position.set(.32,1.08,-.22);g.add(screen);
   screenData.push({ctx:sctx,canvas:sc,tex:stx,type:agent.screen||'terminal',hex:agentHexSafe(agent)});
   // Screen light — warna agent
   const sLight=new THREE.PointLight(agent.color,.35,2.5,2);
   sLight.position.set(.32,1.08,-.05);g.add(sLight);
   // Keyboard & mouse di depan agent
-  const kb=new THREE.Mesh(new THREE.BoxGeometry(.4,.02,.14),M(FURN_INPUT_DARK));
+  const kb=new THREE.Mesh(__gBox(.4,.02,.14),M(FURN_INPUT_DARK));
   kb.position.set(-.06,.79,-.05);g.add(kb);
-  const mouse=new THREE.Mesh(new THREE.BoxGeometry(.05,.02,.08),M(FURN_INPUT_DARK));
+  const mouse=new THREE.Mesh(__gBox(.05,.02,.08),M(FURN_INPUT_DARK));
   mouse.position.set(.22,.79,-.05);g.add(mouse);
   // Kursi kantor ergonomis
-  const seat=new THREE.Mesh(new THREE.BoxGeometry(.42,.06,.42),M(FURN_CHAIR_SEAT));
+  const seat=new THREE.Mesh(__gBox(.42,.06,.42),M(FURN_CHAIR_SEAT));
   seat.position.set(0,.44,.55);g.add(seat);
-  const back=new THREE.Mesh(new THREE.BoxGeometry(.38,.38,.05),M(FURN_CHAIR_BACK));
+  const back=new THREE.Mesh(__gBox(.38,.38,.05),M(FURN_CHAIR_BACK));
   back.position.set(0,.65,.74);g.add(back);
-  const pole=new THREE.Mesh(new THREE.BoxGeometry(.05,.38,.05),M(FURN_CHAIR_POLE));
+  const pole=new THREE.Mesh(__gBox(.05,.38,.05),M(FURN_CHAIR_POLE));
   pole.position.set(0,.2,.55);g.add(pole);
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,.04,10),M(FURN_CHAIR_BASE));
+  const base=new THREE.Mesh(__gCyl(.22,.26,.04,10),M(FURN_CHAIR_BASE));
   base.position.set(0,.02,.55);g.add(base);
   // Glow di bawah meja (dGlow — dipakai updateShift/cyberpunk)
   const dGlow=new THREE.PointLight(agent.color,.15,3,2);
@@ -1201,29 +1210,29 @@ function buildDesk(agent,dp){
     const c = document.createElement('canvas');
     drawNameplate(c.getContext('2d'), agent.name, agent.role, agentHexSafe(agent));
     const tex = uiTexture(new THREE.CanvasTexture(c)); tex.minFilter = THREE.LinearFilter;
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(PLATE.w, PLATE.h), uiMaterial(new THREE.MeshBasicMaterial({ map: tex, transparent: true })));
+    const plate = new THREE.Mesh(__gPlane(PLATE.w, PLATE.h), uiMaterial(new THREE.MeshBasicMaterial({ map: tex, transparent: true })));
     plate.position.set(0, PLATE.y, PLATE.z); g.add(plate);
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(PLATE.w, .02, .05), M(FURN_PLATE_STAND));
+    const stand = new THREE.Mesh(__gBox(PLATE.w, .02, .05), M(FURN_PLATE_STAND));
     stand.position.set(0, PLATE.standY, PLATE.standZ); g.add(stand);
   })();
   // Laci kabinet di bawah meja (sisi kiri) dengan handel
-  const cab=new THREE.Mesh(new THREE.BoxGeometry(.42,.5,.6),M(FURN_CABINET));
+  const cab=new THREE.Mesh(__gBox(.42,.5,.6),M(FURN_CABINET));
   cab.position.set(-.5,.25,.05);cab.castShadow=true;g.add(cab);
   [.1,.32].forEach(ly=>{
-    const drw=new THREE.Mesh(new THREE.BoxGeometry(.4,.18,.55),M(FURN_DRAWER));
+    const drw=new THREE.Mesh(__gBox(.4,.18,.55),M(FURN_DRAWER));
     drw.position.set(-.5,ly,.03);g.add(drw);
-    const hd=new THREE.Mesh(new THREE.BoxGeometry(.14,.02,.02),M(FURN_HANDLE));
+    const hd=new THREE.Mesh(__gBox(.14,.02,.02),M(FURN_HANDLE));
     hd.position.set(-.5,ly,.32);g.add(hd);
   });
   // Tanaman kecil di meja (sisi kanan belakang)
-  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.05,.04,.08,8),M(FURN_POT));
+  const pot=new THREE.Mesh(__gCyl(.05,.04,.08,8),M(FURN_POT));
   pot.position.set(.58,.815,-.28);g.add(pot);
   [[0,.9,0,.07],[.03,.95,.02,.05],[-.03,.94,-.02,.05]].forEach(([px,py,pz,r])=>{
-    const leaf=new THREE.Mesh(new THREE.SphereGeometry(r,6,5),M(FURN_LEAF));
+    const leaf=new THREE.Mesh(__gSph(r,6,5),M(FURN_LEAF));
     leaf.position.set(.58+px,py,-.28+pz);g.add(leaf);
   });
   // Contact blob shadow di bawah meja kerja (menancapkan meja & laci kabinet ke lantai)
-  const deskShadow=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.1),__blobMat);
+  const deskShadow=new THREE.Mesh(__gPlane(1.6,1.1),__blobMat);
   deskShadow.rotation.x=-Math.PI/2;deskShadow.position.set(0,0.012,0.15);deskShadow.renderOrder=2;
   deskShadow.userData.blob=true;g.add(deskShadow);
 
@@ -1243,6 +1252,10 @@ allAgents.forEach((agent,i)=>{
   const deskY = floorElevationAt(dp.z); // siklus 371: satu sumber elevasi/batas lantai
   agent.floor = floorOf(dp.z);
   const {dGlow,screenLight}=buildDesk(agent,{...dp,y:deskY});
+  // Siklus 630: grup meja = objek terakhir yang di-add buildDesk ke office
+  // (buildDesk tak mengembalikan grup). Dikumpulkan utk merge batch statis.
+  if(!window.__deskGroupsAll)window.__deskGroupsAll=[];
+  window.__deskGroupsAll.push(office.children[office.children.length-1]);
   // Karakter duduk — skala 2.2x proporsional gagah dan terlihat jelas dari kamera
   const sittingChar=buildChar(agent,false);
   sittingChar.scale.set(2.2,2.2*looksOf(agent).h,2.2);
@@ -1270,6 +1283,14 @@ allAgents.forEach((agent,i)=>{
     walkTarget:null,walkPause:0
   });
   });
+  // Siklus 630: merge batch — grup meja statis (top/kaki/monitor/kursi/laci/
+  // tanaman) digabung ke BufferGeometry per material via mergeObject3DStatic,
+  // memangkas draw call. Layar canvas, nameplate, blob shadow (tekstur unik /
+  // transparan / dianimasikan) dan PointLight di-skip oleh merger; karakter
+  // duduk TIDAK di-merge (limb dianimasikan charMotion).
+  const deskGroups=window.__deskGroupsAll||[];
+  mergeObject3DStatic(deskGroups,office);
+  window.__deskGroupsAll=[];
 
   // Workstations & Agents Spesialis Tambahan untuk perluasan multi-baris di tiap lantai
   EXTENDED_SPECIALISTS.forEach((agent) => {
@@ -1521,7 +1542,7 @@ const wtc=document.createElement('canvas');wtc.width=1024;wtc.height=200;
 const wtx=wtc.getContext('2d');
 drawWallTitle(wtx);
 const wtt=uiTexture(new THREE.CanvasTexture(wtc));
-const wallTitle=new THREE.Mesh(new THREE.PlaneGeometry(4.6,0.9), uiMaterial(new THREE.MeshBasicMaterial({map:wtt,transparent:true})));
+const wallTitle=new THREE.Mesh(__gPlane(4.6,0.9), uiMaterial(new THREE.MeshBasicMaterial({map:wtt,transparent:true})));
 const paintTitleNight=(night)=>{
   drawWallTitle(wtx, night?TITLE_NIGHT:TITLE_DAY);
   wtt.needsUpdate=true;
@@ -1553,21 +1574,21 @@ createCeilingFixtures({THREE,office,M,MB},desks);
 // AC VENTS / DUCTS ON CEILING
 // ═══════════════════════════════════════════════════
 // Long duct running across
-const duct=new THREE.Mesh(new THREE.BoxGeometry(22,.15,.3),M(DUCT_LIGHT));
+const duct=new THREE.Mesh(__gBox(22,.15,.3),M(DUCT_LIGHT));
 duct.position.set(0,3.9,0);office.add(duct);__ceilObjs.push(duct);
 // Cross ducts
 [-4,4].forEach(z=>{
-  const cd=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,8),M(DUCT_CROSS));
+  const cd=new THREE.Mesh(__gBox(.3,.12,8),M(DUCT_CROSS));
   cd.position.set(0,3.88,z);office.add(cd);__ceilObjs.push(cd);
 });
 // Vent grilles
 for(let i=-3;i<=3;i++){
   if(i===0)continue;
-  const vent=new THREE.Mesh(new THREE.BoxGeometry(.4,.03,.25),M(DUCT_VENT));
+  const vent=new THREE.Mesh(__gBox(.4,.03,.25),M(DUCT_VENT));
   vent.position.set(i*3,3.82,0);office.add(vent);__ceilObjs.push(vent);
   // Grille lines
   for(let g=0;g<3;g++){
-    const gl=new THREE.Mesh(new THREE.BoxGeometry(.35,.005,.02),M(DUCT_LINE));
+    const gl=new THREE.Mesh(__gBox(.35,.005,.02),M(DUCT_LINE));
     gl.position.set(i*3,3.815,-.08+g*.08);office.add(gl);__ceilObjs.push(gl);
   }
 }
@@ -1633,7 +1654,7 @@ const tubeMeshes=[];
 
 // Create glowing tube lights on ceiling (visible in cyberpunk mode)
 for(let i=-2;i<=2;i++){
-  const tube=new THREE.Mesh(new THREE.BoxGeometry(10,.04,.08),new THREE.MeshBasicMaterial({color:TUBE_NEON,transparent:true,opacity:0.3}));
+  const tube=new THREE.Mesh(__gBox(10,.04,.08),new THREE.MeshBasicMaterial({color:TUBE_NEON,transparent:true,opacity:0.3}));
   tube.position.set(i*4.5,3.92,0);office.add(tube);__ceilObjs.push(tube);
   tubeMeshes.push(tube);
   // Line light along tube
@@ -1699,26 +1720,26 @@ office.add(new THREE.Points(pG,new THREE.PointsMaterial({color:PARTICLE_WHITE,si
 // ═══════════════════════════════════════════════════
 const leadDesk=desks[0];
 // Second monitor
-const rm2Stand=new THREE.Mesh(new THREE.BoxGeometry(.03,.22,.03),M(FURN_MONO_METAL));
+const rm2Stand=new THREE.Mesh(__gBox(.03,.22,.03),M(FURN_MONO_METAL));
 rm2Stand.position.set(leadDesk.x+.5,.88,leadDesk.z-.2);office.add(rm2Stand);
-const rm2Body=new THREE.Mesh(new THREE.BoxGeometry(.65,.42,.03),M(LEAD_MON_BODY));
+const rm2Body=new THREE.Mesh(__gBox(.65,.42,.03),M(LEAD_MON_BODY));
 rm2Body.position.set(leadDesk.x+.5,1.28,leadDesk.z-.24);office.add(rm2Body);
   // Siklus 531: dashboard monitor kedua meja lead — dulu kotak gelap kosong.
   // Kanvas live via screenData (stagger drawScreen) dgn renderer 'sysdash'.
   const rm2Cv=document.createElement('canvas');rm2Cv.width=128;rm2Cv.height=76;
   const rm2Ctx=rm2Cv.getContext('2d');
   const rm2Tex=uiTexture(new THREE.CanvasTexture(rm2Cv));rm2Tex.minFilter=THREE.LinearFilter;
-  const rm2Screen=new THREE.Mesh(new THREE.PlaneGeometry(.58,.36), uiMaterial(new THREE.MeshBasicMaterial({map:rm2Tex})));
+  const rm2Screen=new THREE.Mesh(__gPlane(.58,.36), uiMaterial(new THREE.MeshBasicMaterial({map:rm2Tex})));
   rm2Screen.position.set(leadDesk.x+.5,1.28,leadDesk.z-.221);office.add(rm2Screen);
   screenData.push({ctx:rm2Ctx,canvas:rm2Cv,tex:rm2Tex,type:'sysdash',hex:LEAD_MON_HEX});
 
 // Helmet trophy on desk
-const helmetBase=new THREE.Mesh(new THREE.BoxGeometry(.15,.03,.15),M(HELMET_BASE));
+const helmetBase=new THREE.Mesh(__gBox(.15,.03,.15),M(HELMET_BASE));
 helmetBase.position.set(leadDesk.x+.55,.79,leadDesk.z+.2);office.add(helmetBase);
 // Tiny helmet shape (V-visor)
-const helmetBody=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.1),M(HELMET_BODY));
+const helmetBody=new THREE.Mesh(__gBox(.12,.12,.1),M(HELMET_BODY));
 helmetBody.position.set(leadDesk.x+.55,.87,leadDesk.z+.2);office.add(helmetBody);
-const helmetVisor=new THREE.Mesh(new THREE.BoxGeometry(.1,.04,.02),MB(RING_BLUE));
+const helmetVisor=new THREE.Mesh(__gBox(.1,.04,.02),MB(RING_BLUE));
 helmetVisor.position.set(leadDesk.x+.55,.88,leadDesk.z+.15);office.add(helmetVisor);
 helmetVisor.material.transparent=true;helmetVisor.userData.__trophy=true; // siklus 511: beacon bernapas
 // Tiny helmet glow
@@ -1726,19 +1747,19 @@ const helmetGlow=new THREE.PointLight(RING_BLUE,0.15,1,2);
 helmetGlow.position.set(leadDesk.x+.55,.9,leadDesk.z+.15);office.add(helmetGlow);
 
 // Cincin lantai di sekitar meja utama
-const ringGeo=new THREE.RingGeometry(1.2,1.25,32);
+const ringGeo=__gRing(1.2,1.25,32);
 const ringMat=new THREE.MeshBasicMaterial({color:RING_BLUE,transparent:true,opacity:0.15,side:THREE.DoubleSide});
 const floorRing=new THREE.Mesh(ringGeo,ringMat);
 floorRing.rotation.x=-Math.PI/2;
 floorRing.position.set(leadDesk.x,.02,leadDesk.z+.2);
 office.add(floorRing);
 // Inner ring
-const ringInner=new THREE.Mesh(new THREE.RingGeometry(1.05,1.08,32),new THREE.MeshBasicMaterial({color:RING_BLUE,transparent:true,opacity:0.08,side:THREE.DoubleSide}));
+const ringInner=new THREE.Mesh(__gRing(1.05,1.08,32),new THREE.MeshBasicMaterial({color:RING_BLUE,transparent:true,opacity:0.08,side:THREE.DoubleSide}));
 ringInner.rotation.x=-Math.PI/2;ringInner.position.set(leadDesk.x,.02,leadDesk.z+.2);
 office.add(ringInner);
 
 // Pulse ring (animated in render loop)
-const pulseRing=new THREE.Mesh(new THREE.RingGeometry(1.3,1.33,32),new THREE.MeshBasicMaterial({color:RING_BLUE,transparent:true,opacity:0,side:THREE.DoubleSide}));
+const pulseRing=new THREE.Mesh(__gRing(1.3,1.33,32),new THREE.MeshBasicMaterial({color:RING_BLUE,transparent:true,opacity:0,side:THREE.DoubleSide}));
 pulseRing.rotation.x=-Math.PI/2;pulseRing.position.set(leadDesk.x,.02,leadDesk.z+.2);
 office.add(pulseRing);
 
@@ -2993,6 +3014,8 @@ window.addEventListener('keydown',onKey);
       // (display kiosk remount berulang) + angka terukur utk probe E2E.
       // Purge hook dulu → disposers tidak memicu referensi scene baru.
       const __dg = disposeSceneGraph(office);
+      resetCharGeoCache(); // siklus 617: geometri karakter shared dilepas sekali bersama graph
+      resetCharMatCache(); // siklus 618: material karakter shared dilepas sekali bersama graph
       window.__lastSceneDispose = __dg; // jejak debug/e2e: hitungan sumber daya dibuang
       // Timer interaksi yang masih pending saat destroy (pointerup >6 dtk → auto-rotate;
       // pointermove throttle 80 ms → hover) tidak boleh menembak ke scene mati.

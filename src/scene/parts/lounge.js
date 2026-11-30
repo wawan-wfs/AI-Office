@@ -2,6 +2,7 @@
 // coffee table kaca+kayu + majalah & cangkir, 2 kursi santai, lampu berdiri,
 // meja majalah, TV info dgn dashboard live dari /wfs-project.
 // Builder berbasis konteks (THREE, office, M, MB, drawTvDashboard) — pola sama dgn cafe.js.
+import { setCharGeoThree, geoBox as __gBox, geoCyl as __gCyl, geoSph as __gSph, geoPlane as __gPlane } from './char_geo_cache.js';
 import { applyPollResult, nextPollDelay, POLL_SCENE_HEALTHY_MS, CONN_TICK_MS } from '../../lib/connection_spec.js'
 import { fetchWithTimeout } from '../../lib/fetch_timeout.js'
 import { uiTexture, uiMaterial } from './ui_colorspace.js'
@@ -13,44 +14,45 @@ import {
 
 export function createLounge(ctx) {
   const { THREE, office, M, MB, drawTvDashboard, blobMat } = ctx;
+  setCharGeoThree(THREE); // siklus 621: geometri statis lounge lewat cache shared
   const lounge = new THREE.Group();
   lounge.position.y = 1.20; // Elevasi Lantai 3 (Welcome Lounge)
   // Karpet lounge (bulat-ish: dua kotak bertumpuk warna hangat)
-  const lgRug = new THREE.Mesh(new THREE.BoxGeometry(3.2, .015, 3.0), M(LG_RUG_OUT, { transparent: true, opacity: .75 }));
+  const lgRug = new THREE.Mesh(__gBox(3.2, .015, 3.0), M(LG_RUG_OUT, { transparent: true, opacity: .75 }));
   lgRug.position.set(9.7, .02, 7.4); lgRug.receiveShadow = true; lounge.add(lgRug);
-  const lgRugIn = new THREE.Mesh(new THREE.BoxGeometry(2.4, .017, 2.2), M(LG_RUG_IN, { transparent: true, opacity: .75 }));
+  const lgRugIn = new THREE.Mesh(__gBox(2.4, .017, 2.2), M(LG_RUG_IN, { transparent: true, opacity: .75 }));
   lgRugIn.position.set(9.7, .025, 7.4); lounge.add(lgRugIn);
   // Coffee table (kaca + kayu) di depan sofa
-  const ctB = new THREE.Mesh(new THREE.BoxGeometry(1.0, .06, .6), M(LG_TABLE_WOOD));
+  const ctB = new THREE.Mesh(__gBox(1.0, .06, .6), M(LG_TABLE_WOOD));
   ctB.position.set(9.55, .36, 6.4); lounge.add(ctB);
   if (blobMat) {
-    const ctShadow = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.8), blobMat);
+    const ctShadow = new THREE.Mesh(__gPlane(1.3, 0.8), blobMat);
     ctShadow.rotation.x = -Math.PI / 2;
     ctShadow.position.set(9.55, 0.012, 6.4);
     ctShadow.renderOrder = 2;
     ctShadow.userData.blob = true;
     lounge.add(ctShadow);
   }
-  const ctTop = new THREE.Mesh(new THREE.BoxGeometry(1.1, .03, .7), M(LG_TABLE_GLASS, { transparent: true, opacity: .55 }));
+  const ctTop = new THREE.Mesh(__gBox(1.1, .03, .7), M(LG_TABLE_GLASS, { transparent: true, opacity: .55 }));
   ctTop.position.set(9.55, .42, 6.4); lounge.add(ctTop);
   [[-.42, -.22], [.42, -.22], [-.42, .22], [.42, .22]].forEach(([ox, oz]) => {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(.05, .34, .05), M(LG_LEG_WOOD));
+    const leg = new THREE.Mesh(__gBox(.05, .34, .05), M(LG_LEG_WOOD));
     leg.position.set(9.55 + ox, .17, 6.4 + oz); lounge.add(leg);
   });
   // Majalah + cangkir di coffee table
-  const mag = new THREE.Mesh(new THREE.BoxGeometry(.24, .012, .3), M(LG_MAG_COVER));
+  const mag = new THREE.Mesh(__gBox(.24, .012, .3), M(LG_MAG_COVER));
   mag.position.set(9.4, .45, 6.35); mag.rotation.y = .4; lounge.add(mag);
-  const mug = new THREE.Mesh(new THREE.CylinderGeometry(.04, .035, .08, 8), M(LG_MUG));
+  const mug = new THREE.Mesh(__gCyl(.04, .035, .08, 8), M(LG_MUG));
   mug.position.set(9.75, .475, 6.5); lounge.add(mug);
   (mug.userData = mug.userData || {}).__cupBasis = .475; // siklus 516: basis Y utk cupLift (mug lounge ikut sesekali "diambil-diminum")
   // 2 kursi santai menghadap sofa/meja
   const armChair = (cx, cz, ry) => {
     const g = new THREE.Group();
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(.6, .3, .6), M(LG_CHAIR_SHELL)); seat.position.y = .3; g.add(seat);
-    const cush = new THREE.Mesh(new THREE.BoxGeometry(.52, .1, .52), M(LG_CHAIR_CUSHION)); cush.position.y = .5; g.add(cush);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(.6, .55, .12), M(LG_CHAIR_SHELL)); back.position.set(0, .72, -.26); g.add(back);
+    const seat = new THREE.Mesh(__gBox(.6, .3, .6), M(LG_CHAIR_SHELL)); seat.position.y = .3; g.add(seat);
+    const cush = new THREE.Mesh(__gBox(.52, .1, .52), M(LG_CHAIR_CUSHION)); cush.position.y = .5; g.add(cush);
+    const back = new THREE.Mesh(__gBox(.6, .55, .12), M(LG_CHAIR_SHELL)); back.position.set(0, .72, -.26); g.add(back);
     [[-.26, -.26], [.26, -.26], [-.26, .26], [.26, .26]].forEach(([ox, oz]) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(.05, .15, .05), M(LG_LEG_WOOD));
+      const leg = new THREE.Mesh(__gBox(.05, .15, .05), M(LG_LEG_WOOD));
       leg.position.set(ox, .075, oz); g.add(leg);
     });
     g.position.set(cx, 0, cz); g.rotation.y = ry;
@@ -60,23 +62,23 @@ export function createLounge(ctx) {
   const chair1 = armChair(8.7, 7.7, Math.PI * .5);   // menghadap +X (ke arah sofa)
   const chair2 = armChair(9.6, 8.6, Math.PI);        // menghadap -Z (ke coffee table)
   // Lampu berdiri (pole + shade hangat) di sudut lounge
-  const flPole = new THREE.Mesh(new THREE.CylinderGeometry(.025, .03, 1.5, 8), M(LG_LAMP_POLE));
+  const flPole = new THREE.Mesh(__gCyl(.025, .03, 1.5, 8), M(LG_LAMP_POLE));
   flPole.position.set(11.2, .75, 8.6); lounge.add(flPole);
-  const flShade = new THREE.Mesh(new THREE.CylinderGeometry(.18, .24, .28, 10, 1, true),
+  const flShade = new THREE.Mesh(__gCyl(.18, .24, .28, 10, 1, true),
     M(LG_LAMP_SHADE, { side: THREE.DoubleSide, transparent: true, opacity: .9 }));
   flShade.position.set(11.2, 1.6, 8.6); lounge.add(flShade);
   const flBulb = new THREE.PointLight(LG_LAMP_BULB, .5, 4, 2);
   flBulb.position.set(11.2, 1.5, 8.6); lounge.add(flBulb);
   // Meja majalah rendah + TV info layar (di dinding kanan area lounge)
-  const magRack = new THREE.Mesh(new THREE.BoxGeometry(.5, .45, .35), M(LG_MAG_RACK));
+  const magRack = new THREE.Mesh(__gBox(.5, .45, .35), M(LG_MAG_RACK));
   magRack.position.set(11.9, .225, 7.0); lounge.add(magRack);
   const mags = LG_MAGS.map((c, i) => {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(.06, .22, .28), M(c));
+    const b = new THREE.Mesh(__gBox(.06, .22, .28), M(c));
     b.position.set(11.72, .36, 7.0 - (i - 1) * .0); b.rotation.z = 0; lounge.add(b);
     (b.userData = b.userData || {}).__magBasis = 0; // siklus 513: basis sudut utk magTilt
     return b;
   });
-  const tvFrame = new THREE.Mesh(new THREE.BoxGeometry(.06, .75, 1.3), M(LG_TV_FRAME));
+  const tvFrame = new THREE.Mesh(__gBox(.06, .75, 1.3), M(LG_TV_FRAME));
   tvFrame.position.set(12.35, 2.0, 6.4); lounge.add(tvFrame);
   // TV lounge: dashboard live dari /wfs-project (data nyata). Statis lama
   // ("uptime: 99.98%", "agents: 14 online") = angka hardcode menyesatkan → dihapus.
@@ -109,7 +111,7 @@ export function createLounge(ctx) {
     window.__lastTvDrawAt = Date.now();
   }
   drawTv();
-  const tvScr = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .68), uiMaterial(new THREE.MeshBasicMaterial({ map: tvTex })));
+  const tvScr = new THREE.Mesh(__gPlane(1.2, .68), uiMaterial(new THREE.MeshBasicMaterial({ map: tvTex })));
   async function tvPull(force = false) {
     if (!force && document.visibilityState === 'hidden') return;
     if (tvStopped) return; // destroy sudah jalan (remount/HMR) — jangan mulai siklus baru

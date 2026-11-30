@@ -224,3 +224,29 @@ export function isSandboxUp(status) {
   if (typeof status !== 'string') return false;
   return /\bup\b/i.test(status.trim());
 }
+
+// ── Siklus 608 — label status agen Overview satu sumber ─────────────────────
+// Kartu "Agents per status" ShConsole menampilkan kunci `agent_by_status`
+// mentah ('idle'/'busy'/'offline'). Kunci sah DB (backend/database.py: status
+// TEXT DEFAULT 'idle') kini diberi label Indonesia kanonik; kunci tak dikenal
+// tetap tampil mentah (fail-open, gaya 607).
+const AGENT_STATUS_LABELS = {
+  idle: 'Standby',
+  busy: 'Bekerja',
+  working: 'Bekerja',
+  offline: 'Offline',
+  error: 'Gagal',
+};
+
+export function normalizeAgentStatus(status) {
+  if (typeof status !== 'string' || !status.trim()) return null;
+  const s = status.trim().toLowerCase();
+  if (s === 'busy' || s === 'working') return 'busy';
+  if (s === 'idle' || s === 'offline' || s === 'error') return s;
+  return null;
+}
+
+export function agentOverviewStatusLabel(status) {
+  if (typeof status !== 'string' || !status.trim()) return status;
+  return AGENT_STATUS_LABELS[status.trim().toLowerCase()] || status;
+}

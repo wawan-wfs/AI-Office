@@ -6,6 +6,8 @@ import { normalizeClipText, normalizeClipText as normErr } from '../lib/clip.js'
 import { isSafeHttpUrl } from '../lib/url_safe.js'
 import { normalizeSecondary } from '../lib/normalize_secondary.js' // siklus 579: satu sumber (eks duplikat lokal)
 import { normalizeTaskStatus } from '../scene/parts/projectboard_data' // siklus 589: satu sumber status (paritas 586-588)
+import { isSandboxUp, agentOverviewStatusLabel, normalizeAgentStatus } from '../scene/parts/agent_status' // siklus 606/608/615: satu sumber status sandbox & label agen Overview
+import { taskStatusLabel, TASK_STATUS_COLORS } from '../lib/task_status_colors' // siklus 605: label kanonik satu sumber 373
 import { api } from '../lib/api'
 import { useDialogA11y, useVisibilityPoll } from '../lib/dialogA11y'
 import { useModalFlag } from '../lib/modal'
@@ -484,8 +486,8 @@ export default function ShConsole({ show, onClose }) {
                       <div style={{ color: BRIGHT_TEXT }}>#{normalizeClipText(t.id)} {normalizeClipText(t.title)}</div>
                       <div style={{ fontSize: 12, color: MUTED_TEXT }}>role: {normalizeSecondary(t.role) || '—'} · agent: {normalizeSecondary(t.agent_id) || '—'} · {formatTaskDate(t)}</div>
                     </div>
-                    <span style={STYLE.tag}>{normalizeSecondary(t.status)}</span>
-                    {/* siklus 589: satu perbandingan ternormalisasi (paritas 586-588) */}
+                    <span style={STYLE.tag}>{taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status)}</span>
+                    {/* siklus 589: satu perbandingan ternormalisasi (paritas 586-588); label 605 delegasi 373 */}
                     {(() => { const st = normalizeTaskStatus(t.status); return (st === 'pending' || st === 'failed' || st === 'review') && (
                       <button type="button" style={STYLE.btnGhost} onClick={() => runTask(t.id)} disabled={runningTask.has(t.id)} aria-busy={runningTask.has(t.id)} title={runningTask.has(t.id) ? 'Mengirim ke agent…' : 'Jalankan task ini'}>{runningTask.has(t.id) ? 'Menjalankan…' : 'Jalankan'}</button>
                     ); })()}
@@ -505,7 +507,7 @@ export default function ShConsole({ show, onClose }) {
                       <div style={{ color: BRIGHT_TEXT }}>{normalizeClipText(a.name || a.id)}</div>
                       <div style={{ fontSize: 12, color: MUTED_TEXT }}>{normalizeSecondary(a.role)} · Lantai {normalizeSecondary(a.floor)} · {normalizeSecondary(a.model) || '—'}</div>
                     </div>
-                    <span style={STYLE.tag}>{normalizeSecondary(a.status) || 'idle'}</span>
+                    <span style={{ ...STYLE.tag, color: isSandboxUp(a.status) ? TASK_STATUS_COLORS.done : TASK_STATUS_COLORS.failed, borderColor: isSandboxUp(a.status) ? TASK_STATUS_COLORS.done : TASK_STATUS_COLORS.failed }}>{isSandboxUp(a.status) ? '● Up' : '○ Down'} {normalizeSecondary(String(a.status || '').match(/Up|Down/i) ? '' : a.status)}</span>
                   </div>
                 ))}
               </div>
@@ -690,6 +692,32 @@ function Overview({ ov, liveLogs, esState }) {
   // Siklus 596: hitungan "Subtask jalan" delegasi backend: jumlah entri
   // task_by_status yang ternormalisasi = 'running' (sinonim sah API
   // 'in_progress'/'active'/'working' ikut terhitung — paritas 586-595).
+  // Siklus 614: task_by_status digabung per status kanonik — backend bisa
+  // mengirim kunci campur ('done' & 'completed' & 'Done'); tanpa merge,
+  // kartu "Task per status" menampilkan beberapa baris berlabel sama.
+  const mergedTaskByStatus = (() => {
+    const by = typeof ov.task_by_status === 'object' && ov.task_by_status !== null && !Array.isArray(ov.task_by_status) ? ov.task_by_status : {}
+    const acc = new Map()
+    Object.entries(by).forEach(([k, v]) => {
+      const q = Number(v)
+      if (!Number.isFinite(q)) return
+      const key = normalizeTaskStatus(k) || k
+      acc.set(key, (acc.get(key) || 0) + q)
+    })
+    return [...acc.entries()]
+  })()
+  // Siklus 615: agent_by_status juga digabung per status kanonik (paritas 614)
+  const mergedAgentByStatus = (() => {
+    const by = typeof ov.agent_by_status === 'object' && ov.agent_by_status !== null && !Array.isArray(ov.agent_by_status) ? ov.agent_by_status : {}
+    const acc = new Map()
+    Object.entries(by).forEach(([k, v]) => {
+      const q = Number(v)
+      if (!Number.isFinite(q)) return
+      const key = normalizeAgentStatus(k) || k
+      acc.set(key, (acc.get(key) || 0) + q)
+    })
+    return [...acc.entries()]
+  })()
   const runningSubtasks = (() => {
     const by = typeof ov.task_by_status === 'object' && ov.task_by_status !== null && !Array.isArray(ov.task_by_status) ? ov.task_by_status : {}
     let n = 0
@@ -714,15 +742,19 @@ function Overview({ ov, liveLogs, esState }) {
       </div>
       <div style={STYLE.card}>
         <div style={{ fontWeight: 700, marginBottom: 8 }}>Task per status</div>
-        {Object.keys(typeof ov.task_by_status === 'object' && ov.task_by_status !== null && !Array.isArray(ov.task_by_status) ? ov.task_by_status : {}).length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada task.</div>}
-        {Object.entries(typeof ov.task_by_status === 'object' && ov.task_by_status !== null && !Array.isArray(ov.task_by_status) ? ov.task_by_status : {}).map(([k, v]) => (
-          <div key={k} style={STYLE.row}><span style={STYLE.k}>{k}</span><span style={STYLE.tag}>{normalizeClipText(v)}</span></div>
+        {mergedTaskByStatus.length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada task.</div>}
+        {mergedTaskByStatus.map(([k, v]) => (
+          // Siklus 614: kunci digabung per status kanonik — sinonim sah API
+          // ('done'+'completed') tidak lagi tampil sbg 2 baris berlabel sama.
+          <div key={k} style={STYLE.row}><span style={STYLE.k}>{taskStatusLabel(k) || k}</span><span style={STYLE.tag}>{normalizeClipText(v)}</span></div>
         ))}
       </div>
       <div style={STYLE.card}>
         <div style={{ fontWeight: 700, marginBottom: 8 }}>Agents per status</div>
-        {Object.entries(typeof ov.agent_by_status === 'object' && ov.agent_by_status !== null && !Array.isArray(ov.agent_by_status) ? ov.agent_by_status : {}).map(([k, v]) => (
-          <div key={k} style={STYLE.row}><span style={STYLE.k}>{k}</span><span style={STYLE.tag}>{normalizeClipText(v)}</span></div>
+        {mergedAgentByStatus.map(([k, v]) => (
+          // Siklus 615: kunci digabung per status kanonik (paritas 614) — sinonim
+          // 'busy'+'working' tidak lagi tampil sbg 2 baris berlabel sama.
+          <div key={k} style={STYLE.row}><span style={STYLE.k}>{agentOverviewStatusLabel(k)}</span><span style={STYLE.tag}>{normalizeClipText(v)}</span></div>
         ))}
       </div>
       <div style={STYLE.card}>
@@ -764,7 +796,7 @@ function Projects({ projects, onRefresh, onOpenWorkspace }) {
         <div key={`p-${normalizeClipText(p.id)}`} style={STYLE.card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <b>{normalizeClipText(p.name || p.title)}</b>
-            <span style={STYLE.tag}>{normalizeSecondary(p.status) || '—'}</span>
+            <span style={STYLE.tag}>{taskStatusLabel(normalizeTaskStatus(p.status)) || normalizeSecondary(p.status) || '—'}</span>
           </div>
           <div style={{ fontSize: 12, color: MUTED_TEXT, margin: '6px 0' }}>{normalizeSecondary(p.description)}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

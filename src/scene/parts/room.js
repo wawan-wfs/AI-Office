@@ -1,3 +1,4 @@
+import { setCharGeoThree, geoBox as __gBox, geoCyl as __gCyl, geoPlane as __gPlane, geoCircle as __gCircle } from './char_geo_cache.js';
 import { ROOM_CX, ROOM_CZ, meetingSeats, glassPanels, framePosts } from './meeting_room_spec.js';
 import {
   WB_FRAME_W, WB_FRAME_H, WB_FRAME_D,
@@ -18,9 +19,10 @@ import {
 // Ruang meeting, jam dinding, dan pencahayaan gantung — ditulis ulang untuk WFS Project.
 export function createMeetingRoom(ctx, glassMat) {
   const { THREE, office, M } = ctx;
+  setCharGeoThree(THREE); // siklus 626: geometri statis meeting room lewat cache shared
   const CX = ROOM_CX, CZ = ROOM_CZ;           // pusat ruangan
   const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); office.add(m); return m; };
-  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const B = (w, h, d) => __gBox(w, h, d);
 
   // Kaca pembatas: sisi kiri + dua panel depan dengan celah pintu
   for (const p of glassPanels(CX, CZ)) put(B(p.w, p.h, p.d), glassMat, p.x, p.h / 2, p.z);
@@ -32,7 +34,7 @@ export function createMeetingRoom(ctx, glassMat) {
   top.castShadow = top.receiveShadow = true;
   [-1.55, 1.55].forEach((dx) => put(B(0.08, 0.7, 1.1), M(RM_TABLE_LEG), CX + dx, 0.35, CZ));
   if (ctx.blobMat) {
-    const tableShadow = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.8), ctx.blobMat);
+    const tableShadow = new THREE.Mesh(__gPlane(4.2, 1.8), ctx.blobMat);
     tableShadow.rotation.x = -Math.PI / 2;
     tableShadow.position.set(CX, 0.012, CZ);
     tableShadow.renderOrder = 2;
@@ -57,7 +59,7 @@ export function createMeetingRoom(ctx, glassMat) {
 
   const cv = document.createElement('canvas'); cv.width = 320; cv.height = 128;
   const g = cv.getContext('2d');
-  const board = new THREE.Mesh(new THREE.PlaneGeometry(WB_BOARD_W, WB_BOARD_H), uiMaterial(new THREE.MeshBasicMaterial({ map: uiTexture(new THREE.CanvasTexture(cv)) })));
+  const board = new THREE.Mesh(__gPlane(WB_BOARD_W, WB_BOARD_H), uiMaterial(new THREE.MeshBasicMaterial({ map: uiTexture(new THREE.CanvasTexture(cv)) })));
   board.position.set(CX, WB_POS_Y, CZ + WB_DZ_BOARD);
   board.userData.isWhiteboard = true;
   board.userData.__keep = 1;
@@ -141,9 +143,9 @@ export function createWallClock(ctx, x, y, z, faceRotY = Math.PI) {
   const cv = document.createElement('canvas'); cv.width = 96; cv.height = 96;
   const c = cv.getContext('2d');
   const tex = uiTexture(new THREE.CanvasTexture(cv)); tex.minFilter = THREE.LinearFilter;
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 24), M(RM_CLOCK_RIM));
+  const rim = new THREE.Mesh(__gCyl(0.3, 0.3, 0.04, 24), M(RM_CLOCK_RIM));
   rim.rotation.x = Math.PI / 2; rim.position.set(x, y, z + (faceRotY ? 0.03 : -0.03)); office.add(rim);
-  const face = new THREE.Mesh(new THREE.CircleGeometry(0.27, 28), uiMaterial(new THREE.MeshBasicMaterial({ map: tex })));
+  const face = new THREE.Mesh(__gCircle(0.27, 28), uiMaterial(new THREE.MeshBasicMaterial({ map: tex })));
   face.position.set(x, y, z); face.rotation.y = faceRotY; office.add(face);
 
   // Siklus 266: draw meneruskan FRAC detik-sim (arg ke-2 = fracSec) ke painter —
@@ -159,8 +161,9 @@ export function createWallClock(ctx, x, y, z, faceRotY = Math.PI) {
 
 export function createCeilingFixtures(ctx, deskList) {
   const { THREE, office, M, MB } = ctx;
+  setCharGeoThree(THREE); // siklus 626: builder terpisah — suntik THREE sendiri
   const pendBulbs = []; const pendLights = [];
-  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const B = (w, h, d) => __gBox(w, h, d);
   const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); office.add(m); return m; };
   // ── Siklus 169: panel plafon recessed & bohlam lampu gantung ikut siang↔malam ──
   // Keduanya MeshBasicMaterial putih hangat (panel 0xF0F4FF n=114 — bidang unlit

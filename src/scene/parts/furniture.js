@@ -1,5 +1,6 @@
 // Perabot kantor WFS Project — ditulis ulang dengan pola "builder" berbasis data.
 // Setiap builder menerima konteks { THREE, office, M, MB, rng } dan mengembalikan referensi yang dibutuhkan scene.
+import { setCharGeoThree, geoBox as __gBox, geoPlane as __gPlane } from './char_geo_cache.js';
 import { floorElevationAt } from './floor_elevation.js';
 import { POSTERS, POSTER_Y, POSTER_W, POSTER_H, CANVAS_W, CANVAS_H, posterOffsetFor, posterFacingFor } from './poster_spec.js';
 import { drawPoster } from './poster_canvas.js';
@@ -15,8 +16,9 @@ import {
 
 export function createFurniture(ctx /* hooks disiapkan utk ekstensi */) {
   const { THREE, office, M, MB, rng } = ctx;
+  setCharGeoThree(THREE); // siklus 622: geometri statis furniture lewat cache shared
   const box = (w, h, d, mat, x, y, z, parent = office, cast = false) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    const m = new THREE.Mesh(__gBox(w, h, d), mat);
     m.position.set(x, y, z);
     if (cast) m.castShadow = true;
     parent.add(m);
@@ -118,7 +120,7 @@ export function createFurniture(ctx /* hooks disiapkan utk ekstensi */) {
     drawPoster(g, p.c, p.t);
     // siklus 524: tekstur disimpan utk redraw teks berganti (wallPosterIdx)
     const pTex = uiTexture(new THREE.CanvasTexture(cv));
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(POSTER_W, POSTER_H), uiMaterial(new THREE.MeshBasicMaterial({ map: pTex, transparent: true })));
+    const plane = new THREE.Mesh(__gPlane(POSTER_W, POSTER_H), uiMaterial(new THREE.MeshBasicMaterial({ map: pTex, transparent: true })));
     plane.position.set(p.x + posterOffsetFor(p), POSTER_Y, p.z);
     plane.rotation.y = posterFacingFor(p);
     (plane.userData = plane.userData || {}).__poster = true; // siklus 509: napas poster dinding

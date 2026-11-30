@@ -39,7 +39,8 @@ describe('siklus 527 — kartu & stat angka satu sumber normalizer', () => {
       expect(src).toMatch(new RegExp('normalizeClipText\\(' + f.replaceAll('.', '\\.') + '\\)'));
     }
     expect(src.match(/normalizeClipText\(v\)/g).length).toBeGreaterThanOrEqual(2);
-    expect(src.match(/typeof ov\.task_by_status === 'object'/g).length).toBe(3);
+    expect(src.match(/typeof ov\.task_by_status === 'object'/g).length).toBe(2);
+    expect(src).toMatch(/typeof ov\.task_by_status === 'object'/);
     expect(src.match(/typeof ov\.agent_by_status === 'object'/g).length).toBe(1);
     expect(src).toMatch(/normalizeClipText\(live\)/);
   });
