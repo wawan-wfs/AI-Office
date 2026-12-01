@@ -67,6 +67,7 @@ export function createTerraces({ THREE, office, M, MB }) {
     __gBox(34.0, 0.20, 13.0),
     terrazzoMat(LC_TEXT, 5, 2.4) // Terazzo putih bervena
   );
+  l1Deck.userData.skipMerge = true; // siklus 636: material dianimasikan setMode
   l1Deck.position.set(0, -0.10, -7.4);
   l1Deck.receiveShadow = true;
   terraces.add(l1Deck);
@@ -76,6 +77,7 @@ export function createTerraces({ THREE, office, M, MB }) {
     __gBox(33.8, 0.015, 0.08),
     M(TERR_GOLD)
   );
+  l1Inlay.userData.skipMerge = true; // siklus 636: material dianimasikan setMode
   l1Inlay.position.set(0, 0.01, -13.0);
   terraces.add(l1Inlay);
 
@@ -94,6 +96,7 @@ export function createTerraces({ THREE, office, M, MB }) {
   // ── AREA INDOOR ZEN GARDEN LANTAI 1 (Bonsai & River Pebbles Halus di Sudut Atrium) ──
   const zenGroup = new THREE.Group();
   const zenBase = new THREE.Mesh(__gBox(3.6, 0.08, 2.8), M(TERR_GOLD));
+  zenBase.userData.skipMerge = true; // siklus 636: material dianimasikan setMode
   zenBase.position.set(-10.0, 0.04, -6.8);
   zenGroup.add(zenBase);
   const sand = new THREE.Mesh(__gBox(3.3, 0.02, 2.5), M(TERR_SAND));
@@ -163,6 +166,7 @@ export function createTerraces({ THREE, office, M, MB }) {
         MB(TERR_STAIR_LED)
       );
       strip.position.set(startX, stepY - 0.045, stepZ + dz * 0.42);
+      strip.userData.skipMerge = true; // siklus 636: material dianimasikan setMode
       flight.add(strip);
       stepStrips.push(strip);
     }
@@ -209,6 +213,7 @@ export function createTerraces({ THREE, office, M, MB }) {
     __gBox(34.0, 0.20, 5.1),
     terrazzoMat(TERR_TINT_L2, 4, 1.2) // Oak blonde bervein lembut
   );
+  l2Deck.userData.skipMerge = true; // siklus 636: material dianimasikan setMode
   l2Deck.position.set(0, L2_Y - 0.10, 1.95);
   l2Deck.receiveShadow = true;
   terraces.add(l2Deck);
@@ -225,6 +230,7 @@ export function createTerraces({ THREE, office, M, MB }) {
     __gBox(34.04, 0.03, 0.05),
     MB(TERR_LED_L2) // LED neon cyan terang
   );
+  l2Led.userData.skipMerge = true; // siklus 636: material dianimasikan setMode
   l2Led.position.set(0, L2_Y - 0.03, -0.64);
   terraces.add(l2Led);
   ledLines.push(l2Led);
@@ -268,6 +274,7 @@ export function createTerraces({ THREE, office, M, MB }) {
     __gBox(34.0, 0.20, 11.0),
     terrazzoMat(TERR_TINT_L3, 3.5, 1.6) // Slate biru eksekutif
   );
+  l3Deck.userData.skipMerge = true; // siklus 636: material dianimasikan setMode
   l3Deck.position.set(0, L3_Y - 0.10, 10.5);
   l3Deck.receiveShadow = true;
   terraces.add(l3Deck);
@@ -284,6 +291,7 @@ export function createTerraces({ THREE, office, M, MB }) {
     __gBox(34.04, 0.03, 0.05),
     MB(TERR_LED_L3) // LED emerald terang
   );
+  l3Led.userData.skipMerge = true; // siklus 636: material dianimasikan setMode
   l3Led.position.set(0, L3_Y - 0.03, 4.96);
   terraces.add(l3Led);
   ledLines.push(l3Led);
@@ -323,6 +331,7 @@ export function createTerraces({ THREE, office, M, MB }) {
     vLed.position.set(0, 3.75, 0);
     colGroup.add(vLed);
     ledLines.push(vLed);
+    vLed.userData.skipMerge = true; // siklus 636: warna LED dianimasikan setMode
 
     colGroup.position.set(x, 0, z);
     terraces.add(colGroup);
@@ -372,9 +381,13 @@ export function createTerraces({ THREE, office, M, MB }) {
     }
   }
 
+  // siklus 636: grup statis terraces utk merge batch — badge (canvas animasi)
+  // & downlight (PointLight) dikeluarkan dari grup merge, tetap di terraces.
+  const terraceGroups=[zenGroup, stair1Left, stair1Right, stair2Left, stair2Right, l2Deck, l2Trim, l2Led, l3Deck, l3Trim, l3Led, l1Deck, l1Inlay];
   office.add(terraces);
 
   return {
+    terraceGroups,
     terraces,
     L2_Y,
     L3_Y,

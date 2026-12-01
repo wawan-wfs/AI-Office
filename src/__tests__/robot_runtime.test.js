@@ -15,9 +15,14 @@ class Object3D {
   constructor() {
     this.position = new Vec3(); this.rotation = new Vec3(); this.scale = new Vec3(1, 1, 1);
     this.userData = {}; this.children = []; this.castShadow = false; this.receiveShadow = false;
+    // Siklus 645: buildRobot kini memanggil mergeObject3DStatic — stub perlu
+    // paritas API traverse/updateMatrixWorld yang dipakai merger (pola 641).
+    this.parent = null;
   }
   set(x = 0, y = 0, z = 0) { this.position.set(x, y, z); return this; }
-  add(...ms) { ms.forEach((m) => this.children.push(m)); return this; }
+  add(...ms) { ms.forEach((m) => { m.parent = this; this.children.push(m); }); return this; }
+  traverse(fn) { fn(this); this.children.forEach((c) => { if (c.traverse) c.traverse(fn); }); }
+  updateMatrixWorld() {}
   get type() { return this.constructor.name; }
 }
 class Group extends Object3D {}

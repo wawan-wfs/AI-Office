@@ -21,8 +21,15 @@ export function createMeetingRoom(ctx, glassMat) {
   const { THREE, office, M } = ctx;
   setCharGeoThree(THREE); // siklus 626: geometri statis meeting room lewat cache shared
   const CX = ROOM_CX, CZ = ROOM_CZ;           // pusat ruangan
-  const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); office.add(m); return m; };
+  const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); roomGroup.add(m); return m; };
   const B = (w, h, d) => __gBox(w, h, d);
+  // Siklus 632: seluruh mesh statis ruang meeting dikumpulkan dlm satu grup agar
+  // bisa di-merge batch (mergeObject3DStatic) dari OfficeScene — memangkas draw
+  // call. Blob shadow & papan tulis kanvas tetap di office (transparan/tekstur,
+  // otomatis tersaring merger). Mesh beranimasi/terverifikasi (spidol, bingkai
+  // whiteboard) dijaga via userData __keep / __markerBasis / skipMerge.
+  const roomGroup = new THREE.Group();
+  office.add(roomGroup);
 
   // Kaca pembatas: sisi kiri + dua panel depan dengan celah pintu
   for (const p of glassPanels(CX, CZ)) put(B(p.w, p.h, p.d), glassMat, p.x, p.h / 2, p.z);
@@ -56,6 +63,7 @@ export function createMeetingRoom(ctx, glassMat) {
   const frame = put(B(WB_FRAME_W, WB_FRAME_H, WB_FRAME_D), M(RM_WB_FRAME), CX, WB_POS_Y, CZ + WB_DZ_FRAME);
   frame.userData.isWhiteboardFrame = true;
   frame.userData.__keep = 1;
+  frame.userData.skipMerge = true; // siklus 632: referensi hit-test whiteboard — jangan di-merge
 
   const cv = document.createElement('canvas'); cv.width = 320; cv.height = 128;
   const g = cv.getContext('2d');
@@ -75,6 +83,7 @@ export function createMeetingRoom(ctx, glassMat) {
     item.userData.isWhiteboardAccessory = true;
     item.userData.__keep = 1;
     item.userData.__markerBasis = m.y; // siklus 515: basis tinggi utk markerPick
+    item.userData.skipMerge = true; // siklus 632: posisi Y dianimasikan markerPick
   });
 
   let __wbLastData; // siklus 477: basis pembanding tick (referensi tasks terakhir digambar)
@@ -128,6 +137,7 @@ export function createMeetingRoom(ctx, glassMat) {
     MRX: CX,
     MRZ: CZ,
     meetSeats: seats,
+    roomGroup, // siklus 632: grup mesh statis utk merge batch
     boardRedraw: redraw,
     boardIv: wbIv,
     boardOnVis: wbOnVis,
@@ -182,6 +192,8 @@ export function createCeilingFixtures(ctx, deskList) {
   deskList.forEach((d) => {
     put(B(0.02, 0.8, 0.02), M(RM_PEND_ROD), d.x, 3.65, d.z);
     put(B(0.4, 0.14, 0.4), M(RM_PEND_SHADE), d.x, 3.2, d.z);
+    // siklus 643: rod & kap statis penuh — tak dianimasikan, ikut merge batch
+    // (merger generik menyaring bohlam transparan & PointLight otomatis).
     const bulb = put(B(0.12, 0.06, 0.12), MB(BULB_DAY), d.x, 3.11, d.z);
     bulb.userData.__ceil = BULB_DAY; // tag pasangan siang → malam
     bulb.userData.__pendBulb = true; // siklus 503: tag napas lampu gantung

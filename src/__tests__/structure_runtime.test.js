@@ -13,9 +13,10 @@ class Mat {
 class Obj {
   constructor() {
     this.children = []
+    this.userData = {}
     this.position = { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z } }
     this.rotation = { x: 0, y: 0, z: 0 }
-    this.visible = true; this.userData = {}
+    this.visible = true
   }
   add(o) { this.children.push(o) }
 }

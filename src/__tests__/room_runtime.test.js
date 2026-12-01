@@ -50,46 +50,50 @@ async function buildMeeting() {
   const office = new Obj3D()
   const ctx = { THREE, office, M }
   const refs = createMeetingRoom(ctx, M(0x9fb8cc))
-  return { office, refs, added: office.children }
+  // Siklus 632: mesh rapat masuk roomGroup (grup merge batch) — flatten utk asersi lama.
+  const all = []
+  const flat = (o) => { o.children.forEach((c) => { all.push(c); if (typeof c.traverse === 'function' || c.children) flat(c) }) }
+  flat(office)
+  return { office, refs, added: all, addedDirect: office.children }
 }
 
 describe('createMeetingRoom — ruang rapat', () => {
   it('menambahkan kaca pembatas + tiang sesuai spec', async () => {
-    const { office, refs } = await buildMeeting()
+    const { office, added, refs } = await buildMeeting()
     const { glassPanels, framePosts } = await import('../scene/parts/meeting_room_spec.js')
-    expect(office.children.length).toBeGreaterThan(0)
+    expect(added.length).toBeGreaterThan(0)
     const panels = glassPanels(refs.MRX, refs.MRZ)
     const posts = framePosts(refs.MRX, refs.MRZ)
     // panel + post diletakkan di tinggi tengah (h/2 & 1.75)
-    const midY = office.children.filter((o) => o instanceof Mesh && [1, 1.75].includes(o.position.y)).length
+    const midY = added.filter((o) => o instanceof Mesh && [1, 1.75].includes(o.position.y)).length
     expect(midY).toBe(panels.length + posts.length)
   })
   it('meja rapat: top 3.9×0.07×1.55 di (CX, 0.72, CZ), cast+receiveShadow, 2 kaki', async () => {
-    const { office, refs } = await buildMeeting()
-    const top = office.children.find((o) => o instanceof Mesh && o.geometry.args[0] === 3.9)
+    const { office, added, refs } = await buildMeeting()
+    const top = added.find((o) => o instanceof Mesh && o.geometry.args[0] === 3.9)
     expect(top).toBeTruthy()
     expect(top.geometry.args).toEqual([3.9, 0.07, 1.55])
     expect(top.position.y).toBe(0.72)
     expect(top.position.x).toBe(refs.MRX)
     expect(top.castShadow && top.receiveShadow).toBe(true)
-    const legs = office.children.filter((o) => o instanceof Mesh && o.geometry.args[0] === 0.08 && o.geometry.args[1] === 0.7)
+    const legs = added.filter((o) => o instanceof Mesh && o.geometry.args[0] === 0.08 && o.geometry.args[1] === 0.7)
     expect(legs.length).toBe(2)
     expect(legs.map((l) => l.position.y)).toEqual([0.35, 0.35])
   })
   it('kursi: 3 per sisi → 6 seat group (dudukan, sandaran, kaki)', async () => {
-    const { office } = await buildMeeting()
-    const seats = office.children.filter((o) => o instanceof Mesh && o.geometry.args[0] === 0.36 && o.geometry.args[1] === 0.045)
+    const { added } = await buildMeeting()
+    const seats = added.filter((o) => o instanceof Mesh && o.geometry.args[0] === 0.36 && o.geometry.args[1] === 0.045)
     expect(seats.length).toBe(6)
-    const backs = office.children.filter((o) => o instanceof Mesh && o.geometry.args[0] === 0.36 && o.geometry.args[2] === 0.045)
+    const backs = added.filter((o) => o instanceof Mesh && o.geometry.args[0] === 0.36 && o.geometry.args[2] === 0.045)
     expect(backs.length).toBe(6)
-    expect(office.children.filter((o) => o instanceof Mesh && o.geometry.args[0] === 0.045 && o.geometry.args[1] === 0.4).length).toBe(6)
+    expect(added.filter((o) => o instanceof Mesh && o.geometry.args[0] === 0.045 && o.geometry.args[1] === 0.4).length).toBe(6)
   })
   it('whiteboard: papan 2.7×1.15×0.035 di z = CZ-2.55 + plane teks agenda', async () => {
-    const { office, refs } = await buildMeeting()
-    const wb = office.children.find((o) => o instanceof Mesh && o.geometry.args[0] === 2.7)
+    const { added, refs } = await buildMeeting()
+    const wb = added.find((o) => o instanceof Mesh && o.geometry.args[0] === 2.7)
     expect(wb.geometry.args).toEqual([2.7, 1.15, 0.035])
     expect(wb.position.z).toBe(refs.MRZ - 2.55)
-    const plane = office.children.find((o) => o instanceof Mesh && o.geometry.args[0] === 2.5)
+    const plane = added.find((o) => o instanceof Mesh && o.geometry.args[0] === 2.5)
     expect(plane.geometry.args).toEqual([2.5, 1.0])
     expect(plane.position.z).toBe(refs.MRZ - 2.52)
   })

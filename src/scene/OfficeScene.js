@@ -859,7 +859,7 @@ function buildChar(agent, standing=false){
     // Kaki silinder mulus manusiawi (tapered)
     [-1,1].forEach(sd=>{
       const leg=new THREE.Mesh(__gCyl(.052,.044,.52,12),M(pantsCol));
-      leg.position.set(sd*.075,.26,0);leg.userData.isLeg=true;leg.userData.phase=sd>0?0:Math.PI;leg.castShadow=true;g.add(leg);
+      leg.position.set(sd*.075,.26,0);leg.userData.isLeg=true;leg.userData.skipMerge=true;leg.userData.phase=sd>0?0:Math.PI;leg.castShadow=true;g.add(leg);
       // Sepatu Sneakers: sol putih + bodi berwarna + toe cap
       const sole=new THREE.Mesh(__gBox(.11,.03,.20),M(AG_SHIRT_WHITE));
       sole.position.set(sd*.075,.015,.02);g.add(sole);
@@ -881,7 +881,7 @@ function buildChar(agent, standing=false){
     // Lengan silinder halus & tangan bulat manusiawi
     [-1,1].forEach(sd=>{
       const ua=new THREE.Mesh(__gCyl(.045,.04,.18,10),M(shirtCol));
-      ua.position.set(sd*.215,.8,0);ua.userData.isArm=true;ua.userData.phase=sd>0?0:Math.PI;g.add(ua);
+      ua.position.set(sd*.215,.8,0);ua.userData.isArm=true;ua.userData.skipMerge=true;ua.userData.phase=sd>0?0:Math.PI;g.add(ua);
       const fa=new THREE.Mesh(__gCyl(.038,.035,.17,10),M(skin));
       fa.position.set(sd*.215,.62,0);g.add(fa);
       const hand=new THREE.Mesh(__gSph(.038,10,8),M(skin));
@@ -941,7 +941,7 @@ function buildChar(agent, standing=false){
     }
     // Badge & Lanyard
     const badge=new THREE.Mesh(__gBox(.06,.06,.015),MBc(agent.color));
-    badge.position.set(STANDING.badge.x,STANDING.badge.y,STANDING.badge.z);g.add(badge);
+    badge.position.set(STANDING.badge.x,STANDING.badge.y,STANDING.badge.z);badge.userData.skipMerge=true;g.add(badge);
     g.userData.badge = badge;
     const lany=new THREE.Mesh(__gBox(.03,.16,.01),MB(AG_LANYARD));
     lany.position.set(STANDING.lanyard.x,STANDING.lanyard.y,STANDING.lanyard.z);g.add(lany);
@@ -965,7 +965,7 @@ function buildChar(agent, standing=false){
     // Torso manusiawi tegak
     const torso=new THREE.Mesh(__gCyl(.15,.13,.36,14),M(shirtCol));
     torso.position.set(0,.74,.02);torso.castShadow=true;g.add(torso);
-    torso.userData.isTorso=true; torso.userData.baseY=.74;
+    torso.userData.isTorso=true; torso.userData.skipMerge=true; torso.userData.baseY=.74;
     const col=new THREE.Mesh(__gCyl(.09,.08,.04,12),M(AG_SHIRT_WHITE));
     col.position.set(0,.93,.02);g.add(col);
     const btn=new THREE.Mesh(__gBox(.025,.1,.01),MB(new THREE.Color(shirtCol).multiplyScalar(.75)));
@@ -978,7 +978,7 @@ function buildChar(agent, standing=false){
       fa.position.set(sd*.215,.56,-.2);fa.rotation.x=Math.PI/2.4;g.add(fa);
       const hand=new THREE.Mesh(__gSph(.038,10,8),M(skin));
       hand.position.set(sd*.16,.55,-.31);g.add(hand);
-      hand.userData.isTypeHand=true; hand.userData.side=sd; hand.userData.baseY=.55;
+      hand.userData.isTypeHand=true; hand.userData.skipMerge=true; hand.userData.side=sd; hand.userData.baseY=.55;
     });
     // Leher silinder
     const neck=new THREE.Mesh(__gCyl(.045,.05,.08,12),M(skin));
@@ -987,7 +987,7 @@ function buildChar(agent, standing=false){
     const head=new THREE.Mesh(__gSph(.125,20,16),M(skin));
     head.scale.set(0.96,1.12,1.0);
     head.position.set(0,1.1,.02);head.castShadow=true;g.add(head);
-    head.userData.isHead=true; head.userData.baseY=1.1;
+    head.userData.isHead=true; head.userData.skipMerge=true; head.userData.baseY=1.1;
     // Telinga halus
     [-1,1].forEach(sd=>{
       const ear=new THREE.Mesh(__gSph(.032,10,8),M(skin));
@@ -1034,7 +1034,7 @@ function buildChar(agent, standing=false){
       });
     }
     const badge=new THREE.Mesh(__gBox(.06,.06,.015),MBc(agent.color));
-    badge.position.set(SITTING.badge.x,SITTING.badge.y,SITTING.badge.z);g.add(badge);
+    badge.position.set(SITTING.badge.x,SITTING.badge.y,SITTING.badge.z);badge.userData.skipMerge=true;g.add(badge);
     g.userData.badge = badge;
     const lany=new THREE.Mesh(__gBox(.03,.16,.01),MB(AG_LANYARD));
     lany.position.set(SITTING.lanyard.x,SITTING.lanyard.y,SITTING.lanyard.z);g.add(lany);
@@ -1043,6 +1043,13 @@ function buildChar(agent, standing=false){
   // Selection halo indicator di bawah kaki/kursi agent (cincin halus agar figur terbaca jelas)
   const baseHalo=new THREE.Mesh(__gRing(.18,.22,16),new THREE.MeshBasicMaterial({color:agent.color,side:THREE.DoubleSide,transparent:true,opacity:.35}));
   baseHalo.rotation.x=-Math.PI/2; baseHalo.position.set(0,.01,0); g.add(baseHalo);
+  // Siklus 641: merge pangsa statis PER KARAKTER di dalam grup (bukan di office —
+  // karakter bergerak saat shift). Pangsa dgn warna & dimensi identik antar-agen
+  // digabung ke BufferGeometry per material; hasil tetap anak grup sehingga
+  // walker/sittingChar ikut bergerak/sembunyi normal. Limb beranimasi (kaki/
+  // lengan/torso/kepala/tangan ketik), badge status, dan mesh MB (mata/pupil/
+  // glint) di-skipMerge; sisanya (baju/celana/kulit/sepatu/rambut/wajah) merged.
+  mergeObject3DStatic([g],g,{keepRoots:true});
   return g;
 }
 
@@ -1298,6 +1305,12 @@ allAgents.forEach((agent,i)=>{
   const deskY = floorElevationAt(dp.z); // siklus 371: satu sumber elevasi/batas lantai
   agent.floor = floorOf(dp.z);
   const { dGlow, screenLight } = buildDesk(agent, { ...dp, y: deskY });
+  // Siklus 642: grup meja spesialis tambahan ikut merge batch statis — dulu
+  // 12 grup ini terlewat (merge 630 hanya grup sebelum EXTENDED_SPECIALISTS),
+  // sisanya ~390 draw call dari meja/lampu/kursi. Dikumpulkan di sini, di-merge
+  // SETELAH loop (blok di bawah) agar aman TDZ.
+  if(!window.__deskGroupsAll)window.__deskGroupsAll=[];
+  window.__deskGroupsAll.push(office.children[office.children.length-1]);
 
   const sittingChar = buildChar(agent, false);
   sittingChar.scale.set(2.2, 2.2 * looksOf(agent).h, 2.2);
@@ -1328,6 +1341,14 @@ allAgents.forEach((agent,i)=>{
   }); // Siklus 482: bubble intro kini SETELAH deklarasi __timeouts (dibawah) —
       // dulu setTimeout telanjang sebelum deklarasi → destroy/remount dalam
       // 1,2 dtk pertama membiarkan callback menembak graph scene mati.
+  // Siklus 642: merge batch statis 12 grup meja spesialis tambahan (terkumpul
+  // di dalam loop di atas) — pola identik dgn merge 630; diperiksa TDZ aman
+  // karena dijalankan setelah semua grup terkumpul.
+  {
+    const deskGroupsExt=window.__deskGroupsAll||[];
+    mergeObject3DStatic(deskGroupsExt,office);
+    window.__deskGroupsAll=[];
+  }
 
   window.__agentData=agentData; window.__screens=screenData; window.__setTime=(m)=>updateTime(m); window.__skyNight=()=>__light.skyNight; window.__skyCv=__skyCv; window.__wallNight=()=>__light.wallNight; window.__wallTexCv=()=>(__wallsRt&&__wallsRt.wallTexPaints&&__wallsRt.wallTexPaints[0])?__wallsRt.wallTexPaints[0].cv:null; window.__trimNight=()=>__light.trimNight; window.__trimMat=()=>(__wallsRt&&__wallsRt.trimPaints&&__wallsRt.trimPaints[0])?__wallsRt.trimPaints[0].mat:null; window.__boardNight=()=>__light.boardNight; window.__boardMat=()=>__mr&&__mr.boardMesh?__mr.boardMesh.material:null; window.__titleNight=()=>__light.titleNight; window.__titleCv=()=>wtc; window.__ceilNight=()=>__light.ceilNight; window.__ceilMat=()=>{let out=null;office.traverse(o=>{if(!out&&o.isMesh&&o.userData&&o.userData.__ceil!==undefined&&o.material&&o.material.color)out=[o.material.color.r,o.material.color.g,o.material.color.b];});return out;}; window.__glLost=()=>__glLost; // siklus 172: status konteks WebGL utk probe E2E
  window.__dbg=()=>({t:timeOfDay,ph:__shift.phase,fr:frame,focus:focusGoal?{r:focusGoal.r,reset:!!focusGoal.reset,t:focusGoal.t?[focusGoal.t.x,focusGoal.t.y,focusGoal.t.z]:null}:null});window.__toggleNeon=()=>{toggleCyberpunk();return cyberpunkMode}; window.__meet=()=>({active:__meet.active,vis:__meet.figures.filter(f=>f.visible).length}); window.__lunch=()=>({on:__shift.lunch,atCafe:agentData.filter(a=>a.lunch).length}); window.__cam={sph,tgt,upd:()=>updCam()};window.__camCam=camera; // debug/e2e
@@ -1463,6 +1484,39 @@ const __bubbles=Array.isArray(__server.bubbles)?__server.bubbles:[];
 // Builder murni di parts/bookshelf.js (diuji unit); di sini tinggal injek konteks.
 const __shelfObj=createBookshelf({ THREE, office, M, rng, blobMat: __blobMat });
 
+// Siklus 631: extend merge batch statis — grup furnitur cafe/lounge/cooler
+// (counter/mesin espresso/stool/sofa/meja/lampu/rak server) digabung per
+// material seperti desk (siklus 630). Mesh beranimasi (cangkir cupLift,
+// majalah magTilt, uap/LED/gelembung transparan) di-skip oleh merger via
+// userData __cupBasis/__magBasis / material transparan / tekstur canvas.
+{
+  const furnGroups=[
+    __cafe&&__cafe.cafe?__cafe.cafe:null,
+    __loungeObj&&__loungeObj.lounge?__loungeObj.lounge:null,
+    __server&&__server.cooler?__server.cooler:null,
+  ].filter(Boolean);
+  mergeObject3DStatic(furnGroups,office);
+  // Siklus 640: merge batch statis rak server ×3 (body/unit/plinth — material
+  // shared). Edge strip cyan dianimasikan rackEdgeBreath (skipMerge 631), LED
+  // & gelembung transparan tersaring otomatis, blob shadow ber-map & renderOrder
+  // tersaring, PointLight bukan Mesh aman. Rak dianimasikan? tidak — statis penuh.
+  if(__server&&Array.isArray(__server.racks))mergeObject3DStatic(__server.racks,office);
+  // Siklus 632: merge batch statis ruang meeting (kaca via material fisik unik
+  // tersaring otomatis karena transparan; mesh statis table/frame/posts/chairs
+  // digabung per material). Papan kanvas, bingkai whiteboard, blob shadow, dan
+  // spidol (markerPick) di-skip via skipMerge / transparan / map.
+  if(__mr&&__mr.roomGroup)mergeObject3DStatic([__mr.roomGroup],office);
+  // Siklus 633: merge batch statis rak buku (frame/papan/bayangan/buku statis).
+  // Buku beranimasi bookNudge di-skip via userData __book (merger generik).
+  if(__shelfObj&&__shelfObj.shelf)mergeObject3DStatic([__shelfObj.shelf],office);
+  // Siklus 635: merge reception + pot decor diaktifkan kembali. Akar TDZ 634:
+  // blok merge lama dieksekusi SEBELUM `const __decorObj` diinisialisasi
+  // (deklarasi ada di bawah blok ini) → build minified crash "Cannot access
+  // 'gn' before initialization". Merge kini dipindah ke SETELAH __decorObj
+  // (lihat blok siklus 635 di bawah). Karakter robot/label/daun tanaman
+  // beranimasi dilindungi via skipSubtree/skipMerge.
+}
+
 
 // Papan PROYEK NYATA WFS PROJECT — kartu dari task engine sungguhan (parts/projectboard.js)
 window.__projectBoard = createProjectBoard(office, THREE);
@@ -1476,6 +1530,42 @@ const __decorObj=createDecor({ THREE, office, M });
 // Siklus 487: daun tanaman besar ikut bersway (angin) — di-tick di dalam gate
 // ambient (kontrak waktu-nyata siklus 485) bersama efek ambient lainnya.
 const __plants=__decorObj&&Array.isArray(__decorObj.plants)?__decorObj.plants:[];
+
+// Siklus 635: merge batch statis resepsionis + pot tanaman (pots), SETELAH
+// __decorObj diinisialisasi — ini akar TDZ siklus 634. Animate refs (rcGlow,
+// rcScreenGlow) transparan → tersaring otomatis; robot & label via skipSubtree;
+// daun tanaman via skipMerge. rcLight adalah PointLight — bukan Mesh, aman.
+if(__rc&&__rc.reception)mergeObject3DStatic([__rc.reception],office);
+if(Array.isArray(__decorObj&&__decorObj.pots?__decorObj.pots:null)&&__decorObj.pots.length)
+  mergeObject3DStatic(__decorObj.pots,office);
+
+// Siklus 636: merge batch statis terraces — deck 3 lantai, trim/inlay emas, tangga
+// (tread/riser/stringer/handrail), railing (kaca transparan tersaring otomatis),
+// pylon & ring emas, zen garden (base/sand/pebble/trunk/foliage). keepRoots karena
+// grup memuat PointLight downlight yang tetap hidup & dirujuk setMode/napas.
+// Material yang dianimasikan setMode (deck/inlay/zenBase/stepStrips/ledLines)
+// dilindungi skipMerge — warnanya diset runtime via ref asli.
+if(__terraces&&__terraces.terraceGroups)mergeObject3DStatic(__terraces.terraceGroups,office,{keepRoots:true});
+
+// Siklus 637: merge batch statis pedestal dasar kampus (plinth) — plinth satunya
+// mesh statis besar; lip emas & glow rim dianimasikan pedestalBreath (skipMerge
+// di parts/pedestal.js), bayangan kontak transparan tersaring otomatis.
+// keepRoots: grup diekspos via window.__pedestal (hook e2e probe 239).
+if(__pedestal&&__pedestal.group)mergeObject3DStatic([__pedestal.group],office,{keepRoots:true});
+
+// Siklus 639: merge batch statis plafon — panel recessed ×35 (__ceilPanels),
+// duct/vent/grille ×24 (__ceilObjs, minus tabung neon transparan — tersaring
+// otomatis), balok rangka ×10 (__ceilObjsSafe). Semuanya tunduk flag
+// visible=!hide kamera (blok hide di animate) → mesh hasil digabung jadi satu
+// daftar & flag-nya diberi userData.__ceilHide=true.
+// Panel diberi userData.__ceil=__ceilRt.ceilDay (paintCeilNight + NEON.ceilPanels
+// tetap mewarnai; anak-anak lama dihapus → daftar __ceilPanels diganti mesh hasil).
+const __mergedCeil=mergeObject3DStatic([...__ceilPanels,...__ceilObjs,...__ceilObjsSafe],office);
+__mergedCeil.forEach((m)=>{ m.userData.__ceilHide=true; if(m.material&&m.material.color&&m.material.color.getHex()===CEIL_PANEL_DAY)m.userData.__ceil=__ceilRt.ceilDay; });
+__ceilPanels.length=0;__mergedCeil.forEach(m=>__ceilPanels.push(m));
+__ceilObjs.length=0;__mergedCeil.forEach(m=>__ceilObjs.push(m));
+__ceilObjsSafe.length=0;__mergedCeil.forEach(m=>__ceilObjsSafe.push(m));
+window.__ceilHideCount=__mergedCeil.length; // hook e2e probe 639
 
 // Siklus 509: semua poster dinding (8 slogan furniture + 2 besar decor) dikumpulkan
 // sekali di init — traverse tiap frame mahal; urutan stabil utk stagger fase napas.
@@ -1553,6 +1643,7 @@ const paintTitleNight=(night)=>{
 // ini dibuat tapi TIDAK PERNAH di-add ke scene (kode mati).
 wallTitle.position.set(-16.79,2.9,-6.5);wallTitle.rotation.y=Math.PI/2;wallTitle.renderOrder=5;
 office.add(wallTitle);
+
 
 
 
@@ -1670,7 +1761,7 @@ agentData.forEach(ad=>{
 });
 
 // ── Siklus 170: hoist filter pendant/panel-light — dipakai __neon & toggleCyberpunk ──
-const pendBulbs=office.children.filter(c=>c.isMesh&&c.material&&c.material.isMeshBasicMaterial&&c.position.y>3.1&&c.position.y<3.15);
+const pendBulbs=office.children.filter(c=>c.isMesh&&c.material&&c.material.isMeshBasicMaterial&&!c.userData.__mergedBatch&&c.position.y>3.1&&c.position.y<3.15);
 const pendLights=office.children.filter(c=>c.isPointLight&&c.position.y>3.0&&c.position.y<3.15);
 const panelLightsArr=office.children.filter(c=>c.isPointLight&&c.position.y>3.5&&c.position.y<3.95);
 
@@ -1745,6 +1836,51 @@ helmetVisor.material.transparent=true;helmetVisor.userData.__trophy=true; // sik
 // Tiny helmet glow
 const helmetGlow=new THREE.PointLight(RING_BLUE,0.15,1,2);
 helmetGlow.position.set(leadDesk.x+.55,.9,leadDesk.z+.15);office.add(helmetGlow);
+
+// Siklus 643: merge batch statis lampu gantung (rod+kap), duct (silang/garis/
+// grille vent) & trofi helm (alas+bodi). Ketiganya dibuat SETELAH blok merge
+// 630-642 (createCeilingFixtures ~1661, duct ~1670, trofi ~1827) sehingga
+// terlewat semua merge sebelumnya — audit live probe: 56 lampu gantung +
+// 20 duct + 2 trofi masih unmerged. Pendekatan DAFTAR EKSPLISIT (bukan filter
+// traverse office) agar mesh hasil merge lama (__mergedBatch, dgn userData
+// __ceilHide/__ceil) tidak ikut ke-merge ulang dan kehilangan flag-nya.
+// Bohlam lampu gantung TIDAK ikut (beranimasi pendantBreath + paintCeilNight
+// via ref __ceilRt.pendBulbs — ref harus tetap hidup di graph); visor trofi
+// transparan & PointLight tersaring otomatis bila masuk daftar — keduanya
+// tidak dimasukkan. Material rod/kap/duct/trofi dipakai HANYA oleh target ini
+// (RM_PEND_*, DUCT_*, HELMET_*) — tidak ada pemakai lain yang terdampak.
+{
+  const T643=new Set(['#2e3238','#22262b','#aaaaaa','#bbbbbb','#dddddd','#1a2a3a']);
+  const list643=office.children.filter((c)=>c.isMesh&&c.geometry&&
+    !(c.userData&&(c.userData.__mergedBatch||c.userData.skipMerge||c.userData.__ceil!==undefined||c.userData.__pendBulb))&&
+    (()=>{const m=c.material;return m&&!Array.isArray(m)&&!m.transparent&&!m.map&&
+      T643.has('#'+(m.color?m.color.getHex().toString(16).padStart(6,'0'):''));})());
+  mergeObject3DStatic(list643,office);
+}
+
+// ═══ Siklus 644: merge batch statis grup furnitur amenity (furniture.js) ═══
+// Grup & mesh statis yang dibuat SETELAH blok merge 630-643 (dan mesh tanpa
+// grup langsung di office): dispenser, printer, sofa lounge, pantry mini,
+// tanaman pot amenity (pot+daun, TIDAK bersway — hanya tanaman decor besar yang
+// dianimasikan plantSway), rak buku+punggung, poster frame, trinket meja
+// (pot/daun mini — headphone tetap hidup via __hpBasis), dan mesh trofi helm.
+// Pendekatan DAFTAR EKSPLISIT per warna (bukan traverse office) — mesh hasil
+// merge lama (__mergedBatch) dan mesh beranimasi ber-flag userData otomatis
+// terfiltrasi. Material ini dipakai HANYA oleh mesh statis ini.
+{
+  const T644=new Set(['#cfd8dc','#2f7d3a','#5fae63','#262a31','#c4b5ae','#cfd8e3',
+    '#3f7cf0','#e8504f','#f0a42a','#7a4cf5','#16c07a','#333344','#1905c2','#c9bfa8',
+    '#1a263e','#d0d8e0','#2e3238','#22262b','#aaaaaa','#bbbbbb','#dddddd','#1a2a3a']);
+  const list644=office.children.filter((c)=>c.isMesh&&c.geometry&&
+    !(c.userData&&(c.userData.__mergedBatch||c.userData.skipMerge||c.userData.__ceil!==undefined||
+      c.userData.__pendBulb||c.userData.__hpBasis!==undefined||c.userData.__trophy||
+      c.userData.__fm!==undefined||c.userData.__trim!==undefined||c.userData.__badge||
+      c.userData.__keep))&&
+    (()=>{const m=c.material;return m&&!Array.isArray(m)&&!m.transparent&&!m.map&&
+      T644.has('#'+(m.color?m.color.getHex().toString(16).padStart(6,'0'):''));})());
+  mergeObject3DStatic(list644,office);
+}
+
 
 // Cincin lantai di sekitar meja utama
 const ringGeo=__gRing(1.2,1.25,32);

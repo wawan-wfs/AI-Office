@@ -25,6 +25,7 @@ export function createServerRoom(ctx) {
     [-.46, .46].forEach(sx => {
       const edge = new THREE.Mesh(__gBox(.05, 2.06, .03), MB(SR_RACK_EDGE));
       edge.position.set(sx, 1.05, .365); g.add(edge);
+      edge.userData.skipMerge = true; // siklus 631: opacity dianimasikan rackEdgeBreath
       edges.push(edge); // siklus 506: strip tepi ikut bernapas (rackEdgeBreath)
     });
     for (let u = 0; u < 8; u++) {
@@ -61,6 +62,13 @@ export function createServerRoom(ctx) {
   const light = new THREE.PointLight(SR_LIGHT_CYAN, .55, 6, 2);
   light.position.set(2.8, 2.6, -7.4); office.add(light);
   const bulb = new THREE.Mesh(__gBox(.5, .06, .14), MB(SR_BULB));
+  // siklus 643: bulb dianimasikan opacity (serverHum, OfficeScene) — klon
+  // material agar set transparent/opasitas tidak bocor ke cache shared
+  // MB(SR_BULB) pemakai lain; skipMerge agar tidak ikut batch statis.
+  if (bulb.material && typeof bulb.material.clone === 'function') {
+    bulb.material = bulb.material.clone(); bulb.material.transparent = true;
+  }
+  bulb.userData.skipMerge = true;
   bulb.position.set(2.8, 2.9, -7.4); office.add(bulb);
   // Kabel bundel di lantai server room — DI DEPAN muka rak (z=-7.15; rak
   // z=-7.6 body depth .7 → z -7.25..-7.95). Sebelumnya z=-7.6 persis sama

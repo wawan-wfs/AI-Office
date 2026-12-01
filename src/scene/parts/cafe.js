@@ -47,6 +47,7 @@ export function createCafe(ctx) {
   em.position.set(CFX - .8, 1.17, CFZ - .05); cafe.add(em);
   const emG = new THREE.Mesh(__gBox(.1, .08, .02), MB(CA_ESPRESSO_LED));
   emG.position.set(CFX - .8, 1.1, CFZ + .13); cafe.add(emG);
+  emG.userData.skipMerge = true; // siklus 631: opacity dianimasikan cafeGlowBreath
   // Uap kopi (siklus 488): 4 kepala uap semi-transparan keluar dari mesin espresso;
   // dianimasikan coffeeSteam() di gate ambient OfficeScene (kontrak waktu-nyata).
   const steam = [];
@@ -99,6 +100,7 @@ export function createCafe(ctx) {
   }
   const frG = new THREE.Mesh(__gBox(.4, .5, .02), MB(CA_FRIDGE_GLOW));
   frG.position.set(CFX + 2.5, .72, CFZ + .06); cafe.add(frG);
+  frG.userData.skipMerge = true; // siklus 631: opacity dianimasikan cafeGlowBreath
   office.add(cafe);
   return { cafe, CFX, CFZ, c1, c2, ct1, ct2, em, emG, steam, kt, cups, menuBoard: mb, menuBoardBack: mbB, menuCtx: mbg, menuTex, stools, fridge: fr, fridgeGlow: frG };
 }

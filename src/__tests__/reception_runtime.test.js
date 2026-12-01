@@ -12,6 +12,7 @@ class Tex { constructor() { this.minFilter = null } }
 class Obj {
   constructor() {
     this.children = []
+    this.userData = {}
     this.position = { set(x, y, z) { this.x = x; this.y = y; this.z = z } }
     this.rotation = {}; this.visible = true; this.castShadow = false
     this.scale = { setScalar(s) { this.s = s }, set(x, y, z) { this.sx = x; this.sy = y; this.sz = z } }

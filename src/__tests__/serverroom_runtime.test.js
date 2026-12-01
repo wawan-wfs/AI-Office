@@ -9,6 +9,7 @@ class Mat { constructor(o = {}) { Object.assign(this, { opacity: 1, color: 0, tr
 class Obj {
   constructor() {
     this.children = []
+    this.userData = {}
     this.position = { set(x, y, z) { this.x = x; this.y = y; this.z = z } }
     this.rotation = {}; this.visible = true; this.castShadow = false
   }

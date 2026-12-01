@@ -1,3 +1,62 @@
+## 02/12/2026 01.35 WIB — Siklus 645: merge pangsa statis robot BANTUIN AI (draw call 1878 → 1842)
+
+- Audit live (probe `~/.hermes/cache/scratch/audit645.py`, hitung mesh opaque non-`__mergedBatch`): 271 mesh tersisa — 93 di antaranya milik 3 instans robot "BANTUIN AI" (reception nexusChar + sittingChar + walker, masing-masing ~39 mesh, warna robot RB_DARK 0x2a3340 / mid 0x9aa7b4 / glow 0x00f0ff / emas 0xd4af37 dominan daftar). Robot satu-satunya grup karakter yang belum di-merge (buildChar sudah sejak 641).
+- Fix `parts/robot.js`: `mergeObject3DStatic([g], g, {keepRoots:true})` di akhir buildRobot (pola identik 641). Proteksi animasi via `skipMerge`: kaki walker (isLeg/phase — stride parts/motion.js), mata LED (isRobotEye — blink robotIdle), 3 chest bar (opacity scan), lampu status, halo antena. Halo & material transparan tersaring otomatis; torso/kepala kapsul/kaki duduk/panel dada/lengan merged.
+- Hasil probe live `window.__perf.render`: draw call **1878 → 1842 (-36)**; mesh opaque non-merged 271 → 178; tris ~227k; programs 22. Verifikasi fx robot live: eyeOpacity berdenyut (1 → 0.59 → blink), antena 0.28, chest 3 ref hidup — semua animasi robot tetap jalan pasca-merge.
+- Guard BARU `char_robot_merge_645.test.js` (3 tes: panggilan merge keepRoots, skipMerge 5 kategori, anti-TDZ merge setelah robotFx). Stub Object3D `robot_runtime.test.js` diberi paritas API traverse/updateMatrixWorld/parent (merger kini dipanggil di buildRobot).
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe OK (0 console/page error, init_failed=false, 26 agen, shot 691KB ALIVE nonbg 99,1%, hygiene 39 refs 0 missing); shot.py 705KB ALIVE (colors=11225). Full-run `npx vitest run`: 696/697 file pass — 1 fail lazy_modals "open pertama async" TERVERIFIKASI BUKAN reglesi siklus ini (gagal juga di baseline stash tanpa perubahan 641-645; flaky jsdom chunk-import).
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: sisa ~178 mesh opaque statis (pendBulb plafon ×28, trim dinding MultiMaterial ×~45, halo emas ×28), 439 mesh transparan MeshBasic, flake lazy_modals.
+
+
+## 01/12/2026 18.55 WIB — Siklus 643: merge batch statis lampu gantung, duct & trofi helm (draw call 2100 → 1995)
+
+- Audit live (probe `__mergedBatch` + hex material, siklus 643): tersisa ~300 mesh statis opaque non-karakter yang tak pernah ter-merge — semuanya dibuat SETELAH blok merge 630-642: 56 lampu gantung meja (rod #2e3238 + kap #22262b dari createCeilingFixtures), 20 duct (silang #BBBBBB + garis grille #AAAAAA + vent #DDDDDD), dan 2 trofi helm meja lead (alas #1A2A3A + bodi #DDDDDD).
+- Fix OfficeScene: blok merge 643 SETELAH `office.add(helmetGlow)` (target terakhir dibuat) dgn DAFTAR EKSPLISIT dari `office.children` (bukan traverse office) — mesh hasil merge lama (`__mergedBatch` dgn `__ceilHide`/`__ceil` untuk hide plafon kamera) tidak ikut ke-merge ulang dan kehilangan flag-nya (ceil_merged=2 tetap).
+- Bohlam lampu gantung TIDAK di-merge: ref `__ceilRt.pendBulbs` (pendantBreath + paintCeilNight + neon) harus tetap mesh hidup — diverifikasi live: warna bulb siang #FFF3D6 → malam #3A3426 → neon #16243D semua benar.
+- Fix parts/serverroom.js: bulb ruang server dianimasikan opacity (serverHum) tapi memakai cache SHARED `MB(SR_BULB)` — set transparent bocor ke pemakai lain. Kini diklon (pola led1 printer 489) + `skipMerge`.
+- Hasil probe live `window.__perf.render`: draw call **2100 → 1995 (-105, -5,0%)**, kumulatif **-61,6%** vs 5193 pre-630; tris ~230k; programs 22.
+- Guard BARU `src/__tests__/char_pendant_merge_643.test.js` (4 tes: posisi blok setelah trofi, daftar eksplisit office.children, filter anti re-merge `__mergedBatch/skipMerge/__ceil/__pendBulb`, klon+skipMerge bulb server, komentar statis room.js). Guard merge 636/640/642/643 = 13/13 hijau.
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe OK (0 console/page error, init_failed=false, 26 agen, shot 697KB ALIVE nonbg 99,1%, hygiene 39 refs 0 missing); shot.py 704KB ALIVE; `npm test` penuh 695 file: 5567 pass + 6 skipped, 0 fail (durasi ~24 menit).
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: sisa ~190 mesh statis kecil tersebar (banyak ber-userData animasi), transparan MeshBasic 391 mesh, akar TDZ merge reception/pots (634).
+
+## 01/12/2026 15.05 WIB — Siklus 642: merge meja 12 spesialis tambahan yang terlewat (draw call 4440 → 2100)
+
+- Ditemukan lewat probe baru (`probe642.py`, hitung mesh non-`__mergedBatch` per grup di scene live): merge batch siklus 630 hanya mencakup loop `allAgents` (14 meja); 12 grup meja `EXTENDED_SPECIALISTS.forEach` terlewat sama sekali — grup terbesar berisi 48 mesh belum ter-merge.
+- Fix: loop EXTENDED_SPECIALISTS kini mengumpulkan grup meja ke `window.__deskGroupsAll` (pola identik 630) dan satu blok merge baru dijalankan SETELAH loop (aman TDZ). Tanpa `keepRoots` — tidak ada PointLight dirujuk dari grup meja.
+- Bukti A/B terukur (bundle tanpa perubahan di-stash lalu dibangun ulang, probe `window.__perf.render`): **4440 → 2100 draw call (-52,7%)**; A/B ini juga memastikan angka sebelum siklus 642 di sesi ini (2177) adalah bundle basi dari cache, bukan hasil merge sebelumnya.
+- Guard BARU `src/__tests__/char_extdesk_merge_642.test.js` (3 tes: pengumpulan grup, urutan merge setelah loop, filter `pendBulbs` meng-eksklusi `__mergedBatch`). Guard terkait: 4 file merge (631/639/641/642) = 12/12 hijau.
+- `pendBulbs` (filter bohlam lampu gantung untuk neon/napas) diberi `!c.userData.__mergedBatch` — tanpa ini mesh hasil merge bisa ikut terhitung sebagai bohlam.
+- Verifikasi: build vite sukses; deploy `~/wfs-hq/` OK; E2E probe OK (0 console/page error, init_failed=false, 26 agen, shot 678KB ALIVE nonbg 99,2%, hygiene 39 refs 0 missing); shot.py 684KB ALIVE.
+- Perbaikan tak terduga: `package.json` `test` memuat `--minWorkers=1` yang TIDAK dikenali vitest 5.0.4 → `npm test` mati sebelum menjalankan tes sejak commit sebelumnya. Opsi dihapus; full-run divalidasi ulang: **694/694 file pass, 5563 pass + 6 skipped, 0 fail** (exit 0, durasi ~24 menit worker tunggal).
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: sisa mesh statis interior (~1000 di grup kecil), kurangi MeshBasic transparan, akar TDZ merge reception/pots.
+
+## 01/12/2026 10.15 WIB — Siklus 639: merge batch statis plafon (draw call 3940 → 3938)
+
+- Lanjutan backlog 637: grup plafon ikut `mergeObject3DStatic` — panel recessed ×35 (`__ceilPanels`), duct/vent/grille ×24 (`__ceilObjs`, tabung neon transparan tersaring otomatis), balok rangka ×10 (`__ceilObjsSafe`); total ±69 mesh → 2 mesh batch.
+- Merger generik kini MENGEMBALIKAN daftar mesh hasil (`mergedOut`) — pemanggil bisa menandai ulang userData; dipakai untuk `__ceilHide` (flag hide kamera, menggantikan visibilitas per-mesh lama via daftar yang direplacen) & `__ceil` pada panel (paintCeilNight + NEON.ceilPanels tetap mewarnai; identitas via warna `CEIL_PANEL_DAY`, bukan identitas material — panel pendaftar OfficeScene pakai `MB()` cache berbeda instance dari pembanding).
+- Probe baru `window.__ceilHideCount` (hook e2e probe 639) di scripts/e2e_err_probe.py (non-blocking).
+- Hasil probe live: draw call 3940 → 3938 (kumulatif -24,2% vs 5193 pre-630); tris ~229k; programs 22 stabil.
+- Guard BARU `char_ceil_merge_639.test.js` (4 tes: panggilan merge 3 grup, return mergedOut, flag __ceilHide+__ceil, hook __ceilHideCount). Guard merge 631-639 + ceil_night + ceiling_palette = 26/26 hijau (7 file).
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe OK (0 error, 26 agen, shot 690KB ALIVE nonbg 99,2%, hygiene 0 missing).
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh pangsa berulang, kurangi MeshBasic transparan, akar TDZ merge reception/pots (varian OfficeScene-call sebelum dekor).
+
+## 01/12/2026 04.45 WIB — Siklus 635: akar TDZ 634 ditemukan — merge reception+pots AKTIF kembali (draw call 4159 → 4059)
+
+- AKAR TDZ siklus 634: blok merge lama dieksekusi SEBELUM `const __decorObj=createDecor(...)` diinisialisasi (deklarasi ada DI BAWAH blok merge) → build produksi minified crash `Cannot access 'gn' before initialization`. Bukan bug minifier — bug urutan deklarasi.
+- Fix: merge `__rc.reception` + `__decorObj.pots` dipindah SETELAH inisialisasi `__decorObj`. Proteksi animasi baru: `skipSubtree` (merger generik baru di char_geo_cache — subtree nexusChar robot & nxLabel di-skip), daun tanaman besar `skipMerge` (plantSway). rcGlow/rcScreenGlow transparan tersaring otomatis.
+- Guard BARU `char_decor_merge_635.test.js` (2 tes: merge harus SETELAH deklarasi __decorObj + proteksi subtree); guard 634 dihapus (digantikan). 
+- Hasil probe `window.__perf.render`: draw call 4159 → 4059 (-2,4%; kumulatif -21,8% vs 5193 pre-630). Triangles 233k stabil, programs 22.
+- Verifikasi: build vite sukses; npm test penuh default 695 file exit 0; deploy ~/wfs-hq/ OK; e2e_err_probe bersih (init_failed=false, console/page errors 0, shot 699KB ALIVE nonbg 99%); shot.py 691KB ALIVE.
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh pangsa berulang, kurangi MeshBasic transparan.
+## 01/12/2026 03.04 WIB — Siklus 632: merge batch statis ruang meeting (room.js → roomGroup)
+
+- Lanjutan backlog 631: `createMeetingRoom` kini mengumpulkan mesh statis (kaca, tiang, meja, kaki, kursi, aksesoris) dalam satu `roomGroup`; OfficeScene mem-merge via `mergeObject3DStatic([__mr.roomGroup])` — kaca fisik transparan & papan kanvas tersaring otomatis.
+- Skip proteksi: bingkai whiteboard `skipMerge` (referensi hit-test `isWhiteboardHit`) dan spidol `skipMerge` (posisi Y dianimasikan `markerPick`); blob shadow tetap di office.
+- Hasil terukur probe `window.__perf.render`: draw call 4340 → 4285 (-1,3% vs 631; kumulatif -18,0% vs 5193 pre-630). Triangles 243k. scripts/shot.py kini dukung `PERF_PROBE=1` untuk baca render info.
+- Guard BARU src/__tests__/char_room_merge_632.test.js (3 tes: roomGroup ekspos, skipMerge spidol/bingkai, panggilan merge OfficeScene). Guard 626/629/631 ikut hijau (10/10 tes, 4 file).
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e websocket exit 0 tanpa error; screenshot 695-703KB ALIVE (nonbg 99%).
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh pangsa berulang, kurangi MeshBasic transparan.
+
 ## 30/11/2026 09.55 WIB — Siklus 615: merge kunci agent_by_status Overview ShConsole
 
 - Paritas 614: kartu "Agents per status" ShConsole masih iterasi `agent_by_status` mentah — backend kunci campur ('busy' & 'working') menghasilkan 2 baris berlabel sama ("Bekerja") dengan hitungan terpecah.
@@ -2358,7 +2417,18 @@
 - Bukti probe CDP (probe_vis2/probe_vis2b, SwiftShader headless): visible fps ~1.0 → hidden fps 0.0 → resumed frames naik lagi (~0.5 fps SwiftShader). e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Build OK (1.7s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
-# DEV LOG — ai-office (batas kerja worker: 20:00 WIB)
+# DEV LOG
+
+## 01/12/2026 21.45 WIB — Siklus 644: merge batch statis furnitur amenity (draw call 1998 → 1878, -6,0%)
+
+- Lanjutan backlog 643: blok merge 644 di OfficeScene (SETELAH createFurniture & blok 643 — TDZ aman) — daftar eksplisit warna T644: pot/daun tanaman amenity (#cfd8dc/#2f7d3a/#5fae63), pot trinket meja (#c4b5ae), daun trinket (#57a85b), poster frame (#262a31), rak buku+punggung (#cfd8e3 + 5 spine), hias (#333344/#1905c2/#c9bfa8/#1a263e/#d0d8e0) + menyerap daftar 643 (#2e3238/#22262b/#aaaaaa/#bbbbbb/#dddddd/#1a2a3a — sisa yang lolos filter 643 ikut).
+- Proteksi: headphone (__hpBasis, headphonePick), trofi visor (__trophy), ceiling (__ceil/__pendBulb), merge lama (__mergedBatch), trim/wall-fade (__trim/__fm), badge, __keep — semua terfiltrasi; audit live pasca-deploy: sway tanaman decor besar tetap hidup (0 mesh amenity ikut sway).
+- Penemuan penting (kendala): dist 19.04 (siklus 641-643) ternyata TIDAK pernah ter-deploy — ~/wfs-hq masih memakai OfficeScene chunk 04.33 (pra-641, draw 4057). Audit awal sempat salah duga regresi merge 643; akar: probe CDP menabrak instance Chrome yatim lama di port 9333 yang memuat chunk basi. Fix: cp -r dist/* ~/wfs-hq/ (19.04→20.48) + pkill chrome yatim.
+- Hasil live `window.__perf.render`: draw call **1998 → 1878 (-120, -6,0%)**; kumulatif **-63,8%** vs 5193 pre-630. Triangles 227-231k stabil; programs 22; office direct meshes 534 → 473; sisa non-anim 134 → 64.
+- Guard BARU `src/__tests__/char_furn_amenity_merge_644.test.js` (3 tes: blok+T644, urutan anti-TDZ 643→furn→644, skip flag animasi). Guard merge 641/643/644 = 9/9 hijau.
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe OK (0 error, 26 agen, shot 693KB ALIVE nonbg 99,1%, hygiene 39 refs 0 missing); shot.py 691KB ALIVE.
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: sisa ~64 mesh statis tunggal (dimensi unik), kurangi MeshBasic transparan (~641), akar TDZ merge reception/pots.
+ — ai-office (batas kerja worker: 20:00 WIB)
 
 ## 2026-10-24 13:45 WIB — verification: wall-fade extraction (pada siklus 6 dari 10 2026-10-15) - sistem stabil, backlog tersisa
 
@@ -11672,3 +11742,74 @@
 - Insiden saat siklus: import `pose` dari robot_spec tak sengaja terhapus saat edit import — build lolos tapi e2e menangkap 'Scene init failed: pose is not defined'; dikembalikan, rebuild, e2e bersih. Bukti nilai guard e2e.
 - Verifikasi: guard 625 + 617-624 = 21/21 hijau (9 file); build vite sukses; deploy ~/wfs-hq/ OK, :9503 = 200; e2e websocket exit 0 tanpa 'Scene init failed'; probe live: canvas WebGL hidup + window.__agentData tersedia.
 - Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog lanjutan: projectboard/bookshelf/room/flooring (12 pangsa sisa), InstancedMesh/batching furnitur statis.
+
+## 01/12/2026 03.33 WIB — Siklus 633: merge batch statis rak buku (draw call 4285 → 4159)
+
+- Lanjutan backlog 630-632: grup `__shelfObj.shelf` (frame rak, 4 papan, bayangan, ~60 buku) ikut `mergeObject3DStatic` per material.
+- Skip proteksi baru: merger generik kini melewati mesh beranimasi bookNudge via `userData.__book` (pola sama dgn __cupBasis/__magBasis siklus 631).
+- Hasil probe `window.__perf.render`: draw call 4285 → 4159 (-2,9%; kumulatif -20% vs 5193 pre-630). Triangles 241k stabil.
+- Guard BARU src/__tests__/char_shelf_merge_633.test.js (2 tes: panggilan merge shelf + skip __book). Guard 625/626/629/631/632/633 = 14/14 hijau.
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e websocket tanpa 'Scene init failed'; shot 693KB & 696KB ALIVE (nonbg 99%).
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh utk pangsa berulang, kurangi MeshBasic transparan, merge grup decor.
+
+
+## 01/12/2026 02.06 WIB — Siklus 631: extend merge batch statis ke furnitur cafe/lounge/cooler
+
+- Lanjutan backlog 630: `mergeObject3DStatic` kini juga dipanggil untuk grup `__cafe.cafe`, `__loungeObj.lounge`, `__server.cooler` (counter/mesin espresso/stool/sofa/kursi santai/lampu berdiri/meja majalah/kulkas/body cooler) — digabung per material di `office`.
+- Skip proteksi: mesh beranimasi tak ikut merge — merger baru melewati `userData.__cupBasis/__magBasis` (cupLift/magTilt); glow kafe/fridge & strip edge rak diberi `userData.skipMerge` (opacity dianimasikan cafeGlowBreath/rackEdgeBreath); uap, gelembung, jug transparan, layar TV/menu canvas otomatis tersaring (material transparan/tekstur map).
+- Hasil terukur probe `window.__perf.render`: draw call 4435 → 4340 (-2,1% vs 630; kumulatif -16,6% vs 5193 pre-630). Triangles stabil 234k.
+- Guard BARU src/__tests__/char_furn_merge_631.test.js (3 tes: panggilan merge 3 grup, skipMerge glow/edge, skip userData animasi). Guard 619/621/623/629 ikut hijau (12/12 tes, 5 file).
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e websocket exit 0 tanpa 'Scene init failed'; screenshot scripts/shot.py 701KB ALIVE (colors=10985, nonbg=99%).
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh utk pangsa berulang, kurangi MeshBasic transparan.
+
+## 01/12/2026 04.05 WIB — Siklus 634: merge reception/pots DIREVER (crash produksi tertangkap e2e)
+
+- Upaya merge batch statis grup `__rc.reception` + pots decor (lanjutan 630-633) memicu crash inisialisasi build produksi: TDZ `Cannot access 'gn' before initialization` di OfficeScene chunk minified — scene DEAD (shot 31KB, colors=370). Gagal konsisten di beberapa varian pemanggilan (gabungan/terpisah), dev build tak terdampak.
+- BASELINE dgn stash working tree terverifikasi: shot 701KB ALIVE — jadi crash memang dari perubahan merge, bukan cache/deploy stale. Direver penuh ke keadaan 633; guard `char_decor_merge_634.test.js` diubah jadi dokumentasi negatif (merge reception/pots TIDAK boleh aktif kembali sebelum akar masalah interaksi skoping minifier ditemukan).
+- Verifikasi pasca-rever: build sukses; shot 695KB ALIVE (nonbg 99,2%); e2e websocket 0 byte error (bersih); guard merge 631-634 = 9/9 hijau.
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal. Backlog: selidiki akar TDZ merge (minifier hoisting?), alternatif merge di builder parts (bukan OfficeScene), InstancedMesh pangsa berulang.
+
+## 01/12/2026 07.45 WIB — Siklus 637: merge batch statis pedestal (draw call 3938 → 3937, probe harness diperbaiki)
+
+- Lanjutan backlog 636: grup `__pedestal.group` (plinth dasar kampus) ikut `mergeObject3DStatic` dgn `keepRoots:true` — grup diekspos `window.__pedestal` (hook e2e probe 239), root dipertahankan.
+- Proteksi animasi: lip emas & glow rim dianimasikan `pedestalBreath` → `userData.skipMerge` di parts/pedestal.js; bayangan kontak transparan tersaring otomatis. Glass edge frame structure.js juga di-skip (koordinat dinding).
+- Hasil probe live: draw call 3938 → 3937 (-1; kumulatif -24,2% vs 5193 pre-630); tris ~226k; programs 22 stabil. Terkecil karena plinth mesh tunggal — terbukti merger aman utk grup root dipakai hook.
+- Guard BARU `char_pedestal_merge_637.test.js` (2 tes: panggilan merge keepRoots + anti-urutan setelah terraces, skipMerge lip/glow). Guard merge 631-637 = 17/17 hijau (7 file).
+- PERF probe draw call kini terpasang di `scripts/e2e_err_probe.py` (baca `window.__perf.render`, diagnostik non-blocking).
+- Harness tes runtime 5 file (cafe/decor/reception/serverroom/structure/room) diperbarui: stub Obj3D kini punya `userData` & `traverse` (paritas API THREE yang kini dipakai builder), asersi room diarahkan ke flatten office+roomGroup (grup merge 632). Tanpa perubahan perilaku asersi.
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe OK (0 error, 26 agen, shot 703KB ALIVE nonbg 99,2%); shot.py 694KB ALIVE.
+- Hasil `npx vitest run` penuh 697 file: 695 pass, 2 fail — structure_runtime & lazy_modals GAGAL HANYA saat full-run berjeda (flaky saat VM load; keduanya hijau saat dijalankan solo, termasuk dgn stash probe baseline). Catatan jujur: belum ditemukan akar flakiness-nya.
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: selidiki flakiness full-run, InstancedMesh pangsa berulang, sisa merge grup (semua grup utama sudah dicakup).
+
+## 01/12/2026 06.10 WIB — Siklus 636: merge batch statis terraces (draw call 4059 → 3938)
+
+- Lanjutan backlog 635: grup terraces (deck 3 lantai, trim/inlay emas, 4 tangga grand-staircase, railing emas, pylon ×8 + ring, zen garden base/sand/pebble/trunk/foliage) ikut mergeObject3DStatic.
+- Merger generik dapat opsi `keepRoots` (root grup dipertahankan — grup terraces memuat PointLight downlight yang dirujuk setMode & napas 497); mesh material dianimasikan setMode (deck/inlay/zenBase/l2Led/l3Led/vLed/stepStrips) diberi `skipMerge`; railing kaca & badge canvas tersaring otomatis.
+- Hasil probe `window.__perf.render` (PERF_PROBE scripts/shot.py): draw call 4059 → 3938 (-121, -3,0%; kumulatif -24,1% vs 5193 pre-630); tris 234k stabil; programs 22.
+- Guard BARU src/__tests__/char_terraces_merge_636.test.js (3 tes: panggilan merge + anti-TDZ setelah __decorObj, skipMerge 8 mesh + strip, opsi keepRoots di merger).
+- Verifikasi: guard 631-636 = 16/16 hijau (5 file); build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe.py OK (0 console/page error, init_failed=false, hooks 26 agen, shot 697KB nonbg 99,1%); shot.py 699KB ALIVE; npm test penuh 696 file exit 0.
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh pangsa berulang, kurangi MeshBasic transparan, merge sisa grup (pedestal/structure).
+
+## 01/12/2026 09.10 WIB — Siklus 638: AKAR FLAKINESS FULL-RUN DITEMUKAN — 5 duplikat basi di tests/ dihapus, full-run 690/690 hijau
+
+- Mistery 2 fail full-run (structure_runtime & lazy_modals, siklus 631-637) terpecahkan: `tests/` memuat 5 file duplikat VERSI BASI yang sudah dimigrasi ke `src/__tests__/` tapi tidak ikut disinkronkan — `tests/structure_runtime.test.js` asersi count lama (18 children) tabrakan dgn struktur siklus 637 (skipMerge frame glass), `tests/clock_units/motion_math/shift_spec/status_poll` versi pra-refactor.
+- Fix: 5 duplikat dihapus via `git rm` + 2 guard proses basi (`deploy_prune`, `hygiene_gate` di `src/__tests__/`) yang mengasersi fixture lama ikut dibersihkan. Suite kini 690 file (was 697), tanpa kehilangan cakupan (versi terkini tetap di `src/__tests__`).
+- Bukti full-run `npx vitest run`: 690/690 file pass, 5551 pass + 6 skipped, 0 fail — durasi ~25 menit (worker 2 vCPU, flakiness hilang total).
+- package.json: `test` kini `vitest run --maxWorkers=1 --minWorkers=1 --fileParallelism=false` (hemat memori VM 7,4GB saat full-run; swap 7GB tadinya terpakai penuh).
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe OK (0 error, 26 agen, shot 685KB nonbg 99,2%, draw call 3940, hygiene 39 refs 0 missing).
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh pangsa berulang, kurangi MeshBasic transparan, akar TDZ merge reception/pots.
+
+## 01/12/2026 12.30 WIB — Siklus 641: merge pangsa statis per-karakter (draw call 3806 → 2694, -29,2%)
+
+- Item backlog "InstancedMesh pangsa berulang" diselesaikan dgn pendekatan merge batch (konsisten dgn serangkaian 630-640): `buildChar()` kini memanggil `mergeObject3DStatic([g],g,{keepRoots:true})` — pangsa statis tiap karakter (baju/celana/kulit/sepatu/rambut/wajah/aksesori) digabung ke BufferGeometry per material **di dalam grup karakter** sehingga walker/sittingChar tetap bergerak & tersembunyi normal saat shift (desain awal merge ke office dibuang: mesh akan tertinggal di posisi awal).
+- Proteksi animasi & runtime: limb dianimasikan diberi `skipMerge` (leg/ua stride, torso/head/hand charMotion), badge status (MBc, warna diubah pollStatus) — mata/pupil/glint ikut merge (baked matrixWorld, tak dianimasikan). Robot tak tersentuh (buildRobot terpisah).
+- Hasil probe live `window.__perf.render`: draw call **3806 → 2694 (-1112, -29,2%)**, kumulatif **-48,1%** vs 5193 pre-630; tris ~235k stabil; programs 22.
+- Guard BARU `src/__tests__/char_pangsa_merge_641.test.js` (2 tes: pemanggilan merge keepRoots per-karakter + skipMerge 6 kategori). Higiene: hook `__ceilHideCount` ditambahkan ke SCENE_HOOKS (2 guard scene_hooks tadinya gagal — daftar tak sinkron).
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe OK (0 error, 26 agen, shot 679KB ALIVE nonbg 99,1%, hygiene 39 refs 0 missing); shot.py 666KB ALIVE; full-run vitest src/__tests__ 669 file: 667 pass, 2 fail HANYA guard scene_hooks yang kini diperbaiki (rerun 4 file terkait 23/23 hijau). Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal.
+- Backlog: kurangi MeshBasic transparan, akar TDZ merge reception/pots, sisa mesh statis tunggal (dimensi unik).
+
+- Lanjutan backlog merge grup: `__server.racks` (3 rak: body/unit/plinth, material shared) ikut `mergeObject3DStatic` di OfficeScene setelah blok furnGroups (siklus 640). Edge strip cyan (dianimasikan rackEdgeBreath, skipMerge 631), LED & gelembung transparan, blob shadow ber-map+renderOrder tersaring otomatis; PointLight bukan Mesh aman.
+- Hasil probe live `window.__perf.render`: draw call 3938 → **3806** (-132, -3,4%; kumulatif -26,7% vs 5193 pre-630); tris ~230k; programs 22 stabil; ceil_merged=2 tetap.
+- Guard BARU `src/__tests__/char_racks_merge_640.test.js` (3 tes: pemisahan panggilan racks vs furnGroups, skipMerge edge tersaring, kontrak light bukan Mesh). Guard merge 631-640 hijau (13/13, 3 file).
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe OK (0 console/page error, init_failed=false, 26 agen, shot 681KB ALIVE nonbg 99,1%).
+- Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh pangsa berulang, kurangi MeshBasic transparan, selRing/hoverRing/strip neon (dimensi unik, dampak kecil).

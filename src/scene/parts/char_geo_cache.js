@@ -34,15 +34,31 @@ export function resetCharGeoCache() { cache.clear(); }
 // cache dipakai ulang banyak mesh → clone per mesh dgn world-matrix lalu merge.
 // Mesh di-skip jika: bukan Mesh, tanpa geometry/posisi, punya map tekstur unik
 // (canvas screen/nameplate), transparan (blob shadow/glow), atau userData.skipMerge.
-export function mergeObject3DStatic(groups, parent) {
-  if (!T) return;
+export function mergeObject3DStatic(groups, parent, opts) {
+  if (!T) return [];
+  const keepRoots = !!(opts && opts.keepRoots); // siklus 636: root grup dgn anak non-mesh (PointLight) dipertahankan
   const byMat = new Map();
   const remove = [];
+  const mergedOut = []; // siklus 639: mesh hasil merge dikembalikan — pemanggil bisa menandai ulang userData (mis. __ceil)
+  // siklus 635: subtree beranimasi (karakter robot, label sprite, lampu) ditandai
+  // skipSubtree pada ancestor → seluruh keturunannya di-skip dari merge.
+  const skipped = new Set();
+  const isSkipped = (o) => {
+    for (let p = o; p; p = p.parent) { if (skipped.has(p)) return true; }
+    return false;
+  };
   groups.forEach((root) => {
     if (!root) return;
+    skipped.clear();
     root.updateMatrixWorld(true);
     root.traverse((o) => {
+      if (o.userData && o.userData.skipSubtree) skipped.add(o);
+      if (isSkipped(o)) return;
       if (!o.isMesh || o.userData.skipMerge) return;
+      // siklus 631: mesh beranimasi (cupLift/magTilt) tak boleh ikut merge —
+      // posisi/rotasinya diubah runtime via ref asli.
+      if (o.userData.__cupBasis !== undefined || o.userData.__magBasis !== undefined) return;
+      if (o.userData.__book !== undefined) return; // siklus 633: bookNudge
       const m = o.material;
       if (!m || m.map || m.transparent) return;
       const g = o.geometry;
@@ -55,9 +71,9 @@ export function mergeObject3DStatic(groups, parent) {
       remove.push(o);
     });
   });
-  if (!byMat.size) return;
+  if (!byMat.size) return mergedOut;
   remove.forEach((o) => { if (o.parent) o.parent.remove(o); });
-  groups.forEach((root) => { if (root.parent) root.parent.remove(root); });
+  if (!keepRoots) groups.forEach((root) => { if (root.parent) root.parent.remove(root); });
   byMat.forEach((e) => {
     let merged;
     try { merged = mergeGeometries(e.geoms, false); }
@@ -66,7 +82,9 @@ export function mergeObject3DStatic(groups, parent) {
     const mesh = new T.Mesh(merged, e.mat);
     mesh.userData.__mergedBatch = true;
     if (parent) parent.add(mesh);
+    mergedOut.push(mesh);
   });
+  return mergedOut;
 }
 
 // Helper siap pakai dgn kunci kanonik — dipakai buildChar mengganti `new THREE.Xxx`.

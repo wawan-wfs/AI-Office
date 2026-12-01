@@ -101,11 +101,13 @@ export function createReception({ THREE, office, M, MB, drawResepsiLogo, makeLab
   }
   nexusChar.position.set(RCX - .4, .04, RCZ - .4); // behind desk
   nexusChar.rotation.y = Math.PI; // face +Z toward visitors
+  nexusChar.userData.skipSubtree = true; // siklus 635: karakter robot beranimasi — jangan di-merge
   reception.add(nexusChar);
 
   // Label Founder (plat sama seperti agent lain)
   const nxLabel = makeLabel(nexusAgent);
   nxLabel.scale.set(3.2, .8, 1); nxLabel.position.set(RCX - .4, 3.3, RCZ - .4);
+  nxLabel.userData.skipSubtree = true; // siklus 635: label sprite — jangan di-merge
   reception.add(nxLabel);
 
   office.add(reception);

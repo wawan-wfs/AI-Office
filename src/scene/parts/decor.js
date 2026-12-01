@@ -27,12 +27,14 @@ export function createDecor(ctx) {
   });
 
   // Tanaman besar di sudut (pot + 5 helai daun per tanaman)
+  const pots = [];
   const plants = [[11.4, -8.6], [-11.4, 8.6], [11.4, 8.6]].map(([x, z]) => {
     const pot = new THREE.Mesh(__gCyl(.35, .28, .55, 10), M(DC_POT_CLAY));
-    pot.position.set(x, .28, z); add(pot);
+    pot.position.set(x, .28, z); add(pot); pots.push(pot);
     const leaves = [];
     for (let i = 0; i < 5; i++) {
       const lf = new THREE.Mesh(__gSph(.38 - i * .03, 8, 6), M(i % 2 ? DC_LEAF_A : DC_LEAF_B));
+      lf.userData.skipMerge = true; // siklus 635: daun bersway via plantSway — jangan di-merge
       lf.position.set(x + Math.sin(i * 1.9) * .15, .85 + i * .32, z + Math.cos(i * 1.9) * .15);
       add(lf); leaves.push(lf);
     }
@@ -58,5 +60,5 @@ export function createDecor(ctx) {
   const loungeLight = new THREE.PointLight(DC_LOUNGE_LIGHT, .9, 9, 1.6);
   loungeLight.position.set(-9.5, 2.4, -1); add(loungeLight);
 
-  return { posterMeshes, posterCanvases, plants, partitions, rug, rugInner, loungeLight };
+  return { posterMeshes, posterCanvases, plants, pots, partitions, rug, rugInner, loungeLight };
 }

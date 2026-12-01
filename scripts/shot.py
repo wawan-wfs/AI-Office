@@ -162,6 +162,10 @@ def main():
                 deviceScaleFactor=MOBILE_DSF, mobile=True)
             cmd("Page.reload", ignoreCache=False)
         time.sleep(18)  # scene init + settle visual (paritas shot.sh)
+        if os.environ.get("PERF_PROBE"):
+            pr = cmd("Runtime.evaluate", expression="JSON.stringify(window.__perf&&window.__perf.render)", returnByValue=True)
+            val = ((pr.get("result") or {}).get("result") or {}).get("value")
+            print(f"PERF {val}")
         shot = cmd("Page.captureScreenshot", format="png")
         data = base64.b64decode(str((shot.get("result") or {}).get("data") or ""))
         open(out, "wb").write(data)

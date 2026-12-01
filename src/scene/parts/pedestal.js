@@ -52,6 +52,7 @@ export function createPedestal({ THREE, M, MB, group }) {
   // 2) LIP emas di bibir atas plinth (kohesif dgn trim emas terasering)
   const lip = new THREE.Mesh(__gBox(P.W, LIP.H, 0.06), M(LIP.COLOR));
   lip.position.set(0, P.TOP_Y + LIP.H / 2, P.FRONT_Z + 0.03);
+  lip.userData.skipMerge = true; // siklus 637: opacity dianimasikan pedestalBreath — jangan di-merge
   made.push(lip);
   g.add(lip);
 
@@ -75,6 +76,7 @@ export function createPedestal({ THREE, M, MB, group }) {
   glow.position.set(0, P.TOP_Y - P.H + GLOW.H / 2 + 0.06, P.FRONT_Z - GLOW.PROUD);
   glow.material.transparent = true;
   glow.material.opacity = 0.9;
+  glow.userData.skipMerge = true; // siklus 637: opacity dianimasikan pedestalBreath — jangan di-merge
   made.push(glow);
   g.add(glow);
 

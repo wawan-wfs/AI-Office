@@ -58,7 +58,7 @@ export const SCENE_HOOKS = [
   // 13 hook menunjuk graph scene mati pasca-destroy: getter __light tetap hidup)
   '__skyNight', '__skyCv', '__wallNight', '__wallTexCv',
   '__trimNight', '__trimMat', '__boardNight', '__boardMat',
-  '__titleNight', '__titleCv', '__ceilNight', '__ceilMat',
+  '__titleNight', '__titleCv', '__ceilNight', '__ceilMat', '__ceilHideCount',
   // pedestal dasar kampus (parts/pedestal.js — siklus 239, hook A/B visual)
   '__pedestal',
   // TV lounge & whiteboard (parts/lounge.js, parts/room.js)

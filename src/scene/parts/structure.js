@@ -63,6 +63,7 @@ export function createStructure({ THREE, office, M, drawAoStrip, drawWoodFloor, 
   [[-17,-13.5],[-17,13.5],[17,-13.5],[17,13.5]].forEach(([x,z])=>{
     const f=new THREE.Mesh(__gBox(.08,4,.08),M(STRUCT_GLASS_FRAME));
     f.position.set(x,2,z);office.add(f);
+    f.userData.skipMerge=true; // siklus 637: mesh ini dirujuk probe struktur — jangan di-merge
   });
 
   return { fl, cp, skyTex, glassSheen, skyCv };

@@ -1,6 +1,6 @@
 // Robot asisten "Bantuin AI" — bukan manusia: badan logam, kepala kapsul, mata LED, antena, panel dada menyala.
 import { pose, ROBOT_COLORS } from './robot_spec.js';
-import { setCharGeoThree, geoBox as __gBox, geoCyl as __gCyl, geoSph as __gSph, geoPlane as __gPlane } from './char_geo_cache.js';
+import { setCharGeoThree, geoBox as __gBox, geoCyl as __gCyl, geoSph as __gSph, geoPlane as __gPlane, mergeObject3DStatic } from './char_geo_cache.js';
 import { RB_TORSO, RB_HEAD, RB_ANTENNA, RB_WHITE } from '../../lib/ui_palette.js';
 
 export function buildRobot(THREE, agent, standing, M, MB) {
@@ -22,7 +22,7 @@ export function buildRobot(THREE, agent, standing, M, MB) {
   if (standing) {
     [-1, 1].forEach((sd) => {
       const leg = box(0.1, 0.5, 0.1, M(mid), sd * 0.075, 0.26, 0);
-      leg.userData.isLeg = true; leg.userData.phase = sd > 0 ? 0 : Math.PI;
+      leg.userData.isLeg = true; leg.userData.phase = sd > 0 ? 0 : Math.PI; leg.userData.skipMerge = true; // siklus 645: stride walker
       box(0.13, 0.06, 0.2, M(dark), sd * 0.075, 0.03, 0.03);
     });
   } else {
@@ -41,9 +41,9 @@ export function buildRobot(THREE, agent, standing, M, MB) {
   box(0.2, 0.14, 0.012, MB(facePlate), 0, ty + 0.02, tz + fz * 0.106);
   const bars = [0.04, 0.08, 0.06];
   const chestBars = [];
-  bars.forEach((h, i) => { const b = box(0.035, h, 0.014, MBT(glow), -0.055 + i * 0.055, ty + 0.02 - 0.03 + h / 2, tz + fz * 0.112); b.userData.isRobotChest = true; b.userData.i = i; chestBars.push(b); });
+  bars.forEach((h, i) => { const b = box(0.035, h, 0.014, MBT(glow), -0.055 + i * 0.055, ty + 0.02 - 0.03 + h / 2, tz + fz * 0.112); b.userData.isRobotChest = true; b.userData.skipMerge = true; b.userData.i = i; chestBars.push(b); });
   const statLight = box(0.05, 0.05, 0.014, MBT(RB_WHITE), 0.1, ty + 0.12, tz + fz * 0.108);     // lampu status
-  statLight.userData.isRobotStatus = true;
+  statLight.userData.isRobotStatus = true; statLight.userData.skipMerge = true;
 
   // ── Lengan segmen + sendi bulat ──
   const armY = ty + 0.04;
@@ -68,7 +68,7 @@ export function buildRobot(THREE, agent, standing, M, MB) {
   // Layar wajah gelap + 2 mata LED + senyum
   box(0.23, 0.15, 0.012, MB(screen), 0, hy + 0.0, tz + fz * 0.134);
   const eyeMeshes = [];
-  [-1, 1].forEach((sd) => { const eye = box(0.055, 0.065, 0.014, MB(glow), sd * 0.058, hy + 0.025, tz + fz * 0.143); eye.userData.isRobotEye = true; eye.userData.side = sd; eyeMeshes.push(eye); halo(0.05, glow, sd * 0.058, hy + 0.025, tz + fz * 0.15); });
+  [-1, 1].forEach((sd) => { const eye = box(0.055, 0.065, 0.014, MB(glow), sd * 0.058, hy + 0.025, tz + fz * 0.143); eye.userData.isRobotEye = true; eye.userData.skipMerge = true; eye.userData.side = sd; eyeMeshes.push(eye); halo(0.05, glow, sd * 0.058, hy + 0.025, tz + fz * 0.15); });
   box(0.1, 0.014, 0.014, MB(glow), 0, hy - 0.045, tz + fz * 0.143);
   box(0.03, 0.014, 0.014, MB(glow), -0.06, hy - 0.035, tz + fz * 0.143);
   box(0.03, 0.014, 0.014, MB(glow), 0.06, hy - 0.035, tz + fz * 0.143);
@@ -77,11 +77,16 @@ export function buildRobot(THREE, agent, standing, M, MB) {
   cyl(0.012, 0.012, 0.16, shiny(RB_ANTENNA), 0, hy + 0.25, tz);
   sph(0.035, MB(RB_WHITE), 0, hy + 0.34, tz);
   const antHalo = halo(0.075, glow, 0, hy + 0.34, tz);
-  antHalo.userData.isRobotAntenna = true;
+  antHalo.userData.isRobotAntenna = true; antHalo.userData.skipMerge = true;
 
   g.userData.isRobot = true;
   // Siklus 491: refs efek idle — mata LED berkedip, panel dada scan, lampu status,
   // halo antena beacon. Dianimasikan robotIdle() di gate ambient OfficeScene.
   g.userData.robotFx = { eyes: eyeMeshes, chest: chestBars, status: statLight, antenna: antHalo };
+  // Siklus 645: merge pangsa STATIS robot per grup (pola sama buildChar 641) —
+  // 3 instans robot (reception + duduk + walker) × ~39 mesh = ~117 draw call.
+  // Ref animasi robotFx (mata/panel dada/lampu status/halo antena) & kaki walker
+  // diberi skipMerge di atas; halo & material transparan tersaring otomatis.
+  mergeObject3DStatic([g], g, { keepRoots: true });
   return g;
 }

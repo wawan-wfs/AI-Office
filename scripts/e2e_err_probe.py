@@ -327,6 +327,18 @@ def main():
                               and dk.get("lastBottom", 9e9) <= dk.get("vh", 0) + 1
                               and dk.get("lastRight", 0) <= dk.get("dockRight", -1) + 1
                               and dk.get("lastBottom", 0) <= dk.get("dockBottom", -1) + 1)
+        # 5b) Perf live: draw call & triangles renderer (diagnostik merge batch)
+        try:
+            r = cmd("Runtime.evaluate", expression="JSON.stringify(window.__perf&&window.__perf.render)", returnByValue=True)
+            res["perf"] = json.loads((((r or {}).get("result") or {}).get("result") or {}).get("value", "null"))
+        except Exception:
+            res["perf"] = None
+        # 5c) Siklus 639: jumlah mesh hasil merge plafon (userData.__ceilHide)
+        try:
+            r = cmd("Runtime.evaluate", expression="JSON.stringify(window.__ceilHideCount ?? -1)", returnByValue=True)
+            res["ceil_merged"] = json.loads((((r or {}).get("result") or {}).get("result") or {}).get("value", "-1"))
+        except Exception:
+            res["ceil_merged"] = -1
         clean = (not res["console_errors"] and not res["page_errors"]
                  and not res["init_failed"] and res["hooks_ok"] and res["shot_ok"]
                  and res["pixels_ok"]
