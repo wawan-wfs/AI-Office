@@ -42,8 +42,12 @@ export function createDecor(ctx) {
   });
 
   // Partisi kaca rendah antar kelompok tim (tampilan zona)
+  // Siklus 653: material SHARED antar partisi — opacity dianimasikan runtime
+  // via glassShimmer, tetapi animasinya bekerja pada MATERIAL (sama utk semua
+  // partisi) sehingga mesh aman digabung batch (merge 653 di OfficeScene).
+  const __partMat = new THREE.MeshLambertMaterial({ color: DC_GLASS, transparent: true, opacity: .18 });
   const partitions = [[-6, -0.8], [-2, -0.8], [2, -0.8]].map(([x, z]) => {
-    const gl = new THREE.Mesh(__gBox(.04, .9, 2.2), new THREE.MeshLambertMaterial({ color: DC_GLASS, transparent: true, opacity: .18 }));
+    const gl = new THREE.Mesh(__gBox(.04, .9, 2.2), __partMat);
     gl.position.set(x, .5, z + 0.3); gl.rotation.y = 0; gl.renderOrder = 2;
     add(gl); return gl;
   });

@@ -16,7 +16,7 @@ describe('siklus 642 — merge meja EXTENDED_SPECIALISTS', () => {
   it('merge batch kedua dijalankan setelah loop EXTENDED_SPECIALISTS', () => {
     const loopEnd = src.indexOf('});', src.indexOf('EXTENDED_SPECIALISTS.forEach'));
     const after = src.slice(loopEnd);
-    expect(after).toMatch(/mergeObject3DStatic\(deskGroupsExt\s*,\s*office\)/);
+    expect(after).toMatch(/mergeObject3DStatic\(deskGroupsExt\s*,\s*office,\s*\{keepRoots:true\}\)/);
     expect(after).toMatch(/__deskGroupsAll\s*=\s*\[\]/);
   });
 

@@ -687,11 +687,18 @@ const Glass=()=>new THREE.MeshPhysicalMaterial({color:SCENE_GLASS,transparent:tr
 const __blobTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
   drawBlobShadow(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
 const __blobMat=new THREE.MeshBasicMaterial({map:__blobTex,transparent:true,depthWrite:false,opacity:1});
+// Siklus 656: blob shadow KARAKTER kini didaftarkan ke pool, bukan dibuat mesh
+// per karakter. Sebelumnya tiap karakter (26 agen × duduk+walker + 26 figur
+// rapat) menambah satu plane transparan __blobMat ke grupnya = 78 draw call
+// transparan (audit live 656: 78 blob, 26 terlihat). Semua blob karakter
+// identik (tekstur sama, hanya diameter beda) → SATU InstancedMesh cukup;
+// matriks instance ditulis tiap frame dari posisi/visibilitas pemiliknya.
+const __charBlobPool=[];
 function addBlobShadow(obj,r=0.55){
-  // siklus 627: geometri blob shadow lewat cache shared (26 agen × 2 pose + meja/meeting)
-  const b=new THREE.Mesh(__gPlane(+(r*2).toFixed(2),+(r*2).toFixed(2)),__blobMat);
-  b.rotation.x=-Math.PI/2;b.position.y=0.012;b.renderOrder=2;
-  b.userData.blob=true;obj.add(b);return b;
+  if(!obj)return null;
+  obj.userData.__blobR=Number.isFinite(r)?r:0.55;
+  __charBlobPool.push(obj);
+  return null;
 }
 
 // ═══════════════════════════════════════════════════
@@ -1296,7 +1303,7 @@ allAgents.forEach((agent,i)=>{
   // transparan / dianimasikan) dan PointLight di-skip oleh merger; karakter
   // duduk TIDAK di-merge (limb dianimasikan charMotion).
   const deskGroups=window.__deskGroupsAll||[];
-  mergeObject3DStatic(deskGroups,office);
+  mergeObject3DStatic(deskGroups,office,{keepRoots:true});
   window.__deskGroupsAll=[];
 
   // Workstations & Agents Spesialis Tambahan untuk perluasan multi-baris di tiap lantai
@@ -1346,7 +1353,7 @@ allAgents.forEach((agent,i)=>{
   // karena dijalankan setelah semua grup terkumpul.
   {
     const deskGroupsExt=window.__deskGroupsAll||[];
-    mergeObject3DStatic(deskGroupsExt,office);
+    mergeObject3DStatic(deskGroupsExt,office,{keepRoots:true});
     window.__deskGroupsAll=[];
   }
 
@@ -1495,20 +1502,29 @@ const __shelfObj=createBookshelf({ THREE, office, M, rng, blobMat: __blobMat });
     __loungeObj&&__loungeObj.lounge?__loungeObj.lounge:null,
     __server&&__server.cooler?__server.cooler:null,
   ].filter(Boolean);
-  mergeObject3DStatic(furnGroups,office);
+  mergeObject3DStatic(furnGroups,office,{keepRoots:true});
   // Siklus 640: merge batch statis rak server ×3 (body/unit/plinth — material
   // shared). Edge strip cyan dianimasikan rackEdgeBreath (skipMerge 631), LED
   // & gelembung transparan tersaring otomatis, blob shadow ber-map & renderOrder
   // tersaring, PointLight bukan Mesh aman. Rak dianimasikan? tidak — statis penuh.
-  if(__server&&Array.isArray(__server.racks))mergeObject3DStatic(__server.racks,office);
+  if(__server&&Array.isArray(__server.racks))mergeObject3DStatic(__server.racks,office,{keepRoots:true});
+  // Siklus 646: merge batch statis peralatan (dispenser/printer/sofa/pantry).
+  // keepRoots WAJIB — grup memuat mesh beranimasi yang tersaring dari merge
+  // (LED printer klon transparan, sheet printerCycle, majalah __magBasis) yang
+  // tetap harus hidup di dalam grup aslinya.
+  if(__furn&&Array.isArray(__furn.amenityGroups))mergeObject3DStatic(__furn.amenityGroups,office,{keepRoots:true});
+  // Siklus 646: merge batch statis pylon struktural ×8 (kolom TERR_PYLON +
+  // ring emas material unik pylonRingMat → 24 ring jadi 1 draw call). LED
+  // vertikal skipMerge (setMode) tetap hidup di grup — keepRoots wajib.
+  if(__terraces&&Array.isArray(__terraces.pylonGroups))mergeObject3DStatic(__terraces.pylonGroups,office,{keepRoots:true});
   // Siklus 632: merge batch statis ruang meeting (kaca via material fisik unik
   // tersaring otomatis karena transparan; mesh statis table/frame/posts/chairs
   // digabung per material). Papan kanvas, bingkai whiteboard, blob shadow, dan
   // spidol (markerPick) di-skip via skipMerge / transparan / map.
-  if(__mr&&__mr.roomGroup)mergeObject3DStatic([__mr.roomGroup],office);
+  if(__mr&&__mr.roomGroup)mergeObject3DStatic([__mr.roomGroup],office,{keepRoots:true});
   // Siklus 633: merge batch statis rak buku (frame/papan/bayangan/buku statis).
   // Buku beranimasi bookNudge di-skip via userData __book (merger generik).
-  if(__shelfObj&&__shelfObj.shelf)mergeObject3DStatic([__shelfObj.shelf],office);
+  if(__shelfObj&&__shelfObj.shelf)mergeObject3DStatic([__shelfObj.shelf],office,{keepRoots:true});
   // Siklus 635: merge reception + pot decor diaktifkan kembali. Akar TDZ 634:
   // blok merge lama dieksekusi SEBELUM `const __decorObj` diinisialisasi
   // (deklarasi ada di bawah blok ini) → build minified crash "Cannot access
@@ -1535,7 +1551,7 @@ const __plants=__decorObj&&Array.isArray(__decorObj.plants)?__decorObj.plants:[]
 // __decorObj diinisialisasi — ini akar TDZ siklus 634. Animate refs (rcGlow,
 // rcScreenGlow) transparan → tersaring otomatis; robot & label via skipSubtree;
 // daun tanaman via skipMerge. rcLight adalah PointLight — bukan Mesh, aman.
-if(__rc&&__rc.reception)mergeObject3DStatic([__rc.reception],office);
+if(__rc&&__rc.reception)mergeObject3DStatic([__rc.reception],office,{keepRoots:true});
 if(Array.isArray(__decorObj&&__decorObj.pots?__decorObj.pots:null)&&__decorObj.pots.length)
   mergeObject3DStatic(__decorObj.pots,office);
 
@@ -1882,6 +1898,220 @@ helmetGlow.position.set(leadDesk.x+.55,.9,leadDesk.z+.15);office.add(helmetGlow)
 }
 
 
+// ═══ Siklus 647: merge batch statis struktur dinding walls.js ═══
+// Dinding dibangun SETELAH semua blok merge (createWalls dipanggil ~1663)
+// sehingga terlewat merge 630-644. Audit live probe: 24+ mesh MB opaque
+// tak ber-map masih unmerged — lis NAVY dinding (plint/navy strip, nilai
+// WC_*_NIGHT dipakai sebagai warna siang — bug terbalik yang sudah ada di
+// look produksi; warna terlihat normal karena nilai inilah yang selama ini
+// tampil). Proteksi:
+// - trim/pier/flower ber-__trim (repaint siang↔malam) → skip via filter
+//   __trim (material REPAINTED via mesh userData — kalau ikut merge, malam
+//   gagal menukar warna; untuk itu warna trim/pilar TIDAK diganti di sini).
+// - dinding depan/kanan ber-__fm (fade kamera) → DILARANG ikut (opacity
+//   dianimasikan per mesh); mesh dekat dinding belakang/kiri (kandidat
+//   fade-collect) juga disaring via posisi.
+{
+  const T647=new Set(['#24304a','#3e4a61','#2a3446','#2b3446']);
+  const list647=office.children.filter((c)=>c.isMesh&&c.geometry&&
+    !(c.userData&&(c.userData.__mergedBatch||c.userData.skipMerge||c.userData.__ceil!==undefined||
+      c.userData.__pendBulb||c.userData.__fm!==undefined||c.userData.__trim!==undefined||
+      c.userData.__badge||c.userData.__keep))&&
+    // wall-fade collect: mesh dekat dinding belakang (|z-13.5|<0.55) atau kiri
+    // (|x+17|<0.55) kandidat fade — jangan disentuh (material di-klon runtime).
+    Math.abs(c.position.z-13.5)>=0.55&&Math.abs(c.position.x+17)>=0.55&&
+    (()=>{const m=c.material;return m&&!Array.isArray(m)&&!m.transparent&&!m.map&&
+      T647.has('#'+(m.color?m.color.getHex().toString(16).padStart(6,'0'):''));})());
+  mergeObject3DStatic(list647,office);
+}
+
+// ═══ Siklus 648: merge sisa statis trinket meja + planter box dinding ═══
+// Audit live probe (audit646b, pasca-647): 14 mesh daun tanaman mini meja
+// (FX_LEAF #57a85b, effects.js addDeskTrinkets — pot #c4b5ae sudah kebagian
+// merge 644) dan 9 kotak planter bawah jendela (WALL_PLANTER_BOX #3a4a5e,
+// walls.js — statis, tidak di-repaint siang↔malam) masih unmerged.
+// Daun dekorasi BESAR (decor.js) TIDAK disentuh: ber-skipMerge (plantSway).
+// Proteksi: __hpBasis (headphone ikut terangkat via headphonePick) disaring
+// eksplisit — warna band/cup bukan target, tapi guard tetap dipasang.
+{
+  const T648=new Set(['#57a85b','#3a4a5e']);
+  const list648=office.children.filter((c)=>c.isMesh&&c.geometry&&
+    !(c.userData&&(c.userData.__mergedBatch||c.userData.skipMerge||c.userData.__hpBasis!==undefined))&&
+    Math.abs(c.position.z-13.5)>=0.55&&Math.abs(c.position.x+17)>=0.55&&
+    (()=>{const m=c.material;return m&&!Array.isArray(m)&&!m.transparent&&!m.map&&
+      T648.has('#'+(m.color?m.color.getHex().toString(16).padStart(6,'0'):''));})());
+  mergeObject3DStatic(list648,office);
+}
+
+// ═══ Siklus 649: merge batch bayangan kontak (blob shadow) furnitur statis ═══
+// Audit live probe (audit649b-e): 83 blob shadow transparan material __blobMat
+// (map radial-gradient SHARED) masih unmerged karena merger generik men-skip
+// material ber-map. Blob FURNITUR STATIS (meja kerja, cafe, lounge, bookshelf,
+// reception, meeting room, server room) ikut digabung — geometri cache shared,
+// posisi konstan. Blob KARAKTER (sittingChar/walker/meeting-fig) dikecualikan:
+// bertuliskan grup parent bukan office (blob karakter di-add ke grup karakter),
+// sedangkan blob furnitur langsung di office ATAU di grup builder yang sudah
+// di-merge flat (desk shadow di grup meja → setelah merge 630 grup tetap ada
+// namun blob-nya tetap anak grup — dipilih via cek grandparent office & bukan
+// grup karakter: karakter punya scale 2.2/poses, furnitur tak berubah).
+// Merger diperluas opsi {mergeMapped:true} utk mengizinkan material ber-map
+// SHARED (__blobMat) — map identik → hasil tetap 1 draw call per material.
+const __charBlobMats=new Set();
+{
+  // Blob milik KARAKTER: parent grup karakter (sittingChar/walker/meeting-fig) —
+  // ikut berpindah/tersembunyi saat shift; grup karakter di-add langsung ke office
+  // dan punya scale 2.2. Tandai parent-nya, lalu blob dgn parent itu dikecualikan.
+  office.traverse((o)=>{ if(o.isMesh&&o.userData&&o.userData.blob&&
+    !(o.userData.__mergedBatch||o.userData.skipMerge)&&o.material===__blobMat){
+      let p=o.parent, isChar=false;
+      for(let q=p;q&&q!==office;q=q.parent){ if(q.scale&&q.scale.x===2.2){isChar=true;break;} }
+      if(isChar)__charBlobMats.add(o.parent);
+    } });
+  // Siklus 649b: blob furnitur kini juga hidup DI DALAM grup meja/builder
+  // (merge 630-644 keepRoots — perbaikan regresi bayangan kontak yang hilang)
+  // → kumpulkan via traverse, bukan hanya anak langsung office.
+  const list649=[];
+  office.traverse((c)=>{ if(c.isMesh&&c.geometry&&
+    c.userData&&c.userData.blob&&!(c.userData.__mergedBatch||c.userData.skipMerge)&&
+    c.material===__blobMat&&!__charBlobMats.has(c.parent)) list649.push(c); });
+  const __mergedBlobs=mergeObject3DStatic(list649,office,{mergeMapped:true});
+  // Properti transparansi tinggi dipulihkan di mesh hasil (merger tak menyalinnya):
+  // renderOrder 2 (render setelah objek opaque), tag blob utk audit/guard.
+  __mergedBlobs.forEach((m)=>{ m.renderOrder=2; m.userData.blob=true; });
+  list649.forEach((c)=>{ c.userData.__mergedBatch=true; });
+}
+
+
+// ═══ Siklus 651: merge batch LED strip statis dgn material SHARED ═══
+// skipMerge 631/636 melindungi stepStrips (tangga) & edges (rak server) dari
+// merge grup karena materialnya dianimasikan runtime (setMode warna,
+// deckNeonBreath/rackEdgeBreath opacity) — namun materialnya SHARED via cache
+// MB(): semua strip satu keluarga memakai instance sama, sehingga animasi
+// material tetap berlaku ke mesh hasil merge (animasi di material, bukan
+// per-mesh). skipMerge sumber DIBERSIHKAN runtime di sini (flag asli tetap di
+// builder — guard 631/636 tak tersentuh); refs array di-repoint ke mesh hasil
+// agar loop napas OfficeScene tetap menyentuh material yang benar. setMode
+// terraces menutup array asli — material shared instance sama, warna tetap
+// efektif.
+if(__terraces&&Array.isArray(__terraces.stepStrips)&&__terraces.stepStrips.length){
+  __terraces.stepStrips.forEach((s)=>{ if(s&&s.userData)delete s.userData.skipMerge; });
+  // siklus 654: mergeMapped WAJIB — material cache MB(TERR_STAIR_LED) shared
+  // sudah transparent:true saat blok ini dieksekusi (di-set runtime/oleh pemakai
+  // lain cache), sehingga filter transparan merger men-skip SEMUA strip secara
+  // diam-diam (merge no-op terverifikasi live audit 654: 24 strip tetap unmerged
+  // dgn skipMerge sudah terhapus). Napas deckNeonBreath menganimasikan opacity
+  // MATERIAL shared (bukan per-mesh) → batch transparan aman, pola 652/653.
+  mergeObject3DStatic(__terraces.stepStrips,office,{keepRoots:true,mergeMapped:true});
+}
+if(__server&&Array.isArray(__server.edges)&&__server.edges.length){
+  __server.edges.forEach((e)=>{ if(e&&e.userData)delete e.userData.skipMerge; });
+  __server.edges=mergeObject3DStatic(__server.edges,office,{keepRoots:true,mergeMapped:true});
+  if(Array.isArray(__server.edges))__server.edges=__server.edges.filter((m)=>m&&m.material&&m.material.transparent);
+}
+
+// ═══ Siklus 652: merge batch kaca balustrade terraces (material SHARED) ═══
+// Konsolidasi material dulu (backlog 651): GlassRail() tadinya membuat
+// MeshPhysicalMaterial instance unik per mesh — 13 draw call transparan
+// (4 rail tangga ×2 sisi + 4 rail deck L2/L3). Warna/opacity kaca TIDAK
+// dianimasikan runtime (setMode/napas tak menyentuhnya), jadi material
+// shared instance sama aman; merge via opsi mergeMapped (bypass filter
+// transparan merger — kaca tanpa map, 1 geometri batch → 1 draw call).
+if(__terraces&&Array.isArray(__terraces.glassRails)&&__terraces.glassRails.length){
+  mergeObject3DStatic(__terraces.glassRails,office,{keepRoots:true,mergeMapped:true});
+}
+
+// ═══ Siklus 653: merge batch partisi kaca antar tim (material SHARED) ═══
+// Konsolidasi material dulu (decor.js): 3 partisi memakai 1 instance
+// MeshLambertMaterial DC_GLASS. glassShimmer menganimasikan opacity MATERIAL
+// (sama utk semua partisi — fase seragam), bukan per-mesh, sehingga 3 mesh
+// transparan aman digabung → 1 draw call. Mesh hasil di-repoint ke
+// __decorObj.partitions agar loop napas OfficeScene tetap menyentuh material
+// yang benar (kontrak animasi 520 tetap terverifikasi live).
+if(__decorObj&&Array.isArray(__decorObj.partitions)&&__decorObj.partitions.length){
+  const __mergedParts=mergeObject3DStatic(__decorObj.partitions,office,{keepRoots:true,mergeMapped:true});
+  if(Array.isArray(__mergedParts)&&__mergedParts.length)__decorObj.partitions=__mergedParts;
+}
+
+// ═══ Siklus 655: merge batch poster dinding (material+tekstur SHARED atlas) ═══
+// 8 poster dinding (furniture) kini memakai SATU kanvas atlas 512×128 + satu
+// material MeshBasic shared — napas posterBreath & redraw slogan wallPosterIdx
+// menganimasikan/redraw material+tekstur SHARED (bukan per-mesh). Merger
+// men-skip mesh dgn map kecuali mergeMapped — opsi ini diberikan (pola
+// 649/652/653); geometry klon per mesh dgn matrixWorld → batch 1 draw call.
+// Mesh hasil tidak di-repoint: loop napas 509 menganimasikan opacity MATERIAL
+// (instance sama tetap efektif di mesh hasil merge) & redraw 524 menyentuh
+// tekstur shared yang sama.
+{
+  const __posters655=[];
+  office.traverse((o)=>{ if(o.isMesh&&o.userData&&o.userData.__poster&&
+    !(o.userData.__mergedBatch||o.userData.skipMerge)&&
+    o.material&&o.material.map&&o.material.map.image&&o.material.map.image.width===512&&o.material.map.image.height===256) __posters655.push(o); });
+  if(__posters655.length>1){
+    const __mergedPosters=mergeObject3DStatic(__posters655,office,{keepRoots:true,mergeMapped:true});
+    if(Array.isArray(__mergedPosters))__mergedPosters.forEach((m)=>{ m.userData.__poster=true; });
+  }
+}
+
+// ═══ Siklus 656: blob shadow karakter — SATU InstancedMesh utk 78 blob ═══
+// Pool diisi addBlobShadow (dipanggil builder karakter sebelum titik ini —
+// 26 agen × duduk+walker + figur rapat + nexus). Pemilik grup bergerak
+// (walker jalan, figur rapat pindah kursi) → bukan merge statis, melainkan
+// instancing: matriks per instance di-refresh dari posisi grup pemilik.
+// Material klon __blobMat (instance pool sendiri, agar klon di-dispose saat
+// scene destroy via disposeSceneGraph graph-traverse standar).
+let __charBlobMesh=null;
+if(__charBlobPool.length&&THREE.InstancedMesh){
+  __charBlobMesh=new THREE.InstancedMesh(
+    __gPlane(1,1),
+    __blobMat.clone(),
+    __charBlobPool.length
+  );
+  __charBlobMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  __charBlobMesh.renderOrder=2;
+  __charBlobMesh.frustumCulled=false; // instance pindah lintas kampus — culling per-mesh salah
+  const __m4=new THREE.Matrix4();
+  const __q=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0));
+  const __v=new THREE.Vector3();
+  // blob lama anak grup karakter (scale 2.2) → diameter efektif r*2*scale;
+  // instancing kini menulis ukuran WORLD eksak (paritas visual).
+  const __blobWorldSize=(owner)=>{
+    const r=(owner&&owner.userData&&owner.userData.__blobR)||0.55;
+    let s=1,p=owner;
+    while(p&&p!==office){ s*=p.scale?p.scale.x:1; p=p.parent; }
+    return r*2*s;
+  };
+  __charBlobPool.forEach((owner,i)=>{
+    const d=__blobWorldSize(owner);
+    __m4.compose(new THREE.Vector3(0,-0.988,0),__q,new THREE.Vector3(d,1,d));
+    __charBlobMesh.setMatrixAt(i,__m4);
+  });
+  __charBlobMesh.userData.__charBlobPool=__charBlobPool; // sinkron guard/runtime
+  window.__charBlobPool=__charBlobPool; // hook debug/e2e (terdaftar SCENE_HOOKS 656)
+  __charBlobMesh.count=0; // awal: semua karakter belum tentu terlihat
+  office.add(__charBlobMesh);
+  // refresh sinkron — dipanggil dari animate (gate ~30×/dtk) & sekali di sini
+  const __syncCharBlobs=()=>{
+    const visOwners=[];
+    __charBlobPool.forEach((owner)=>{
+      if(!owner)return;
+      // terlihat bila grup pemilik visible & seluruh rantai parent visible
+      let p=owner,ok=true;
+      while(p&&p!==office){ if(p.visible===false){ok=false;break;} p=p.parent; }
+      if(ok)visOwners.push(owner);
+    });
+    visOwners.forEach((owner,i)=>{
+      owner.getWorldPosition(__v); // posisi world (walker bergerak, nexus di grup reception)
+      const d=__blobWorldSize(owner);
+      __m4.compose(__v,__q,new THREE.Vector3(d,1,d));
+      __charBlobMesh.setMatrixAt(i,__m4);
+    });
+    __charBlobMesh.count=visOwners.length;
+    __charBlobMesh.instanceMatrix.needsUpdate=true;
+  };
+  __syncCharBlobs();
+  window.__syncCharBlobs=__syncCharBlobs; // hook animate + e2e
+}
+
 // Cincin lantai di sekitar meja utama
 const ringGeo=__gRing(1.2,1.25,32);
 const ringMat=new THREE.MeshBasicMaterial({color:RING_BLUE,transparent:true,opacity:0.15,side:THREE.DoubleSide});
@@ -2115,6 +2345,8 @@ function animate(){
   // Complete one stagger cycle so every monitor gets a texture before freezing.
   if(!__quality.low || frame <= 6)screenData.forEach(drawScreen);
   updateWalkers(delta);
+  // siklus 656: blob shadow karakter (1 InstancedMesh) ikut posisi terbaru
+  if(window.__syncCharBlobs)window.__syncCharBlobs();
 
   // Water cooler convos
   checkConversations();updateBubbles(delta, elapsed);autoTalk();
@@ -2357,15 +2589,19 @@ function animate(){
         });
       }
     }
-    // siklus 524: 8 poster dinding (furniture) — teks berganti; warna aksen
-    // tetap per poster (identitas visual), redraw hanya saat indeks berubah.
+    // siklus 655: 8 poster dinding (furniture) — teks berganti; warna aksen
+    // tetap per poster. Redraw hanya slot atlas terkait (shared canvas+tex).
     if(__wallPosters.length){
       const wp=wallPosterIdx(elapsed);
       if(wp!==__wallPosterLast){
         __wallPosterLast=wp;
         __wallPosters.forEach((pc)=>{
           if(!pc||!pc.cv||!pc.tex) return;
-          drawPoster(pc.cv.getContext('2d'), pc.col, wallPosterTextFor(pc.idx,wp));
+          if(pc.atlas&&pc.drawFn){ // siklus 655: redraw slot atlas saja
+            pc.drawFn(pc.idx, pc.col, wallPosterTextFor(pc.idx,wp));
+          } else {
+            drawPoster(pc.cv.getContext('2d'), pc.col, wallPosterTextFor(pc.idx,wp));
+          }
           pc.tex.needsUpdate=true;
         });
       }

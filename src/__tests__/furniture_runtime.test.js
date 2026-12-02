@@ -160,10 +160,16 @@ describe('createFurniture — perabot kantor 3D', () => {
     expect(micro.geometry.args).toEqual([0.36, 0.22, 0.26])
   })
 
-  it('poster: 8 canvas 120×160, teks slogan digambar per kata, plane 0.46×0.66 menghadap sesuai dinding', async () => {
+  it('poster: 8 slot atlas 512×128, teks slogan digambar per kata, plane 0.46×0.66 menghadap sesuai dinding (siklus 655)', async () => {
     const { added } = await build()
-    expect(canvases.length).toBe(8)
-    expect(canvases.every((c) => c.width === 120 && c.height === 160)).toBe(true)
+    // siklus 655: di jsdom atlas tak bisa digambar (ctx null) — fallback
+    // menggambar 8 kanvas kecil; di browser hanya 1 kanvas atlas 512×128.
+    const atlasOnly = canvases.length === 1
+    if (atlasOnly) {
+      expect(canvases[0].width === 512 && canvases[0].height === 256).toBe(true)
+    } else {
+      expect(canvases.length).toBe(9) // 1 atlas + 8 fallback kecil (jsdom)
+    }
     const texts = drawCalls.map((d) => d.text)
     expect(texts).toContain('SHIP'); expect(texts).toContain('IT')
     expect(texts).toContain('KUALITAS'); expect(texts).toContain('WFS'); expect(texts).toContain('PROJECT')
@@ -184,7 +190,8 @@ describe('createFurniture — perabot kantor 3D', () => {
 
   it('return refs berisi semua bagian yang bisa dipakai scene', async () => {
     const { refs } = await build()
-    expect(Object.keys(refs).sort()).toEqual(['addPlant', 'dispenser', 'pantry', 'printer', 'printerFx', 'sofa', 'wallPosterCanvases'])
+    // siklus 646: amenityGroups ditambahkan ke refs (grup amenity di-merge keepRoots 644)
+    expect(Object.keys(refs).sort()).toEqual(['addPlant', 'amenityGroups', 'dispenser', 'pantry', 'printer', 'printerFx', 'sofa', 'wallPosterCanvases'])
     expect(typeof refs.addPlant).toBe('function')
     expect(refs.dispenser).toBeTruthy()
   })

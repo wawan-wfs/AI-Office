@@ -18,7 +18,7 @@ const cacheSrc = read('src/scene/parts/char_geo_cache.js');
 describe('char_decor_merge_635', () => {
   it('merge reception/pots berada SETELAH inisialisasi __decorObj (anti TDZ)', () => {
     const declIdx = osSrc.indexOf('const __decorObj=createDecor');
-    const mergeIdx = osSrc.indexOf('mergeObject3DStatic([__rc.reception],office)');
+    const mergeIdx = osSrc.indexOf('mergeObject3DStatic([__rc.reception],office,{keepRoots:true})');
     expect(declIdx).toBeGreaterThan(-1);
     expect(mergeIdx).toBeGreaterThan(declIdx);
     expect(osSrc).toContain('mergeObject3DStatic(__decorObj.pots,office)');

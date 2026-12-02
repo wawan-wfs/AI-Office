@@ -74,7 +74,10 @@ describe('lazy ShConsole — perilaku live jsdom (siklus 190)', () => {
 
     wanted = true; show = true // jalur setShowConsole(true) — satu batch
     rerender(tree())
-    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy()) // chunk async
+    // siklus 648: waitFor default interval kadang melewatkan jendela resolve
+    // chunk di jsdom lambat (flaky terdeteksi siklus 648) — interval 50ms +
+    // timeout lega membuat polling menangkap render Suspense tepat waktu.
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 8000, interval: 50 }) // chunk async
 
     show = false // close — wanted TIDAK turun
     rerender(tree())

@@ -60,7 +60,7 @@ export function mergeObject3DStatic(groups, parent, opts) {
       if (o.userData.__cupBasis !== undefined || o.userData.__magBasis !== undefined) return;
       if (o.userData.__book !== undefined) return; // siklus 633: bookNudge
       const m = o.material;
-      if (!m || m.map || m.transparent) return;
+      if (!m || (m.transparent && !(opts && opts.mergeMapped)) || (m.map && !(opts && opts.mergeMapped))) return;
       const g = o.geometry;
       if (!g || !g.attributes || !g.attributes.position) return;
       let e = byMat.get(m);

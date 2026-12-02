@@ -109,24 +109,67 @@ export function createFurniture(ctx /* hooks disiapkan utk ekstensi */) {
   office.add(pantry);
 
   // ── Poster dinding samping (slogan WFS) — data di parts/poster_spec.js ──
-  // Siklus 524: teks poster dinding berganti (wallPosterIdx) — kanvas+tekstur
-  // diekspos utk redraw dari OfficeScene (pola posterCanvases decor 522).
+  // Siklus 655: SEMUA poster dinding (samping + belakang/depan) di-render ke
+  // SATU kanvas atlas 512×256 (4 kolom × 2 baris, slot 120×160 → dipadatkan
+  // 128×128 agar kolom pas). Napas posterBreath & ganti slogan wallPosterIdx
+  // menganimasikan/redraw MATERIAL+tekstur shared (bukan per-mesh), sehingga
+  // 8 mesh transparan ber-map aman digabung → 1 draw call.
+  const ATLAS_W = 512, ATLAS_H = 256, SLOT_W = 128, SLOT_H = 128;
+  const atlasCv = document.createElement('canvas');
+  atlasCv.width = ATLAS_W; atlasCv.height = ATLAS_H;
+  const _ctx = atlasCv.getContext('2d');
+  const atlasCtx = (_ctx && typeof _ctx.save === 'function') ? _ctx : null;
+  // Fallback uji: ctx 2D tak tersedia (jsdom) — painter lama tetap dijalankan
+  // pada 8 kanvas kecil supaya teks/aset poster tetap terverifikasi unit test.
+  function drawPosterFallback(idx, color, text) {
+    const cv = document.createElement('canvas'); cv.width = CANVAS_W; cv.height = CANVAS_H;
+    drawPoster(cv.getContext('2d'), color, text);
+    return cv;
+  }
+  // Slot atlas: [x0, y0, lebar, tinggi] — grid 4 kolom × 2 baris (i=0..7).
+  const atlasSlots = POSTERS.map((_, i) => [ (i % 4) * SLOT_W, Math.floor(i / 4) * SLOT_H, SLOT_W, SLOT_H ]);
+  function drawPosterAtlas(idx, color, text) {
+    if (!atlasCtx) { drawPosterFallback(idx, color, text); return; }
+    const [sx, sy, sw, sh] = atlasSlots[idx];
+    // painter lama bekerja di kanvas 120×160 — diskalakan seragam & dipusatkan
+    // di slot (tanpa distorsi rasio)
+    const s = sh / CANVAS_H;
+    atlasCtx.save();
+    atlasCtx.beginPath(); atlasCtx.rect(sx, sy, sw, sh); atlasCtx.clip();
+    atlasCtx.translate(sx + (sw - CANVAS_W * s) / 2, sy);
+    atlasCtx.scale(s, s);
+    drawPoster(atlasCtx, color, text);
+    atlasCtx.restore();
+  }
+  // Satu tekstur + satu material SHARED — prasyarat merge 1 batch (siklus 655).
+  // Napas posterBreath & redraw slogan bekerja di material/tekstur shared.
   const wallPosterCanvases = [];
-  POSTERS.forEach((p) => {
+  POSTERS.forEach((_, i) => drawPosterAtlas(i, POSTERS[i].c, POSTERS[i].t));
+  const atlasTex = uiTexture(new THREE.CanvasTexture(atlasCv));
+  const atlasMat = uiMaterial(new THREE.MeshBasicMaterial({ map: atlasTex, transparent: true }));
+  POSTERS.forEach((p, i) => {
     box(0.04, 0.72, 0.52, M(AMEN_POSTER_FRAME), p.x, POSTER_Y, p.z, office, true);
-    const cv = document.createElement('canvas');
-    cv.width = CANVAS_W; cv.height = CANVAS_H;
-    const g = cv.getContext('2d');
-    drawPoster(g, p.c, p.t);
-    // siklus 524: tekstur disimpan utk redraw teks berganti (wallPosterIdx)
-    const pTex = uiTexture(new THREE.CanvasTexture(cv));
-    const plane = new THREE.Mesh(__gPlane(POSTER_W, POSTER_H), uiMaterial(new THREE.MeshBasicMaterial({ map: pTex, transparent: true })));
+    // UV plane memetakan slot atlas ke-i (kiri-atas V=1 di THREE)
+    const [sx, sy, sw, sh] = atlasSlots[i];
+    const u0 = sx / ATLAS_W, u1 = (sx + sw) / ATLAS_W;
+    const v0 = 1 - (sy + sh) / ATLAS_H, v1 = 1 - sy / ATLAS_H;
+    const plane = new THREE.Mesh(__gPlane(POSTER_W, POSTER_H), atlasMat);
+    const uv = plane.geometry && plane.geometry.attributes && plane.geometry.attributes.uv;
+    if (uv) {
+      uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0);
+      uv.needsUpdate = true;
+    }
     plane.position.set(p.x + posterOffsetFor(p), POSTER_Y, p.z);
     plane.rotation.y = posterFacingFor(p);
     (plane.userData = plane.userData || {}).__poster = true; // siklus 509: napas poster dinding
-    wallPosterCanvases.push({ cv, tex: pTex, col: p.c, idx: POSTERS.indexOf(p) }); // siklus 524: redraw teks
+    wallPosterCanvases.push({ cv: atlasCv, tex: atlasTex, col: p.c, idx: POSTERS.indexOf(p), atlas: true, slot: i, ctx: atlasCtx, drawFn: drawPosterAtlas }); // siklus 655: atlas shared
     office.add(plane);
   });
 
-  return { addPlant, dispenser, printer, printerFx: { leds: [led1], sheet }, sofa, pantry, wallPosterCanvases };
+  // siklus 646: wadah peralatan (dispenser/printer/sofa/pantry) diekspos utk
+  // merge batch OfficeScene — grup dgn mesh statis murni (LED printer berkedip
+  // via material klon transparan — tersaring otomatis; kertas/sheet beranimasi
+  // printerCycle transparan — tersaring; majalah __magBasis di-skipMerge).
+  const amenityGroups=[dispenser, printer, sofa, pantry];
+  return { addPlant, amenityGroups, dispenser, printer, printerFx: { leds: [led1], sheet }, sofa, pantry, wallPosterCanvases };
 }

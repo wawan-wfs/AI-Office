@@ -20,6 +20,6 @@ describe('guard 632 — merge batch ruang meeting', () => {
   });
 
   it('OfficeScene mem-merge __mr.roomGroup via mergeObject3DStatic', () => {
-    expect(sceneSrc).toContain('if(__mr&&__mr.roomGroup)mergeObject3DStatic([__mr.roomGroup],office)');
+    expect(sceneSrc).toContain('if(__mr&&__mr.roomGroup)mergeObject3DStatic([__mr.roomGroup],office,{keepRoots:true})');
   });
 });

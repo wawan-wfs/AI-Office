@@ -27,8 +27,11 @@ export function createTerraces({ THREE, office, M, MB }) {
   const stepStrips = [];
   const ledLines = [];
 
-  // Material Kaca Balustrade Transparan & Mewah
-  const GlassRail = () => new THREE.MeshPhysicalMaterial({
+  // siklus 652: SATU material kaca SHARED untuk semua balustrade (stair rail
+  // ×4 + deck rail ×4) — instance unik per mesh membuat 13 draw call transparan
+  // mahal; warna/opacity kaca tidak pernah dianimasikan runtime, jadi shared
+  // aman (bagian dari konsolidasi material pra-merge 652).
+  const glassRailMat = new THREE.MeshPhysicalMaterial({
     color: TERR_GLASS_RAIL,
     transparent: true,
     opacity: 0.25,
@@ -36,6 +39,7 @@ export function createTerraces({ THREE, office, M, MB }) {
     transmission: 0.92,
     thickness: 0.35,
   });
+  const GlassRail = () => glassRailMat;
 
   // Helper Pembuat Plakat Lantai Beriluminasi
   const createFloorBadge = (text, levelText, accentColor) => {
@@ -187,6 +191,7 @@ export function createTerraces({ THREE, office, M, MB }) {
       );
       railGlass.position.set(startX + side, (startY + endY) / 2 + 0.38, (startZ + endZ) / 2);
       flight.add(railGlass);
+      railGlass.userData.__glassRail = true; // siklus 652: tag utk kumpul merge
 
       const railMesh = new THREE.Mesh(
         __gBox(0.06, 0.04, Math.abs(endZ - startZ) * 1.1),
@@ -242,10 +247,12 @@ export function createTerraces({ THREE, office, M, MB }) {
   terraces.add(l2Downlight);
 
   // Railing kaca pengaman Lantai 2 (membentang di tepi Z = -0.6 kecuali celah tangga)
+  const glassRails = []; // siklus 652: kumpul mesh kaca utk merge batch
   const addRail = (x, z, y, len) => {
     const glass = new THREE.Mesh(__gBox(len, 0.65, 0.03), GlassRail());
     glass.position.set(x, y + 0.33, z);
     terraces.add(glass);
+    glassRails.push(glass);
     const handrail = new THREE.Mesh(__gBox(len, 0.04, 0.06), M(TERR_GOLD));
     handrail.position.set(x, y + 0.66, z);
     terraces.add(handrail);
@@ -315,6 +322,16 @@ export function createTerraces({ THREE, office, M, MB }) {
   // ══════════════════════════════════════════════════════════
   // PILAR STRUKTURAL GEDUNG TINGGI (High-Rise Skyscraper Pylons)
   // ══════════════════════════════════════════════════════════
+  // siklus 646: pylon ×8 dikumpulkan terpisah — kolom + ring emas statis (LED
+  // vertikal skipMerge), di-merge per material di OfficeScene. Grup tak
+  // digabung ke terraceGroups agar setMode (yang menyentuh deck/inlay) tak
+  // menyapu material pylon.
+  const pylonGroups=[];
+  // siklus 646: SATU material ring emas dipakai 8 pylon → merge batch
+  // menyatukan 24 ring jadi 1 draw call. Material unik (bukan cache
+  // M(TERR_GOLD)) karena instans cache dipakai l1Inlay/zenBase yang dianimasikan
+  // setMode — ring pylon harus tetap emas statis.
+  const pylonRingMat = new THREE.MeshLambertMaterial({ color: TERR_GOLD });
   const addSkyscraperPylon = (x, z) => {
     const colGroup = new THREE.Group();
     const col = new THREE.Mesh(__gBox(0.7, 7.5, 0.7), M(TERR_PYLON));
@@ -322,7 +339,7 @@ export function createTerraces({ THREE, office, M, MB }) {
     colGroup.add(col);
 
     [0, L2_Y, L3_Y].forEach(y => {
-      const ring = new THREE.Mesh(__gBox(0.76, 0.10, 0.76), M(TERR_GOLD));
+      const ring = new THREE.Mesh(__gBox(0.76, 0.10, 0.76), pylonRingMat);
       ring.position.set(0, y, 0);
       colGroup.add(ring);
     });
@@ -335,6 +352,7 @@ export function createTerraces({ THREE, office, M, MB }) {
 
     colGroup.position.set(x, 0, z);
     terraces.add(colGroup);
+    pylonGroups.push(colGroup); // siklus 646: kumpul utk merge batch
   };
 
   addSkyscraperPylon(-16.5, -0.6);
@@ -384,10 +402,16 @@ export function createTerraces({ THREE, office, M, MB }) {
   // siklus 636: grup statis terraces utk merge batch — badge (canvas animasi)
   // & downlight (PointLight) dikeluarkan dari grup merge, tetap di terraces.
   const terraceGroups=[zenGroup, stair1Left, stair1Right, stair2Left, stair2Right, l2Deck, l2Trim, l2Led, l3Deck, l3Trim, l3Led, l1Deck, l1Inlay];
+  // siklus 652: kumpulkan SEMUA mesh kaca balustrade (deck rail + stair rail)
+  // dgn material shared instance sama — merge batch transparan di OfficeScene.
+  // traverse di-guard (stub test tanpa traverse harus tetap lolos).
+  const collectGlass = (root) => { if (root && typeof root.traverse === 'function') root.traverse((o) => { if (o.isMesh && o.userData && o.userData.__glassRail) glassRails.push(o); }); };
+  [stair1Left, stair1Right, stair2Left, stair2Right].forEach(collectGlass);
   office.add(terraces);
 
   return {
     terraceGroups,
+    pylonGroups, // siklus 646: merge batch pylon (kolom+ring emas)
     terraces,
     L2_Y,
     L3_Y,
@@ -396,6 +420,7 @@ export function createTerraces({ THREE, office, M, MB }) {
     l3Deck,
     stepStrips,
     ledLines,
+    glassRails, // siklus 652: mesh kaca balustrade material shared utk merge
     downlights: [l1Downlight, l2Downlight, l3Downlight], // siklus 497
     badges: [badgeL1, badgeL2, badgeL3], // siklus 507: refs napas plakat
     badgeCanvases, // siklus 526: refs redraw teks plakat

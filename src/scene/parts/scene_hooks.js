@@ -49,6 +49,9 @@ export const SCENE_HOOKS = [
   '__zoneLabels', '__zoneBase',
   // oklusi nameplate (parts/label_occlusion.js — siklus 240, jumlah label ter-fade)
   '__occlFade',
+  // blob shadow karakter instanced (siklus 656 — sinkron matriks instance;
+  // dipanggil animate tiap frame + probe e2e verifikasi jumlah instance)
+  '__syncCharBlobs', '__charBlobPool',
   // snapshot pt mentah pass oklusi (siklus 258 — probe falsifikasi akar "zona tak
   // ter-fade": window.__occPts = {zone,bub,zt,name,x,y,dx,dy,sw,sh,zw,zh,dist,occ}
   // ditulis tiap tick relayout SEBELUM blok apply; __occPtsErr = kegagalan aman)

@@ -234,6 +234,7 @@ def main():
                 if r.get("id") == mid[0]: return r
             return None  # siklus 197: batas loop habis -> None tercatat
         cmd("Runtime.enable"); cmd("Log.enable"); cmd("Page.enable")
+        cmd("Runtime.evaluate", expression="try{localStorage.removeItem('wfs_neon')}catch(e){}")
         # Siklus 282: landing kini default route (6230629) — paksa masuk mode
         # office jika probe mendarat di landing (__agentData tetap kosong).
         _r0 = cmd("Runtime.evaluate", expression="window.__agentData?window.__agentData.length:0",

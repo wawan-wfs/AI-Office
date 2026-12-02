@@ -10,7 +10,7 @@ const cacheSrc = readFileSync(resolve(root, 'src/scene/parts/char_geo_cache.js')
 
 describe('char_shelf_merge_633', () => {
   it('OfficeScene memanggil merge untuk grup shelf bookshelf', () => {
-    expect(osSrc).toMatch(/if\(__shelfObj&&__shelfObj\.shelf\)mergeObject3DStatic\(\[__shelfObj\.shelf\],office\)/);
+    expect(osSrc).toMatch(/if\(__shelfObj&&__shelfObj\.shelf\)mergeObject3DStatic\(\[__shelfObj\.shelf\],office,\s*\{keepRoots:true\}\)/);
   });
 
   it('merger skip mesh beranimasi bookNudge (__book)', () => {
