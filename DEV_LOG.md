@@ -11918,3 +11918,21 @@
 - Catatan probe: e2e_err.py/shot.sh lama di scratch terprune (idle 24h) — verifikasi pakai browser CDP langsung; probe lama perlu dibuat ulang bila dibutuhkan.
 - Commit: hari ini sudah ada (5e77d74) — perubahan di working tree lokal (aturan 1x/hari).
 - Backlog: mesh statis tunggal dimensi unik (dampak kecil); sisa material unik per-mesh dgn efek per-mesh (butuh desain ulang efek).
+
+## 04/12/2026 10.05 WIB — Siklus 660: halo seleksi karakter 26 mesh → 1 InstancedMesh (instanceColor per agen) + pemulihan disk penuh
+
+- Sebelum siklus: run cron 07.37 GAGAL — disk / penuh 100% (4,9MB bebas); akar: 617 folder user-data-dir Chrome headless yatim (~8,7GB) + sampah /tmp & journal. Dibersihkan → 8,9GB bebas (82%). Kronis berikutnya rentan bila folder scoped_dir menumpuk lagi.
+- Backlog dipilih: halo seleksi karakter (baseHalo RingGeometry __gRing .18/.22 + MeshBasicMaterial warna agen) = 26 draw call transparan + 26 material unik. Diganti pool `__charHaloPool` + `addHaloRing(g, agent.color)` di buildChar; blok instancing 660 (setelah blok 656) membuat SATU InstancedMesh (geometri ring shared, material transparan op .35 shared, instanceColor per agen via setColorAt), sinkron `__syncCharHalos` dipanggil animate bersama `__syncCharBlobs` (posisi world pemilik + y 0.012, skala 2.2 paritas visual, visibilitas rantai parent). Hook debug `__charHaloPool`/`__syncCharHalos` terdaftar SCENE_HOOKS.
+- Guard baru char_halo_instanced_660.test.js (3 tes); pelanggaran higiene warna (0xffffff literal) terdeteksi guard 446 → diganti PARTICLE_WHITE. FULL suite: 708 file / 5609 pass + 6 skipped, 0 fail (run penuh ~6 menit; beberapa run awal timeout karena 2 proses Chrome GPU yatim makan CPU — dibereskan dulu).
+- Verifikasi live CDP: 1 InstancedMesh halo, count 26/26 agen, instanceColor terisi (agen0 rgb 0.044,0.223,0.922 = warna agen), renderOrder 2, proyeksi layar instance → pixel-check screenshot: cincin biru tipis terlihat di lantai sekitar agen (vision). Draw call live 2011-2014 (baseline 656: 2063 → turun ~50, konsisten -26 ring + fluktuasi frame). Screenshot 466KB scene sehat.
+- Commit: belum ada hari ini — perubahan di working tree lokal, menunggu konsolidasi harian (aturan 1x/hari).
+- Backlog: sisa ring statis lantai (floorRing/ringInner/pulseRing sudah shared mat — ok); MeshPhysical glass 3 mesh (kecil); audit transparan MeshBasic 54 mat 2b3446 (label?) & 81 mat ffffff.
+
+## 04/12/2026 12.15 WIB — Siklus 661: nameplate meja → atlas kanvas shared + merge batch (26 → 1 draw call)
+
+- Audit live (pola 667): 130 mesh transparan tersisa; kandidat terbesar = 26 nameplate meja (geo 0.62×0.155, 26 kanvas 256×64 + 26 tekstur + 26 material). Dikonsolidasi: SATU kanvas atlas 1024×448 (grid 4×7 slot 256×64), SATU tekstur + SATU material MeshBasic shared (toneMapped=false, LinearFilter), UV per plate memetakan slotnya (pola 655 poster atlas).
+- Singleton penting: buildDesk dipanggil 26× — atlas/tekstur/material hanya dibuat di pemanggilan pertama (window.__npAtlasMat/__npAtlasInfo); BUG versi awal (atlas dibuat ulang tiap desk → hanya 1 plate pakai material terakhir, merge no-op) ditemukan via live probe (nPlates=1) dan diperbaiki.
+- Blok merge 661 (setelah blok halo 660, sebelum ringGeo): mergeObject3DStatic plates {keepRoots, mergeMapped} → 1 batch (104 verts, userData.__nameplateAtlas). Fallback jsdom: painter per-plate lama tetap jalan. Hook baru __npAtlasSeq/__npAtlasMat/__npAtlasInfo terdaftar SCENE_HOOKS; guard scene_hooks (2) + ui_wysiwyg_contract disinkronkan.
+- Guard baru char_nameplate_atlas_merge_661.test.js (4 tes). FULL suite: 709 file / 5614 pass + 6 skipped, 0 fail. Verifikasi live: atlas 1024×448 slots 26/26 terisi (pixel-check 15020 nonBg), 1 plate mesh hasil merge dgn flag, nama agen unik per meja terbaca jelas di screenshot (tidak ada plate kosong/salah tekstur), 0 console error, draw call ~2011-2012 (≈ -25 vs baseline 660: 2036 → 2011 setelah dikoreksi fluktuasi frame; 26 plate → 1), tris ~237k.
+- Commit: belum ada hari ini — konsolidasi harian (halo 660 + nameplate 661 + guards) di-commit bersama di akhir siklus (aturan 1x/hari).
+- Backlog: sisa material unik per-mesh dgn efek per-mesh (butuh desain ulang efek); MeshPhysical glass 3 mesh (kecil); robot blob shadow 78 sudah instanced 656.

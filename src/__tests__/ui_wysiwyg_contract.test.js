@@ -41,7 +41,8 @@ const UI_MATS = [
   ['scene/parts/room.js', /const board = new THREE\.Mesh\([^;]*?uiMaterial\(new THREE\.MeshBasicMaterial\(\{ map: uiTexture\(new THREE\.CanvasTexture\(cv\)\) \}\)\)/], // whiteboard
   ['scene/parts/room.js', /const face = new THREE\.Mesh\([^;]*?uiMaterial\(new THREE\.MeshBasicMaterial\(\{ map: tex \}\)\)/], // jam dinding
   ['scene/OfficeScene.js', /const screen=new THREE\.Mesh\([^;]*?uiMaterial\(new THREE\.MeshBasicMaterial\(\{map:stx\}\)\)/], // monitor agen
-  ['scene/OfficeScene.js', /const plate = new THREE\.Mesh\([^;]*?uiMaterial\(new THREE\.MeshBasicMaterial\(\{ map: tex, transparent: true \}\)\)/], // nameplate
+  ['scene/OfficeScene.js', /var plate = new THREE\.Mesh\([^;]*?uiMaterial\(new THREE\.MeshBasicMaterial\(\{ map: tex, transparent: true \}\)\)/], // nameplate fallback jsdom (siklus 661)
+  ['scene/OfficeScene.js', /window\.__npAtlasMat = uiMaterial\(new THREE\.MeshBasicMaterial\(\{ map: npAtlasTex, transparent: true \}\)\)/], // nameplate atlas shared (siklus 661)
   ['scene/OfficeScene.js', /const wallTitle=new THREE\.Mesh\([^;]*?uiMaterial\(new THREE\.MeshBasicMaterial\(\{map:wtt,transparent:true\}\)\)/], // judul dinding
   ['scene/OfficeScene.js', /new THREE\.Sprite\(uiMaterial\(new THREE\.SpriteMaterial\(\{\s*map: short\.tex/],
   ['scene/OfficeScene.js', /new THREE\.Sprite\(uiMaterial\(new THREE\.SpriteMaterial\(\{map:btex/],

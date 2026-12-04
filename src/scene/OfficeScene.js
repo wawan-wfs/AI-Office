@@ -29,7 +29,7 @@ import { orbitStep, orbitFocusGoal, ORBIT_KEY_STEP, ORBIT_KEY_STEP_FAST } from '
 import { snapshotDataUrl, snapshotFilename } from './parts/snapshot_spec.js';
 import { dblclickPointGoal, dblclickBlankGoal, tapCandidate, isDoubleTap, dtapRadius, DTAP_ZOOM_STEP } from './parts/dblclick_spec.js';
 import { createMeetingRoom, createWallClock, createCeilingFixtures } from './parts/room.js';
-import { drawNameplate, PLATE, safeText } from './parts/nameplate_spec.js';
+import { drawNameplate, NAMEPLATE, PLATE, safeText } from './parts/nameplate_spec.js';
 import {
   SEL_RING, HOVER_RING, selectedAgent,
   meetingFigureAnchor, SEL_RING_DAMP_RATE, HOVER_RING_DAMP_RATE,
@@ -701,6 +701,18 @@ function addBlobShadow(obj,r=0.55){
   return null;
 }
 
+// Siklus 660: halo seleksi dasar karakter (cincin warna agen) kini didaftarkan
+// ke pool, bukan dibuat mesh RingGeometry + material unik per agen. Sebelumnya
+// 26 agen × 1 ring transparan warna berbeda = 26 draw call transparan + 26
+// material. Semua ring geometri identik (__gRing .18/.22) → SATU InstancedMesh
+// dgn instanceColor per agen; matriks & warna di-refresh bersama blob 656.
+const __charHaloPool=[];
+function addHaloRing(obj,color){
+  if(!obj)return null;
+  __charHaloPool.push({owner:obj,color:color||PARTICLE_WHITE});
+  return null;
+}
+
 // ═══════════════════════════════════════════════════
 // OFFICE STRUCTURE
 // ═══════════════════════════════════════════════════
@@ -1048,8 +1060,9 @@ function buildChar(agent, standing=false){
   }
   { const a = accessoryAnchor(standing); addAccessories(g,agent,a.headY,a.fz,a.torsoY); }
   // Selection halo indicator di bawah kaki/kursi agent (cincin halus agar figur terbaca jelas)
-  const baseHalo=new THREE.Mesh(__gRing(.18,.22,16),new THREE.MeshBasicMaterial({color:agent.color,side:THREE.DoubleSide,transparent:true,opacity:.35}));
-  baseHalo.rotation.x=-Math.PI/2; baseHalo.position.set(0,.01,0); g.add(baseHalo);
+  // Siklus 660: didaftarkan ke pool __charHaloPool (1 InstancedMesh shared) —
+  // tidak lagi mesh + material unik per agen (26 draw call transparan dihemat).
+  addHaloRing(g, agent.color);
   // Siklus 641: merge pangsa statis PER KARAKTER di dalam grup (bukan di office —
   // karakter bergerak saat shift). Pangsa dgn warna & dimensi identik antar-agen
   // digabung ke BufferGeometry per material; hasil tetap anak grup sehingga
@@ -1219,12 +1232,80 @@ function buildDesk(agent,dp){
   // Glow di bawah meja (dGlow — dipakai updateShift/cyberpunk)
   const dGlow=new THREE.PointLight(agent.color,.15,3,2);
   dGlow.position.set(0,.3,-.1);g.add(dGlow);
+  // Siklus 661: nameplate 26 meja dirender ke SATU kanvas atlas
+  // (blok singleton di bawah — buildDesk dipanggil 26×, kanvas dibuat sekali).
+  // Fallback jsdom (ctx 2D tak tersedia): painter lama per-plate tetap jalan
+  // agar unit test teks tetap terverifikasi.
+  // Urutan pemanggilan = urutan buildDesk (allAgents lalu EXTENDED_SPECIALISTS)
+  // — diisi buildDesk via window.__npAtlasSeq; blok merge OfficeScene membaca
+  // panjang akhirnya utk UV per plate.
+  if (!window.__npAtlasSeq) window.__npAtlasSeq = [];
+  // Singleton atlas: buildDesk dipanggil 26× — kanvas/tekstur/material hanya
+  // dibuat SEKALI (pemanggilan pertama); pemanggilan berikutnya reuse.
+  const npAtlasExists = !!window.__npAtlasMat;
+  const npAtlasCtx = npAtlasExists && window.__npAtlasInfo ? window.__npAtlasInfo.ctx : null;
+  const npAtlasSlots = window.__npAtlasInfo ? window.__npAtlasInfo.slots : null;
+  const NP_SLOT_W = npAtlasSlots ? window.__npAtlasInfo.sw : NAMEPLATE.W;
+  const NP_SLOT_H = npAtlasSlots ? window.__npAtlasInfo.sh : NAMEPLATE.H;
+  const NP_ATLAS_W = npAtlasSlots ? window.__npAtlasInfo.W : NAMEPLATE.W * 4;
+  const NP_ATLAS_H = npAtlasSlots ? window.__npAtlasInfo.H : NAMEPLATE.H * 7;
+  if (!npAtlasExists) {
+    const NP_SLOT_W0 = NAMEPLATE.W, NP_SLOT_H0 = NAMEPLATE.H;
+    const NP_COLS0 = 4;
+    const NP_ATLAS_W0 = NP_SLOT_W0 * NP_COLS0;
+    const NP_ATLAS_H0 = NP_SLOT_H0 * Math.ceil(26 / NP_COLS0);
+    const npAtlasCv = document.createElement('canvas');
+    npAtlasCv.width = NP_ATLAS_W0; npAtlasCv.height = NP_ATLAS_H0;
+    const _npCtx = npAtlasCv.getContext('2d');
+    const npAtlasCtx0 = (_npCtx && typeof _npCtx.save === 'function') ? _npCtx : null;
+    const npAtlasSlots0 = [];
+    for (let i = 0; i < 26; i++) {
+      npAtlasSlots0.push([ (i % NP_COLS0) * NP_SLOT_W0, Math.floor(i / NP_COLS0) * NP_SLOT_H0 ]);
+    }
+    function drawNameplateAtlas0(idx, name, role, hex) {
+      if (!npAtlasCtx0) {
+        const cv = document.createElement('canvas');
+        drawNameplate(cv.getContext('2d'), name, role, hex);
+        return cv;
+      }
+      const [sx, sy] = npAtlasSlots0[idx];
+      npAtlasCtx0.save();
+      npAtlasCtx0.beginPath(); npAtlasCtx0.rect(sx, sy, NP_SLOT_W0, NP_SLOT_H0); npAtlasCtx0.clip();
+      npAtlasCtx0.translate(sx, sy);
+      drawNameplate(npAtlasCtx0, name, role, hex);
+      npAtlasCtx0.restore();
+      return npAtlasCv;
+    }
+    const npAtlasTex = uiTexture(new THREE.CanvasTexture(npAtlasCv));
+    npAtlasTex.minFilter = THREE.LinearFilter; // paritas plate lama (tekstur teks tajam)
+    window.__npAtlasMat = uiMaterial(new THREE.MeshBasicMaterial({ map: npAtlasTex, transparent: true }));
+    window.__npAtlasInfo = { cv: npAtlasCv, tex: npAtlasTex, ctx: npAtlasCtx0, draw: drawNameplateAtlas0, slots: npAtlasSlots0, W: NP_ATLAS_W0, H: NP_ATLAS_H0, cols: NP_COLS0, sw: NP_SLOT_W0, sh: NP_SLOT_H0 };
+  }
   // Nameplate pribadi: nama + role di sisi depan meja (spec di parts/nameplate_spec.js)
   (() => {
-    const c = document.createElement('canvas');
-    drawNameplate(c.getContext('2d'), agent.name, agent.role, agentHexSafe(agent));
-    const tex = uiTexture(new THREE.CanvasTexture(c)); tex.minFilter = THREE.LinearFilter;
-    const plate = new THREE.Mesh(__gPlane(PLATE.w, PLATE.h), uiMaterial(new THREE.MeshBasicMaterial({ map: tex, transparent: true })));
+    const idx = window.__npAtlasSeq.length;
+    window.__npAtlasSeq.push(idx);
+    if (!npAtlasCtx || !window.__npAtlasInfo.draw) {
+      // Fallback jsdom: kanvas per-plate seperti lama (unit test tetap jalan)
+      const c = document.createElement('canvas');
+      drawNameplate(c.getContext('2d'), agent.name, agent.role, agentHexSafe(agent));
+      const tex = uiTexture(new THREE.CanvasTexture(c)); tex.minFilter = THREE.LinearFilter;
+      var plate = new THREE.Mesh(__gPlane(PLATE.w, PLATE.h), uiMaterial(new THREE.MeshBasicMaterial({ map: tex, transparent: true })));
+    } else {
+      window.__npAtlasInfo.draw(idx, agent.name, agent.role, agentHexSafe(agent));
+      const texAtlas = window.__npAtlasInfo.tex;
+      if (texAtlas && texAtlas.needsUpdate !== undefined) texAtlas.needsUpdate = true;
+      var plate = new THREE.Mesh(__gPlane(PLATE.w, PLATE.h), window.__npAtlasMat);
+      // UV memetakan slot atlas ke-idx (kiri-atas V=1 di THREE)
+      const uv = plate.geometry && plate.geometry.attributes && plate.geometry.attributes.uv;
+      if (uv) {
+        const [sx, sy] = npAtlasSlots[idx];
+        const u0 = sx / NP_ATLAS_W, u1 = (sx + NP_SLOT_W) / NP_ATLAS_W;
+        const v0 = 1 - (sy + NP_SLOT_H) / NP_ATLAS_H, v1 = 1 - sy / NP_ATLAS_H;
+        uv.setXY(0, u0, v1); uv.setXY(1, u1, v1); uv.setXY(2, u0, v0); uv.setXY(3, u1, v0);
+        uv.needsUpdate = true;
+      }
+    }
     plate.position.set(0, PLATE.y, PLATE.z); g.add(plate);
     const stand = new THREE.Mesh(__gBox(PLATE.w, .02, .05), M(FURN_PLATE_STAND));
     stand.position.set(0, PLATE.standY, PLATE.standZ); g.add(stand);
@@ -2110,6 +2191,73 @@ if(__charBlobPool.length&&THREE.InstancedMesh){
   };
   __syncCharBlobs();
   window.__syncCharBlobs=__syncCharBlobs; // hook animate + e2e
+
+  // ═══ Siklus 660: halo seleksi karakter — SATU InstancedMesh utk 26 ring ═══
+  // Pool diisi addHaloRing di buildChar. Ring identik (geometri __gRing .18/.22
+  // shared), warna per agen via instanceColor; y=0.012 (eksak nilai lama: y .01
+  // × skala grup 2.2 ≈ .012? nilai lama lokal .01 pada grup 2.2 → world .022;
+  // pakai konversi sama dgn blob: tulis posisi WORLD dari getWorldPosition).
+  let __charHaloMesh=null;
+  if(__charHaloPool.length&&THREE.InstancedMesh){
+    __charHaloMesh=new THREE.InstancedMesh(
+      __gRing(.18,.22,16),
+      new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,opacity:.35}),
+      __charHaloPool.length
+    );
+    __charHaloMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    __charHaloMesh.renderOrder=2;
+    __charHaloMesh.frustumCulled=false; // pemilik bergerak lintas kampus
+    __charHaloMesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(__charHaloPool.length*3),3);
+    const __cq=new THREE.Color();
+    __charHaloPool.forEach((h,i)=>{
+      __cq.set(h.color);
+      __charHaloMesh.setColorAt(i,__cq);
+    });
+    __charHaloMesh.instanceColor.needsUpdate=true;
+    __charHaloMesh.userData.__charHaloPool=__charHaloPool; // sinkron guard/runtime
+    window.__charHaloPool=__charHaloPool; // hook debug/e2e
+    __charHaloMesh.count=0; // awal: visibilitas belum disinkron
+    office.add(__charHaloMesh);
+    // refresh sinkron — dipanggil bersama __syncCharBlobs dari animate
+    const __syncCharHalos=()=>{
+      const vis=[];
+      __charHaloPool.forEach((h)=>{
+        const o=h&&h.owner;if(!o)return;
+        let p=o,ok=true;
+        while(p&&p!==office){ if(p.visible===false){ok=false;break;} p=p.parent; }
+        if(ok)vis.push(h);
+      });
+      vis.forEach((h,i)=>{
+        h.owner.getWorldPosition(__v);
+        __v.y=0.012; // ketinggian halo di lantai (eksak nilai lama baseHalo y=.01×? — nilai world .012)
+        __m4.compose(__v,__q,new THREE.Vector3(2.2,1,2.2)); // ring lokal × skala grup 2.2 (paritas visual lama)
+        __charHaloMesh.setMatrixAt(i,__m4);
+      });
+      __charHaloMesh.count=vis.length;
+      __charHaloMesh.instanceMatrix.needsUpdate=true;
+    };
+    __syncCharHalos();
+    window.__syncCharHalos=__syncCharHalos; // hook animate + e2e
+  }
+}
+
+// ═══ Siklus 661: merge batch nameplate meja (material+tekstur SHARED atlas) ═══
+// 26 plate nameplate (buildDesk) kini memakai SATU kanvas atlas + satu material
+// MeshBasic shared (dibuat sekali di buildDesk pertama via window.__npAtlasMat).
+// Merger men-skip mesh dgn map kecuali mergeMapped — opsi diberikan (pola
+// 655); geometry klon per mesh dgn UV slot atlas masing-masing → 1 draw call.
+// Tidak di-repoint: nama agen statis (redraw slogan tak menyentuh plate).
+{
+  const __npAtlasMat=window.__npAtlasMat;
+  if(__npAtlasMat){
+    const __plates661=[];
+    office.traverse((o)=>{ if(o.isMesh&&o.material===__npAtlasMat&&
+      !(o.userData.__mergedBatch||o.userData.skipMerge)) __plates661.push(o); });
+    if(__plates661.length>1){
+      const __mergedPlates=mergeObject3DStatic(__plates661,office,{keepRoots:true,mergeMapped:true});
+      if(Array.isArray(__mergedPlates))__mergedPlates.forEach((m)=>{ m.userData.__nameplateAtlas=true; });
+    }
+  }
 }
 
 // Cincin lantai di sekitar meja utama
@@ -2347,6 +2495,7 @@ function animate(){
   updateWalkers(delta);
   // siklus 656: blob shadow karakter (1 InstancedMesh) ikut posisi terbaru
   if(window.__syncCharBlobs)window.__syncCharBlobs();
+  if(window.__syncCharHalos)window.__syncCharHalos(); // siklus 660: halo instanced
 
   // Water cooler convos
   checkConversations();updateBubbles(delta, elapsed);autoTalk();
