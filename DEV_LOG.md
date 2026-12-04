@@ -12008,3 +12008,30 @@
 - SHARED MATERIAL DIBATALKAN (revert robot.js ke HEAD): jika animasi tetap mati, material shared membuat halo antena solid penuh (opacity 1) = regresi visual. File uji char_robot_fx_shared_688.test.js dihapus; backup redaksi di /tmp/robot.688.js.
 - E2E: initOk tanpa exception/console error, 26 agen, walker bergerak, wallState benar, screenshot 694KB scene sehat. FULL suite (HEAD robot.js): 715 file pass 0 fail.
 - Rencana siklus berikut: akari masalah — trace mengapa applyRobotFx tak dieksekusi (cek nxChar robotFx ada, gate shouldUpdateAmbient/__ambientGate, ada early-return di blok ambient utk robot), baru lanjut shared material.
+
+## 04/12/2026 22.45 WIB — Siklus 690: animasi robotIdle terbukti HIDUP (diagnosa 688 salah) → material fx robot shared level-modul (21 material unik → 10 shared per 3 instans)
+
+- Re-observasi live (build be60516) MENGUBAH diagnosa siklus 688: opacity antena robot BANTUIN AI bernapas normal 0.141→0.337 dalam 8 dtk sampling 1 Hz (robotIdle 491 jalan). Kegagalan probe 688 diduga: probe CDP setter salah target/salah mode (halaman lama butuh rute /app/?mode=office — bukan '/', yang hanya landing page; probe 688 kemungkinan mengukur halaman/instan yang tak menerima gate ambient).
+- Material fx robot kini shared level-modul (cache THREE.__robotSharedMatCache): halo antena 'ant', halo mata 'eyeL'/'eyeR', panel dada 'chest0..2', lampu status 'status'. Amannya: robotIdle murni fungsi elapsed → nilai fx SAMA utk semua robot tiap frame → material shared tidak menimbulkan cross-talk. MBT(key) & halo(key) — material non-fx (shiny/M/MB solid) TIDAK disentuh.
+- Live CDP verifikasi: antena walker vs sittingChar material uuid SAMA (shared ok), animasi tetap bernapas 0.151→0.281, total material robot 40 → uniq 20 (3 instans × ~13 material, fx kini 6 shared). Build vite sukses, deploy ~/wfs-hq/ OK.
+- Guard baru src/__tests__/char_robot_fx_shared_690.test.js (2 tes); robot_palette_443 disinkronkan (MBT(RB_WHITE,'status')). FULL suite: 716 file / 5634 pass + 6 skipped, 0 fail. Screenshot vision: scene sehat 479KB, geometri & karakter normal tanpa artefak (FPS 2.6 di probe = environment probe, bukan scene).
+- Commit: hari ini sudah ada (be60516) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: frame gelap tepi lantai saat fade (baseline); audit mesh statis tunggal dimensi unik; evaluasi shared shiny() (metal standard) dgn cache serupa bila aman.
+
+## 04/12/2026 23.20 WIB — Siklus 692: material metal robot shiny() ikut cache shared level-modul (9 → 3)
+
+- Backlog 690 dieksekusi: shiny() (MeshStandardMaterial metalness 0.75/roughness 0.28 — RB_TORSO/RB_HEAD/RB_ANTENNA, statis tanpa fx per-mesh) kini lewat cache sharedFx per warna → 9 material unik (3 warna × 3 instans) → 3 shared level-modul.
+- Guard baru src/__tests__/char_robot_shiny_shared_692.test.js (3 tes: cache key sama → instans sama, key beda → beda, robot.js pakai sharedFx utk shiny); guard 690 disinkronkan (guard "non-fx tidak ikut shared" dicabut karena shiny kini memang shared).
+- Live CDP audit692: shinyUnique 3 (dipakai masing-masing 3 mesh — 1 per instans), antUnique 1, __e2eErrors 0, 26 agen, screenshot 475KB scene sehat.
+- FULL suite: 717 file / 5637 pass + 6 skipped, 0 fail. Build vite sukses 741ms, deploy ~/wfs-hq/ OK.
+- Commit: hari ini sudah ada (be60516) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: frame gelap tepi lantai saat fade (baseline); audit mesh statis tunggal dimensi unik (dampak kecil).
+
+## 05/12/2026 00.20 WIB — Siklus 694: bunga & planter box dinding di-share (45 material unik → 5)
+
+- Backlog 686 dieksekusi sampai tuntas: 36 mesh bunga (4 warna × 9 planter) masing-masing punya material MB unik + 9 planter box unik = 45 material → 5 shared (4 warna bunga + 1 box), pola aman siklus 686 (repaint via userData.__trim mesh, klon wall-fade tetap kena).
+- trimCount kini = jumlah material UNIK (Set by mat) = 6 (2 trim/pilar + 4 bunga); trimPaints tetap 42 entri per-mesh utk introspeksi.
+- Guard trim_night_swap disinkronkan (38→6 unik, 42 entri, uniq 6). FULL suite: 717 file / 5637 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong (0 exception), wallState fade benar, screenshot 475KB scene sehat.
+- Commit: 05/12 belum ada commit — perubahan di working tree lokal (aturan 1x/hari, konsolidasi nanti).
+- Backlog: frame gelap tepi lantai saat fade (baseline); evaluasi draw call berikutnya.

@@ -186,13 +186,18 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   // malam (36 mesh MB statis di bawah jendela, terbaca di audit scene live).
   const FLW=WALL_FLOWER_DAY;
   const FLW_NIGHT=WALL_FLOWER_NIGHT;
+  // Siklus 694: bunga di-share per warna (4 shared utk 36 mesh) & planter box
+  // 1 shared utk 9 mesh — warna seragam + repaint via userData.__trim mesh
+  // (bukan referensi material), pola aman yang sama dgn trim/pilar siklus 686.
+  const FLW_MATS=FLW.map((c,i)=>note(new THREE.MeshBasicMaterial({color:c}),c,FLW_NIGHT[i]));
+  const PLANTER_MAT=new THREE.MeshBasicMaterial({color:WALL_PLANTER_BOX});
   [-12,-6,-0.5,5,10.5].forEach(x=>{
-    W(B(3.0,.22,.5),new THREE.MeshBasicMaterial({color:WALL_PLANTER_BOX}),x,1.32,-13.28);
-    [-0.9,-0.3,0.3,0.9].forEach((dx,i)=>W(B(.16,.16,.16),note(new THREE.MeshBasicMaterial({color:FLW[i]}),FLW[i],FLW_NIGHT[i]),x+dx,1.5,-13.28));
+    W(B(3.0,.22,.5),PLANTER_MAT,x,1.32,-13.28);
+    [-0.9,-0.3,0.3,0.9].forEach((dx,i)=>W(B(.16,.16,.16),note(FLW_MATS[i],FLW[i],FLW_NIGHT[i]),x+dx,1.5,-13.28));
   });
   [-10,-4.5,1,6.5].forEach(z=>{
-    W(B(.5,.22,3.0),new THREE.MeshBasicMaterial({color:WALL_PLANTER_BOX}),16.7,1.32,z);
-    [-0.9,-0.3,0.3,0.9].forEach((dz,i)=>W(B(.16,.16,.16),note(new THREE.MeshBasicMaterial({color:FLW[i]}),FLW[i],FLW_NIGHT[i]),16.7,1.5,z+dz));
+    W(B(.5,.22,3.0),PLANTER_MAT,16.7,1.32,z);
+    [-0.9,-0.3,0.3,0.9].forEach((dz,i)=>W(B(.16,.16,.16),note(FLW_MATS[i],FLW[i],FLW_NIGHT[i]),16.7,1.5,z+dz));
   });
   // fade: tembus pandang bila kamera berada di luar sisi dinding itu; ikut menyembunyikan saat nyaris tak terlihat
   // Empat dinding: tiap dinding punya daftar objek (dinding + dekor menempel + tiang sudut) dan sisi "luar".
@@ -318,5 +323,5 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   [[6.6],[10.8]].forEach(([x])=>sh(x,2.6,13.27,Math.PI,3.4,1.9));                                                              // belakang
   [[-3.4],[1.4]].forEach(([z])=>sh(-16.79,2.5,z,Math.PI/2,3.0,1.9));                                                           // kiri
   tagTrimMeshes();
-  return { wallDefs, logoFx, welcomeCtx: n, welcomeTex, get collected(){return collected}, paintWallNight, paintTrimNight, get wallTexCount(){return wallTexPaints.length}, get wallTexPaints(){return wallTexPaints}, get trimCount(){return trimPaints.length}, get trimPaints(){return trimPaints}, get flowerDay(){return FLW}, get flowerNight(){return FLW_NIGHT} };
+  return { wallDefs, logoFx, welcomeCtx: n, welcomeTex, get collected(){return collected}, paintWallNight, paintTrimNight, get wallTexCount(){return wallTexPaints.length}, get wallTexPaints(){return wallTexPaints}, get trimCount(){return new Set(trimPaints.map(p=>p.mat)).size}, get trimPaints(){return trimPaints}, get flowerDay(){return FLW}, get flowerNight(){return FLW_NIGHT} };
 }

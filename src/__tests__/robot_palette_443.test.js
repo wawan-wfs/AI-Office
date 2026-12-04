@@ -22,7 +22,7 @@ it('robot.js memakai RB_* di titik asalnya', () => {
   expect(src).toContain('shiny(RB_TORSO)');
   expect(src).toContain('shiny(RB_HEAD)');
   expect(src).toContain('shiny(RB_ANTENNA)');
-  expect(src).toContain('MBT(RB_WHITE)');
+  expect(src).toContain("MBT(RB_WHITE, 'status')");
   expect(src).toContain('MB(RB_WHITE)');
   expect(src).toContain('MB(facePlate)');
   expect(src).toContain('MB(screen)');

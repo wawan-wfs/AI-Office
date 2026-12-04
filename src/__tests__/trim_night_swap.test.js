@@ -107,8 +107,11 @@ function makeCtx() {
 describe('createWalls — trim & pilar ikut malam (siklus 166, + bunga siklus 167)', () => {
   it('material trim/pilar di-SHARE (siklus 686) + bunga per warna: trimCount = 2 + 36, pasangan lengkap', () => {
     const refs = createWalls(makeCtx())
-    expect(refs.trimCount).toBe(38) // 2 material shared (trim+pilar) + 36 bunga per warna
-    expect(refs.trimPaints.length).toBe(refs.trimCount)
+    // Siklus 694: bunga juga di-share per warna → 2 shared (trim+pilar) + 4 shared bunga
+    expect(refs.trimCount).toBe(6) // material UNIK (Set trimPaints by mat)
+    expect(refs.trimPaints.length).toBe(42) // 38 entri lama + 36 bunga per mesh, kini referensi shared
+    const uniq = new Set(refs.trimPaints.map(({ mat }) => mat))
+    expect(uniq.size).toBe(6) // 694: 36 bunga → 4 shared
     // semuanya punya pasangan day/night BERBEDA (trim/pilar/bunga — palet siklus 167)
     const daysOk = [TRIM_DAY, PIER_DAY, ...refs.flowerDay]
     const nightsOk = [TRIM_NIGHT, PIER_NIGHT, ...refs.flowerNight]

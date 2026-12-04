@@ -5,13 +5,22 @@ import { RB_TORSO, RB_HEAD, RB_ANTENNA, RB_WHITE } from '../../lib/ui_palette.js
 
 export function buildRobot(THREE, agent, standing, M, MB) {
   setCharGeoThree(THREE); // siklus 625: geometri statis robot lewat cache shared (per-agen duplikat)
+  // Siklus 690: cache material robot LEVEL MODUL antar 3 instans (reception+duduk+
+  // walker) — robotFx (robotIdle) murni elapsed → semua robot sinkron → material
+  // shared aman (bukti live siklus 689: opacity antena bernapas 0.14→0.34 di live).
+  const sharedFx = (() => {
+    const cache = (THREE.__robotSharedMatCache ||= {});
+    return (key, fn) => { if (!cache[key]) cache[key] = fn(); return cache[key]; };
+  })();
   const g = new THREE.Group();
   const glow = agent.color;                  // hijau neon Bantuin
   const metal = ROBOT_COLORS.metal, dark = ROBOT_COLORS.dark, mid = ROBOT_COLORS.mid, facePlate = ROBOT_COLORS.facePlate, screen = ROBOT_COLORS.screen;
   const { hipY, tz, fz, ty, hy } = pose(standing); // koordinat kunci per pose
-  const shiny = (c) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.75, roughness: 0.28 });
-  const halo = (r, c, x, y, z) => { const m = new THREE.Mesh(__gSph(r, 14, 12), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.28, depthWrite: false })); m.position.set(x, y, z); g.add(m); return m; };
-  const MBT = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true }); // siklus 491: MB transparan utk efek opacity
+  // Siklus 692: shiny() (metal MeshStandardMaterial, statis — tanpa fx per-mesh)
+  // di-cache shared per warna antar 3 instans: 9 material unik → 3.
+  const shiny = (c) => sharedFx(`shiny:${c}`, () => new THREE.MeshStandardMaterial({ color: c, metalness: 0.75, roughness: 0.28 }));
+  const halo = (r, c, x, y, z, key) => { const m = new THREE.Mesh(__gSph(r, 14, 12), key ? sharedFx(`halo:${key}`, () => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.28, depthWrite: false })) : new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.28, depthWrite: false })); m.position.set(x, y, z); g.add(m); return m; };
+  const MBT = (c, key) => sharedFx(`mbt:${key||c}`, () => new THREE.MeshBasicMaterial({ color: c, transparent: true })); // siklus 491: MB transparan utk efek opacity; 690: shared utk fx sinkron
   const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(__gBox(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
   const cyl = (rt, rb, h, mat, x, y, z, seg = 14) => { const m = new THREE.Mesh(__gCyl(rt, rb, h, seg), mat); m.position.set(x, y, z); g.add(m); return m; };
   const sph = (r, mat, x, y, z) => { const m = new THREE.Mesh(__gSph(r, 14, 12), mat); m.position.set(x, y, z); g.add(m); return m; };
@@ -41,8 +50,8 @@ export function buildRobot(THREE, agent, standing, M, MB) {
   box(0.2, 0.14, 0.012, MB(facePlate), 0, ty + 0.02, tz + fz * 0.106);
   const bars = [0.04, 0.08, 0.06];
   const chestBars = [];
-  bars.forEach((h, i) => { const b = box(0.035, h, 0.014, MBT(glow), -0.055 + i * 0.055, ty + 0.02 - 0.03 + h / 2, tz + fz * 0.112); b.userData.isRobotChest = true; b.userData.skipMerge = true; b.userData.i = i; chestBars.push(b); });
-  const statLight = box(0.05, 0.05, 0.014, MBT(RB_WHITE), 0.1, ty + 0.12, tz + fz * 0.108);     // lampu status
+  bars.forEach((h, i) => { const b = box(0.035, h, 0.014, MBT(glow, `chest${i}`), -0.055 + i * 0.055, ty + 0.02 - 0.03 + h / 2, tz + fz * 0.112); b.userData.isRobotChest = true; b.userData.skipMerge = true; b.userData.i = i; chestBars.push(b); });
+  const statLight = box(0.05, 0.05, 0.014, MBT(RB_WHITE, 'status'), 0.1, ty + 0.12, tz + fz * 0.108);     // lampu status
   statLight.userData.isRobotStatus = true; statLight.userData.skipMerge = true;
 
   // ── Lengan segmen + sendi bulat ──
@@ -68,7 +77,7 @@ export function buildRobot(THREE, agent, standing, M, MB) {
   // Layar wajah gelap + 2 mata LED + senyum
   box(0.23, 0.15, 0.012, MB(screen), 0, hy + 0.0, tz + fz * 0.134);
   const eyeMeshes = [];
-  [-1, 1].forEach((sd) => { const eye = box(0.055, 0.065, 0.014, MB(glow), sd * 0.058, hy + 0.025, tz + fz * 0.143); eye.userData.isRobotEye = true; eye.userData.skipMerge = true; eye.userData.side = sd; eyeMeshes.push(eye); halo(0.05, glow, sd * 0.058, hy + 0.025, tz + fz * 0.15); });
+  [-1, 1].forEach((sd) => { const eye = box(0.055, 0.065, 0.014, MB(glow), sd * 0.058, hy + 0.025, tz + fz * 0.143); eye.userData.isRobotEye = true; eye.userData.skipMerge = true; eye.userData.side = sd; eyeMeshes.push(eye); halo(0.05, glow, sd * 0.058, hy + 0.025, tz + fz * 0.15, `eye${sd > 0 ? 'r' : 'l'}`); });
   box(0.1, 0.014, 0.014, MB(glow), 0, hy - 0.045, tz + fz * 0.143);
   box(0.03, 0.014, 0.014, MB(glow), -0.06, hy - 0.035, tz + fz * 0.143);
   box(0.03, 0.014, 0.014, MB(glow), 0.06, hy - 0.035, tz + fz * 0.143);
@@ -76,7 +85,7 @@ export function buildRobot(THREE, agent, standing, M, MB) {
   // ── Antena dengan bola menyala ──
   cyl(0.012, 0.012, 0.16, shiny(RB_ANTENNA), 0, hy + 0.25, tz);
   sph(0.035, MB(RB_WHITE), 0, hy + 0.34, tz);
-  const antHalo = halo(0.075, glow, 0, hy + 0.34, tz);
+  const antHalo = halo(0.075, glow, 0, hy + 0.34, tz, 'ant');
   antHalo.userData.isRobotAntenna = true; antHalo.userData.skipMerge = true;
 
   g.userData.isRobot = true;
