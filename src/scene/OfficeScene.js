@@ -1756,7 +1756,11 @@ const drawClock=__clk.draw;
 
 
 // ═══ LAMPU GANTUNG (modul parts/room.js) ═══
-createCeilingFixtures({THREE,office,M,MB},desks);
+// siklus 672: panggilan kedua (meja dinamis) TIDAK lagi dibuat — 14 bohlam
+// ekstra posisi statis kini duplikat dari panggilan 770 (DESKS sudah memuat
+// semua meja) & material shared tak lagi dipecah; rod/kap duplikat ikut
+// tersaring tak tampak (posisi sama persis, z-fight dihilangkan).
+// createCeilingFixtures({THREE,office,M,MB},desks);
 
 // ═══════════════════════════════════════════════════
 // AC VENTS / DUCTS ON CEILING
@@ -1955,6 +1959,34 @@ helmetGlow.position.set(leadDesk.x+.55,.9,leadDesk.z+.15);office.add(helmetGlow)
   mergeObject3DStatic(list643,office);
 }
 
+// ═══ Siklus 672: merge batch bohlam lampu gantung meja (material SHARED) ═══
+// 26 bohlam PEND_BULB_DAY (0xfff3d6, room.js createCeilingFixtures) kini satu
+// instance MB() shared — dulu 26 material + 26 draw call transparan. Dua efek
+// menganimasikan MATERIAL shared (bukan per-mesh): pendantBreath 503 menulis
+// opacity via ref __ceilRt.pendBulbs & paintCeilNight/NEON mengganti warna
+// material aktif — sama-sama efektif di mesh hasil merge. Konsolidasi material
+// dilakukan di createCeilingFixtures (satu MB(BULB_DAY) di luar loop desk);
+// merge dgn mergeMapped (material transparan saat blok ini dieksekusi —
+// pendantBreath sudah pernah menulis transparent:true).
+if(__ceilRt&&Array.isArray(__ceilRt.pendBulbs)&&__ceilRt.pendBulbs.length){
+  mergeObject3DStatic(__ceilRt.pendBulbs,office,{keepRoots:true,mergeMapped:true});
+}
+
+// ═══ Siklus 680: merge batch ledLines deck (material SHARED via cache MB()) ═══
+// ledLines = l2Led + 8 LED vertikal pylon (SATU instance MB(TERR_LED_L2)) +
+// l3Led (MB(TERR_LED_L3)) — 10 mesh → 2 batch per warna. Napas deckNeonBreath
+// (OfficeScene 495) & setMode terraces menganimasikan MATERIAL (bukan
+// per-mesh) → pola 651/654: skipMerge builder dibersihkan runtime, merge
+// mergeMapped (material sudah transparent saat blok ini dieksekusi). Array
+// ledLines di-repoint ke mesh hasil agar loop napas tetap menyentuh material
+// benar; setMode menutup array asli dgn forEach — material shared, warna
+// tetap efektif di mesh hasil merge.
+if(__terraces&&Array.isArray(__terraces.ledLines)&&__terraces.ledLines.length){
+  __terraces.ledLines.forEach((l)=>{ if(l&&l.userData)delete l.userData.skipMerge; });
+  const __mergedLed=mergeObject3DStatic(__terraces.ledLines,office,{keepRoots:true,mergeMapped:true});
+  if(Array.isArray(__mergedLed)&&__mergedLed.length)__terraces.ledLines=__mergedLed;
+}
+
 // ═══ Siklus 644: merge batch statis grup furnitur amenity (furniture.js) ═══
 // Grup & mesh statis yang dibuat SETELAH blok merge 630-643 (dan mesh tanpa
 // grup langsung di office): dispenser, printer, sofa lounge, pantry mini,
@@ -2099,6 +2131,16 @@ if(__server&&Array.isArray(__server.edges)&&__server.edges.length){
 // transparan merger — kaca tanpa map, 1 geometri batch → 1 draw call).
 if(__terraces&&Array.isArray(__terraces.glassRails)&&__terraces.glassRails.length){
   mergeObject3DStatic(__terraces.glassRails,office,{keepRoots:true,mergeMapped:true});
+}
+
+// ═══ Siklus 662: merge batch kaca ruang meeting (material SHARED Glass()) ═══
+// 3 panel kaca pembatas meeting (room.js, material MeshPhysical SATU instance
+// Glass() — tadinya transparan tanpa mergeMapped sehingga tersaring merger blok
+// 632 dan tetap 3 draw call). Warna/opacity kaca meeting TIDAK dianimasikan
+// runtime (glassShimmer 520 hanya menyentuh partisi decor), jadi material shared
+// aman digabung → mergeMapped (kaca tanpa map) → 1 draw call.
+if(__mr&&__mr.glassMeshes&&Array.isArray(__mr.glassMeshes)&&__mr.glassMeshes.length){
+  mergeObject3DStatic(__mr.glassMeshes,office,{keepRoots:true,mergeMapped:true});
 }
 
 // ═══ Siklus 653: merge batch partisi kaca antar tim (material SHARED) ═══

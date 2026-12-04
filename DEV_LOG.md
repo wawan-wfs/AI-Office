@@ -1,3 +1,12 @@
+## 04/12/2026 13.05 WIB — Siklus 662: merge batch kaca ruang meeting (3 mesh → 1 draw call)
+
+- Backlog dipilih: 3 panel kaca pembatas ruang meeting (room.js, material MeshPhysical SATU instance Glass() SCENE_GLASS bbccdd) — transparan tanpa mergeMapped sehingga tersaring merger blok 632 dan tetap 3 draw call sejak lama.
+- room.js: mesh kaca dikumpulkan ke `glassMeshes` + di-expose dari return createMeetingRoom (material shared TIDAK diubah — kaca meeting tak dianimasikan runtime, glassShimmer 520 hanya menyentuh partisi decor). OfficeScene: blok merge 662 (setelah blok 652 glassRails, sebelum 653 partisi) — mergeObject3DStatic(__mr.glassMeshes, office, {keepRoots:true, mergeMapped:true}) → 1 batch (72 verts, 3 box × 24).
+- Guard baru char_meeting_glass_merge_662.test.js (3 tes). FULL suite: 710 file / 5617 pass + 6 skipped, 0 fail.
+- Verifikasi live browser: 2 mesh MeshPhysical __mergedBatch di scene (meeting glass 72 verts bbccdd + glassRails terraces 288 verts cce8ff), kaca meeting terlihat utuh di screenshot (panel transparan kebiruan mengelilingi ruang meeting, tanpa panel hilang/dobel), 0 error.
+- Commit: hari ini sudah ada (8c1a821) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: sisa material unik per-mesh dgn efek per-mesh (butuh desain ulang efek); audit transparan MeshBasic 54 mat 2b3446 (label?) & 81 mat ffffff.
+
 ## 03/12/2026 01.50 WIB — Siklus 656: blob shadow karakter 78 mesh → 1 InstancedMesh (draw call 2092 → 2063)
 
 - Backlog utama "robot/char blob shadow 78 mesh (parent bergerak)" selesai: `addBlobShadow` tidak lagi membuat plane transparan per karakter — pemilik grup (26 agen × duduk+walker + figur rapat + nexus) didaftarkan ke pool `__charBlobPool`. SATU `THREE.InstancedMesh` (plane 1×1, material klon `__blobMat`, DynamicDrawUsage, frustumCulled=false) menggantikan 78 mesh transparan.
@@ -11936,3 +11945,12 @@
 - Guard baru char_nameplate_atlas_merge_661.test.js (4 tes). FULL suite: 709 file / 5614 pass + 6 skipped, 0 fail. Verifikasi live: atlas 1024×448 slots 26/26 terisi (pixel-check 15020 nonBg), 1 plate mesh hasil merge dgn flag, nama agen unik per meja terbaca jelas di screenshot (tidak ada plate kosong/salah tekstur), 0 console error, draw call ~2011-2012 (≈ -25 vs baseline 660: 2036 → 2011 setelah dikoreksi fluktuasi frame; 26 plate → 1), tris ~237k.
 - Commit: belum ada hari ini — konsolidasi harian (halo 660 + nameplate 661 + guards) di-commit bersama di akhir siklus (aturan 1x/hari).
 - Backlog: sisa material unik per-mesh dgn efek per-mesh (butuh desain ulang efek); MeshPhysical glass 3 mesh (kecil); robot blob shadow 78 sudah instanced 656.
+
+## 04/12/2026 14.10 WIB — Siklus 672: bohlam gantung → material shared + merge batch (39 mesh → 1 draw call) + duplikat createCeilingFixtures dihapus
+
+- Audit live transparan (audit672): kandidat terbesar = bohlam lampu gantung 0xfff3d6 — 28 mesh / 2 material (26 dari createCeilingFixtures call 1, 14 dari call 2 dgn `desks` dinamis — sebagian duplikat posisi sama persis, z-fight laten). room.js kini SATU material shared `pendBulbMat = MB(BULB_DAY)` di luar loop desk (dulu MB() baru per meja → 26 material + 26 draw call).
+- OfficeScene blok 672 (setelah blok 643): mergeObject3DStatic(__ceilRt.pendBulbs, {keepRoots, mergeMapped}) → 1 batch (336 verts). Efek aman: pendantBreath 503 & paintCeilNight/NEON menganimasikan MATERIAL shared. Panggilan kedua createCeilingFixtures (line ~1759, desks dinamis) DIHAPUS — 14 bohlam + rod/kap duplikat hilang, z-fight dihilangkan.
+- Guard baru char_pendant_bulb_merge_672.test.js (3 tes). FULL suite: 711 file pass, 0 fail (711? — 711 file / 0 fail, run 373 dtk).
+- Verifikasi live: mesh fff3d6 tersisa 1 (merged, 336 verts), uniqMats 1, napas opacity 0.732→0.921 terverifikasi; draw call live ~1972 (vs ~2010 sebelum siklus; -38); screenshot vision: pendant rod+kap utuh di atas meja, tanpa zona hitam/z-fight.
+- Commit: hari ini sudah ada (8c1a821) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: 11 mesh cyan #00f0ff (LED strip micro-glow, beberapa per-mesh unik — perlu audit setMode); sisa material per-mesh dgn efek per-mesh.

@@ -32,7 +32,10 @@ export function createMeetingRoom(ctx, glassMat) {
   office.add(roomGroup);
 
   // Kaca pembatas: sisi kiri + dua panel depan dengan celah pintu
-  for (const p of glassPanels(CX, CZ)) put(B(p.w, p.h, p.d), glassMat, p.x, p.h / 2, p.z);
+  // Siklus 662: mesh kaca dikumpulkan utk merge batch OfficeScene (material
+  // SHARED Glass() satu instance — kaca tak dianimasikan runtime).
+  const glassMeshes = [];
+  for (const p of glassPanels(CX, CZ)) glassMeshes.push(put(B(p.w, p.h, p.d), glassMat, p.x, p.h / 2, p.z));
   // Tiang rangka
   for (const p of framePosts(CX, CZ)) put(B(0.05, 3.5, 0.05), M(RM_POST), p.x, 1.75, p.z);
 
@@ -138,6 +141,7 @@ export function createMeetingRoom(ctx, glassMat) {
     MRZ: CZ,
     meetSeats: seats,
     roomGroup, // siklus 632: grup mesh statis utk merge batch
+    glassMeshes, // siklus 662: 3 panel kaca (material shared) utk merge batch
     boardRedraw: redraw,
     boardIv: wbIv,
     boardOnVis: wbOnVis,
@@ -186,6 +190,10 @@ export function createCeilingFixtures(ctx, deskList) {
   const CEIL_NIGHT = CEIL_PANEL_NIGHT;
   const BULB_DAY = PEND_BULB_DAY;
   const BULB_NIGHT = PEND_BULB_NIGHT;
+  // Siklus 672: SATU material shared utk semua bohlam — pendantBreath 503
+  // (opacity) & paintCeilNight/NEON (warna) menganimasikan MATERIAL, bukan
+  // per-mesh, sehingga 26 mesh aman di-merge jadi 1 draw call (blok 672).
+  const pendBulbMat = MB(BULB_DAY);
   const nightOf = { [CEIL_DAY]: CEIL_NIGHT, [BULB_DAY]: BULB_NIGHT };
   const dayOf = { [CEIL_NIGHT]: CEIL_DAY, [BULB_NIGHT]: BULB_DAY };
   // Lampu gantung industri di atas tiap meja
@@ -194,7 +202,7 @@ export function createCeilingFixtures(ctx, deskList) {
     put(B(0.4, 0.14, 0.4), M(RM_PEND_SHADE), d.x, 3.2, d.z);
     // siklus 643: rod & kap statis penuh — tak dianimasikan, ikut merge batch
     // (merger generik menyaring bohlam transparan & PointLight otomatis).
-    const bulb = put(B(0.12, 0.06, 0.12), MB(BULB_DAY), d.x, 3.11, d.z);
+    const bulb = put(B(0.12, 0.06, 0.12), pendBulbMat, d.x, 3.11, d.z);
     bulb.userData.__ceil = BULB_DAY; // tag pasangan siang → malam
     bulb.userData.__pendBulb = true; // siklus 503: tag napas lampu gantung
     const pl = new THREE.PointLight(RM_PEND_LIGHT, 0.15, 4, 2); pl.position.set(d.x, 3.1, d.z); office.add(pl);
