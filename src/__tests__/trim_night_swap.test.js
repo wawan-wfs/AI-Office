@@ -105,9 +105,9 @@ function makeCtx() {
 
 // ── integrasi createWalls: material tercatat, mesh ter-tag, paint via mesh ──
 describe('createWalls — trim & pilar ikut malam (siklus 166, + bunga siklus 167)', () => {
-  it('material trim/pilar/bunga dicatat: trimCount ≥ 76 (crown+sill×13, pilar×34, bunga×36) & inventaris lengkap', () => {
+  it('material trim/pilar di-SHARE (siklus 686) + bunga per warna: trimCount = 2 + 36, pasangan lengkap', () => {
     const refs = createWalls(makeCtx())
-    expect(refs.trimCount).toBeGreaterThanOrEqual(76)
+    expect(refs.trimCount).toBe(38) // 2 material shared (trim+pilar) + 36 bunga per warna
     expect(refs.trimPaints.length).toBe(refs.trimCount)
     // semuanya punya pasangan day/night BERBEDA (trim/pilar/bunga — palet siklus 167)
     const daysOk = [TRIM_DAY, PIER_DAY, ...refs.flowerDay]
@@ -130,16 +130,16 @@ describe('createWalls — trim & pilar ikut malam (siklus 166, + bunga siklus 16
         tagged++
       }
     })
-    expect(tagged).toBe(refs.trimCount)
+    expect(tagged).toBe(83) // 13 trim + 34 pilar + 36 bunga — material shared dihitung per mesh
   })
   it('paintTrimNight(true): SEMUA mesh ter-tag jadi warna malam; (false) balik siang', () => {
     const ctx = makeCtx()
     const refs = createWalls(ctx)
-    expect(refs.paintTrimNight(true)).toBe(refs.trimCount)
+    expect(refs.paintTrimNight(true)).toBe(83)
     ctx.office.traverse((o) => {
       if (o.isMesh && o.userData.__trim) expect(o.material.color.v).toBe(o.userData.__trim.night)
     })
-    expect(refs.paintTrimNight(false)).toBe(refs.trimCount)
+    expect(refs.paintTrimNight(false)).toBe(83)
     ctx.office.traverse((o) => {
       if (o.isMesh && o.userData.__trim) expect(o.material.color.v).toBe(o.userData.__trim.day)
     })

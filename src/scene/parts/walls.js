@@ -62,8 +62,16 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   // swap material, dan material AKTIF (asli maupun klon) di-resolve saat paint.
   const trimPaints=[]; // {mat,day,night} — inventaris material asli (introspeksi uji)
   const note=(mat,day,night)=>{ if(mat) trimPaints.push({mat,day,night}); return mat; };
-  const trimMat=()=>note(new THREE.MeshBasicMaterial({color:TRIM_DAY}),TRIM_DAY,TRIM_NIGHT);
-  const pierMat=()=>note(new THREE.MeshBasicMaterial({color:PIER_DAY}),PIER_DAY,PIER_NIGHT);
+  // Siklus 686: material trim/pilar di-SHARE per jenis — dulu trimMat()/pierMat()
+  // dipanggil per mesh (dinding + crown/sill/pier tiap sisi) → ~40 material unik
+  // utk 2 pasangan warna day/night. paintTrimNight berbasis userData.__trim mesh
+  // (bukan referensi material) + warna seragam per jenis → material shared aman;
+  // wall-fade back/left (collect) mengklon per dinding dan tag __trim disematkan
+  // SETELAH klon, jadi repaint tetap mengenai material aktif (klon) per mesh.
+  const TRIM_SHARED=note(new THREE.MeshBasicMaterial({color:TRIM_DAY}),TRIM_DAY,TRIM_NIGHT);
+  const PIER_SHARED=note(new THREE.MeshBasicMaterial({color:PIER_DAY}),PIER_DAY,PIER_NIGHT);
+  const trimMat=()=>TRIM_SHARED;
+  const pierMat=()=>PIER_SHARED;
   // Tag SEMUA mesh pemakai material trim/pilar (sekali di akhir createWalls —
   // sebelum tick fade pertama; userData milik mesh, selamat dari swap material).
   const tagTrimMeshes=()=>{
@@ -90,6 +98,10 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   const WX=17, WZ=13.5;            // setengah dimensi kampus 34 x 27 m
   const wallBack=[];
   const WB=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);office.add(m);wallBack.push(m);return m};
+  // Siklus 684: frame jendela dinding kiri dikumpulkan eksplisit — wallDefs.left
+  // terisi sejak init (bukan hanya saat collect()) agar merge batch 684 di
+  // OfficeScene menangkapnya. Pola sama dgn wallBack utk dinding belakang.
+  const wallLeft=[];
 
   // ---- DINDING BELAKANG (z=+13.5), menghadap -Z ----
   W(B(34,4,.2),lit(upperA),0,2,13.6);
@@ -114,6 +126,16 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   // baru dgn color=material); tetap didaftarkan ke fadeMats + transparent agar
   // ikut fade dinding depan/kanan.
   const FM=(map,color)=>{const m=(color&&typeof color==='object')?color:new THREE.MeshBasicMaterial(map?{map,transparent:true}:{color,transparent:true});m.transparent=true;fadeMats.push(m);return m};
+  // Siklus 682: frame jendela dinding belakang/kiri — SATU material shared per
+  // dinding (kini ber-__fm via collect, ikut fade). Dulu inline baru per mesh
+  // (13 mesh) → collect() mengklon lagi per mesh = 13 material + 13 draw call.
+  const FRB=new THREE.MeshBasicMaterial({color:WALL_WIN_FRAME,transparent:true});fadeMats.push(FRB);
+  const FRL=new THREE.MeshBasicMaterial({color:WALL_WIN_FRAME,transparent:true});fadeMats.push(FRL);
+  // Depan/kanan juga: FM(null,FR) dulu membuat material BARU per pemanggilan
+  // (5×4 depan + 4×4 kanan = 36 material + 36 draw call). Fade seragam per
+  // dinding → satu material shared per dinding aman.
+  const FRF=new THREE.MeshBasicMaterial({color:WALL_WIN_FRAME,transparent:true});fadeMats.push(FRF);
+  const FRR=new THREE.MeshBasicMaterial({color:WALL_WIN_FRAME,transparent:true});fadeMats.push(FRR);
   const upperF=tex(WALL_UPPER_DAY.base,WALL_UPPER_DAY.line);upperF.repeat.set(16,1);
   const woodF=tex(WALL_WOOD_DAY.base,WALL_WOOD_DAY.line,512,256,32);woodF.repeat.set(12,1);
   const upperR=tex(WALL_UPPER_DAY.base,WALL_UPPER_DAY.line);upperR.repeat.set(9,1);
@@ -133,8 +155,8 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
     if(skyWinMats)skyWinMats.push(wm); // daftar utk mode neon (tint malam)
     const win=new THREE.Mesh(__gPlane(3.0,1.9),wm);win.position.set(x,2.5,-13.38);office.add(win);wallFront.push(win);
     const FR=WALL_WIN_FRAME;
-    F(wallFront,B(3.2,.1,.1),FM(null,FR),x,3.5,-13.36);F(wallFront,B(3.2,.1,.1),FM(null,FR),x,1.5,-13.36);
-    F(wallFront,B(.1,2.1,.1),FM(null,FR),x-1.55,2.5,-13.36);F(wallFront,B(.1,2.1,.1),FM(null,FR),x+1.55,2.5,-13.36);
+    F(wallFront,B(3.2,.1,.1),FRF,x,3.5,-13.36);F(wallFront,B(3.2,.1,.1),FRF,x,1.5,-13.36);
+    F(wallFront,B(.1,2.1,.1),FRF,x-1.55,2.5,-13.36);F(wallFront,B(.1,2.1,.1),FRF,x+1.55,2.5,-13.36);
     F(wallFront,B(3.3,.07,.2),FM(null,trimMat()),x,1.45,-13.3);
   });
   // kanan (x=+17), menghadap -X
@@ -149,8 +171,8 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
     if(skyWinMats)skyWinMats.push(wm);
     const win=new THREE.Mesh(__gPlane(3.0,1.9),wm);win.position.set(16.88,2.5,z);win.rotation.y=-Math.PI/2;office.add(win);wallRight.push(win);
     const FR=WALL_WIN_FRAME;
-    F(wallRight,B(.1,.1,3.2),FM(null,FR),16.86,3.5,z);F(wallRight,B(.1,.1,3.2),FM(null,FR),16.86,1.5,z);
-    F(wallRight,B(.1,2.1,.1),FM(null,FR),16.86,2.5,z-1.55);F(wallRight,B(.1,2.1,.1),FM(null,FR),16.86,2.5,z+1.55);
+    F(wallRight,B(.1,.1,3.2),FRR,16.86,3.5,z);F(wallRight,B(.1,.1,3.2),FRR,16.86,1.5,z);
+    F(wallRight,B(.1,2.1,.1),FRR,16.86,2.5,z-1.55);F(wallRight,B(.1,2.1,.1),FRR,16.86,2.5,z+1.55);
   });
   // ---- Tiang sudut struktural 4 kombinasi (±17, ±13.5) — menyatu dgn glass edge frame structure.js ----
   [[-17,-13.5],[-17,13.5],[17,-13.5],[17,13.5]].forEach(([cx,cz])=>{
@@ -178,7 +200,7 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
     front:{objs:wallFront,out:(c)=>-13.5-c.z},      // kamera di z < -13.5 => luar
     right:{objs:wallRight,out:(c)=>c.x-17},
     back :{objs:wallBack,out:(c)=>c.z-13.5},
-    left :{objs:[],out:(c)=>-17-c.x},
+    left :{objs:wallLeft,out:(c)=>-17-c.x},
   };
   let collected=false;
   const collect=()=>{
@@ -199,10 +221,17 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
     __wallObjs.forEach(m=>{ if(!wallDefs.back.objs.includes(m)&&!wallDefs.left.objs.includes(m)){
       if(m.position.z>13)wallDefs.back.objs.push(m); else if(m.position.x<-16.5)wallDefs.left.objs.push(m)}});
     // semua material dinding belakang/kiri jadi transparan-bisa-diatur (klon agar tak bocor ke objek lain)
+    // Siklus 682: klon di-cache PER DINDING — satu klon per material sumber, bukan
+    // per mesh. Dulu 54 mesh frame jendela (material shared siklus 682) tetap
+    // menghasilkan 54 klon unik = 54 draw call. Fade diterapkan seragam per
+    // dinding (applyWallFade), jadi klon shared dalam satu dinding aman.
     ['back','left'].forEach(k=>wallDefs[k].objs.forEach(m=>{
       if(m.material&&!Array.isArray(m.material)&&!m.userData.__fm){
         const old=m.material;
-        m.material=old.clone();m.material.transparent=true;m.userData.__fm=1;
+        const cmap=wallDefs[k].cloneMap||(wallDefs[k].cloneMap=new Map());
+        let cm=cmap.get(old);
+        if(!cm){cm=old.clone();cm.transparent=true;cmap.set(old,cm);}
+        m.material=cm;m.userData.__fm=1;
         // Siklus 170: registry neon skyWinMats memegang material ASLI — remap ke
         // klon agar tint jendela mode neon tetap kena. Dulu 4 jendela belakang/kiri
         // meleset: registry pegang material basi, tint di-set ke objek mati dan
@@ -251,8 +280,10 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
     const win=new THREE.Mesh(__gPlane(3.4,1.9),wm);
     win.position.set(x,2.6,13.26);win.rotation.y=Math.PI;office.add(win);wallBack.push(win);
     const FR=WALL_WIN_FRAME;
-    W(B(3.6,.1,.1),new THREE.MeshBasicMaterial({color:FR}),x,3.6,13.24);WB(B(3.6,.1,.1),new THREE.MeshBasicMaterial({color:FR}),x,1.6,13.24);
-    WB(B(.1,2.1,.1),new THREE.MeshBasicMaterial({color:FR}),x-1.75,2.6,13.24);WB(B(.1,2.1,.1),new THREE.MeshBasicMaterial({color:FR}),x+1.75,2.6,13.24);
+    // Siklus 684: frame atas jendela belakang ikut wallBack (dulu W() — lolos
+    // dari wallDefs.back, jadi tidak kebagian fade & merge batch 684)
+    WB(B(3.6,.1,.1),FRB,x,3.6,13.24);WB(B(3.6,.1,.1),FRB,x,1.6,13.24);
+    WB(B(.1,2.1,.1),FRB,x-1.75,2.6,13.24);WB(B(.1,2.1,.1),FRB,x+1.75,2.6,13.24);
     WB(B(3.7,.07,.2),trimMat(),x,1.55,13.24);
   });
 
@@ -269,9 +300,10 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
     if(skyWinMats)skyWinMats.push(win.material);
     win.position.set(-16.8,2.5,z);win.rotation.y=Math.PI/2;office.add(win);__wallObjs.push(win);
     const FR=WALL_WIN_FRAME;
-    W(B(.1,.1,3.2),new THREE.MeshBasicMaterial({color:FR}),-16.78,3.5,z);W(B(.1,.1,3.2),new THREE.MeshBasicMaterial({color:FR}),-16.78,1.5,z);
-    W(B(.1,2.1,.1),new THREE.MeshBasicMaterial({color:FR}),-16.78,2.5,z-1.55);W(B(.1,2.1,.1),new THREE.MeshBasicMaterial({color:FR}),-16.78,2.5,z+1.55);
-    W(B(.1,2.0,.05),new THREE.MeshBasicMaterial({color:FR}),-16.78,2.5,z);
+    const lf=(g,x,y,z)=>{const m=W(g,FRL,x,y,z);wallLeft.push(m);return m};
+    lf(B(.1,.1,3.2),-16.78,3.5,z);lf(B(.1,.1,3.2),-16.78,1.5,z);
+    lf(B(.1,2.1,.1),-16.78,2.5,z-1.55);lf(B(.1,2.1,.1),-16.78,2.5,z+1.55);
+    lf(B(.1,2.0,.05),-16.78,2.5,z);
     W(B(.2,.07,3.3),trimMat(),-16.75,1.45,z);
   });
 

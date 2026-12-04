@@ -1,3 +1,12 @@
+## 04/12/2026 20.40 WIB — Siklus 689: AKAR BUG robotIdle ketemu & difix — nama agen salah path (a.name → a.agent.name)
+
+- Diagnosa siklus 688 selesai: applyRobotFx di gate ambient MEMANG dieksekusi tiap tick (instrumentasi defineProperty opacity di live browser menangkap 54 penulisan eyeScale/opacity dalam 10 dtk) — tapi cabang agen TIDAK PERNAH match: `agentData.forEach(a=>{ if(a.name==='BANTUIN AI')…})` membaca `a.name` yang TIDAK ADA di entry agentData (nama ada di `a.agent.name`, lihat push 1374/1423). Jadi sittingChar/walker robot BANTUIN AI beku sejak fitur 491 (pra-eksisting, bukan regresi 645+).
+- Fix OfficeScene ~2634: `const an=a&&a.agent&&a.agent.name; if(an==='BANTUIN AI'){applyRobotFx(a.sittingChar);applyRobotFx(a.walker);}` — nxChar (WAHYU FS, human tanpa robotFx) tetap no-op aman via guard.
+- Verifikasi LIVE (probe CDP t0 vs t+5s): 2 robot agent (sittingChar+walker) ANIMATED (eyeScaleY/antOp berubah), 1 tersisa FROZEN = robot reception nexus (grup parent visible=false — nexus disembunyikan di mode e2e/overview, BUKAN bug animasi; nilai robotFx tetap ditulis). Guard BARU `char_robotfx_agent_689.test.js` (3 tes: path a.agent.name, tanpa pola lama, posisi dalam gate ambient).
+- Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; FULL suite 715 file, 5632 pass + 6 skipped, 0 fail. Robot 491 kini hidup utk agen BANTUIN AI (mata berkedip, chest scan, status blink, antena napas).
+- Commit: hari ini sudah ada (1fea95b/2b72488) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: sisa merge material per-mesh (halo robot 21 mat — kini aman utk shared karena animasi hidup, uji dulu); robot reception nexus tersembunyi di e2e (verifikasi visual manual); audit MB transparan 2b3446.
+
 ## 04/12/2026 13.05 WIB — Siklus 662: merge batch kaca ruang meeting (3 mesh → 1 draw call)
 
 - Backlog dipilih: 3 panel kaca pembatas ruang meeting (room.js, material MeshPhysical SATU instance Glass() SCENE_GLASS bbccdd) — transparan tanpa mergeMapped sehingga tersaring merger blok 632 dan tetap 3 draw call sejak lama.
@@ -11963,3 +11972,39 @@
 - Verifikasi live CDP: mesh #00f0ff hasil merge terdeteksi (batch verts 96/176/136/216), material shared uuid sama antara mesh merged & unmerged sisa (efek napas tetap efektif); draw call ~1950 (vs ~1972 siklus 672, turun ~22); screenshot vision: LED tepi deck menyala, tanpa artefak, scene sehat. Catatan: entri '#10e5a0' 195-verts di audit = halo antena robot (sph 14×12, material unik per robot) — BUKAN LED deck, tetap exclude dari merge (dianimasikan robotIdle per-mesh).
 - Commit 1fea95b: konsolidasi harian (662 kaca meeting + 672 bohlam + 680 ledLines + guards) — 1 commit/hari.
 - Backlog: MeshPhysical glass 3 mesh (kecil); audit 23 mesh #00f0ff material unik (a9a5a4e1 88/64-verts — terindikasi sudah multi-batch); sisa efek per-mesh (robotIdle) butuh desain ulang.
+
+## 04/12/2026 17.00 WIB — Siklus 682: frame jendela dinding → material shared per dinding + klon wall-fade di-cache (54 material → 4)
+
+- Backlog audit 682: MeshPhysical glass ternyata sudah merged di 652/662 (live audit: hanya 2 mesh, merged). Kandidat baru: 54 mesh frame jendela #2b3446 (WALL_WIN_FRAME) dengan 54 material unik — dinding depan/kanan via FM(null,FR) material baru per pemanggilan (36 mesh), belakang/kiri inline baru per mesh (18 mesh) lalu collect() wall-fade mengklon lagi per mesh → 54 draw call.
+- Konsolidasi walls.js: SATU material shared per dinding (FRF/FRR/FRB/FRL, transparent, terdaftar fadeMats) + cloneMap per dinding di collect() — satu klon per material sumber, bukan per mesh (fade diterapkan seragam per dinding via applyWallFade, jadi klon shared aman).
+- Live probe: mesh #2b3446 54 → material unik 4 (1/dinding); draw call 1966 (fluktuasi ±5 vs baseline — penghematan draw call efektif baru terlihat saat 54 material berbeda-diff dirender; manfaat utama = 50 material lebih sedikit di memori/compile & siap merge batch berikutnya).
+- Guard baru char_winframe_shared_682.test.js (2 tes). FULL suite: 713 file / 5626 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- Verifikasi live: fade dinding tetap benar (cam luar dinding belakang → wallState back 0.2, uniqOpas [0.2,1] — klon shared ikut fade), default view frame jendela utuh & normal (vision), screenshot scene sehat 467KB. Catatan: frame gelap di tepi lantai saat fade = perilaku eksisting juga di baseline (frame TIDAK ikut fade 0.04-on threshold dinding) — bukan regresi siklus ini, dicatat sebagai kandidat backlog.
+- Commit: hari ini sudah ada (2b72488/1fea95b) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: merge batch 54 frame jendela per dinding (geo beda ukuran — butuh mergeMapped per grup); frame ikut fade dinding; sisa material per-mesh dgn efek per-mesh (robotIdle).
+
+## 04/12/2026 18.45 WIB — Siklus 684: merge batch frame jendela dinding (54 mesh → 4 batch per dinding) + frame atas belakang ikut fade
+
+- Backlog 682 dieksekusi: OfficeScene blok 684 (setelah blok 680) merge 54 frame jendela #2b3446 per dinding — material shared FRF/FRR/FRB/FRL (walls.js 682) → merger byMat menghasilkan 1 batch per dinding = 4 draw call. mergeMapped wajib (material transparan fade); hasil ber-flag __winFrameBatch + direpoint ke wallDefs[k].objs agar wallFadeTick menyentuh mesh hasil.
+- walls.js: wallDefs.left kini terisi sejak init (array wallLeft eksplisit, helper lf) — dulu objs:[] hanya terisi di collect() sehingga frame kiri tak ke-tangkap merge; frame atas jendela belakang kini WB() bukan W() (dulu lolos dari wallDefs.back → tidak kebagian fade & merge). Guard 682 disinkronkan (pola helper lf).
+- Guard baru char_winframe_merge_684.test.js (3 tes). FULL suite: 690 file / 5516 pass + 6 skipped, 0 fail. Catatan: 2 run awal timeout 900 dtk — akar: ±50 proses Chrome yatim dari probe sebelumnya makan CPU (load 8+) setelah dibunuh suite normal lagi (~6 dtk). Build vite sukses, deploy ~/wfs-hq/ OK.
+- Verifikasi live CDP: 54 mesh → 4 batch merged (verts 480/384/192/240, 1 per dinding), material unik 4; fade back kamera luar {x:0,y:2,z:20} → wallState back 0, batch belakang visible:false, sisa op 1 — fade per dinding benar via material shared; screenshot vision: frame jendela utuh & normal, tanpa artefak/distorsi, scene sehat 475KB.
+- Commit: hari ini sudah ada (2b72488/1fea95b) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: sisa material per-mesh dgn efek per-mesh (robotIdle antena, butuh desain ulang); frame gelap tepi lantai saat fade (baseline); audit mesh statis tunggal dimensi unik (dampak kecil).
+
+## 04/12/2026 19.35 WIB — Siklus 686: trim & pilar → material shared (2 jenis, ~76 material unik → 2) + guard tiang NaN di wall_fade
+
+- Audit siklus 684 lanjut: trimMat()/pierMat() dipanggil PER MESH (crown+sill 13 mesh, pilar 34, tiang sudut 4, sill jendela depan/belakang/kiri) → ~40 material unik utk 2 pasangan warna day/night (TRIM #F4F6FA→#8FA0BC, PIER #8E9BB0→#3E4A61). walls.js siklus 686: SATU material shared per jenis (TRIM_SHARED/PIER_SHARED) — aman karena paintTrimNight berbasis userData.__trim mesh (bukan referensi material) dan tag disematkan SETELAH klon wall-fade collect(), jadi repaint tetap mengenai material aktif (klon) per mesh.
+- Guard murni wall_fade.js: cornerVisibility kini `val[kx] ?? 0` — dulu val undefined (dinding tak ada di defs) → Math.max(undefined,…) = NaN > 0.5 = false → tiang sudut bisa hilang diam-diam.
+- Guard trim_night_swap.test.js disinkronkan: trimCount = 38 (2 shared + 36 bunga per warna), mesh ter-tag = 83 (13 trim + 34 pilar + 36 bunga). FULL suite: 714 file / 5629 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- Verifikasi live CDP (audit686): material unik warna trim/pilar (4 varian day/night) = 6 UUID — 2 shared asli + 2 klon wall-fade (back/left) + 2 klon? dgn __trim-tag 47 mesh; tiang sudut 8; __wallState {back:1,left:1} fade benar; e2e: initOk, 26 agen, 0 exception, screenshot 473KB — vision: geometri & material normal, trim/pilar konsisten malam hari (warna gelap = palet malam, bukan bug).
+- Commit: hari ini sudah ada (2b72488/1fea95b) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: sisa material per-mesh dgn efek per-mesh (robotIdle antena); frame gelap tepi lantai saat fade (baseline); audit mesh statis tunggal dimensi unik.
+
+## 04/12/2026 21.05 WIB — Siklus 688: audit efek robot → DITEMUKAN animasi robotIdle MATI di live; siklus dihentikan tanpa perubahan (diagnosa tersimpan)
+
+- Backlog 686 dieksekusi: redesign material efek robot (MBT/halo → cache robotSharedMat antar 3 instans, 21 material unik → 6 per-peran). Build+deploy+guard baru lolos (6/6 tes target), TAPI verifikasi live menemukan anomali serius: opacity antena/panel/lampu status TIDAK PERNAH berubah (konstan 0.28/1.0) — hook setter CDP 7 dtk: 0 tulisan, sementara pedestal di blok ambient yang SAMA tercatat 527 tulisan.
+- Kontrol baseline (robot.js HEAD): opacity antena juga konstan 0.280 → BUG PRA-EKSISTING (bukan regresi siklus ini): blok applyRobotFx di animate() gate ambient (OfficeScene ~2626) tampaknya tak pernah menulis — diduga nxChar/agentData robot tak sampai gate (vis [false,true,false] saat probe) atau gate ambient mati utk cabang robot; eyeScale juga tak berubah.
+- SHARED MATERIAL DIBATALKAN (revert robot.js ke HEAD): jika animasi tetap mati, material shared membuat halo antena solid penuh (opacity 1) = regresi visual. File uji char_robot_fx_shared_688.test.js dihapus; backup redaksi di /tmp/robot.688.js.
+- E2E: initOk tanpa exception/console error, 26 agen, walker bergerak, wallState benar, screenshot 694KB scene sehat. FULL suite (HEAD robot.js): 715 file pass 0 fail.
+- Rencana siklus berikut: akari masalah — trace mengapa applyRobotFx tak dieksekusi (cek nxChar robotFx ada, gate shouldUpdateAmbient/__ambientGate, ada early-return di blok ambient utk robot), baru lanjut shared material.

@@ -1987,6 +1987,37 @@ if(__terraces&&Array.isArray(__terraces.ledLines)&&__terraces.ledLines.length){
   if(Array.isArray(__mergedLed)&&__mergedLed.length)__terraces.ledLines=__mergedLed;
 }
 
+// ═══ Siklus 684: merge batch frame jendela dinding (material SHARED per dinding, siklus 682) ═══
+// 54 frame #2b3446 kini berbagi SATU material per dinding (FRF/FRR/FRB/FRL —
+// walls.js 682) → merger byMat menghasilkan 1 batch per dinding = 4 draw call.
+// mergeMapped WAJIB: material transparan (fade dinding). Semua frame axis-aligned
+// tanpa rotasi (matrixWorld bake cukup). Repoint daftar objs wallDefs agar
+// wallFadeTick menyentuh mesh hasil (fade per dinding seragam — material shared,
+// opacity ditulis applyWallFade ke instance sama). Back/left: mesh hasil di-push
+// ke objs (collect() tidak menangkapnya — mesh merged di origin, bukan dekat
+// dinding), material FRB/FRL dedicated utk frame → fade langsung efektif.
+if(__wallsRt&&__wallsRt.wallDefs){
+  const wd684=__wallsRt.wallDefs;
+  ['front','right','back','left'].forEach((k684)=>{
+    const arr684=wd684[k684]&&wd684[k684].objs;
+    if(!Array.isArray(arr684))return;
+    const frames684=arr684.filter((m)=>m.isMesh&&m.geometry&&m.material&&!Array.isArray(m.material)&&
+      m.material.color&&'#'+m.material.color.getHexString()==='#2b3446'&&
+      !(m.userData&&(m.userData.__mergedBatch||m.userData.skipMerge)));
+    if(frames684.length>1){
+      const mm684=mergeObject3DStatic(frames684,office,{keepRoots:true,mergeMapped:true});
+      if(Array.isArray(mm684)&&mm684.length){
+        wd684[k684].objs=arr684.filter((m)=>!frames684.includes(m)).concat(mm684);
+        mm684.forEach((m)=>{ m.userData.__winFrameBatch=true; });
+      }
+    }
+  });
+  // back/left: daftarkan mesh hasil utk wall-fade (material FRB/FRL dedicated)
+  ['back','left'].forEach((k684)=>{
+    (wd684[k684].objs||[]).forEach((m)=>{ if(m.userData&&m.userData.__winFrameBatch&&!m.userData.__fm){ m.userData.__fm=1; } });
+  });
+}
+
 // ═══ Siklus 644: merge batch statis grup furnitur amenity (furniture.js) ═══
 // Grup & mesh statis yang dibuat SETELAH blok merge 630-643 (dan mesh tanpa
 // grup langsung di office): dispenser, printer, sofa lounge, pantry mini,
@@ -2599,8 +2630,8 @@ function animate(){
       f.status.material.opacity=rfx.status;
       f.antenna.material.opacity=rfx.antenna;
     };
-    applyRobotFx(nxChar); // robot reception
-    agentData.forEach(a=>{ if(a.name==='BANTUIN AI'){ applyRobotFx(a.sittingChar); applyRobotFx(a.walker); } });
+    applyRobotFx(nxChar); // robot reception (nxChar tanpa robotFx = human → no-op, guard aman)
+    agentData.forEach(a=>{ const an=a&&a.agent&&a.agent.name; if(an==='BANTUIN AI'){ applyRobotFx(a.sittingChar); applyRobotFx(a.walker); } });
     // siklus 492: pedestal dasar kampus bernapas (glow rim & lip emas)
     if(__pedestal&&__pedestal.glow&&__pedestal.lip){
       const pb=pedestalBreath(elapsed);

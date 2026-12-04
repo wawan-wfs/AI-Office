@@ -35,7 +35,7 @@ export function cornerVisibility(corners, val) {
   (corners || []).forEach(m => {
     const kx = m.position.x < 0 ? 'left' : 'right';
     const kz = m.position.z < 0 ? 'front' : 'back';
-    const vis = Math.max(val[kx], val[kz]) > 0.5;
+    const vis = Math.max(val[kx] ?? 0, val[kz] ?? 0) > 0.5;
     out.push({ m, vis });
   });
   return out;
