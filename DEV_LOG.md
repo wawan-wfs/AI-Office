@@ -11954,3 +11954,12 @@
 - Verifikasi live: mesh fff3d6 tersisa 1 (merged, 336 verts), uniqMats 1, napas opacity 0.732→0.921 terverifikasi; draw call live ~1972 (vs ~2010 sebelum siklus; -38); screenshot vision: pendant rod+kap utuh di atas meja, tanpa zona hitam/z-fight.
 - Commit: hari ini sudah ada (8c1a821) — perubahan di working tree lokal (aturan 1x/hari).
 - Backlog: 11 mesh cyan #00f0ff (LED strip micro-glow, beberapa per-mesh unik — perlu audit setMode); sisa material per-mesh dgn efek per-mesh.
+
+## 04/12/2026 15.05 WIB — Siklus 680: merge batch ledLines deck (material SHARED, 10 mesh → batch per warna) + commit konsolidasi harian
+
+- Backlog 672 dieksekusi: ledLines = l2Led + 8 LED vertikal pylon (SATU instance MB(TERR_LED_L2) via cache) + l3Led (MB(TERR_LED_L3)) — semuanya skipMerge 636. Napas deckNeonBreath 495 & setMode terraces menganimasikan MATERIAL (bukan per-mesh) → pola 651/654 aman di-merge.
+- OfficeScene blok 680 (setelah blok 672): bersihkan skipMerge runtime, mergeObject3DStatic {keepRoots, mergeMapped}, array ledLines di-repoint ke mesh hasil agar loop napas menyentuh material benar.
+- Guard baru char_led_line_merge_680.test.js (4 tes). FULL suite: 712 file / 5624 pass + 6 skipped, 0 fail (376 dtk). Build vite sukses, deploy ~/wfs-hq/ OK.
+- Verifikasi live CDP: mesh #00f0ff hasil merge terdeteksi (batch verts 96/176/136/216), material shared uuid sama antara mesh merged & unmerged sisa (efek napas tetap efektif); draw call ~1950 (vs ~1972 siklus 672, turun ~22); screenshot vision: LED tepi deck menyala, tanpa artefak, scene sehat. Catatan: entri '#10e5a0' 195-verts di audit = halo antena robot (sph 14×12, material unik per robot) — BUKAN LED deck, tetap exclude dari merge (dianimasikan robotIdle per-mesh).
+- Commit 1fea95b: konsolidasi harian (662 kaca meeting + 672 bohlam + 680 ledLines + guards) — 1 commit/hari.
+- Backlog: MeshPhysical glass 3 mesh (kecil); audit 23 mesh #00f0ff material unik (a9a5a4e1 88/64-verts — terindikasi sudah multi-batch); sisa efek per-mesh (robotIdle) butuh desain ulang.
