@@ -12,7 +12,7 @@ import { createMeeting } from './parts/meeting.js';
 import { createMotion } from './parts/motion.js';
 import { drawScreenFrame, createDriftingPages, addDeskTrinkets, screenTickGate, shouldRedrawScreenTime, SCREEN_REDRAW_EVERY, shouldRefreshShadow, shouldRelayoutLabels, labelRelayoutTimeGate, shouldRedrawClock, clockTimeGate, shadowTimeGate, shouldUpdateLeds, ledTimeGate, ledOpacity, shouldUpdateDust, dustTimeGate, dustY, DUST_UPDATE_EVERY, DUST_RATE, DUST_RATE_X, shouldUpdateAmbient, ambientFx, ambientTimeGate, pulseFx, shouldUpdateBubbles, bubbleTimeGate, chatTimeGate, charMotion, applyCharMotion, plantSway, coffeeSteam, printerCycle, coolerBubbles, robotIdle, pedestalBreath, lampFlicker, receptionGlow, deckNeonBreath, wallLogoBreath, downlightBreath, serverHum, floorLampBreath, receptionLightBreath, tubeLightBreath, pendantBreath, panelBreath, cafeGlowBreath, rackEdgeBreath, badgeBreath, screenGlowBreath, posterBreath, bookNudge, trophyPulse, zoneBreath, magTilt, cupLift, markerPick, headphonePick, menuHighlight, glassShimmer, posterSloganIdx, posterSloganFor, wallPosterIdx, wallPosterTextFor, floorBadgeIdx, floorMissionTextFor } from './parts/effects.js';
 import { uiTexture, uiMaterial } from './parts/ui_colorspace.js';
-import { overlapPass, sweepClampRounds, worldPerPx, labelWorldOffset, accumulateZoneAnti, zoneViewportGuard, buildAgentPts, buildZonePts, buildBubblePts, resetZoneBaseOffsets, PX_PER_TAN, VIEW_TOP_MARGIN, VIEW_BOT_MARGIN, ZONE_TOP_EXTRA, PAD_X_ZONE } from './parts/label_overlap.js';
+import { overlapPass, sweepClampRounds, worldPerPx, labelWorldOffset, accumulateZoneAnti, zoneViewportGuard, buildAgentPts, buildZonePts, buildBubblePts, resetZoneBaseOffsets, PX_PER_TAN, VIEW_TOP_MARGIN, VIEW_BOT_MARGIN, ZONE_TOP_EXTRA, PAD_X_ZONE, labelLayoutSignature } from './parts/label_overlap.js';
 import { applyZoneLod } from './parts/zone_lod.js';
 import { occlusionPass, OCCL_MIN_OPACITY } from './parts/label_occlusion.js';
 import { perfStep } from './parts/perf_quality.js';
@@ -1085,9 +1085,8 @@ const _LF=LABEL_FULL, _LS=LABEL_SHORT;
 function makeLabel(agent){
   const mk=(full, lc, c, spec, live)=>{
     const W=spec.W;
-    
-    // 1. Gambar teks label base
-    drawLabelText(c,agent,spec,full);
+    const drawCanvas=(live)=>{
+      drawLabelText(c,agent,spec,full);
     
     // 2. Glowing glassmorphism border dengan warna identitas agen
     const rad = spec.RADIUS || 14;
@@ -1130,25 +1129,39 @@ function makeLabel(agent){
     c.arc(16, full ? 22 : spec.H / 2, 4.5, 0, Math.PI * 2);
     c.fill();
     c.restore();
+    };
 
+    drawCanvas(live ?? agent.__live);
+    // Siklus 718: tekstur GPU dibuat SEKALI di sini — repaint hanya menggambar
+    // ulang kanvas (murah) dan menandai needsUpdate, tanpa CanvasTexture baru.
     const tex=uiTexture(new THREE.CanvasTexture(lc)); tex.minFilter=THREE.LinearFilter;
     return { tex, as: spec.W / (spec.H + 14) };
   };
   // Siklus 530: painter lengkap per mode — dipanggil ulang saat status agen
   // berganti (redrawLive). Canvas+ctx disimpan agar repaint murah.
-  const paint=(full)=>{
-    const spec=full?_LF:_LS;
+  // Siklus 718: painter per mode kini LAZY — objek dibuat tanpa tekstur kanvas,
+  // CanvasTexture hanya dibuat saat mode tsb benar-benar dipakai (ensure()).
+  // Dulu tiap agen meng-alokasikan 2 CanvasTexture (full+short) walau hanya
+  // satu mode aktif tiap waktu; full sering tak pernah digunakan (VRAM sampah).
+  const paint=(fullMode)=>{
+    const spec=fullMode?_LF:_LS;
     const W=spec.W, H=spec.H + 14;
     const lc=document.createElement('canvas'); lc.width=W; lc.height=H;
     const c=lc.getContext('2d');
-    const r=mk(full,lc,c,spec,agent.__live);
-    // Siklus 530: repaint(ad) — gambar ulang seluruh kanvas slot dgn warna dot
-    // dari state terkini (labelStatusColor(ad)); ad null → dot hijau netral
-    // (paritas tampilan awal). needsUpdate agar tekstur 3D ikut segar.
-    const repaint=(ad)=>{ mk(full,lc,c,spec,ad); r.tex.needsUpdate=true; return true; };
-    return {tex:r.tex, as:r.as, repaint};
+    let slot=null;
+    const ensure=()=>{
+      if(slot)return slot;
+      // gambar awal dgn state terkini lalu alokasikan tekstur GPU sekali
+      slot=mk(fullMode,lc,c,spec,agent.__live);
+      return slot;
+    };
+    const repaint=(ad)=>{
+      ensure(); mk(fullMode,lc,c,spec,ad); slot.tex.needsUpdate=true; return true;
+    };
+    return { ensure, get tex(){return ensure().tex;}, get as(){return ensure().as;}, repaint, painted:false };
   };
   const full=paint(true), short=paint(false);
+  short.ensure(); // mode awal 'short' selalu dipakai → teksturnya langsung siap
   const label=new THREE.Sprite(uiMaterial(new THREE.SpriteMaterial({
     map: short.tex,
     transparent: true,
@@ -2226,6 +2239,7 @@ if(__charBlobPool.length&&THREE.InstancedMesh){
   const __m4=new THREE.Matrix4();
   const __q=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0));
   const __v=new THREE.Vector3();
+  const __sv=new THREE.Vector3(); // siklus 708: skala reuse utk compose blob & halo
   // blob lama anak grup karakter (scale 2.2) → diameter efektif r*2*scale;
   // instancing kini menulis ukuran WORLD eksak (paritas visual).
   const __blobWorldSize=(owner)=>{
@@ -2256,7 +2270,8 @@ if(__charBlobPool.length&&THREE.InstancedMesh){
     visOwners.forEach((owner,i)=>{
       owner.getWorldPosition(__v); // posisi world (walker bergerak, nexus di grup reception)
       const d=__blobWorldSize(owner);
-      __m4.compose(__v,__q,new THREE.Vector3(d,1,d));
+      __sv.set(d,1,d); // siklus 708: vektor skala reuse — dulu new Vector3 tiap frame × tiap owner (GC churn)
+      __m4.compose(__v,__q,__sv);
       __charBlobMesh.setMatrixAt(i,__m4);
     });
     __charBlobMesh.count=visOwners.length;
@@ -2303,7 +2318,8 @@ if(__charBlobPool.length&&THREE.InstancedMesh){
       vis.forEach((h,i)=>{
         h.owner.getWorldPosition(__v);
         __v.y=0.012; // ketinggian halo di lantai (eksak nilai lama baseHalo y=.01×? — nilai world .012)
-        __m4.compose(__v,__q,new THREE.Vector3(2.2,1,2.2)); // ring lokal × skala grup 2.2 (paritas visual lama)
+        __sv.set(2.2,1,2.2); // siklus 708: vektor skala reuse (ring lokal × skala grup 2.2, paritas visual lama)
+        __m4.compose(__v,__q,__sv);
         __charHaloMesh.setMatrixAt(i,__m4);
       });
       __charHaloMesh.count=vis.length;
@@ -2421,6 +2437,7 @@ let __ledGate=ledTimeGate();
 let __clockGate=clockTimeGate();
 let __shadowGate=shadowTimeGate(); // siklus 483: refresh shadow berbasis waktu
 let __labelGate=labelRelayoutTimeGate(); // siklus 484: relayout label berbasis waktu
+let __labelSigLast=null; // siklus 716: signature pass relayout terakhir (gate "ada perubahan")
 let __ambientGate=ambientTimeGate(); // siklus 485: efek ambient berbasis waktu
 let __bubbleGate=bubbleTimeGate();   // siklus 485: tick bubble berbasis waktu
 let __dustAcc=0; // akumulasi waktu NYATA antar tick dust (siklus 264 — pola relayoutDelta)
@@ -2966,6 +2983,20 @@ function animate(){
     PX_PER_TAN, worldPerPx, accumulate: accumulateZoneAnti,
   });
   if(namesVisible&&(shouldRelayoutLabels(frame)||__labelGate(elapsed))){
+    // Siklus 716: pass relayout penuh (proyeksi kamera + 5-pass anti-overlap +
+    // sweep/clamp + occlusion) berjalan ~15×/dtk walau semua input statis. Saat
+    // kamera diam, viewport tetap, agen tak berpindah & bubble tidak berubah,
+    // hasil pass deterministik identik tick sebelumnya → di-skip. Signature
+    // mencakup kamera/fov/viewport, posisi+dist+scale+occ tiap label agen
+    // terlihat, zona, dan jumlah bubble. Pertama kali → jalan (baseline).
+    const __laySig=labelLayoutSignature({
+      camera, pxW: container.clientWidth/2, pxH: container.clientHeight/2,
+      agents: agentData.filter(a=>a.label&&a.label.visible&&a.state!=='offsite'),
+      zones: window.__zoneLabels||[], bubbles: chatBubbles,
+    });
+    const __laySkip=__laySig===__labelSigLast;
+    __labelSigLast=__laySig;
+    if(!__laySkip){
     let zpFadeMap=new Map(); // Siklus 256: fade viewport zona → dikalikan occ di bawah (scope blok relayout)
     sizeLabels();
     const vis=agentData.filter(a=>a.label.visible && a.state !== 'offsite');
@@ -3074,13 +3105,16 @@ function animate(){
     // Pass ini hanya menulis field `occ` pts (posisi TIDAK diubah).
     const __occN = occlusionPass(pts);
     window.__occlFade = __occN; // hook probe e2e (terdaftar SCENE_HOOKS — purge destroy)
-    // Siklus 258: hook diagnostik — snapshot pt mentah zona + agen kunci SEBELUM
-    // blok apply, utk falsifikasi akar "pass tidak memudarkan zona di produksi".
-    try { window.__occPts = pts.map(p=>({zone:!!p.zone,bub:!!p.bub,zt:p.zt?(p.zt.userData&&p.zt.userData.label)||1:null,
+    window.__labelRelayoutSig = __labelSigLast; // siklus 716: probe gate relayout
+    // Siklus 712: snapshot LAZY — getter window.__occPts membangun array hanya
+    // saat dibaca (dulu pts.map + ~15×toFixed per label TIAP tick relayout
+    // ≈15×/dtk murni utk debug tak pernah dibaca). Getter di-delete tiap tick
+    // sehingga pembacaan lama tetap snapshot tick terakhir yang dibaca.
+    try { delete window.__occPts; Object.defineProperty(window,'__occPts',{configurable:true,get:()=>pts.map(p=>({zone:!!p.zone,bub:!!p.bub,zt:p.zt?(p.zt.userData&&p.zt.userData.label)||1:null,
       name:p.a&&p.a.agent?p.a.agent.name:null,x:+p.x.toFixed(1),y:+p.y.toFixed(1),
       dx:+p.drawnX.toFixed(1),dy:+p.drawnY.toFixed(1),sw:+(p.sw||0).toFixed(1),sh:+(p.sh||0).toFixed(1),
       zw:+(p.zw||0).toFixed(1),zh:+(p.zh||0).toFixed(1),dist:p.dist!==undefined?+p.dist.toFixed(2):null,
-      occ:p.occ!==undefined?+p.occ.toFixed(3):null})); } catch(e){ window.__occPtsErr=String(e); }
+      occ:p.occ!==undefined?+p.occ.toFixed(3):null}))}); } catch(e){ window.__occPtsErr=String(e); }
     pts.forEach(p=>{
       // SIKLUS 256: zona kini juga menerima field `occ` (agent×zone pass di
       // label_occlusion.js) — fade zona TANPA menyentuh posisi (posisi zona
@@ -3119,6 +3153,7 @@ function animate(){
   } else {
     // bila nama disembunyikan lalu dimunculkan lagi, posisi direset oleh state (sitting/meeting/walker) — tak ada sisa offset
   }
+  } // end if(!__laySkip) — siklus 716: tick berikutnya di-skip saat signature tetap
   // Papers
   __pages.update(delta,elapsed);
   // LED server room: kedip lambat → cukup ~20×/dtk (throttle), opacity dari ledOpacity

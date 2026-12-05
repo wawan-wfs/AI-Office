@@ -167,7 +167,7 @@ describe('createStructure — struktur dasar kantor 3D', () => {
     expect(added.length).toBe(18)
   })
 
-  it('painters murni dipanggil: drawAoStrip 4×, drawWoodFloor/drawSky/drawGlassSheen 1×', () => {
+  it('painters murni dipanggil: drawAoStrip 1× (shared, siklus 720 — dulu 4× per dinding), drawWoodFloor/drawSky/drawGlassSheen 1×', () => {
     installCanvasStub()
     let calls = { ao: 0, floor: 0, sky: 0, sheen: 0 }
     createStructure({
@@ -175,7 +175,7 @@ describe('createStructure — struktur dasar kantor 3D', () => {
       drawAoStrip: () => calls.ao++, drawWoodFloor: () => calls.floor++,
       drawSky: () => calls.sky++, drawGlassSheen: () => calls.sheen++,
     })
-    expect(calls).toEqual({ ao: 4, floor: 1, sky: 1, sheen: 1 })
+    expect(calls).toEqual({ ao: 1, floor: 1, sky: 1, sheen: 1 })
   })
 
   it('idempoten: build dua kali menghasilkan jumlah & posisi identik', () => {

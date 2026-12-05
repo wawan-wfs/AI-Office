@@ -15,6 +15,31 @@ import { CYAN_NEON } from '../lib/ui_palette.js'
 // Siklus 377: nama zona lantai SATU sumber via floorZonePrefix — dulu string
 // 'L{n} · {zona}' disalin manual (drift diam vs floorZoneName). roleLabel/desc
 // tetap khas FloorNavigator (bukan duplikat zona).
+// Siklus 738: daftar agen per lantai SATU SUMBER dari layout meja scene —
+// desk_layout.js (14 agen utama, urutan = agents_spec.allAgents) +
+// extended_desks.js (12 spesialis, field floor) + floorOf (floor_elevation).
+// Dulu salinan manual di file ini; kini diturunkan dari kebenaran scene itu
+// sendiri (aturan repo: ekspose state, bukan menebak). Founder 'Wahyu FS'
+// figur resepsi L3 bukan entri agentData — ditambahkan eksplisit (tanpa dia,
+// L3 hanya 8 agen vs 9 sebelumnya).
+import { allAgents } from '../scene/parts/agents_spec.js'
+import { DESKS } from '../scene/parts/desk_layout.js'
+import { EXTENDED_SPECIALISTS } from '../scene/parts/extended_desks.js'
+import { floorOf } from '../scene/parts/floor_elevation.js'
+
+const NAME_CASE = { SECBOT: 'SecBot', 'TRAINER AI': 'Trainer AI', 'BANTUIN AI': 'Bantuin AI', 'INTEGRATOR BOT': 'Integrator Bot', SUPPORT: 'Support' }
+function displayName(n) {
+  if (NAME_CASE[n]) return NAME_CASE[n]
+  return n.toLowerCase().replace(/(^|\s)\S/g, s => s.toUpperCase())
+}
+
+function sceneAgentsAt(floor) {
+  const out = allAgents().map((a, i) => ({ name: displayName(a.name), level: floorOf(DESKS[i] ? DESKS[i].z : NaN) }))
+    .filter(a => a.level === floor).map(a => a.name)
+  EXTENDED_SPECIALISTS.filter(s => s.floor === floor).forEach(s => out.push(displayName(s.name)))
+  return out
+}
+
 const FLOORS = [
   {
     num: 1,
@@ -23,8 +48,8 @@ const FLOORS = [
     shortName: 'L1',
     roleLabel: 'Datacenter, AI Lab & Architecture Atrium',
     color: TASK_STATUS_COLORS.running,
-    desc: 'Aris, Clara, Rian, Tari, Andi, Budi, Rina, Trainer AI, Bantuin AI',
-    agents: ['Aris', 'Clara', 'Rian', 'Tari', 'Bantuin AI', 'Budi', 'Andi', 'Rina', 'Trainer AI']
+    desc: sceneAgentsAt(1).join(', '),
+    agents: sceneAgentsAt(1)
   },
   {
     num: 2,
@@ -33,8 +58,8 @@ const FLOORS = [
     shortName: 'L2',
     roleLabel: 'Core Engineering & Cloud Database Pod',
     color: CYAN_NEON,
-    desc: 'Ferry, Gilang, Hendra, Doni, Rizky, Dewi, Yoga, Lina, Integrator Bot',
-    agents: ['Ferry', 'Gilang', 'Hendra', 'Doni', 'Rizky', 'Dewi', 'Yoga', 'Lina', 'Integrator Bot']
+    desc: sceneAgentsAt(2).join(', '),
+    agents: sceneAgentsAt(2)
   },
   {
     num: 3,
@@ -43,8 +68,9 @@ const FLOORS = [
     shortName: 'L3',
     roleLabel: 'Executive Penthouse, Security & Delivery Suite',
     color: TASK_STATUS_COLORS.done,
-    desc: 'SecBot, Citra, Bagas, Nina, Wahyu FS, Maya, Toni, Sari, Support',
-    agents: ['SecBot', 'Citra', 'Bagas', 'Nina', 'Wahyu FS', 'Maya', 'Toni', 'Sari', 'Support']
+    // founder: figur resepsi L3 (OfficeScene nxAgent floor:3), bukan meja agentData
+    desc: ['Wahyu FS', ...sceneAgentsAt(3)].join(', '),
+    agents: ['Wahyu FS', ...sceneAgentsAt(3)]
   }
 ]
 

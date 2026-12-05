@@ -49,6 +49,13 @@ export function mixHex(a, b, t) {
 export function createLighting(ctx) {
   const { THREE, scene, renderer, sun, ambient, agentData, onTimeUpdate, onStatusUpdate, onTick, onTime } = ctx;
   const NAVY = DC_NAVY;
+  // Siklus 710: reusable THREE.Color untuk background/fog/sun tint — dulu
+  // apply() membuat `new THREE.Color` 3× tiap pemanggilan (tiap menit-sim = 5
+  // dtk nyata via auto-advance) → sampah GC tanpa manfaat (nilai identik).
+  // Guard: harness unit test lama bisa memberi THREE tanpa Color (kontrak
+  // lama "Color tak dipakai saat init") — fallback lazy tetap aman.
+  const __bgCol = THREE.Color ? new THREE.Color(NAVY) : null;
+  const __sunCol = THREE.Color ? new THREE.Color(DC_SUN_TINT_BASE) : null;
   let current = 660;
 
   // ── Siklus 164: swap tekstur langit jendela siang↔malam ──
@@ -208,14 +215,14 @@ export function createLighting(ctx) {
     const d = daylight(min);
     sun.intensity = 0.9 + d * 1.1;
     ambient.intensity = 0.32 + d * 0.24;
-    scene.background = new THREE.Color(NAVY);
-    scene.fog.color = new THREE.Color(NAVY);
+    scene.background = __bgCol || new THREE.Color(NAVY);
+    scene.fog.color = __bgCol || new THREE.Color(NAVY);
     renderer.toneMappingExposure = 1.0 + d * 0.3;
     // Warna matahari: jingga sore (16:00–18:00) dan hangat pagi (05:00–07:00)
     let tint = DC_SUN_TINT_BASE;
     if (min > 960 && min < 1080) tint = mixHex(DC_SUN_TINT_BASE, DC_SUN_SUNSET, (min - 960) / 120);
     else if (min > 300 && min < 420) tint = mixHex(DC_SUN_TINT_BASE, DC_SUN_MORNING, 1 - (min - 300) / 120);
-    sun.color = new THREE.Color(tint);
+    sun.color = (__sunCol && typeof __sunCol.set === 'function') ? __sunCol.set(tint) : new THREE.Color(tint);
     agentData.forEach((a) => { a.dGlow.intensity = 0.15 + (1 - d) * 0.3; });
     // Jendela: langit malam saat gelap (daylight ≤ 0.55), siang saat terang
     paintSkyNight(d <= 0.55);

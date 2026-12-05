@@ -368,3 +368,53 @@ export function resetZoneBaseOffsets(zones) {
   });
   return n;
 }
+
+// ── Siklus 716: signature pass relayout label ────────────────────────────────
+// Pass relayout (proyeksi kamera per label + 5-pass anti-overlap + sweep/clamp +
+// occlusionPass) berjalan ~15×/dtk walau SEMUA input statis: kamera diam (tanpa
+// auto-rotate/focus/animasi), ukuran viewport tetap, agen duduk di meja (walker
+// tak bergerak), tak ada bubble chat baru. Di kondisi idle itu hasil pass
+// deterministik identik tick sebelumnya — iterasi murni CPU terbuang.
+//
+// Signature mencakup SEMUA input yang bisa mengubah hasil pass:
+//   kamera (posisi x/y/z), fov, ukuran viewport (pxW/pxH), dan per label agen
+//   terlihat: proyeksi (x/y dunia), dist kamera, scale sprite, status oklusi
+//   label target (occO), base offset (antiY/antiX). Bubble & zona masuk via
+//   posisi mereka juga (kamera diam ⇒ proyeksi diam, tapi posisi dunia mereka
+//   bisa berubah sendiri — bubble muncul/hilang berubah panjang bubble list).
+//
+// Murni: membaca angka & string, tanpa THREE/canvas — unit-testable.
+// Perubahan apa pun pada signature ⇒ pass dijalankan ulang (benar).
+export function labelLayoutSignature({ camera, pxW, pxH, agents, zones, bubbles } = {}) {
+  const cam = camera || {};
+  const cp = cam.position || {};
+  let s = 'k' + _r(cp.x) + ',' + _r(cp.y) + ',' + _r(cp.z) +
+    '|f' + _r(cam.fov) + '|v' + _r(pxW) + 'x' + _r(pxH);
+  const ags = Array.isArray(agents) ? agents : [];
+  for (let i = 0; i < ags.length; i++) {
+    const a = ags[i] || {};
+    const L = a.label, P = a.proj;
+    const u = (L && L.userData) || {};
+    s += '|a' + i + ':' + _r(P && P.x) + ',' + _r(P && P.y) +
+      ',d' + _r(a.dist) +
+      ',s' + _r(L && L.scale && L.scale.x) + ',' + _r(L && L.scale && L.scale.y) +
+      ',o' + _r(u.occO) +
+      ',by' + _r(u.baseY) + ',bx' + _r(u.baseX) +
+      (L && L.visible ? '' : ',h');
+  }
+  const zs = Array.isArray(zones) ? zones : [];
+  for (let i = 0; i < zs.length; i++) {
+    const z = zs[i] || {}, zr = z.ref || z, zu = (zr && zr.userData) || {};
+    const zp = z.proj || (zr.position || {});
+    s += '|z' + i + ':' + _r(zp.x) + ',' + _r(zp.y) +
+      ',s' + _r(zr.scale && zr.scale.x) + ',o' + _r(zu.occO) + (zr.visible === false ? ',h' : '');
+  }
+  s += '|b' + (Array.isArray(bubbles) ? bubbles.length : 0);
+  return s;
+}
+// Pembulatan 4 desimal: jitter float sub-piksel (=<0.0001 unit) tak memicu
+// repaint ulang, perubahan nyata (gerak agen/kamera ≥ presisi piksel) tetap
+// terdeteksi. Non-finite dinormalisasi ke '?' agar NaN konsisten.
+function _r(v) {
+  return Number.isFinite(v) ? (+v).toFixed(4) : '?';
+}

@@ -27,16 +27,16 @@ export function createTerraces({ THREE, office, M, MB }) {
   const stepStrips = [];
   const ledLines = [];
 
-  // siklus 652: SATU material kaca SHARED untuk semua balustrade (stair rail
-  // ×4 + deck rail ×4) — instance unik per mesh membuat 13 draw call transparan
-  // mahal; warna/opacity kaca tidak pernah dianimasikan runtime, jadi shared
-  // aman (bagian dari konsolidasi material pra-merge 652).
+  // siklus 652 + 704: SATU material kaca SHARED utk semua balustrade (stair rail
+  // ×4 + deck rail ×4). MeshPhysicalMaterial dengan transmission>0 memaksa
+  // transmission render pass (target framebuffer + kompilasi shader berat)
+  // per frame; opacity 0.25 + transparent tanpa transmission visualnya setara
+  // utk rail tipis 0.03m (tanpa refraksi terlihat) → pass hilang, GPU hemat.
   const glassRailMat = new THREE.MeshPhysicalMaterial({
     color: TERR_GLASS_RAIL,
     transparent: true,
     opacity: 0.25,
     roughness: 0.04,
-    transmission: 0.92,
     thickness: 0.35,
   });
   const GlassRail = () => glassRailMat;

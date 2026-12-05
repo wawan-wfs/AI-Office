@@ -8,8 +8,14 @@ import { setCharGeoThree, geoBox as __gBox, geoPlane as __gPlane } from './char_
 export function createStructure({ THREE, office, M, drawAoStrip, drawWoodFloor, drawSky, drawGlassSheen }) {
   setCharGeoThree(THREE); // siklus 625: geometri statis structure lewat cache shared
   // AO kontak: strip gradien gelap di pangkal 4 dinding (palsu ambient occlusion, membumikan dinding ke lantai)
-  const aoMat=()=>new THREE.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=16;c.height=64;
-    const x=c.getContext('2d');drawAoStrip(x);return new THREE.CanvasTexture(c);})(),transparent:true,depthWrite:false});
+  // Siklus 720: kanvas+tekstur+material AO SHARED — dulu aoMat() membuat kanvas
+  // 16×64 + CanvasTexture + MeshBasicMaterial baru PER DINDING (4× duplikat
+  // piksel identik & 4 upload GPU). Kini 1 kanvas, 1 tekstur, 1 material.
+  const aoCv=document.createElement('canvas');aoCv.width=16;aoCv.height=64;
+  drawAoStrip(aoCv.getContext('2d'));
+  const aoTex=new THREE.CanvasTexture(aoCv);
+  const aoShared=new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false});
+  const aoMat=()=>aoShared;
   [[0,-13.5,33.4,0],[0,13.5,33.4,Math.PI],[-17,0,26.4,Math.PI/2],[17,0,26.4,-Math.PI/2]].forEach(([ax,az,len,rot],i)=>{
     const wide=i===3?1.25:0.95; // dinding kanan lebih lebar & pekat (di backlog tercatat tipis)
     const s=new THREE.Mesh(__gPlane(len,wide),aoMat());

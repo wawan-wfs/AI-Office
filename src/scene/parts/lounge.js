@@ -150,7 +150,19 @@ export function createLounge(ctx) {
   // repaint sia-sia (paritas useVisibilityPoll UI): tick conn & on-site di-skip
   // saat document.visibilityState==='hidden'; tick on-site kembali melukis satu
   // kali saat tab visible lagi (pageHidden latch) agar hitungan tak basi.
-  const connTick = setInterval(() => { if (document.visibilityState === 'hidden') return; if (tvConn.state !== 'live') drawTv(); }, CONN_TICK_MS);
+  // Siklus 714 — tick 30 dtk kini repaint hanya bila badge koneksi berubah:
+  // dulu draw() penuh tiap tick saat state non-live (umur data "N mnt lalu"
+  // berubah tiap 30 dtk → memang layak; state 'live' → tick sebelumnya tetap
+  // menggambar full walau tidak ada yang berubah). Gate: hanya draw() bila
+  // tvConn.state !== 'live' ATAU badge age label berubah menit (umur >60s).
+  const connTick = setInterval(() => {
+    if (document.visibilityState === 'hidden') return;
+    if (tvConn.state !== 'live') { drawTv(); return; }
+    // live: umur data berjalan hanya bila pull belum sukses baru; bila umur
+    // masih <60 dtk label "Sinkron" statis → tak ada yang berubah di kanvas.
+    const ageSec = tvConn.lastOkAt != null ? Math.floor((Date.now() - tvConn.lastOkAt) / 1000) : 0;
+    if (ageSec >= 60) drawTv(); // menit berganti → label "N mnt lalu" berubah
+  }, CONN_TICK_MS);
   // Siklus 529: hitungan on-site berubah saat agen lunch/pulang (bukan saat
   // pull gateway) — ticker 5 dtk redraw hanya bila angka berubah (hemat).
   let __onsiteLast = null;

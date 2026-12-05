@@ -80,6 +80,7 @@ export function mergeObject3DStatic(groups, parent, opts) {
     catch { return; }
     if (!merged) return;
     const mesh = new T.Mesh(merged, e.mat);
+    mesh.userData.skipMerge = true; // siklus 630/700: hasil merge tak boleh di-merge ulang (audit duplikat)
     mesh.userData.__mergedBatch = true;
     if (parent) parent.add(mesh);
     mergedOut.push(mesh);
@@ -95,6 +96,8 @@ export const geoPlane = (...a) => cachedGeo(`plane:${a.join(',')}`, (T3) => new 
 /** Lingkaran (jam dinding, ring dekoratif) — siklus 626. */
 export const geoCircle = (...a) => cachedGeo(`circle:${a.join(',')}`, (T3) => new T3.CircleGeometry(...a));
 export const geoRing = (...a) => cachedGeo(`ring:${a.join(',')}`, (T3) => new T3.RingGeometry(...a));
+/** Kapsul (kepala robot) — siklus 702: dulu dibuat baru per instans robot. */
+export const geoCapsule = (...a) => cachedGeo(`cap:${a.join(',')}`, (T3) => new T3.CapsuleGeometry(...a));
 
 // ── Cache material karakter (siklus 618) ──────────────────────────────────────
 // Dulu M()/MB() membuat MeshLambert/BasicMaterial BARU per mesh → ribuan material

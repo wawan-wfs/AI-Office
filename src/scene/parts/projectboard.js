@@ -199,6 +199,10 @@ export function createProjectBoard(office, THREE) {
   // Siklus 470: tick repaint HOST strip gerbang visibility — tab hidden tak
   // repaint (data tetap segar via pull saat visible; pasca-visible tick
   // berikutnya menggambar ulang bila hostKey berubah).
+  // Siklus 714 — tick 20 dtk kini HANYA repaint bila kunci snapshot host berubah:
+  // dulu draw() penuh (kanvas 1536×840 + fillText ~40 segmen + upload tekstur GPU)
+  // tiap tick walau __hostRes identik. hostKey sudah dihitung di sini — cukup
+  // ganti draw() → drawIfHostChanged() (snap identik tak menggambar apa pun).
   const hostIv = setInterval(() => { if (document.visibilityState === 'hidden') return; drawIfHostChanged() }, 20000)
   // Polling adaptif: rantai setTimeout — delay dari tracker (60 dtk sehat,
   // backoff eksponensial 5→80s saat gateway mati, pulih → 60 dtk lagi).

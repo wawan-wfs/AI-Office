@@ -43,7 +43,20 @@ export function drawZoneLive(zx, label, count) {
 // Hitung agen live dalam AABB zona z {x,z,w,d}. Posisi agen: walker.visible →
 // walker.position, sittingChar.visible → sittingChar.position, selain itu home.
 // Offsite tidak dihitung (tidak di kantor). Entri/koordinat korup → dilewati.
-export function zoneAgentCount(z, agentData) {
+// Siklus 706: opsional `cache` (Map per-sprite) + `version` — bila versi agen
+// (hitungan referensi/gerakan besar, siklus 630) tak berubah sejak hitungan
+// terakhir untuk sprite itu, angka cache dikembalikan tanpa iterasi agen.
+// Pemanggil menaikkan versi saat agen berpindah/masuk-keluar zona; antar
+// kenaikan itu hasil tak mungkin berubah (posisi agen satu-satunya input).
+export function zoneAgentCount(z, agentData, cache, version, key) {
+  if (cache instanceof Map && Number.isFinite(version)) {
+    const k = key != null ? key : 'default';
+    const last = cache.get(k);
+    if (last && last.version === version) return last.count;
+    const n = zoneAgentCount(z, agentData);
+    cache.set(k, { version, count: n });
+    return n;
+  }
   if (!z || typeof z !== 'object') return 0;
   if (!Number.isFinite(z.x) || !Number.isFinite(z.z) ||
       !Number.isFinite(z.w) || !Number.isFinite(z.d)) return 0;

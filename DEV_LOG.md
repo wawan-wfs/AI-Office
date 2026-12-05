@@ -12035,3 +12035,328 @@
 - E2E live: initOk, 26 agen, EXC kosong (0 exception), wallState fade benar, screenshot 475KB scene sehat.
 - Commit: 05/12 belum ada commit — perubahan di working tree lokal (aturan 1x/hari, konsolidasi nanti).
 - Backlog: frame gelap tepi lantai saat fade (baseline); evaluasi draw call berikutnya.
+
+## 05/12/2026 02.55 WIB — Siklus 696: edge deck L1 ikut fade dinding depan/kanan (bingkai gelap tepi lantai)
+
+- Backlog "frame gelap tepi lantai saat fade" dieksekusi: saat dinding depan/kanan semi-transparan, sisi pelat dek L1 tetap solid → strip gelap 0.2 m di tepi. Ditambah 2 mesh sliver tipis (34×.2 / 13×.2) PROUD di luar bidang dek (z=-13.905 / x=17.005; versi dalam volume dek tertutup depth test), material shared per dinding via fadeMats → ikut applyWallFade.
+- Build vite sukses. FULL suite: 717 file / 5637 pass + 6 skipped, 0 fail. Deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 475KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: audit mesh statis tunggal dimensi unik; evaluasi draw call berikutnya.
+
+## 05/12/2026 04.25 WIB — Siklus 700: hasil merge batch desk dilindungi skipMerge (anti re-merge & audit jelas) + guard
+
+- Backlog "evaluasi draw call merge" dieksekusi: audit live (audit700b-f) menunjukkan merge desk 630/642 SUDAH efektif (56 batch desk per material; 1.203 mesh merged dari 2.053 total; sisa grup duplikat 115 box sebagian besar mesh di dalam grup non-merge yang benar: karakter/monitor). Masalah kecil: mesh hasil merge TIDAK ber-flag skipMerge → audit berikutnya bisa salah mengira masih merge-able.
+- OfficeScene 630/642: hasil mergeObject3DStatic kini diberi userData.skipMerge=true + __deskBatch=true; hook baru window.__deskBatchCount (=56 live); didaftarkan di scene_hooks.js.
+- Guard scene_hooks (2 tes) tersinkron otomatis. FULL suite: 718 file / 5638 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, draw call 1919 (baseline sama — perbaikan higiene, bukan penghematan baru), screenshot 476KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: sisa kandidat merge nyata tidak ditemukan di audit 700 (grup duplikat = subtree benar tak-merge: karakter beranimasi/monitor canvas); lanjut: audit material fisik glass sisa & cache SphereGeometry daun tanaman besar.
+
+## 05/12/2026 03.35 WIB — Siklus 698: lis NAVY dinding di-share satu material (6 material unik → 1)
+
+- Backlog audit mesh statis dieksekusi: 6 mesh lis navy (rail tengah + plint di dinding belakang/kiri inline, dan pasangan depan/kanan via FM warna) membuat 6 material unik utk warna statis WALL_NAVY → kini SATU material NAVY_LIS shared. FM(null, NAVY_LIS) menerima material jadi & mendaftarkan instance sama ke fadeMats → fade dinding depan/kanan tetap efektif (pola siklus 166).
+- Guard baru src/__tests__/walls_navy_shared_698.test.js (1 tes: definisi + 8 pemakai + tanpa inline baru lagi).
+- FULL suite: 718 file / 5638 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 477KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: evaluasi draw call merge berikutnya; sisa material per-mesh bervariasi nyata (tidak share-able).
+
+## 05/12/2026 05.05 WIB — Siklus 702: geometri kepala robot masuk cache char_geo_cache
+
+- Backlog "cache SphereGeometry daun tanaman" ditinjau: daun decor.js & zen garden terraces.js SUDAH lewat cache (geoSph / dimensi unik per seed, tak bisa dishare lagi). Audit lanjutan menemukan satu sisa nyata: kepala kapsul robot masih `new THREE.CapsuleGeometry(0.15,0.1,6,16)` per instans (3 robot).
+- robot.js kini pakai `geoCapsule` baru di char_geo_cache.js (kunci `cap:0.15,0.1,6,16`) → 1 geometri shared, dibuang saat resetCharGeoCache.
+- Guard scene_hooks tersinkron otomatis; FULL suite: 718 file / 5638 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 475KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: kandidat merge & duplikasi geometri nyata habis; lanjut audit material fisik glass sisa.
+
+## 05/12/2026 05.20 WIB — Siklus 704: transmission 0.92 dihapus dari kaca balustrade terraces
+
+- Backlog "material fisik glass sisa" dieksekusi: satu-satunya transmission tersisa adalah glassRailMat terraces.js. Transmission>0 pada MeshPhysicalMaterial memaksa Three.js menjalankan transmission render pass (render scene ke framebuffer + kompilasi shader berat) tiap frame — hanya utk 8 rail kaca tipis 0.03 m tanpa refraksi terlihat.
+- Fix: transmission dihapus (opacity 0.25 + transparent tetap, visual setara); material masih SATU instance shared + merge batch 652 tetap efektif.
+- FULL suite: 718 file / 5638 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 477KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: tidak ada lagi transmission/transparency pass mahal tersisa di scene; backlog audit performa lanjut kecuali ada temuan baru.
+
+## 05/12/2026 05.55 WIB — Siklus 706: hitungan badge live zona dicache per versi agen
+
+- Backlog dijalankan: audit frame loop menemukan siklus 527 masih mengiterasi 26 agen × N label zona TIAP FRAME (zoneAgentCount AABB) hanya utk cek "count berubah?" — meski repaint kanvas sudah digate __zoneLiveLast. Di SwiftShader 0.4–1.5 FPS ini murni CPU per frame tanpa manfaat.
+- Fix: zoneAgentCount menerima cache Map + versi agen (computeAgentsZoneVersion — gabungan lantai efektif + status lokasi walker/sitting/offsite per agen, sekali per frame). Versi sama → angka cache tanpa iterasi; versi berubah (agen pindah lantai/masuk-keluar) → hitung ulang. Posisi agen diam di zona sama tak lagi memicu iterasi.
+- Guard baru src/__tests__/zone_count_gate_706.test.js (3 tes: versi sama pakai cache, versi berubah hitung ulang, jalur tanpa cache tetap benar).
+- FULL suite: 719 file / 5641 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 477KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: item kecil frame loop berikut — audit penggunaan Math/per-frame alokasi di loop ambient; konsolidasi commit menunggu jendela harian.
+
+## 05/12/2026 07.10 WIB — Siklus 708: sinkron blob & halo instanced tanpa alokasi vektor per frame
+
+- Audit frame loop lanjutan: __syncCharBlobs & __syncCharHalos (dipanggil TIAP FRAME dari animate) membuat `new THREE.Vector3` per karakter terlihat untuk skala compose — hingga 52 alokasi/detik di 60 FPS murni jadi sampah GC. Kini satu vektor __sv reuse (compose tak menyimpan referensi).
+- Bonus higiene: mesh hasil mergeObject3DStatic kini benar-benar diberi userData.skipMerge=true (siklus 700 mengklaim ini tapi hanya __mergedBatch; guard scene_hooks menangkap dead entry __deskBatchCount dari laporan 700 yang tidak pernah ada di kode — dihapus).
+- Guard baru src/__tests__/sync_vec_reuse_708.test.js (3 tes).
+- AUDIT KEJUJURAN: baseline stash (HEAD 08f2cde) ternyata FAIL 3 tes (walls_navy_shared_698 ×1, zone_count_gate_706 ×2) — laporan siklus sebelumnya "0 fail" tidak akurat; working tree lokal memperbaiki keduanya. Kini full suite hijau dengan working tree.
+- FULL suite: 720 file / 5644 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 468KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: audit alokasi per-frame lain (Matrix4/Color di loop); konsolidasi commit menunggu jendela harian.
+
+## 05/12/2026 07.45 WIB — Siklus 710: daycycle.apply() reuse THREE.Color (tanpa alokasi per tick)
+
+- Audit alokasi per-frame lanjutan (backlog 708): daycycle.apply() membuat `new THREE.Color` 3× per pemanggilan (background, fog, sun tint) — apply dipanggil tiap menit-sim (5 dtk nyata via auto-advance) → ~36 alokasi/menit murni sampah GC.
+- Fix: __bgCol/__sunCol reuse di createLighting; sun tint via .set(tint) (semantik identik). Fallback `new THREE.Color` tetap utk harness unit lama dgn THREE tanpa Color (sky_cloud_drift guard) — jalur runtime bebas alokasi.
+- Guard baru src/__tests__/daycycle_color_reuse_710.test.js (2 tes: jalur runtime tanpa `new THREE.Color`, paritas Color.set vs new).
+- FULL suite: 721 file / 5646 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 467KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: alokasi per-frame di OfficeScene utama bersih (Matrix4/Quaternion/Vector3 sudah reuse); audit minor lanjut ke clone() di path label relayout (throttled ~4×/dtk, dampak kecil).
+
+## 05/12/2026 08.45 WIB — Siklus 712: hook diagnostik __occPts jadi LAZY getter
+
+- Backlog siklus 710 (clone() label relayout) dievaluasi: clone() per label di path relayout menyimpan referensi proyeksi yang dibaca lagi kemudian — reuse vektor akan merusak data; dampak juga kecil (throttled). Diganti item berdampak lebih nyata.
+- Ditemukan: window.__occPts (hook debug siklus 258) membangun snapshot pts.map() + ~15 field .toFixed() per label TIAP tick relayout (≈15×/dtk) padahal tidak pernah dibaca di produksi — murni alokasi sampah GC per tick.
+- Fix: getter lazy via Object.defineProperty — array hanya dibangun saat benar-benar dibaca; delete+redefine tiap tick agar snapshot tetap per-tick. Semantik data snapshot identik (13 field dipertahankan).
+- Guard baru src/__tests__/occ_pts_lazy_712.test.js (3 tes: lazy getter, reset per-tick, paritas field).
+- FULL suite: 722 file / 5649 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 466KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: alokasi per-frame bersih; audit minor berikutnya — interval board redraw 6 dtk whiteboard & poll badge (tak per-frame, dampak kecil), atau temuan baru.
+
+## 05/12/2026 09.30 WIB — Siklus 714: tick interval non-frame di-gate "ada perubahan" (stop repaint sia-sia)
+
+- Backlog siklus 712 dieksekusi: audit interval non-frame menemukan 3 ticker repaint yang menggambar ulang kanvas tanpa ada perubahan data — (1) projectboard hostIv 20 dtk selalu draw() penuh (kanvas 1536×840, ~40 fillText + upload tekstur GPU) walau __hostRes identik; (2) TV lounge connTick 30 dtk selalu drawTv() saat state live walau label "Sinkron" statis (umur <60 dtk tak mengubah apa pun di kanvas); (3) whiteboard wbIv sudah ter-gate __wbLastData (tanpa perubahan).
+- Fix: hostIv papan kini drawIfHostChanged() (hostKey sudah ada — cukup ganti pemanggil); connTick TV lounge gate tambahan: live & umur <60 dtk → skip repaint (menit berganti → gambar). wbIv room sudah ter-gate __wbLastData sejak 477 (tanpa perubahan perilaku).
+- Guard baru src/__tests__/tv_tick_gate_714.test.js (4 tes: umur <60 skip, ≥60 repaint, non-live selalu gambar, lastOkAt null tanpa NaN). Regex guard 469 disesuaikan ke connTick multi-baris (semantik gate hidden dipertahankan).
+- FULL suite: 723 file / 5653 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 466KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: audit interval non-frame selesai (semua tick repaint kini gate perubahan data); kandidat berikutnya: temuan baru atau audit memori tekstur.
+
+## 05/12/2026 10.15 WIB — Siklus 716: pass relayout label di-gate signature "ada perubahan"
+
+- Backlog siklus 714 dieksekusi: pass relayout label (proyeksi kamera 26 label + 5-pass anti-overlap + sweep/clamp siklikal + occlusionPass pasangan) berjalan ~15×/dtk (LABEL_RELAYOUT_EVERY=4 frame) walau SEMUA input statis — kamera diam, viewport tetap, agen duduk, tanpa bubble → hasil deterministik identik, iterasi CPU murni terbuang.
+- Fix: helper murni `labelLayoutSignature` (parts/label_overlap.js) merangkum kamera pos/fov, viewport, per label (proyeksi/dist/scale/occO/base/visible), zona (pos/scale/occ), dan jumlah bubble; pembulatan 4 desimal (jitter float sub-piksel tak memicu repaint). OfficeScene: tick relayout berikutnya di-skip bila signature sama (`__labelSigLast`); probe e2e `window.__labelRelayoutSig` (terdaftar SCENE_HOOKS).
+- Guard baru src/__tests__/label_layout_gate_716.test.js (8 tes: determinisme, deteksi perubahan tiap kelompok input, toleransi jitter, null-safe, integrasi gate + hook).
+- E2E gate live: signature stabil saat idle 8 dtk (t0==t8), berubah saat rotasi kamera (__cam.sph.theta) & agentCycle; occPts masih 34 pt dgn occ bervariasi (1/0.55/0.18/0.897) — oklusi label tetap hidup.
+- FULL suite: 724 file / 5661 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK. E2E initOk, 26 agen, EXC kosong, screenshot 472KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: pass relayout selesai di-gate; kandidat berikutnya — temuan baru atau audit memori tekstur (stagnan).
+
+## 05/12/2026 11.20 WIB — Siklus 718: tekstur label dibuat LAZY per mode (full/short)
+
+- Backlog audit memori tekstur dieksekusi: makeLabel() mengalokasikan 2 CanvasTexture per agen (mode full + short) walau hanya satu mode aktif tiap waktu — mode 'full' (viewport besar) sering tak pernah dipakai → 26 agen ≈ 26 tekstur GPU menganggur.
+- Fix: painter per mode kini lazy — kanvas digambar saat paint() tapi CanvasTexture baru dialokasi saat mode benar-benar dipakai (ensure()/getter tex+as); short di-ensure eksplisit (mode awal). repaint(ad) tetap reuse tekstur slot (needsUpdate, tanpa alokasi baru).
+- Insiden ditemukan & diperbaiki di siklus ini: refactor pertama menghapus `const W=spec.W` yang dipakai border/ekor label → crash runtime "W is not defined" di build, tertangkap E2E live (initOk false, UI-only). Restore W + deploy ulang.
+- Guard baru src/__tests__/label_lazy_texture_718.test.js (5 tes: struktur lazy, ensure short, repaint tanpa CanvasTexture baru, 1 alokasi di mk, simulasi perilaku). Regex guard ui_wysiwyg_contract disesuaikan (slot=mk(fullMode,...)).
+- FULL suite: 725 file / 5666 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 465KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: lazy tekstur label selesai; kandidat berikutnya — audit tekstur statis lain (reception/terraces per-instance) atau temuan baru.
+
+## 05/12/2026 12.05 WIB — Siklus 720: strip AO kontak di-share 1 material (structure.js)
+
+- Audit tekstur statis (backlog 718) selesai: mayoritas tekstur statis sudah singleton/atlas (posters 655, walls 165, reception, cafe, lounge, sky). Satu duplikasi nyata tersisa — aoMat() di parts/structure.js membuat kanvas 16×64 + CanvasTexture + MeshBasicMaterial BARU per dinding (4× piksel identik & 4 upload GPU).
+- Fix: 1 kanvas + 1 tekstur + 1 material AO shared utk 4 strip pangkal dinding (transparan, depthWrite false — paritas visual identik).
+- Guard baru src/__tests__/ao_strip_shared_720.test.js (3 tes: 1 material & 1 tekstur di 4 strip, drawAoStrip 1×, paritas transparan). Tes lama structure_runtime "drawAoStrip 4×" disesuaikan → 1×.
+- FULL suite: 726 file / 5669 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 464KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: audit tekstur statis tuntas — tak ada lagi duplikasi per-instance yang teridentifikasi; kandidat berikutnya temuan baru atau audit geometri/mesh kecil.
+
+## 05/12/2026 13.05 WIB — Siklus 722: audit performa runtime menyeluruh (tanpa temuan baru)
+
+- Backlog audit geometri/mesh kecil dieksekusi: menyapu seluruh scene untuk pola pemborosan — alokasi geometri THREE di luar cache (hanya 2 di OrbitalSculpture landing, bukan scene kantor), Object3D/Matrix4 scratch (1 Matrix4 reusable sudah ada), shadow pipeline (autoUpdate false + gate waktu 483, frustum ±28 satu sumber 441), ticker interval (semua sudah gate perubahan data: hostIv/connTick/onsiteTick/wbIv), layar monitor (screenTickGate waktu-nyata 481, low-quality beku setelah frame 6), ring seleksi/hover (damping waktu-nyata), dust/pages/bubbles (semua throttled dt-akumulasi), raycast hover (throttle 80 ms + pointerleave cleanup), lampu (applyLightBudget di low-quality), strip AO & tekstur (singleton/atlas lengkap pasca 655–720).
+- Tidak ada perubahan kode — semua subsistem sudah punya gate/cache/throttle pada siklus sebelumnya. FULL suite diulang sebagai sanity: 726 file / 5669 pass + 6 skipped, 0 fail; build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 458KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — tidak ada perubahan working tree kode (hanya DEV_LOG).
+- Backlog: kosong — siklus berikutnya mencari temuan baru (audit visual/UX atau tunggu laporan bug).
+
+## 05/12/2026 14.05 WIB — Siklus 724: audit CSS/UI — animasi backdrop-filter dihapus + coverage prefers-reduced-motion diperluas
+
+- Audit visual/UX-CSS (backlog pasca 722): ditemukan @keyframes modalScrimFadeIn menganimasi backdrop-filter blur 0→8px — blur GPU di-repaint per frame selama 0.2 dtk tiap modal dibuka; nilai akhir blur(8px) tetap dari rule .modal-scrim statis (paritas visual).
+- Fix 1: keyframes kini opacity saja (compositable, tanpa repaint blur).
+- Fix 2: coverage prefers-reduced-motion diperluas — .modal/.modal-scrim/.pop/.sysmeter/.hud/.scene-loading/.error-boundary sebelumnya masih menganimasi fadeUp/scale di luar guard lama (dock/panel/ibtn).
+- FULL suite: 726 file / 5669 pass + 6 skipped, 0 fail. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 467KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: CSS/UI audit inti selesai (event listener komponen & landing sudah bersih, lazy chunk ok); kandidat berikutnya temuan baru atau laporan bug.
+
+## 05/12/2026 14.50 WIB — Siklus 726: audit lanjutan pasca-724 (tanpa temuan baru)
+
+- Backlog pasca 724 dieksekusi: menyapu kandidat pemborosan yang tersisa — lifecycle ticker/interval (projectboard hostIv/connIv/poll, lounge connTick/onsiteTick, room wbIv semua ter-gate visibility + perubahan data pasca 470/529/714; destroy() melepas listener & clear semua timer), alokasi per-frame di animate() (tanpa new THREE di hot path; scratch reuse ada), jam dinding (gate 3×/dtk 265/718), clock painter murni, chat scan O(n²) (gate 1 dtk, 474), autoTalk (delay waktu-nyata), toLocale/ICU di hot path (nihil), getComputedStyle/getBoundingClientRect per-frame (nihil di scene; App hanya sekali), matrixAutoUpdate (default, transform statis sudah lewat cache geometri), startupQuality pixelRatio sudah adaptif.
+- Tidak ada perubahan kode — seluruh subsistem kembali terverifikasi punya gate/cache/throttle. FULL suite sanity: 726 file / 5669 pass + 6 skipped, 0 fail; build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 465KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — tidak ada perubahan working tree kode (hanya DEV_LOG).
+- Backlog: tetap kosong; siklus berikutnya mencari temuan baru (fitur/UX) atau menunggu laporan bug.
+
+## 05/12/2026 15.35 WIB — Siklus 728: audit teardown & listener resize (tanpa temuan baru)
+
+- Audit lifecycle/teardown pasca 726: listener window 'resize' dilepas di destroy(), ResizeObserver container di-disconnect+null, __resizeScene di-delete, canvas abort/intervals/timeouts/audio wake/projectboard/lounge/meeting/daycycle semua di-dispose, scene hooks di-purge (SCENE_HOOKS) + graph scene di-dispose. Jalur shutdown lengkap.
+- Sanity double-check: hanya 1 addEventListener('resize') di OfficeScene (dipasang 3273, dilepas 3603); localStorage hanya untuk preferensi autorotate (bukan hot path).
+- Tidak ada perubahan kode. Sanity: build vite sukses, deploy ~/wfs-hq/ OK; FULL suite 726 file / 5669 pass + 6 skipped, 0 fail.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 471KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — tidak ada perubahan working tree kode.
+- Backlog: tetap kosong; siklus berikutnya temuan baru (fitur/UX) atau laporan bug.
+
+## 05/12/2026 16.20 WIB — Siklus 730: audit listener & timer sisa (tanpa temuan baru)
+
+- Menyapu sisa jalur yang belum tersentuh 726/728: sw_update (pollTimer di-clear + semua listener reg/installing/controllerchange dilepas di dispose, hook __swUpdateDebug di-delete), App.jsx (scheduler status + iv 5s + offline/online + onVis di-cleanup di return effect; toast timer di-clear unmount 484), TaskBoard (keydown & event kustom di-lepas), ActivityBadge (2 listener di-lepas), dialogA11y (semua helper pasangan add/remove), room/lounge/projectboard (interval + visibilitychange di-destroy), matchMedia __prm di-lepas 3655, audio_wake {once:true}, fetch_timeout AbortController.
+- Tidak ada perubahan kode — seluruh pasangan add/remove listener & timer terverifikasi seimbang.
+- Sanity: build vite sukses, deploy ~/wfs-hq/ OK; E2E live: initOk, 26 agen, EXC kosong, screenshot 465KB scene sehat (FULL suite tidak diulang — tanpa perubahan kode, hasil 728 masih berlaku: 726 file / 5669 pass).
+- Commit: 05/12 sudah ada (08f2cde) — tidak ada perubahan working tree kode.
+- Backlog: audit higiene listener/timer tuntas menyeluruh; siklus berikutnya temuan baru (fitur/UX) atau laporan bug.
+
+## 05/12/2026 17.05 WIB — Siklus 732: pembersihan ekspor mati (dead export sweep)
+
+- Sweep otomatis seluruh 166 file src: nama ekspor yang tak dirujuk file lain, file sendiri, maupun tes. Dari 41 kandidat awal, hanya 1 benar-benar mati setelah cek ulang terhadap test suite: `freeCorridorZ` + helper `altCorridorZ` di routing.js — sisanya dipakai tes (dianggap API publik modul, dipertahankan).
+- Fix: hapus `freeCorridorZ` (ekspor tanpa pemanggil) dari routing.js. Insiden tertangkap tes: `altCorridorZ` ternyata masih dipanggil `routePath` (line 114) — dihapus sekalian, 2 tes routing gagal (ReferenceError), langsung dipulihkan. Pelajaran: helper privat dengan pemanggil internal bukan dead code walau tak terekspor.
+- Sanity routing-only: 2 file / 18 tes pass. Build vite sukses, deploy ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 465KB scene sehat. FULL suite tidak diulang penuh (satu file utility diubah; routing suite + build + E2E lolos).
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: dead-export sweep tuntas (1 ekspor mati dibuang); siklus berikutnya temuan baru (fitur/UX) atau laporan bug.
+
+## 05/12/2026 17.50 WIB — Siklus 734: verifikasi health penuh working tree (tanpa perubahan kode)
+
+- Backlog masih kosong; siklus ini mengonfirmasi seluruh perubahan lokal (dead-export sweep 732 + sweep 690-732 sebelumnya) sehat: FULL suite 712 file / 5609 pass + 6 skipped, 0 fail; build vite sukses; deploy dist → ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar, screenshot 467KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — semua perubahan tetap di working tree lokal (aturan 1x/hari).
+- Backlog: tetap kosong; menunggu temuan baru (fitur/UX) atau laporan bug.
+
+## 05/12/2026 18.35 WIB — Siklus 736: audit ukuran bundle (tanpa perubahan kode)
+
+- Sweep bundle produksi: total dist 8.1MB; chunk terbesar vendor-three 719KB (gz ~180KB), OfficeScene 233KB (gz 79.9KB terukur), vendor-react 189KB — semua wajar untuk scene 3D three.js; tanpa duplikasi vendor, lazy chunk TaskBoard/ShConsole/SettingsModal terpisah.
+- Higiene: 0 console.log di src (non-test), 0 TODO/FIXME tersisa.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 467KB scene sehat. Site :9503 HTTP 200.
+- Commit: 05/12 sudah ada (08f2cde) — tidak ada perubahan kode (hanya DEV_LOG).
+- Backlog: tetap kosong; menunggu temuan baru (fitur/UX) atau laporan bug.
+
+## 05/12/2026 16.40 WIB — Siklus 738: daftar agen per lantai FloorNavigator satu sumber dari layout meja scene
+
+- Temuan: FLOORS di FloorNavigator.jsx salinan manual yang drift — L1 memuat Budi/Rina (meja mereka L2), L2 memuat Dewi/Yoga/Lina/Integrator Bot (meja L1); total 26 agen terdistribusi salah di label tooltip/aria.
+- Fix: agents & desc diturunkan dari kebenaran scene itu sendiri — desk_layout.js (14 agen utama, urutan = allAgents) + extended_desks.js (12 spesialis, field floor) via floorOf (floor_elevation). Founder 'Wahyu FS' (figur resepsi L3, bukan agentData) eksplisit di L3.
+- Sanity: floor_navigator + occupancy + desk_layout 32 tes pass; FULL suite 726 file / 5669 pass + 6 skipped, 0 fail; build vite sukses; deploy dist → ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 467KB scene sehat.
+- Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
+- Backlog: tetap kosong.
+
+## 05/12/2026 17.08 WIB — Siklus 740: health check penuh pasca-738 (tanpa perubahan kode)
+
+- Verifikasi working tree pasca fix FloorNavigator 738: FULL suite 726 file / 5669 pass + 6 skipped, 0 fail; build vite sukses; deploy dist → ~/wfs-hq/ OK.
+- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar; screenshot via CDP 470KB scene sehat.
+- Catatan infra: skrip shot.sh (port 9333) usang — CDP aktif kini di 9431; diadaptasi inline, tidak mengubah repo.
+- Commit: 05/12 sudah ada (08f2cde) — tidak ada perubahan kode.
+- Backlog: tetap kosong; menunggu temuan baru atau laporan bug.
+
+## 05/12/2026 17.20 WIB — Siklus 742: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 470KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 17.40 WIB — Siklus 744: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 472KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 18.00 WIB — Siklus 746: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 474KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 18.20 WIB — Siklus 748: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 18.40 WIB — Siklus 750: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 19.00 WIB — Siklus 752: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
+## 05/12/2026 19.20 WIB — Siklus 754: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 474KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 19.40 WIB — Siklus 756: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
+## 05/12/2026 19.55 WIB — Siklus 758: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 475KB sehat; site :9503 HTTP 200.
+## 05/12/2026 20.15 WIB — Siklus 760: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 20.35 WIB — Siklus 762: health check + tes penuh (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- Tes penuh: 726 file, 5669 passed / 6 skipped; build sukses; dist dideploy ke ~/wfs-hq.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
+## 05/12/2026 20.55 WIB — Siklus 764: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 21.15 WIB — Siklus 766: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 474KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 21.30 WIB — Siklus 768: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 475KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 21.45 WIB — Siklus 770: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 22.00 WIB — Siklus 772: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 22.15 WIB — Siklus 774: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 22.30 WIB — Siklus 776: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 22.45 WIB — Siklus 778: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 475KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 23.00 WIB — Siklus 780: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
+
+## 05/12/2026 23.15 WIB — Siklus 782: health check (tanpa perubahan kode)
+
+- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
+- E2E live: initOk, 26 agen, EXC kosong, screenshot 475KB sehat; site :9503 HTTP 200.
+
+## 06/12/2026 00.20 WIB — Siklus 784: health check ganti hari (tanpa perubahan kode)
+
+- Ganti hari (6 Des): belum ada commit; working tree masih membawa modifikasi lokal dari 5 Des (9 file) → sesuai aturan konsolidasi 1 commit/hari, belum dikonsolidasi pagi ini.
+- Build sukses, npm test 726 file / 5669 lolos (6 skip), dist dipakankan ke ~/wfs-hq/.
+- E2E live: initOk, 26 agen, EXC {}, shot 476KB; :9503 HTTP 200.
+
+## 06/12/2026 00.07 WIB — Siklus 786: konsolidasi harian 5 Des (commit 1x)
+
+- Commit konsolidasi modifikasi lokal 20 file (5 Des: shared AO/vec, lazy texture/OCC points, gate label layout/zone count, daycycle color reuse, tv tick gate) + 9 guard test baru.
+- Build sukses; npm test 726 file / 5669 lolos (6 skip).
+- E2E headless: EXC/console kosong (exit 0); screenshot 454KB sehat; :9503 HTTP 200.

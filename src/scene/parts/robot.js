@@ -1,6 +1,6 @@
 // Robot asisten "Bantuin AI" — bukan manusia: badan logam, kepala kapsul, mata LED, antena, panel dada menyala.
 import { pose, ROBOT_COLORS } from './robot_spec.js';
-import { setCharGeoThree, geoBox as __gBox, geoCyl as __gCyl, geoSph as __gSph, geoPlane as __gPlane, mergeObject3DStatic } from './char_geo_cache.js';
+import { setCharGeoThree, geoBox as __gBox, geoCyl as __gCyl, geoSph as __gSph, geoPlane as __gPlane, geoCapsule as __gCap, mergeObject3DStatic } from './char_geo_cache.js';
 import { RB_TORSO, RB_HEAD, RB_ANTENNA, RB_WHITE } from '../../lib/ui_palette.js';
 
 export function buildRobot(THREE, agent, standing, M, MB) {
@@ -72,7 +72,7 @@ export function buildRobot(THREE, agent, standing, M, MB) {
 
   // ── Leher + kepala kapsul ──
   cyl(0.045, 0.055, 0.07, M(dark), 0, hy - 0.13, tz);
-  const hd = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.1, 6, 16), shiny(RB_HEAD)); hd.position.set(0, hy, tz); hd.scale.set(1, 1, 0.9); hd.castShadow = true; g.add(hd);
+  const hd = new THREE.Mesh(__gCap(0.15, 0.1, 6, 16), shiny(RB_HEAD)); hd.position.set(0, hy, tz); hd.scale.set(1, 1, 0.9); hd.castShadow = true; g.add(hd);
     [-1, 1].forEach((sd) => cyl(0.05, 0.05, 0.05, M(dark), sd * 0.17, hy, tz).rotation.z = Math.PI / 2); // telinga/speaker
   // Layar wajah gelap + 2 mata LED + senyum
   box(0.23, 0.15, 0.012, MB(screen), 0, hy + 0.0, tz + fz * 0.134);

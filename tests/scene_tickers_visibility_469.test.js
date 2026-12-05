@@ -11,7 +11,8 @@ const read = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8')
 describe('scene tickers visibility gate (469)', () => {
   it('lounge: connTick & onsiteTick skip saat tab hidden', () => {
     const src = read('src/scene/parts/lounge.js')
-    const conn = src.match(/const connTick = setInterval\(\(.*\) => \{(.*)\}, CONN_TICK_MS\)/)
+    // Siklus 714: connTick multi-baris (gate hidden + gate age>=60 saat live)
+    const conn = src.match(/const connTick = setInterval\(\(\) => \{([\s\S]*?)\}, CONN_TICK_MS\)/)
     expect(conn, 'connTick tetap ada').toBeTruthy()
     expect(conn[1]).toContain("document.visibilityState === 'hidden'")
     const onsite = src.match(/const onsiteTick = setInterval\(\(\) => \{([\s\S]*?)\}, 5000\)/)

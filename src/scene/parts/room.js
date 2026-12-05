@@ -127,7 +127,7 @@ export function createMeetingRoom(ctx, glassMat) {
     if (data === __wbLastData) return; // tak ada data baru — repaint tekstur dilewati
     redraw();
   };
-  const wbIv = setInterval(wbTick, 60000);
+  const wbIv = setInterval(wbTick, 60000); // siklus 714: tick hanya repaint bila data berubah (wbTick sudah gate __wbLastData)
   const wbOnVis = () => { if (document.visibilityState === 'visible') redraw() };
   document.addEventListener('visibilitychange', wbOnVis);
 

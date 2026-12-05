@@ -58,6 +58,8 @@ export const SCENE_HOOKS = [
   // ter-fade": window.__occPts = {zone,bub,zt,name,x,y,dx,dy,sw,sh,zw,zh,dist,occ}
   // ditulis tiap tick relayout SEBELUM blok apply; __occPtsErr = kegagalan aman)
   '__occPts', '__occPtsErr',
+  // siklus 716: signature gate pass relayout label (probe e2e: pass skip saat idle)
+  '__labelRelayoutSig',
   // night family & material debug (siklus 193/196 — e2e_sky/wall/trim/board/
   // title/ceil_night + probe_neon_ceil membaca hook ini; dulu TIDAK terdaftar →
   // 13 hook menunjuk graph scene mati pasca-destroy: getter __light tetap hidup)

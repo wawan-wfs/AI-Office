@@ -72,6 +72,11 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   const PIER_SHARED=note(new THREE.MeshBasicMaterial({color:PIER_DAY}),PIER_DAY,PIER_NIGHT);
   const trimMat=()=>TRIM_SHARED;
   const pierMat=()=>PIER_SHARED;
+  // Siklus 698: lis NAVY di-share SATU material — dulu 6 mesh lis (belakang/kiri
+  // inline baru + depan/kanan via FM dgn warna) membuat 6 material unik utk warna
+  // statis yang sama (WALL_NAVY tidak di-repaint malam). Shared aman: warna statis,
+  // fade depan/kanan tetap efektif karena FM menerima material jadi & mendaftarkan
+  // instance yang sama ke fadeMats (pola FM siklus 166).
   // Tag SEMUA mesh pemakai material trim/pilar (sekali di akhir createWalls —
   // sebelum tick fade pertama; userData milik mesh, selamat dari swap material).
   const tagTrimMeshes=()=>{
@@ -95,6 +100,7 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
     });
     return n;
   };
+  const NAVY_LIS=new THREE.MeshBasicMaterial({color:NAVY});
   const WX=17, WZ=13.5;            // setengah dimensi kampus 34 x 27 m
   const wallBack=[];
   const WB=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);office.add(m);wallBack.push(m);return m};
@@ -106,17 +112,17 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   // ---- DINDING BELAKANG (z=+13.5), menghadap -Z ----
   W(B(34,4,.2),lit(upperA),0,2,13.6);
   W(B(34,1.15,.24),lit(woodA),0,.575,13.5);
-  W(B(34,.08,.3),new THREE.MeshBasicMaterial({color:NAVY}),0,1.19,13.46);
+  W(B(34,.08,.3),NAVY_LIS,0,1.19,13.46);
   W(B(34,.2,.34),trimMat(),0,3.9,13.44);       // crown molding putih tebal
-  W(B(34,.14,.28),new THREE.MeshBasicMaterial({color:NAVY}),0,.07,13.47);      // plint
+  W(B(34,.14,.28),NAVY_LIS,0,.07,13.47);      // plint
   [-16,-12,-8,-4,0,4,8,12,16].forEach(x=>W(B(.3,4,.32),pierMat(),x,2,13.45));
 
   // ---- DINDING KIRI (x=-17), menghadap +X ----
   W(B(.2,4,27),lit(upperB),-17.1,2,0);
   W(B(.24,1.15,27),lit(woodB),-17,.575,0);
-  W(B(.3,.08,27),new THREE.MeshBasicMaterial({color:NAVY}),-16.96,1.19,0);
+  W(B(.3,.08,27),NAVY_LIS,-16.96,1.19,0);
   W(B(.34,.2,27),trimMat(),-16.94,3.9,0);
-  W(B(.28,.14,27),new THREE.MeshBasicMaterial({color:NAVY}),-16.97,.07,0);
+  W(B(.28,.14,27),NAVY_LIS,-16.97,.07,0);
   [-12,-7.5,-3,1.5,6,10.5].forEach(z=>W(B(.32,4,.3),pierMat(),-16.95,2,z));
 
   // ---- DINDING DEPAN (z=-13.5) & KANAN (x=+17): solid, memudar otomatis bila kamera ada di sisinya ----
@@ -145,9 +151,9 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   // depan (z=-13.5), menghadap +Z
   F(wallFront,B(34,4,.2),FM(upperF),0,2,-13.6);
   F(wallFront,B(34,1.15,.24),FM(woodF),0,.575,-13.5);
-  F(wallFront,B(34,.08,.3),FM(null,NAVY),0,1.19,-13.46);
+  F(wallFront,B(34,.08,.3),FM(null,NAVY_LIS),0,1.19,-13.46);
   F(wallFront,B(34,.2,.34),FM(null,trimMat()),0,3.9,-13.44);
-  F(wallFront,B(34,.14,.28),FM(null,NAVY),0,.07,-13.47);
+  F(wallFront,B(34,.14,.28),FM(null,NAVY_LIS),0,.07,-13.47);
   [-16,-12,-8,-4,0,4,8,12,16].forEach(x=>F(wallFront,B(.3,4,.32),FM(null,pierMat()),x,2,-13.45));
   // jendela di dinding depan
   [-12,-6,-0.5,5,10.5].forEach(x=>{
@@ -162,9 +168,9 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
   // kanan (x=+17), menghadap -X
   F(wallRight,B(.2,4,27),FM(upperR),17.1,2,0);
   F(wallRight,B(.24,1.15,27),FM(woodR),17,.575,0);
-  F(wallRight,B(.3,.08,27),FM(null,NAVY),16.96,1.19,0);
+  F(wallRight,B(.3,.08,27),FM(null,NAVY_LIS),16.96,1.19,0);
   F(wallRight,B(.34,.2,27),FM(null,trimMat()),16.94,3.9,0);
-  F(wallRight,B(.28,.14,27),FM(null,NAVY),16.97,.07,0);
+  F(wallRight,B(.28,.14,27),FM(null,NAVY_LIS),16.97,.07,0);
   [-12,-7.5,-3,1.5,6,10.5].forEach(z=>F(wallRight,B(.32,4,.3),FM(null,pierMat()),16.95,2,z));
   [-10,-4.5,1,6.5].forEach(z=>{
     const wm=new THREE.MeshBasicMaterial({map:skyTex,transparent:true});fadeMats.push(wm);
@@ -207,6 +213,17 @@ export function createWalls({ THREE, office, skyTex, glassSheen, fl, ceil, skyWi
     back :{objs:wallBack,out:(c)=>c.z-13.5},
     left :{objs:wallLeft,out:(c)=>-17-c.x},
   };
+  // Siklus 696: sisi tebal dek L1 yang menghadap dinding depan/kanan ikut fade —
+  // temuan live: saat dinding depan semi-transparan, strip gelap 0.2 m di bibir
+  // dek (sisi pelat lantai) tetap solid = "bingkai gelap" di tepi depan lantai.
+  // Sliver tipis DIPASANG PROUD di luar bidang dek (z=-13.905 / x=17.005), bukan
+  // di dalam volume dek — versi pertama (z=-13.75) tertutup sisi dek asli
+  // (depth test) sehingga tak terlihat. Material shared per dinding, di-fade
+  // applyWallFade bersama dinding lain di wallDefs.
+  const DECKE_F=new THREE.MeshBasicMaterial({color:WALL_WIN_FRAME,transparent:true});fadeMats.push(DECKE_F);
+  const DECKE_R=new THREE.MeshBasicMaterial({color:WALL_WIN_FRAME,transparent:true});fadeMats.push(DECKE_R);
+  const deckEdgeF=new THREE.Mesh(B(34,.2,.02),DECKE_F);deckEdgeF.position.set(0,-.1,-13.905);office.add(deckEdgeF);wallDefs.front.objs.push(deckEdgeF);
+  const deckEdgeR=new THREE.Mesh(B(.02,.2,13.0),DECKE_R);deckEdgeR.position.set(17.005,-.1,-7.4);office.add(deckEdgeR);wallDefs.right.objs.push(deckEdgeR);
   let collected=false;
   const collect=()=>{
     collected=true;

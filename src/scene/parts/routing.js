@@ -315,16 +315,6 @@ function detourAround(w, from) {
   return null;
 }
 
-// Z koridor alternatif di band `ba` bila FRONT[ba] memotong zona furnitur:
-// band 2 (L3): koridor utara z=10 (bebas rintangan, elevasi L3 benar — midpoint
-//   gang (ROWS[1]+ROWS[2])/2=3.75 masih zona L2, bahaya mid-air);
-// band 0 (L1): z=-10.5 selatan bebas; band 1 (L2): midpoint gang bebas.
-export function freeCorridorZ(ba) {
-  const fr = FRONT[ba];
-  if (!segBlocked({ x: -17, z: fr }, { x: 17, z: fr })) return fr;
-  return altCorridorZ(ba);
-}
-
 function altCorridorZ(ba) {
   const cands = ba === 2 ? [10, 12.5]
     : ba === 0 ? [-10.5, (ROWS[0] + ROWS[1]) / 2]
