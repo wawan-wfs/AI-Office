@@ -1858,14 +1858,28 @@ const tubeLights=[];
 const tubeMeshes=[];
 
 // Create glowing tube lights on ceiling (visible in cyberpunk mode)
+// Siklus 878: 5 tabung dulu mesh+material BARU per tabung (5 draw call transparan).
+// Kini SATU material shared (breath/neon menulis material sama) + merge batch
+// statis (mergeMapped WAJIB — material transparan) → 1 draw call.
+const tubeMat=new THREE.MeshBasicMaterial({color:TUBE_NEON,transparent:true,opacity:0.3});
 for(let i=-2;i<=2;i++){
-  const tube=new THREE.Mesh(__gBox(10,.04,.08),new THREE.MeshBasicMaterial({color:TUBE_NEON,transparent:true,opacity:0.3}));
+  const tube=new THREE.Mesh(__gBox(10,.04,.08),tubeMat);
   tube.position.set(i*4.5,3.92,0);office.add(tube);__ceilObjs.push(tube);
   tubeMeshes.push(tube);
   // Line light along tube
   const tl=new THREE.PointLight(TUBE_NEON,0,12,1.5);
   tl.position.set(i*4.5,3.85,0);office.add(tl);
   tubeLights.push(tl);
+}
+// Siklus 878: merge 5 tabung → 1 mesh (posisi statis dibake). Repoint tubeMeshes
+// & __ceilObjs ke mesh hasil (pola siklus 639) — neon enable/disable & breath
+// tetap efektif via material shared; flag __ceilHide ikut hide kamera atas.
+const __mergedTubes=mergeObject3DStatic(tubeMeshes,office,{mergeMapped:true});
+if(Array.isArray(__mergedTubes)&&__mergedTubes.length){
+  __mergedTubes.forEach((m)=>{ m.userData.__ceilHide=true; });
+  tubeMeshes.length=0;__mergedTubes.forEach(m=>tubeMeshes.push(m));
+  for(let k=__ceilObjs.length-1;k>=0;k--){ const o=__ceilObjs[k]; if(o&&o.parent===null)__ceilObjs.splice(k,1); }
+  __mergedTubes.forEach(m=>__ceilObjs.push(m));
 }
 
 // Screen-face lights — referensi per-agent dari buildDesk
