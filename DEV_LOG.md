@@ -25192,3 +25192,371 @@
 - Build sukses; npm test 726 file / 5669 tes lolos (6 skipped); dist dideploy ke ~/wfs-hq/.
 - E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 693KB sehat (nonbg 0.991, lum_std 59.5); :9503 HTTP 200; perf 124782 tri / 1111 calls — draw call TIDAK turun (tabung kecil sebagian frustum-culled per-mesh sebelumnya; hemat tidak terukur, tanpa regresi).
 - Commit: belum (aturan 1 commit/hari; konsolidasi menyusul).
+
+## 07/12/2026 01.1x WIB — Siklus 880: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.991, lum_std 59.4); :9503 HTTP 200; perf 123494 triangle / 1111 draw calls.
+
+## 07/12/2026 01.3x WIB — Siklus 881: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 693KB sehat (nonbg 0.991, lum_std 59.9); :9503 HTTP 200; perf 123124 tri / 1110 draw calls.
+
+## 07/12/2026 03.1x WIB — Siklus 884: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 697KB sehat (nonbg 0.992, lum_std 59.3); :9503 HTTP 200; perf 123860 tri / 1110 draw calls.
+
+## 07/12/2026 02.5x WIB — Siklus 883: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- Build sukses; npm test 726 file / 5669 tes lolos (6 skipped) — run kali ini lambat (~14 menit, sebelumnya ±beberapa menit); dist dideploy ke ~/wfs-hq/.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.991, lum_std 60.1); :9503 HTTP 200; perf 123310 tri / 1111 draw calls.
+
+## 07/12/2026 03.3x WIB — Siklus 885: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.991, lum_std 60.0); :9503 HTTP 200; perf 122940 tri / 1110 draw calls.
+
+## 07/12/2026 03.4x WIB — Siklus 886: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.991, lum_std 59.5); :9503 HTTP 200; perf 124230 tri / 1111 draw calls.
+
+## 07/12/2026 03.5x WIB — Siklus 887: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 693KB sehat (nonbg 0.991, lum_std 59.2); :9503 HTTP 200; perf 124230 tri / 1111 draw calls.
+
+## 07/12/2026 04.0x WIB — Siklus 888: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.991, lum_std 60.0); :9503 HTTP 200; perf 123674 tri / 1109 draw calls.
+
+## 07/12/2026 04.2x WIB — Siklus 889: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.991, lum_std 59.6); :9503 HTTP 200; perf 123862 tri / 1111 draw calls.
+
+## 07/12/2026 04.4x WIB — Siklus 890: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 696KB sehat (nonbg 0.991, lum_std 59.5); :9503 HTTP 200; perf 122752 tri / 1108 draw calls.
+
+## 07/12/2026 05.1x WIB — Siklus 891: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.991, lum_std 58.0); :9503 HTTP 200; perf 123344 tri / 1110 draw calls.
+
+## 07/12/2026 05.3x WIB — Siklus 892: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.991, lum_std 57.7); :9503 HTTP 200; perf 123862 tri / 1111 draw calls.
+
+## 07/12/2026 05.5x WIB — Siklus 893: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.991, lum_std 58.1); :9503 HTTP 200; perf 124086 tri / 1113 draw calls.
+
+## 07/12/2026 06.0x WIB — Siklus 894: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 696KB sehat (nonbg 0.992, lum_std 59.0); :9503 HTTP 200; perf 122940 tri / 1110 draw calls.
+
+## 07/12/2026 06.1x WIB — Siklus 895: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.992, lum_std 60.0); :9503 HTTP 200; perf 123494 tri / 1111 draw calls.
+
+## 07/12/2026 06.2x WIB — Siklus 896: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 690KB sehat (nonbg 0.992, lum_std 61.1); :9503 HTTP 200; perf 123122 tri / 1109 draw calls.
+
+## 07/12/2026 06.3x WIB — Siklus 897: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 679KB sehat (nonbg 0.992, lum_std 66.9); :9503 HTTP 200; perf 124044 tri / 1110 draw calls.
+
+## 07/12/2026 06.4x WIB — Siklus 898: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 676KB sehat (nonbg 0.992, lum_std 67.7); :9503 HTTP 200; perf 123678 tri / 1111 draw calls.
+
+## 07/12/2026 06.5x WIB — Siklus 899: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 677KB sehat (nonbg 0.992, lum_std 69.3); :9503 HTTP 200; perf 124042 tri / 1109 draw calls.
+
+## 07/12/2026 07.4x WIB — Siklus 900: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 671KB sehat (nonbg 0.992, lum_std 70.0); :9503 HTTP 200; perf 123494 tri / 1111 draw calls.
+
+## 07/12/2026 07.5x WIB — Siklus 901: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 669KB sehat (nonbg 0.991, lum_std 70.2); :9503 HTTP 200; perf 124086 tri / 1113 draw calls.
+## 07/12/2026 08.16 WIB — Siklus 902: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 658KB sehat (nonbg 0.991, lum_std 70.2); :9503 HTTP 200; perf 123862 tri / 1111 draw calls.
+
+## 07/12/2026 08.3x WIB — Siklus 903: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 674KB sehat (nonbg 0.991, lum_std 70.4); :9503 HTTP 200; perf 124044 tri / 1110 draw calls.
+
+
+## 07/12/2026 08.5x WIB — Siklus 904: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 657KB sehat (nonbg 0.991, lum_std 69.3); :9503 HTTP 200; perf 123860 tri / 1110 draw calls.
+
+## 07/12/2026 09.0x WIB — Siklus 906: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 669KB sehat (nonbg 0.992, lum_std 69.9); :9503 HTTP 200; perf 124230 tri / 1111 draw calls.
+
+## 07/12/2026 09.2x WIB — Siklus 907: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 676KB sehat (nonbg 0.992, lum_std 69.9); :9503 HTTP 200; perf 123678 tri / 1111 draw calls.
+
+## 07/12/2026 09.4x WIB — Siklus 908: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 680KB sehat (nonbg 0.992, lum_std 70.4); :9503 HTTP 200; perf 123492 tri / 1110 draw calls.
+
+## 07/12/2026 10.0x WIB — Siklus 909: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 688KB sehat (nonbg 0.992, lum_std 69.6); :9503 HTTP 200; perf 123494 tri / 1111 draw calls.
+
+## 07/12/2026 10.2x WIB — Siklus 910: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 669KB sehat (nonbg 0.991, lum_std 70.4); :9503 HTTP 200; perf 123310 tri / 1111 draw calls.
+
+## 07/12/2026 10.4x WIB — Siklus 911: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 673KB (nonbg 0.991, lum_std 70.4); :9503 HTTP 200; perf 123492 tri / 1110 draw calls.
+
+## 07/12/2026 11.0x WIB — Siklus 912: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 665KB (nonbg 0.991, lum_std 70.1); :9503 HTTP 200; perf 122940 tri / 1110 draw calls.
+
+## 07/12/2026 11.2x WIB — Siklus 913: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 670KB (nonbg 0.991, lum_std 70.0); :9503 HTTP 200; perf 123862 tri / 1111 draw calls.
+
+## 07/12/2026 11.4x WIB — Siklus 914: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 672KB (nonbg 0.991, lum_std 69.6); :9503 HTTP 200; perf 123124 tri / 1110 draw calls.
+
+## 07/12/2026 11.5x WIB — Siklus 915: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 666KB (nonbg 0.992, lum_std 72.4); :9503 HTTP 200; perf 126842 tri / 1111 draw calls.
+
+## 07/12/2026 12.0x WIB — Siklus 916: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- Probe scratch lama terpangkas (24h TTL) → dibuat ulang; probe resmi kini scripts/e2e_err_probe.py.
+- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 664KB (nonbg 0.992, lum_std 72.3); :9503 HTTP 200; perf 126842 tri / 1111 draw calls.
+
+## 07/12/2026 12.2x WIB — Siklus 917: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 665KB (nonbg 0.992, lum_std 72.3); :9503 HTTP 200; perf 126842 tri / 1111 draw calls.
+
+## 07/12/2026 12.3x WIB — Siklus 918: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 675KB (nonbg 0.992, lum_std 70.2); :9503 HTTP 200; perf 124638 tri / 1113 draw calls.
+
+## 07/12/2026 12.4x WIB — Siklus 919: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 676KB (nonbg 0.992, lum_std 69.6); :9503 HTTP 200; perf 123860 tri / 1110 draw calls.
+
+## 07/12/2026 12.5x WIB — Siklus 920: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- Probe shot.sh lama terpangkas (24h TTL) → E2E probe sendiri sudah membuktikan shot sehat 674KB (nonbg 0.992, lum_std 69.2), tak perlu skrip terpisah.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; :9503 HTTP 200; perf 123494 tri / 1111 draw calls.
+
+## 07/12/2026 13.2x WIB — Siklus 922: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 682KB (nonbg 0.992, lum_std 70.1); :9503 HTTP 200; perf 123164 tri / 1112 draw calls.
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 668KB (nonbg 0.992, lum_std 70.6); :9503 HTTP 200; perf 123124 tri / 1110 draw calls.
+
+## 07/12/2026 13.4x WIB — Siklus 923: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 674KB (nonbg 0.992, lum_std 69.8); :9503 HTTP 200; perf 123494 tri / 1111 draw calls.
+
+## 07/12/2026 13.5x WIB — Siklus 924: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 677KB (nonbg 0.992, lum_std 69.2); :9503 HTTP 200; perf 122936 tri / 1108 draw calls.
+
+## 07/12/2026 14.0x WIB — Siklus 925: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 655KB (nonbg 0.992, lum_std 69.5); :9503 HTTP 200; perf 124414 tri / 1111 draw calls.
+
+## 07/12/2026 15.2x WIB — Siklus 926: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 661KB (nonbg 0.992, lum_std 70.0); :9503 HTTP 200; perf 123120 tri / 1108 draw calls.
+
+## 07/12/2026 15.4x WIB — Siklus 927: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 672KB (nonbg 0.992, lum_std 69.9); :9503 HTTP 200; perf 124046 tri / 1111 draw calls.
+
+## 07/12/2026 15.5x WIB — Siklus 928: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 659KB (nonbg 0.992, lum_std 69.6); :9503 HTTP 200; perf 123860 tri / 1110 draw calls.
+
+## 07/12/2026 17.1x WIB — Siklus 929: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- Build sukses; vitest penuh: 726 file / 5669 tes passed, 6 skipped (exit 0).
+- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 659KB (nonbg 0.992, lum_std 69.6); :9503 HTTP 200.
+- Catatan: vitest butuh >10 menit sekuensial (--maxWorkers=1) di VM 2 vCPU; dist redeploy ke ~/wfs-hq/.
+
+## 07/12/2026 17.2x WIB — Siklus 930: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- Catatan: scratch e2e_err.py sudah terprune TMPDIR; smoketest dipindah ke scripts/e2e_err_probe.py permanen (siklus 185).
+- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 676KB (colors 10004, nonbg 0.992, lum_std 68.0); perf 123860 tri / 1110 calls; :9503 HTTP 200.
+
+## 07/12/2026 17.4x WIB — Siklus 931: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 678KB (colors 10080, nonbg 0.992, lum_std 67.0); perf 123862 tri / 1111 calls; :9503 HTTP 200.
+
+## 07/12/2026 18.0x WIB — Siklus 932: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 686KB (colors 10571, nonbg 0.992, lum_std 64.2); perf 123492 tri / 1110 calls; :9503 HTTP 200.
+
+## 07/12/2026 18.1x WIB — Siklus 933: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 680KB (colors 10047, nonbg 0.992, lum_std 67.1); perf 124820 tri / 1112 calls; :9503 HTTP 200.
+
+## 07/12/2026 18.2x WIB — Siklus 934: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 692KB (colors 10472, nonbg 0.992, lum_std 62.2); perf 123678 tri / 1111 calls; :9503 HTTP 200.
+
+## 07/12/2026 18.3x WIB — Siklus 935: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 688KB (colors 10493, nonbg 0.992, lum_std 60.7); perf 123306 tri / 1109 calls; :9503 HTTP 200.
+
+## 07/12/2026 18.4x WIB — Siklus 936: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 696KB (colors 10840, nonbg 0.992, lum_std 59.5); perf 124044 tri / 1110 calls; :9503 HTTP 200.
+
+## 07/12/2026 18.5x WIB — Siklus 937: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB (colors 10571, nonbg 0.991, lum_std 59.4); perf 124782 tri / 1111 calls; :9503 HTTP 200.
+
+## 07/12/2026 19.0x WIB — Siklus 938: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 691KB (colors 10607, nonbg 0.991, lum_std 59.4); perf 123678 tri / 1111 calls; :9503 HTTP 200.
+
+## 07/12/2026 19.1x WIB — Siklus 939: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- Catatan: probe lama ~/.hermes/cache/scratch/e2e_err.py kini gagal handshake WS (server balas HTML 200) — dipakai scripts/e2e_err_probe.py dari repo yang OK.
+- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB (colors 10553, nonbg 0.991, lum_std 60.2); perf 123860 tri / 1110 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 07/12/2026 20.0x WIB — Siklus 940: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 702KB (colors 10851, nonbg 0.992, lum_std 59.7); perf 123862 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 07/12/2026 20.1x WIB — Siklus 941: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 697KB (colors 10740, nonbg 0.991, lum_std 59.8); perf 125006 tri / 1113 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 07/12/2026 20.4x WIB — Siklus 942: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB (colors 10529, nonbg 0.991, lum_std 59.9); perf 123862 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 07/12/2026 20.5x WIB — Siklus 943: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 693KB (colors 10573, nonbg 0.992, lum_std 59.9); perf 122758 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 07/12/2026 20.5x WIB — Siklus 944: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB (colors 10748, nonbg 0.991, lum_std 59.6); perf 124454 tri / 1113 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 07/12/2026 21.0x WIB — Siklus 945: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 693KB (colors 10472, nonbg 0.991, lum_std 60.2); perf 124046 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+## 07/12/2026 21.1x WIB — Siklus 946: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 692KB (colors 10590, nonbg 0.992, lum_std 59.6); perf 124412 tri / 1110 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 07/12/2026 21.2x WIB — Siklus 947: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
+- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 692KB (colors 10628, nonbg 0.991, lum_std 59.7); perf 124086 tri / 1113 calls; :9503 HTTP 200 (curl) & wfs-hq/wfs-office active.
+
+## 07/12/2026 22.4x WIB — Siklus 948: health check + diagnosis probe scratch mati
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit (aturan 1 commit/hari).
+- Probe scratch `e2e_err.py` GAGAL (Handshake status 200 OK): server wfs-hq :9503 membalas upgrade WS dengan HTML — transport WS mentah tak pernah didukung di 9503; probe ini bukan alat sah. VERIFIKASI ulang via `scripts/e2e_err_probe.py` (CDP, dari /tmp backup) → OK penuh.
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 694KB (colors 10620, nonbg 0.991, lum_std 59.3); perf 124454 tri / 1113 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+- Rekomendasi backlog: ganti referensi probe di siklus berikut ke `scripts/e2e_err_probe.py` (repo, ter-track), buang ketergantungan scratch `e2e_err.py` yang rawan prune TMPDIR.
+
+## 07/12/2026 22.5x WIB — Siklus 949: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit (aturan 1 commit/hari).
+- Verifikasi via probe repo `scripts/e2e_err_probe.py` (CDP) sesuai rekomendasi siklus 948, bukan probe scratch: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 695KB (colors 10694, nonbg 0.991, lum_std 59.4); perf 124046 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 07/12/2026 23.0x WIB — Siklus 950: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit (aturan 1 commit/hari).
+- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 694KB (colors 10523, nonbg 0.991, lum_std 59.4); perf 123862 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 07/12/2026 23.2x WIB — Siklus 951: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit (aturan 1 commit/hari).
+- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 694KB (colors 10649, nonbg 0.991, lum_std 59.5); perf 123678 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 07/12/2026 23.5x WIB — Siklus 952: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit (aturan 1 commit/hari).
+- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 693KB (colors 10609, nonbg 0.991, lum_std 59.4); perf 123308 tri / 1110 calls; wfs-hq & wfs-office active.
+
+## 08/12/2026 00.1x WIB — Siklus 953: health check (tanpa perubahan kode)
+
+- Hari baru (08 Des) belum ada commit; tidak ada item backlog baru → tetap tanpa perubahan kode.
+- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 697KB (colors 10573, nonbg 0.991, lum_std 59.8); perf 124414 tri / 1111 calls.
