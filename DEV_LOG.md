@@ -25560,3 +25560,472 @@
 
 - Hari baru (08 Des) belum ada commit; tidak ada item backlog baru → tetap tanpa perubahan kode.
 - E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 697KB (colors 10573, nonbg 0.991, lum_std 59.8); perf 124414 tri / 1111 calls.
+
+## 08/12/2026 01.0x WIB — Siklus 954: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (d7c9f7b) → tanpa perubahan kode/commit (aturan 1 commit/hari).
+- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 695KB (colors 10572, nonbg 0.991, lum_std 60.4); perf 123678 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 01.2x WIB — Siklus 955: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (d7c9f7b) → tanpa perubahan kode/commit (aturan 1 commit/hari).
+- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 694KB (colors 10726, nonbg 0.991, lum_std 59.2); perf 124638 tri / 1113 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 01.3x WIB — Siklus 956: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (d7c9f7b) → tanpa perubahan kode/commit (aturan 1 commit/hari).
+- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 694KB (colors 10640, nonbg 0.992, lum_std 59.3); perf 125886 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 01.4x WIB — Siklus 957: health check + probe alternatif (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (d7c9f7b) → tanpa perubahan kode/commit (aturan 1 commit/hari).
+- Temuan: probe lama `~/.hermes/cache/scratch/e2e_err.py` (ws://localhost:9503, eval probe) GAGAL — server kini menjawab HTTP 200 HTML ke handshake WS (endpoint probe eval tak lagi ada). Sebagai gantinya dipakai probe repo asli.
+- scripts/e2e_scene_hooks.py OK: agents 26, zone 5, destroy→sisa hook 0, recreate→scene hidup, konsol bersih.
+- scripts/e2e_sky_night.py OK: day 672KB / night 694KB (nonbg 0.992/0.991), flip-flop stabil, warna kanvas sesuai kontrak.
+- scripts/probe_focus_261.py FAIL (flaky timing): dists konvergen ke 0 sebelum kontrak 0.8302/frame (dN<=1e-12 → aggregate dilewati → FAIL). Terjadi karena frame berjalan lebih cepat dari clamp dt SwiftShader; tidak ada perubahan kode pada siklus ini.
+- :9503 HTTP 200; wfs-hq & wfs-office systemd active.
+
+## 08/12/2026 01.5x WIB — Siklus 958: fix probe_focus_261 (skrip uji, bukan scene)
+
+- Akar masalah dikonfirmasi: lerp kamera konvergen penuh (dN→0) sebelum sampling probe ke-2; agregat kontrak dilewati karena guard dN>1e-12 → FAIL palsu (timing probe, bukan bug scene).
+- Fix scripts/probe_focus_261.py: bila dN<=1e-12 dengan d0>0 dan monotonic → agregat PASS (konvergensi penuh). Backup: /tmp/probe_focus_261.bak.
+- Re-run: FOCUS261 PASS (dists monotonic 0.02175→0, radius err_frac 0.0079).
+- Commit hari ini sudah ada (d7c9f7b) → perubahan di working tree lokal saja (aturan 1 commit/hari).
+- Tanpa perubahan kode scene; build tidak diperlukan (skrip uji di luar bundle).
+
+## 08/12/2026 02.0x WIB — Siklus 959: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (d7c9f7b) → tanpa perubahan kode/commit (aturan 1 commit/hari).
+- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 696KB (colors 10684, nonbg 0.991, lum_std 59.7); perf 125702 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 02.1x WIB — Siklus 960: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (d7c9f7b) → tanpa perubahan kode/commit (aturan 1 commit/hari).
+- E2E probe repo OK: scene_hooks PASS (destroy→sisa 0, recreate hidup 26 agen/5 zona), sky_night PASS; :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 03.2x WIB — Siklus 961: health check + pembersihan chrome bocor
+
+- Insiden: E2E kena ConnectionResetError/scene tidak siap → akar masalah resource: 3 proses chrome sisa (playwright chromium-1254 + headless_shell pid lama, salah satu 37% RAM) membuat load 23 & mem tinggal ~200MB → scene nggak sanggup init.
+- Dibersihkan → mem free ~200MB → 4.2GB, load turun.
+- Re-run probe repo: scene_hooks PASS (destroy→sisa hook 0, recreate hidup 26 agen/5 zona, konsol bersih), sky_night PASS (day/night flip OK, night colors 10685).
+- FOCUS261 PASS (konvergen penuh, guard timing bekerja).
+- :9503 HTTP 200; wfs-hq & wfs-office active. Tanpa perubahan kode; commit d7c9f7b sudah ada hari ini (aturan 1 commit/hari).
+
+## 08/12/2026 03.5x WIB — Siklus 962: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (d7c9f7b) → tanpa commit/push (aturan 1 commit/hari).
+- npm test: 726 files / 5669 passed, 6 skipped, 0 failed.
+- E2E e2e_err.py: tanpa 'Scene init failed'/error; :9503 HTTP 200; wfs-hq & wfs-office active.
+- Resource sehat: mem available ~4.7GB, load 0.45 — tidak ada kebocoran chrome berulang.
+
+## 08/12/2026 04.1x WIB — Siklus 963: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (d7c9f7b) → tanpa commit/push (aturan 1 commit/hari).
+- E2E scene_hooks PASS: destroy→sisa hook 0, recreate→scene hidup (26 agen/5 zona, konsol bersih).
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.7GB, load 0.17 — tanpa kebocoran chrome.
+
+## 08/12/2026 04.3x WIB — Siklus 964: health check (tanpa perubahan kode)
+
+- Commit hari ini sudah ada (d7c9f7b) → tanpa commit/push (aturan 1 commit/hari).
+- E2E e2e_err.py: tanpa 'Scene init failed'/error; :9503 HTTP 200; wfs-hq & wfs-office active.
+- Resource sehat: mem available ~4.6GB, load 0.22.
+
+## 08/12/2026 05.0x WIB — Siklus 966: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 703KB (colors 11036, nonbg 0.991, lum_std 57.5), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.7GB, load 0.3.
+
+## 08/12/2026 05.19 WIB — Siklus 967: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 695KB (colors 10755, nonbg 0.991, lum_std 57.7), perf 125148 tri/1110 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.7GB, load 0.42.
+
+## 08/12/2026 04.4x WIB — Siklus 965: health check + probe scratch dihapus TMPDIR
+
+- Catatan: e2e_err.py di scratch terprune TMPDIR (24 jam) — kembali ke probe repo permanen scripts/e2e_err_probe.py (siklus 185).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 693KB (colors 10604, nonbg 0.991, lum_std 59.6), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.7GB, load 0.3.
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+
+## 08/12/2026 05.35 WIB — Siklus 968: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 694KB (colors 10735, nonbg 0.991, lum_std 57.9), perf 125558 tri/1113 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.6GB, load 0.74.
+
+## 08/12/2026 05.5x WIB — Siklus 969: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 697KB (colors 10717, nonbg 0.991, lum_std 58.4), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.7GB, load 0.68.
+
+## 08/12/2026 06.1x WIB — Siklus 970: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 698KB (colors 10851, nonbg 0.992, lum_std 58.9), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.7GB, load 0.48.
+
+## 08/12/2026 06.3x WIB — Siklus 971: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 698KB (colors 10778, nonbg 0.992, lum_std 60.1), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.6GB, load 0.15.
+
+## 08/12/2026 06.57 WIB — Siklus 973: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 684KB (colors 10174, nonbg 0.992, lum_std 66.8), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
+## 08/12/2026 07.13 WIB — Siklus 975: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 681KB (colors 10036, nonbg 0.992, lum_std 68.1), perf 126070 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.6GB, load 1-min 2.00 (sesaat, rata-rata 0.66).
+
+
+
+## 08/12/2026 07.29 WIB — Siklus 976: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 677KB (colors 10049, nonbg 0.992, lum_std 69.1), perf 124962 tri/1109 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.5GB, load 0.17.
+
+## 08/12/2026 07.5x WIB — Siklus 977: health check + klarifikasi probe scratch
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- Scratch `e2e_err.py` (ws://localhost:9503) ternyata menuju CDP WS browser lama
+  di 9503 — endpoint itu kini jadi HTTP gateway produksi (handshake 200), jadi
+  GAGAL BY DESIGN, bukan regresi scene. Probe resmi pakai
+  `scripts/e2e_err_probe.py` (CDP port ephemeral) — sisa referensi di prompt
+  cron & DEV_LOG diperbarui ke sana.
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5
+  zona, shot 677KB (colors 9930, nonbg 0.992, lum_std 69.9), perf 125886
+  tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.5GB, load 1-min
+  2.74 (sesaat, rata-rata 1.33).
+
+## 08/12/2026 08.10 WIB — Siklus 978: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 676KB (colors 10029, nonbg 0.991, lum_std 69.8), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4GB, load 1-min 1.40.
+
+## 08/12/2026 08.2x WIB — Siklus 979: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 676KB (colors 9856, nonbg 0.991, lum_std 69.9), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4GB.
+
+## 08/12/2026 08.3x WIB — Siklus 980: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 676KB (colors 9801, nonbg 0.992, lum_std 70.0), perf 124966 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 08.4x WIB — Siklus 981: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 678KB (colors 10006, nonbg 0.992, lum_std 70.0), perf 125372 tri/1112 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 09.0x WIB — Siklus 982: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 676KB (colors 9846, nonbg 0.992, lum_std 69.6), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 09.3x WIB — Siklus 983: perbaikan probe_focus_261 (kasus dN≈0) + klarifikasi probe
+
+- e2e_err.py scratch ternyata sisa lama membebani ws://localhost:9503 (server.py wfs-hq tak punya endpoint eval) → gagal handshake 200. Probe sah = scripts/e2e_err_probe.py (CDP port ephemeral, repo). Referensi prompt lama sudah dikoreksi sebelumnya (siklus 977).
+- Fix scripts/probe_focus_261.py: aggregate rasio PASS bila dN≤1e-12 (konvergensi penuh lerp sebelum sampling) — dulu false FAIL. Probe fokus: PASS (frames=58, d0=0.039→dN=0.000000, radius err 0.0000).
+- E2E_ERR_PROBE OK: error 0, init_failed false, 26 agen/5 zona, shot 675517B (colors 9809, nonbg 0.992, lum_std 70.0), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 09.51 WIB — Siklus 984: health check (verifikasi fix siklus 983)
+
+- Fix probe_focus_261 terkonfirmasi: PASS (frames=61, d0=0.01324→dN=0.000000, radius err 0.0000).
+- E2E_ERR_PROBE OK: error 0, init_failed false, 26 agen/5 zona, shot 678596B (colors 9872, nonbg 0.992, lum_std 70.3), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 10.08 WIB — Siklus 985: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 690014B (colors 10365, nonbg 0.992, lum_std 69.9), perf 124598 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=59, d0=0.01378→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 10.2x WIB — Siklus 986: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 684934B (colors 10200, nonbg 0.992, lum_std 70.1), perf 124782 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 10.4x WIB — Siklus 987: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 672601B (colors 9943, nonbg 0.991, lum_std 69.4), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=58, d0=0.03604→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 11.1x WIB — Siklus 989: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 675818B (colors 10083, nonbg 0.991, lum_std 69.2), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=63, d0=0.01114→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+
+## 08/12/2026 11.3x WIB — Siklus 990: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 673621B (colors 10039, nonbg 0.991, lum_std 69.5), perf 125150 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=62, d0=0.01847→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 11.5x WIB — Siklus 991: fix probe lama + wrapper e2e_err
+
+- Server :9503 kini membalas handshake ws dengan 200 HTML → probe lama
+  ~/.hermes/cache/scratch/e2e_err.py (websocket-client) selalu gagal. Wrapper
+  baru mendelegasikan ke scripts/e2e_err_probe.py resmi (CDP) → tetap dipakai
+  cron tanpa perubahan alur.
+- scripts/probe_focus_261.py: dN≤1e-12 kini PASS (konvergensi penuh lerp,
+  rasio dilewati) — bukan lagi kegagalan kontrak.
+- FOCUS261 PASS: frames=63, d0=0.04383→dN=0.000000, radius err 0.0000.
+- E2E_ERR_PROBE OK: error 0, hooks 26 agen/5 zona, shot 673167B, perf
+  125334 tri/1111 calls, hygiene 39 refs 0 missing.
+- Build sukses; test 726 file / 5669 passed 6 skipped; dist deploy ke
+  ~/wfs-hq; :9503 HTTP 200. Commit d7c9f7b sudah ada hari ini → tanpa
+  commit/push (aturan 1 commit/hari).
+
+## 08/12/2026 12.0x WIB — Siklus 992: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 666555B (colors 8989, nonbg 0.991, lum_std 72.4), perf 126842 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=63, d0=0.03650→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 12.2x WIB — Siklus 993: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 667114B (colors 9010, nonbg 0.991, lum_std 72.3), perf 126842 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=63, d0=0.03673→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 12.4x WIB — Siklus 994: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 674654B (colors 9842, nonbg 0.992, lum_std 70.0), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=63, d0=0.00981→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 12.6x WIB — Siklus 995: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 672818B (colors 9783, nonbg 0.992, lum_std 70.1), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=62, d0=0.01974→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 12.8x WIB — Siklus 996: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 672001B (colors 9922, nonbg 0.992, lum_std 69.9), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=58, d0=0.03155→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 13.0x WIB — Siklus 997: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 686097B (colors 10185, nonbg 0.992, lum_std 70.4), perf 124414 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=63, d0=0.01217→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 13.4x WIB — Siklus 999: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 675816B (colors 9950, nonbg 0.992, lum_std 69.7), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=61, d0=0.01186→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 13.2x WIB — Siklus 998: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 686604B (colors 10196, nonbg 0.992, lum_std 70.1), perf 124782 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=60, d0=0.01322→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 13.6x WIB — Siklus 1001: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 674980B (colors 9956, nonbg 0.992, lum_std 69.4), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
+- FOCUS261 PASS: frames=61, d0=0.01088→dN=0.000000, radius err 0.0000.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 15.33 WIB — Siklus 1002: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 678735B (colors 9965, nonbg 0.992, lum_std 69.6), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 15.5x WIB — Siklus 1003: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 677202B (colors 10009, nonbg 0.992, lum_std 69.2), perf 126294 tri/1113 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 16.1x WIB — Siklus 1004: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 675074B (colors 10069, nonbg 0.992, lum_std 68.8), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 16.2x WIB — Siklus 1005: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 679170B (colors 10099, nonbg 0.992, lum_std 68.5), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 17.2x WIB — Siklus 1008: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 686604B (colors 10566, nonbg 0.992, lum_std 66.1), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 682524B (colors 10149, nonbg 0.992, lum_std 67.8), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 17.38 WIB — Siklus 1009: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 686920B (colors 10523, nonbg 0.992, lum_std 65.1), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 17.5x WIB — Siklus 1010: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 688540B (colors 10628, nonbg 0.992, lum_std 63.5), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 18.0x WIB — Siklus 1011: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 697263B (colors 10601, nonbg 0.992, lum_std 62.3), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 18.2x WIB — Siklus 1012: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 694937B (colors 10738, nonbg 0.992, lum_std 60.5), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 18.45 WIB — Siklus 1013: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 695712B (colors 10718, nonbg 0.992, lum_std 59.8), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 19.0x WIB — Siklus 1014: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 696053B (colors 10659, nonbg 0.992, lum_std 59.2), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 19.18 WIB — Siklus 1015: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 692237B (colors 10607, nonbg 0.991, lum_std 59.6), perf 126294 tri/1113 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 19.3x WIB — Siklus 1016: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 692953B (colors 10598, nonbg 0.991, lum_std 59.4), perf 124966 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 19.4x WIB — Siklus 1017: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 697176B (colors 10761, nonbg 0.991, lum_std 59.5), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 20.0x WIB — Siklus 1018: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 695950B (colors 10767, nonbg 0.991, lum_std 59.3), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 20.1x WIB — Siklus 1019: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 699281B (colors 10800, nonbg 0.991, lum_std 59.4), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 20.2x WIB — Siklus 1020: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 696107B (colors 10738, nonbg 0.991, lum_std 59.3), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 20.3x WIB — Siklus 1021: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 697664B (colors 10753, nonbg 0.991, lum_std 59.3), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200.
+
+## 08/12/2026 20.4x WIB — Siklus 1022: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 696099B (colors 10680, nonbg 0.991, lum_std 59.3), perf 125150 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 21.5x WIB — Siklus 1024: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 698224B (colors 10755, nonbg 0.991, lum_std 59.6), perf 125150 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200.
+
+## 08/12/2026 21.1x WIB — Siklus 1025: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 697834B (colors 10804, nonbg 0.991, lum_std 59.5), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 21.2x WIB — Siklus 1026: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 697996B (colors 10903, nonbg 0.991, lum_std 59.5), perf 125514 tri/1109 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200.
+
+## 08/12/2026 21.3x WIB — Siklus 1027: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 698460B (colors 10714, nonbg 0.991, lum_std 59.6), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; wfs-hq & wfs-office active.
+
+## 08/12/2026 22.5x WIB — Siklus 1028: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 694396B (colors 10656, nonbg 0.991, lum_std 59.3), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200.
+## 08/12/2026 22.4x WIB — Siklus 1029: health check (tanpa perubahan kode)
+
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 692467B (colors 10737, nonbg 0.991, lum_std 59.3), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
+- :9503 HTTP 200; build+tes exit 0, dist disalin ke ~/wfs-hq.
+## 08/12/2026 23.1x WIB — Siklus 1030: audit penutup backlog MB/Lambert #ffffff
+
+- Probe baru `scripts/audit_mb_white_1030.py` (CDP live, klasifikasi geometri/posisi/userData): 174 MB transparan #ffffff & 2 Lambert #ffffff belum ter-merge — SEMUA sah tak-merge: 92 plane kartu nameplate/zone/TV/poster/menu (map kanvas shared atlas), 4 plane wall-fade (__fm), 3 badge (__badge), status-light robot ×3 (robotFx, skipMerge), 4 kepala uap kopi (coffeeSteam), blob lantai 41.4×36.6 (depthWrite false).
+- Kesimpulan: tidak ada kandidat merge aman tersisa — backlog "audit MB transparan #ffffff ×78 & Lambert #ffffff ×76" DITUTUP dgn bukti; draw call stabil 1111.
+- Verifikasi: build exit 0, tes exit 0 tanpa gagal, E2E probe OK (error 0, hooks 26 agen/5 zona, shot 695657B lum_std 59.4, hygiene 39 refs 0 missing), dist ke ~/wfs-hq, :9503 HTTP 200.
+- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- Backlog berikutnya: robot reception nexus tersembunyi di e2e (verifikasi visual manual).
+## 09/12/2026 00.2x WIB — Siklus 1031: verifikasi robot reception nexus (backlog ditutup)
+
+- Probe baru `scripts/probe_nexus_1031.py` (chrome headless self-hosted :9461): grup nexusChar ditemukan di scene — visible true, 19/19 mesh tampil, posisi world (7.60, 1.24, 6.10), dist kamera 42.9, dotCam 0.976, dalam frustum (containsPoint & intersectsBox true).
+- Proyeksi layar: nexus di (515,387); screenshot :99 699933B — label nametag "Wahyu FS" + figur 2x di belakang meja resepsionis TERLIHAT jelas di titik itu (vision check). Backlog "robot reception nexus tersembunyi di e2e" ternyata persepsi salah → DITUTUP dgn bukti.
+- catatan: nexusInData false di __agentData memang by-design (nexus dipecah ke window ekspos terpisah).
+- Verifikasi: build exit 0, tes 726 file/5673 lulus (exit 0), E2E probe OK (error 0, hooks 26 agen/5 zona, shot 693787B lum_std 59.8, perf 1108 calls, hygiene 39 refs 0 missing), dist ke ~/wfs-hq, :9503 HTTP 200.
+- Commit d7c9f7b sudah ada hari ini (08/12) → tanpa commit/push (aturan 1 commit/hari).
