@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  whiteAlpha, greenAlpha, goldAlpha, failedAlpha, amberAlpha, shadowAlpha,
+  whiteAlpha, goldAlpha, failedAlpha, amberAlpha, shadowAlpha,
   GOLD_RGB, FAILED_RGB,
 } from './ui_palette.js'
 import { GOLD_ACCENT, ERROR_TEXT } from './ui_palette.js'

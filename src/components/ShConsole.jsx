@@ -776,7 +776,7 @@ function Overview({ ov, liveLogs, esState }) {
             </div>
           )}
           {(liveLogs && liveLogs.length) ? null : (ov.recent_logs || []).length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada log.</div>}
-          {(liveLogs && liveLogs.length ? liveLogs : (ov.recent_logs || [])).map((l, i) => (
+          {(liveLogs && liveLogs.length ? liveLogs : (ov.recent_logs || [])).map((l) => (
             <div key={`lg-${normalizeClipText(l.id)}`} style={STYLE.logLine}><b>{normalizeSecondary(l.level) || 'INFO'}</b> · {normalizeSecondary(l.message)} <span style={{ color: FAINT_META }}>({normalizeSecondary(l.source) || 'system'})</span></div>
           ))}
         </div>

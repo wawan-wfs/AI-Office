@@ -13,7 +13,7 @@ describe('app scheduler hidden-fetch gate (480)', () => {
   const src = read('src/App.jsx')
 
   it('scheduler skip tick() saat tab hidden (fetch berhenti di latar)', () => {
-    const sched = src.match(/const schedule = \(\) => \{([\s\S]*?)\n    \}\n/)
+    const sched = src.match(/const schedule = \(\) => \{([\s\S]*?)\n[ ]{4}\}\n/)
     expect(sched, 'scheduler setTimeout tetap ada').toBeTruthy()
     expect(sched[1]).toContain('document.visibilityState !== \'hidden\'')
     // gate datang SEBELUM tick(), bukan sesudah
@@ -21,7 +21,7 @@ describe('app scheduler hidden-fetch gate (480)', () => {
   })
 
   it('loop schedule tetap berjalan saat hidden (state timer direkursif, bukan dihentikan)', () => {
-    const sched = src.match(/const schedule = \(\) => \{([\s\S]*?)\n    \}\n/)
+    const sched = src.match(/const schedule = \(\) => \{([\s\S]*?)\n[ ]{4}\}\n/)
     const body = sched[1].split("visibilityState !== 'hidden'")[1]
     expect(body).toContain('schedule()')
   })

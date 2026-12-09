@@ -40,7 +40,6 @@ export default function TaskModal({ show, onClose, onDone }) {
   useEffect(() => { onCloseRef.current = onClose })
   useEffect(() => {
     if (show) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset state generasi lama saat modal dibuka (pola lama, disengaja)
       setErr('')
       // (rid.current++ tanpa disable: bump ref, bukan setState — tak memicu render)
       setBusy(false) // form generasi baru langsung siap, tak menunggu submit lama selesai

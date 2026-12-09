@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { api } from '../lib/api'
-import { clip, normalizeClipText, normalizeClipText as normPresetLabel, normalizeClipText as normErr } from '../lib/clip'
+import { normalizeClipText, normalizeClipText as normPresetLabel, normalizeClipText as normErr } from '../lib/clip'
 import { normalizeSecondary } from '../lib/normalize_secondary.js' // siklus 579: satu sumber (eks duplikat lokal)
 import { useModalFlag } from '../lib/modal'
 import { useDialogA11y, useEscapeClose, useVisibilityPoll, useWindowEvent } from '../lib/dialogA11y'

@@ -51,7 +51,7 @@ export default function ActivityLog({ show, items, onClose, onClear, onAsk }) {
               {/* Siklus 566: key stabil per-item — key={i} indeks menggeser semua
                   <li> saat item terlama terpotong CAP 50. id task unik; fallback
                   index hanya utk item tanpa id. */}
-              {items.map((x, i) => (
+              {items.map((x) => (
                 <li key={`t-${normalizeClipText(x.id)}`} style={{ padding: '6px 0', borderBottom: '1px solid '+whiteAlpha(0.08), fontSize: 13 }}>
                   {/* Siklus 567: stempel epoch ms (App pushLog) → 'HH.MM.SS' id-ID
                       satu sumber fmtStampId; item lama 'HH.MM' string atau 0
