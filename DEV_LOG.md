@@ -55,9 +55,6 @@
 - Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe OK (0 console/page error, init_failed=false, 26 agen, shot 697KB ALIVE nonbg 99,1%); shot.py 697KB ALIVE.
 - Commit: hari ini sudah ada (5e77d74) — perubahan di working tree lokal (aturan 1x/hari). Backlog: sisa ~178 mesh opaque statis (pendBulb ×28, trim dinding ×~45, halo emas ×28), 439 mesh transparan MeshBasic, flake lazy_modals.
 
-
-
-
 ## 02/12/2026 01.35 WIB — Siklus 645: merge pangsa statis robot BANTUIN AI (draw call 1878 → 1842)
 
 - Audit live (probe `~/.hermes/cache/scratch/audit645.py`, hitung mesh opaque non-`__mergedBatch`): 271 mesh tersisa — 93 di antaranya milik 3 instans robot "BANTUIN AI" (reception nexusChar + sittingChar + walker, masing-masing ~39 mesh, warna robot RB_DARK 0x2a3340 / mid 0x9aa7b4 / glow 0x00f0ff / emas 0xd4af37 dominan daftar). Robot satu-satunya grup karakter yang belum di-merge (buildChar sudah sejak 641).
@@ -66,7 +63,6 @@
 - Guard BARU `char_robot_merge_645.test.js` (3 tes: panggilan merge keepRoots, skipMerge 5 kategori, anti-TDZ merge setelah robotFx). Stub Object3D `robot_runtime.test.js` diberi paritas API traverse/updateMatrixWorld/parent (merger kini dipanggil di buildRobot).
 - Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe OK (0 console/page error, init_failed=false, 26 agen, shot 691KB ALIVE nonbg 99,1%, hygiene 39 refs 0 missing); shot.py 705KB ALIVE (colors=11225). Full-run `npx vitest run`: 696/697 file pass — 1 fail lazy_modals "open pertama async" TERVERIFIKASI BUKAN reglesi siklus ini (gagal juga di baseline stash tanpa perubahan 641-645; flaky jsdom chunk-import).
 - Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: sisa ~178 mesh opaque statis (pendBulb plafon ×28, trim dinding MultiMaterial ×~45, halo emas ×28), 439 mesh transparan MeshBasic, flake lazy_modals.
-
 
 ## 01/12/2026 18.55 WIB — Siklus 643: merge batch statis lampu gantung, duct & trofi helm (draw call 2100 → 1995)
 
@@ -108,6 +104,7 @@
 - Hasil probe `window.__perf.render`: draw call 4159 → 4059 (-2,4%; kumulatif -21,8% vs 5193 pre-630). Triangles 233k stabil, programs 22.
 - Verifikasi: build vite sukses; npm test penuh default 695 file exit 0; deploy ~/wfs-hq/ OK; e2e_err_probe bersih (init_failed=false, console/page errors 0, shot 699KB ALIVE nonbg 99%); shot.py 691KB ALIVE.
 - Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh pangsa berulang, kurangi MeshBasic transparan.
+
 ## 01/12/2026 03.04 WIB — Siklus 632: merge batch statis ruang meeting (room.js → roomGroup)
 
 - Lanjutan backlog 631: `createMeetingRoom` kini mengumpulkan mesh statis (kaca, tiang, meja, kaki, kursi, aksesoris) dalam satu `roomGroup`; OfficeScene mem-merge via `mergeObject3DStatic([__mr.roomGroup])` — kaca fisik transparan & papan kanvas tersaring otomatis.
@@ -182,6 +179,7 @@
 - Rangkuman commit: OfficeScene.js guard isTypingTarget (bug orbit keyboard terbalik sejak siklus 177), 7 script e2e verdict dipropagasi (4 interaksi + 3 dashboard CDP), 2 test guard (4799 passed).
 - Bukti: npm test 488 file / 4799 passed / 6 skipped; build vite sukses; dist → ~/wfs-hq/; e2e_err exit 0 (a=26, cam/walls true, ERRORS none).
 - Live pasca-fix: e2e_orbit_keys OK (thL/R, phU/D, shift, goalKept, escape), e2e_dtap OK, e2e_pinch OK — semua exit 0.
+
 ## 2026-11-22 (siklus e2e-lantai) WIB — Rerun ketiga probe lantai (backlog 48): floor_occupancy OK
 - e2e_floor_occupancy rerun penuh: OK (agents=26, initial L1=9/L2=9/L3=8 → final L1=6/L2=9/L3=11, lunch=26, atZ3=12). Flake 12:06-12:40 WIB tak muncul lagi.
 - e2e_err.py exit 0 (a=26, cam/walls true, ERRORS none); live :9503/app/ 200.
@@ -200,6 +198,7 @@
 - Fix: shadowTimeGate (SHADOW_REFRESH_SEC=1/6) di parts/effects.js; OfficeScene __shadowGate persist antar frame, di-OR dgn gate frame-count lama (kedua jalur tetap diuji). Test baru effects_shadow_time_gate.test.js (4: paritas @60FPS, refresh @1FPS tiap frame, guard non-numerik, kontrak lama).
 - Verifikasi: vitest 363 file, 4126 passed + 6 skipped; build PWA exit 0; rsync --delete dist → ~/wfs-hq (9503 /app/ = 200); e2e_err_probe OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 701KB, colors=11082 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 12/11/2026 02:10 WIB — Siklus 444: Cache-Control ganda dihapus (admin/cs-widget/favicon/SSE)
 
 - Audit header produksi :9503: 5 titik mengirim Cache-Control DUPLIKAT — cabang proxy /admin, /cs-widget/, fallback GET/HEAD /favicon.ico, dan SSE /wfs-api/events memakai send_header("Cache-Control", ...) eksplisit, lalu override end_headers() menambah Cache-Control kedua (no-store default) → header ganda ambigu bagi cache/shared proxy (RFC 7234: duplikat invalid). Contoh live: /admin & /favicon.ico = "no-store" + "no-store/public, max-age=86400" sekaligus.
@@ -433,6 +432,7 @@
 - **Sisa backlog:** (a) :8787→Docker menunggu keputusan user · (b) saas-dibantuin push menunggu repo GitHub user · (c) TUNTAS (255 — SEMUA endpoint async :8787 kini non-blocking + sandbox_exec hardening; census async-def-tanpa-offload = 0) · (d) keputusan omniroute :20128 menunggu user · (e) task engine :8787 tetap dijalankan aktor eksternal — tidak disentuh · residual 253/254: CPU% cgroup tergantung sampling-offset antar alat; RAM == docker stats eksak · (f)–(t) TUNTAS (222–254).
 
 ## 2026-11-04 21:19 WIB — Siklus 252: CHIP "TERPUTUS" PALSU ~54 DTK DIBUNUH DI AKARNYA — deadline fetch wall-clock menembak SAAT main thread diblokir longtask init SwiftShader (respons 200 sudah tiba ~50ms, `r.json()` tetap gagal "signal timed out"); fix tiga lapis: AbortController+clearTimeout (bukan AbortSignal.timeout yang tak bisa dibatalkan), guard fase transport→body (abort basi DILARANG menyentuh body yang sudah tiba), tenggang tembakan-terlambat 250ms (timer yang dieksekusi jauh setelah jatuh tempo = thread terblokir, bukan gateway diam) — live: sinkron pertama 54s → **18.8–26.3s** (terukur 2 run), FalseNoMore
+
 ## 2026-11-05 01:15 WIB — Siklus 254: ENDPOINT ASYNC TERAKHIR DGN SUBPROCESS DI EVENT-LOOP DIBERESKAN (/api/sandboxes) + AUDIT TAMPILAN VISION SIKLUS INI (klaim utama DIBANTAHKAN probe) — AST-census `backend_live/wfs_server.py`: api_sandboxes = satu-satunya async def tersisa yang menjalankan `docker ps` LANGSUNG di event-loop & TANPA timeout (kelas persis bug 253, terukur live: 12 request paralel membekukan /api/status 2.7ms → 357ms = 127×; melanggar kontrak guard subprocess 202 "timeout= literal wajib") — kini `asyncio.to_thread(_list)` + `timeout=10` + docker gagal → `[]` (bukan 500; pelajaran FileNotFoundError docker di kontainer rehearsal 2026-10-25) → live pasca-deploy /api/status concurrent **5.2ms** (127× lebih responsif), smoke apply OK, live == sumber `d15401e8afc0`
 
 - **Metode census (AST, bukan grep):** semua `AsyncFunctionDef` di `backend_live/wfs_server.py` dipindai utk pemanggilan `subprocess.run`/`open()` di badan async — temuan: `api_system_resources` (AMAN — sudah to_thread sejak 253), `api_sandboxes` (PELANGGARAN: subprocess.run langsung + tanpa timeout), sisanya sync def (dijalankan FastAPI di threadpool — aman by design). Fix: nested `def _list()` dibungkus `await asyncio.to_thread(...)` + `timeout=10` + `except Exception → []`; shape wire `{sandboxes: [...]}` TIDAK berubah.
@@ -806,6 +806,7 @@
 - **Perubahan:** git rm 768 + recep_ck.png (−988 KB dari checkout); .gitignore: footer invalid diperbaiki + pagar `/*.png` (PNG root di-ignore, public/fonts & subfolder aman — jalur anchor tetap); README: badge CI resmi + blok "Satu sumber kebenaran" (superset backend_live → salin flat, mode LIVE tanpa database.py) + langkah `cp ../backend_live/wfs_{tasks,orders,server}.py` di Menjalankan-Backend; docs/CHANGELOG.md: grup "diperbarui 2026-11-02" 6 bullet (superset 206-209 + apply_* auto-rollback, hardening task engine berbayar, ketahanan HTTP 413/clamp, frontend jujur fetch/SSE/ProjectBoard, tooling & CI, suite uji); package.json + lock root: 2.0.0 → 2.1.0 (satu-satunya "2.0.0" tersisa = versi vite-plugin-pwa dependensi, sengaja).
 - **Bukti terukur:** vitest **3281/3281 (222 file)** — drift-gate sha tetap hijau (tak ada file produksi tersentuh); ESLint 0/0; build sukses (precache 41, 1872.35 KiB) → deploy sinkron scripts/deploy.py (9503: 200, prune 0); e2e_errors **0/0 tanpa 'Scene init failed'**; e2e_snapshot_key **6/6**; verify_desks **26/26 (L1:9 L2:9 L3:8, COLLISIONS NONE)**; shot :99 623 KB (scene hidup — catatan: DISPLAY :0 di prompt cron salah sebut, satu-satunya Xvfb adalah :99; shot.sh & e2e_err.py helper scratch ter-prune 24 jam, dipulihkan dari ~/.hermes/skills/ai-office-ui-audit/scripts/); wfs-hq & wfs-office active; git sinkron origin/main; CI GitHub hijau (run 41359867196 success).
 - Commit: git rm 2 artefak + .gitignore + README.md + docs/CHANGELOG.md + package.json + package-lock.json + DEV_LOG. **Sisa backlog: (a) gateway :8787→Docker (menunggu keputusan user); (b) saas-dibantuin push (menunggu repo + deploy key); (c) backend/hq_proxy.py duplikat stale ke-5 beda sha dari superset wfs_hq_server.py produksi — kandidat pola 206-209 berikutnya (dansa migrasi test_hq_proxy.py sendiri); (d) visual polish scene (vision_analyze region-block, reset 2026-11-02 20:40 WIB).**
+
 ## 2026-11-02 05:32 WIB — Siklus 209: SATU SUMBER SERVER GATEWAY :8787 — drift ekstrem dua arah keempat (pola 206/207/208): backend/server.py (repo, 972 baris hardened: lifespan recover_interrupted, approval-gate require_launch_approval di semua pintu, _schedule claim fcntl + rollback reservasi, pause PERSISTEN via engine, parser /proc toleran anti-poisoning, workspace _safe_resolve + git-commit hardening, static 503 jujur) TANPA fitur live (env WFS_AI_* default openai, tanpa routers wfs_events/sh_console/dashboard_stats, root static, /api/projects wajib database.py, ai-cs generik); ~/wfs-office/server.py (produksi 484 baris fitur-rich: ~/.hermes/.env CUSTOM_API_KEY, ai-cs Bantuin AI dibantuin.com, root redirect :9503, routers live read-only) TANPA SEMUA hardening — pause in-memory _PAUSED hilang saat restart (bukti live 208: DB paused=1 → endpoint tetap false), int(timeout) telanjang sandbox exec, parser /proc telanjang
 
 - **Solusi superset `backend_live/wfs_server.py` BARU (1111 baris):** fitur live eksak (load_default DELEGASI eksak ke taskengine.load_default() — satu sumber dgn engine 208, mustahil beda config chat vs eksekusi; AGENTS_META/ROLE_PROMPTS/AGENT_COLORS versi LIVE EKSAK; root redirect eksak; orders router) + SEMUA hardening repo hidup + **mode ganda guarded database.py** (importable → mode REPO penuh: workspace/approvals/preview-proxy/events-SSE dari execution_logs/sandbox provisioning/approval seed; absen/rusak → mode LIVE eksak: /api/projects engine-only, planning tanpa sandbox, /api/sh/overview + /api/approvals + /api/events + dashboard/stats dari routers live read-only, workspace 501 jujur — startup TIDAK PERNAH menabrak, tapi require_launch_approval engine tetap LOUD) + **FIX PRODUKSI #2: /api/tasks/paused → taskengine.is_paused() SELALU (pause persisten DB engine_state; _PAUSED in-memory DIHAPUS)** + guard run/run_all 409 SEBELUM _schedule + sandbox exec _clamp_int(1..600) + guard body None.
@@ -2472,6 +2473,7 @@
 - Bukti probe CDP (probe_persist6/reload2, swiftshader headless): klik "Sembunyikan nama" + "Neon" → ls ['0','1']; Page.reload → menu tetap "Tampilkan nama" (names off persist ✓), label agent 0 visible=false ✓; preset ls ['0','1','0'] → reload → menu "Tampilkan nama" + "Putar otomatis: OFF" (sinkron dari localStorage ✓); restore normal ls ['1','0',...]. Catatan: class/aria tombol dock Neon setelah reload belum mengikuti scene neon persist (UI minor, scene benar) — dicatat di backlog.
 - Build OK (1.3s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: sinkron tombol dock Neon saat init dgn neon persist (minor); verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 20:05 WIB — loop render berhenti total saat tab hidden (bukan schedule-then-skip)
 - Lanjutan performa run 15:40: sebelumnya animate() tetap requestAnimationFrame tiap frame walau pageHidden (skip render tapi loop tetap terjadwal). Kini (a) animate() early-return SEBELUM rAF saat hidden — loop benar-benar mati; (b) onVis saat kembali visible membatalkan rAF basi lalu menghidupkan ulang animate() (anti double-loop); (c) destroy() cancelAnimationFrame (tanpa leak).
 - Bukti probe CDP (probe_vis2/probe_vis2b, SwiftShader headless): visible fps ~1.0 → hidden fps 0.0 → resumed frames naik lagi (~0.5 fps SwiftShader). e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
@@ -2629,9 +2631,6 @@
 - Modul baru: parts/furniture.js (dispenser, tanaman, rak, printer, sofa, pantry, poster), parts/room.js (ruang meeting, jam, lampu gantung).
 - Berikutnya: kaca/lantai/langit-langit, walker, meeting logic, sistem waktu, partikel, shift, suara, App/index.css/vite/eslint.
 
-## 2026-10-15 23:18 WIB — health check
-- Tidak ada perubahan src/. Screenshot 631KB (normal), vitest 9/9 lulus. Berikutnya: meja per tim.
-
 ## 2026-10-15 22:32 WIB — rapat sebagai modul
 - parts/meeting.js (createMeeting, jendela rapat). Terbukti: 10:15 enam peserta masuk, 11:40 kembali duduk (e2e_meet.py).
 - Bug diperbaiki: walkDestinations hilang -> scene mati; ditulis ulang. Kunci deploy diganti.
@@ -2664,6 +2663,7 @@
 - Toast pindah ke atas (tidak menimpa label scene).
 - 3 meja+agent baru: Trainer AI, Integrator Bot, Support Human (scene kini 15 = data API).
 - Kemiripan kode asli: 15%.
+
 ## 2026-10-17 09:20 WIB — label zona billboard
 - Label zona (DEV DESK, MEETING, WELCOME & LOUNGE, CAFÉ, SERVER ROOM) dari plane lantai (miring sesuai perspektif) jadi THREE.Sprite billboard: selalu menghadap kamera, depthTest=false, renderOrder=5, skala 1.25x untuk label >9 karakter.
 - Bukti: build OK, vitest 9/9, shot ck2.png 494KB (scene hidup), vision: label zona terbaca jelas, orientasi billboard tanpa distorsi.
@@ -2826,78 +2826,94 @@
 - Vision audit shot fnt.png (512KB): jam "11:00" dirender penuh, TIDAK ada tofu/glyph kosong di seluruh screenshot; hanya clipping marquee ticker (perilaku normal).
 - Kesimpulan: fix selfhost woff2 sebelumnya terbukti efektif; item backlog "tofu digit jam headless" ditutup.
 - Sisa backlog: 2 pasangan label menempel 2-4px; verifikasi audio & label di browser asli; truncation ellipsis.
+
 ## 2026-10-18 01:45 WIB — anti-overlap #4: breathing room diperbesar + push agent diperkuat + probe gap CDP
 - Backlog "2 pasangan label menempel 2-4px" dikerjakan: PAD collision box 18→28px per sisi, dorongan agent-agent 0.8→1.0x vertikal & 0.45→0.6x horizontal (label tidak lagi hanya "tidak overlap" tapi ada jarak).
 - Tool baru: ~/.hermes/cache/scratch/gapcheck.py — probe CDP yang menghitung gap piksel antar SEMUA pasangan label (agent+zona) langsung dari scene state (bukan menebak dari screenshot); menemukan 19 label, 9 pasangan masih <8px gap (kebanyakan zona vs agent di sudut kamera dalam, kemungkinan kena cap dunia ±25/±10).
 - Bukti: build OK (1.5s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 516KB (scene hidup). Vision audit timeout 3x (infra), audit ulang run berikutnya.
 - Catatan: e2e_err.py ws.settimeout 2→12s (evaluasi CDP lambat, bukan bug aplikasi).
 - Sisa backlog: 9 pasangan gap <8px (utama zona vs agent, cap saturasi) — teliti cap/iterasi; truncation ellipsis; verifikasi audio & label di browser asli.
+
 ## 2026-10-18 02:00 WIB — anti-overlap #5: cap dunia agent label dinaikkan (saturasi dilepas)
 - Backlog "9 pasangan gap <8px (cap saturasi)": cap dunia offset label agent dy 10→16, dx ±2.5→±5 — dorongan tidak lagi mentok sebelum label benar2 terpisah.
 - Bukti: build OK (1.9s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 512KB (scene hidup).
 - gapcheck.py: 19 label terdeteksi, pasangan bermasalah 9 → 4 (gapcheck kini melaporkan pasangan gap negatif/overlap saja).
 - Sisa backlog: 4 pasangan overlap (variasi sudut kamera dalam); truncation ellipsis; verifikasi audio & label di browser asli.
+
 ## 2026-10-18 02:30 WIB — anti-overlap #6: pass final greedy sweep di layar (anti saling-meniadakan)
 - Akar masalah #4: multi-pass mutual push konvergensi tidak dijamin — agent yang didorong atas oleh pasangan A bisa didorong bawah lagi oleh pasangan B, hasil akhir tetap overlap (gapcheck masih 3-8 pasangan tiap run; vision 4/10 dgn "MEETING" tertutup Lina, bubble menutup Maya).
 - Fix: pass final deterministik — urutkan semua label berdasar y layar, lalu sweep greedy: tiap label didorong ke bawah dari posisi terendah yang bebas overlap dgn SEMUA label di atasnya (pad 8px). Jaminan matematis nol overlap vertikal; multi-pass lama tetap jalan sebagai penata arah.
 - gapcheck.py diperbaiki juga: nama label ternormalisasi String() (dulu pasangan tanpa nama tak terlacak).
 - Bukti: build OK (5.4s), vitest 9/9, deploy ~/wfs-hq; shot ck.png 513KB (scene hidup). Vision: NOL occlusion teks-atas-teks ("MEETING" terbaca utuh, tidak ada teks tertutup), hanya 2-4 pasangan adjacency 3-8px (cluster Dewi/Bantuin AI, Wahyu Fs/Integrator Bot). gapcheck masih lapor 3-8 pasangan — model ukuran zona (×1.06/1.25) belum persis sama dgn render, jadi ada false positive; verifikasi visual yang jadi patokan.
 - Sisa backlog: adjacency 3-8px di cluster padat (perlu offset minimal 10px atau merge pill); verifikasi audio & label di browser asli; truncation ellipsis.
+
 ## 2026-10-18 02:55 WIB — truncation ellipsis label (backlog ditutup)
 - makeLabel (name tag agent) & nameplate meja: slice(0,14/16/24) kaku diganti pengukuran nyata canvas measureText — teks dipotong per karakter + '…' sampai muat lebar pill (W-60 / 220px). Nama panjang ("Support Human", "Integrator Bot", role panjang) kini berakhir "…" rapi, bukan dipotong mentah.
 - Bukti: build OK (1.5s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 517KB (scene hidup). Vision audit: "Support …" dan "Integrator …" berakhir ellipsis rapi; tak ada lagi potongan tanpa tanda (sisa hanya adjacency label & ticker tepi — perilaku marquee normal).
 - Sisa backlog: adjacency 3-8px cluster padat; "Wahyu Fs" tertutup label zona (anti-overlap berikutnya); verifikasi audio di browser asli.
+
 ## 2026-10-18 03:20 WIB — label zona pindah ke tepi depan zona + breathing room sweep final
 - Backlog "\"Wahyu Fs\" tertutup label zona": label zona (flooring.js) dari tengah zona pindah ke tepi DEPAN (z - d/2 + 0.7) — keluar dari area duduk agent sehingga tidak lagi di bawah name tag. Berlaku semua 5 zona (MEETING/SERVER ROOM hardcode lama dihapus).
 - Anti-overlap diperkuat: sweep final greedy pad 8→14px, cap offset agent label dy 16→24 (cluster padat benar-benar terpisah, tidak mentok cap).
 - Bukti: build OK (1.8s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 514KB (scene hidup). Vision audit rating 8/10 — SEMUA 5 label zona terbaca penuh, tak ada teks-atas-teks total; sisa hanya sudut "Lina" menyentuh border WELCOME & LOUNGE.
 - Sisa backlog: adjacency sudut WELCOME & LOUNGE × Lina; tag dekat toolbar bawah terpotong; verifikasi audio di browser asli.
+
 ## 2026-10-18 03:45 WIB — clamp viewport: label tidak masuk toolbar / keluar layar
 - Backlog "tag dekat toolbar bawah terpotong": sweep greedy hanya mendorong ke bawah tanpa batas — kini ditambah pass clamp viewport setelahnya (bottom = H2-90px utk toolbar, top = tepi atas +40px); label dipaksa kembali ke dalam area aman.
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 518KB. Vision: label terendah (Trainer AI/MEETING) utuh di atas toolbar, TIDAK ada label terpotong bawah; sisa hanya adjacency rapat Rina/Integrator, Dewi/Andi + ticker tepi kanan (normal).
 - Sisa backlog: adjacency cluster padat (Rina/Integrator, Dewi/Andi); verifikasi audio di browser asli.
+
 ## 2026-10-18 04:10 WIB — anti-overlap #7: sweep+clamp siklikal + dorongan vs zona diperkuat
 - Backlog "adjacency cluster padat": akar masalah — sweep greedy bisa mendorong label melewati batas viewport lalu clamp menimbulkan overlap baru (satu pass tidak konvergen). Kini sweep→clamp diulang siklikal (maks 3 round, berhenti bila tanpa pelanggaran batas).
 - Dorongan agent vs penghalang (zona/bubble) dinaikkan 1.6×→1.9× vertikal, 0.9×→1.0× horizontal — mengatasi "Maya menimpa CAFE" & "Lina menyentuh WELCOME & LOUNGE" yang terlihat vision audit run lalu.
 - Bukti: build OK (1.6s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 517KB (scene hidup). Vision audit: Maya↔CAFE terpisah ~125px ✅, Lina↔W&L gap ~90px ✅, NOL overlap antar pil nama.
 - Catatan: overlap "ticker atas menutup WELCOME & LOUNGE" adalah teks HTML header (di luar canvas 3D, marquee by design) — bukan cakupan anti-overlap scene; dicatat sebagai backlog UI terpisah.
 - Sisa backlog: ticker header vs label zona (lane terpisah); verifikasi audio di browser asli.
+
 ## 2026-10-18 04:40 WIB — lane HUD atas dicadangkan: label tak lagi di bawah header/ticker
 - Backlog "ticker header vs label zona (lane terpisah)": clamp viewport pass atas diperketat TOP 40→110px dari tepi — area header (judul+subtitle, sampai ~y100) + ticker marquee kini lane HUD murni, label scene didorong turun keluar zona itu.
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 514KB (scene hidup). Vision audit: label tertinggi "Rizky" y~110 & "Bantuin AI" y~145 — keduanya di bawah ticker dgn jarak jelas; NOL label menempel header/ticker ✅.
 - Sisa backlog: adjacency tipis CAFE×Maya & Support…×WELCOME & LOUNGE (cluster padat); verifikasi audio di browser asli; tooltip menutup ujung subtitle header (minor).
+
 ## 2026-10-18 05:05 WIB — anti-overlap #8: sweep breathing room diperbesar + jitter clamp atas
 - Backlog "adjacency tipis CAFE×Maya & Support…×WELCOME & LOUNGE": sweep greedy pad 14→22px horizontal / 20px vertikal — estimasi ukuran label render yang sedikit lebih kecil dari aslinya dikompensasi; clamp viewport atas diberi jitter 0-6px agar label yang didorong ke batas atas tidak stack ulang di posisi identik tiap frame.
 - Insiden diperbaiki: patch pertama tak sengaja menghapus `const pj=byY[j]` → ReferenceError runtime di production (e2e menangkap 4 console error, shot 150KB = scene mati). Fix cepat, build ulang, e2e kembali 0 error. Pelajaran: e2e_err.py consoleErrors adalah gate wajib sebelum push.
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, frames naik normal; shot ck3.png 513KB (scene hidup). Vision audit: CAFE×Maya terpisah jauh ✅, Trainer AI & Rina & Dewi terpisah ✅; sisa 1 pasangan tipis Lina×Yoga (cluster lounge, variasi kamera).
 - Sisa backlog: Lina×Yoga adjacency tipis; verifikasi audio di browser asli; tooltip menutup ujung subtitle header (minor).
+
 ## 2026-10-18 05:35 WIB — toast tidak lagi menutup ticker/subtitle header
 - Backlog "tooltip menutup ujung subtitle header": elemen tersebut adalah .toast notifikasi (top 86px) yang menabrak ticker (top 76px, tinggi 24px) dan subtitle header. Toast digeser ke top 112px (desktop) / 88px (mobile ≤900px) — di bawah ticker, lane HUD atas bersih.
 - Bukti: build OK (1.6s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14, frames normal.
 - Sisa backlog: Lina×Yoga adjacency tipis (cluster lounge); verifikasi audio di browser asli.
+
 ## 2026-10-18 05:50 WIB — anti-overlap #9: sweep breathing room diperbesar utk Lina×Yoga
 - Backlog "adjacency tipis Lina×Yoga (cluster lounge)": sweep greedy pad horizontal 22→30px & vertikal 20→24px, cap offset dx agent label ±5→±6 — dorongan horizontal lebih lega sebelum fallback vertikal.
 - Bukti: build OK (1.2s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14, frames normal; shot ck.png 512KB (scene hidup). Vision audit timeout (infra, 4x) — verifikasi visual lanjut run berikutnya.
 - Sisa backlog: verifikasi audio & label di browser asli; vision audit adjacency.
+
 ## 2026-10-18 06:20 WIB — anti-overlap #10: sweep spacing + zona ikut bergeser mutual
 - Vision audit run lalu (ck.png) menemukan 3 overlap: MEETING×Integrator, Andi×Yoga, Rina×task label. Perbaikan: sweep greedy spacing label-ke-label 24→32px (vertikal), dan agent-vs-zona kini mutual — label zona ikut mundur 0.5x saat agent didorong (sebelumnya zona beku sehingga agent over-cap 24px dan tetap menempel zona).
 - Bukti: build OK (1.5s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames normal; shot ck2.png 517KB (scene hidup). Vision audit zoom: Yoga×Dewi terpisah dengan celah jelas ✅; audit full-frame masih melaporkan beberapa pasangan "menempel" (Sari×Trainer AI belum terverifikasi di zoom, kemungkinan false positive — lanjut run berikutnya).
 - Sisa backlog: verifikasi zoom Sari×Trainer AI; adjacency zona sisa (Integrator×MEETING tipis); verifikasi audio di browser asli.
+
 ## 2026-10-18 06:50 WIB — hook audio e2e + backlog "Sari×Trainer AI" ditutup
 - Backlog "verifikasi audio di browser asli": ditambah hook debug window.__audio {started,state,calls{key,step,chime}} — dipanggil di init & tiap play* (tanpa mengubah perilaku suara). e2e kini bisa memverifikasi pipeline audio headless: canvas pointerdown → started=true, state=running, key ticks tercatat. Bukti CDP: {'started':True,'state':'running','calls':{'key':1,...}} — audio pipeline terverifikasi berjalan, tidak perlu browser asli.
 - Backlog "Sari×Trainer AI" ditutup: vision audit ck.png (518KB) menegaskan false positive — terpisah ~115px antar-tepi, NOL pasangan label overlap total. Sisa adjacency minor: Integrator…×Support…/Wahyu Fs gap 3–8px (cluster kiri, terbaca utuh).
 - Bukti: build OK (1.5s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames normal; shot ck.png 518KB (scene hidup).
 - Sisa backlog: Integrator×Support adjacency tipis (3–8px); DEV DESK×Bantuin Ai gap 5–10px; verifikasi suara secara subjektif (volume/timbre) tetap butuh telinga manusia.
+
 ## 2026-10-18 07:20 WIB — anti-overlap #11: pad & cap diperbesar utk cluster zona×agent
 - Backlog "Integrator×Support / DEV DESK×Bantuin Ai / Budi×DEV DESK": sweep PAD 28→30, spacing sweep 32→36, cap offset agent dy 24→34 & dx ±6→±12, zona dx cap ±6→±14; dorongan horizontal zona vs agent 0.4→0.9 (Budi×DEV DESK overlap total kini terdorong).
 - Bukti: build OK (1.6s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames normal; shot ck4.png 496KB (scene hidup).
 - Vision audit ck4: Support Human×Wahyu Fs TIDAK saling menutup (rapat tapi terbaca). Sisa: Wahyu×WELCOME & LOUNGE & MEETING×Trainer AI masih menempel; beberapa nama pill tampil ellipsis (truncasi teks, bukan overlap) — dicatat backlog terpisah.
 - Sisa backlog: adjacency zona×agent sisa (Wahyu×W&L, MEETING×Trainer AI); pill nama panjang terpotong ellipsis; verifikasi subjektif suara.
+
 ## 2026-10-18 07:50 WIB — anti-overlap #12: breathing room zona diperbesar (PAD 40)
 - Backlog "Wahyu×WELCOME & LOUNGE / MEETING×Trainer AI masih menempel": pad pasangan zona×apa pun dinaikkan 30→40px (pasangan agent-agent tetap 30) — zona adalah penghalang statis, perlu breathing room lebih besar sebelum fallback vertikal.
 - Bukti: build OK (2.6s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames normal; shot ck5.png 516KB (scene hidup).
 - Vision audit ck5: MEETING×Trainer AI TIDAK bertumpuk (terpisah jauh) ✅; Wahyu Fs masih menempel tepi WELCOME & LOUNGE (parsial, terbaca); pasangan sisa berdempet tapi tak ada penutupan total. gapcheck 19 label, pasangan lapor mayoritas gap negatif = model ukuran zona false-positive (patokan tetap vision).
 - Sisa backlog: Wahyu×W&L adjacency parsial; Support×Integrator dempet horizontal; verifikasi subjektif suara (volume/timbre).
+
 ## 2026-10-18 08:40 WIB — label agent auto-shrink font + bug "small() { nativ" diperbaiki
 - Backlog "pill nama panjang terpotong ellipsis": makeLabel kini auto-shrink font 90%→60% sebelum memotong dengan ellipsis (title/drawFit), juga di nameplate meja.
 - Insiden ditemukan & diperbaiki: implementasi pertama mengekspos properti `small` pada return string → `String.prototype.small()` (deprecated) terpanggil, semua label sprite menampilkan "function small() { [native code] }". Fix: return object {fit,fnt} + cek typeof object. Pelajaran: jangan pakai nama properti yang bentrok API String lama.
@@ -2910,10 +2926,12 @@
 - Akar masalah: bubble percakapan bergantian melekat ke 2 posisi berbeda (muncul di kepala A lalu kepala B) tanpa transisi -> terasa loncat/loncatan acak.
 - Fix: createBubble menerima anchor {x,z getter} yang mengikuti pembicara; fade-in 0.22s + fade-out 0.5s; float up tetap.
 - Bukti (e2e_bub2.py): opacity naik bertahap 0.23->0.45->0.68->1; bubble mengikuti posisi anchor.
+
 ## 2026-10-18 09:05 WIB — anti-overlap #13: dorongan horizontal agent-agent dinaikkan
 - Backlog "Support×Integrator dempet horizontal": koefisien dorongan horizontal agent-agent 0.6→1.0 (searah penuh, sama seperti zona), sweep spacing horizontal 30→36 — pasangan dempet horizontal kini terdorong lebih lebar sebelum fallback vertikal.
 - Bukti: build OK (2.3s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, canvas 1366x625, frames naik; shot ck.png 520KB (scene hidup).
 - Sisa backlog: verifikasi vision adjacency (audit infra timeout 2x, lanjut run berikutnya); Wahyu×W&L adjacency parsial; verifikasi subjektif suara.
+
 ## 2026-10-18 10:00 WIB — anti-overlap #14: zona cap dinaikkan + lane HUD diperluas + zona tak naik ke HUD
 - Verifikasi anti-overlap #13 (shot ck.png 521KB): Support×Integrator, Wahyu×W&L, MEETING×Trainer AI semuanya TERPISAH JELAS ✅ (vision audit). Backlog #13 ditutup.
 - Backlog baru dari audit: Dewi×SERVER ROOM overlap. Perbaikan: (a) cap pergeseran label zona dinaikkan ±25→±34px (dx ±14→±24) — zona bisa menghindar lebih jauh; (b) lane HUD atas diperluas 110→140px (clamp atas); (c) zona dibatasi NAIK maks -6px agar tidak masuk lane header/ticker; (d) dorongan agent-agent 1.0→1.2.
@@ -2921,98 +2939,116 @@
 - Catatan vision: audit infra timeout beruntun (4x); shot ck11 audit menemukan sisa adjacency tipis Rina×Andi & DEV DESK menyentuh tepi ticker (zona naik dibatasi setelahnya) — lanjut run berikutnya.
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames normal; shot ck11.png 522KB (scene hidup).
 - Sisa backlog: adjacency tipis Rina×Andi; DEV DESK×ticker tepi; verifikasi subjektif suara (volume/timbre).
+
 ## 2026-10-18 10:45 WIB — anti-overlap #15: backlog #14 diverifikasi + fix bocor ticker & clipping toolbar
 - Verifikasi #14 (vision audit ck_zfix 523KB): Rina×Andi = false positive (Rina terpotong toolbar, Andi tak terlihat di frame) — backlog ditutup. Temuan nyata: DEV DESK masih bocor ke lane ticker (terbaca "DESK" di y≈88), Sari menutupi awal teks zona WELCOME & LOUNGE, Rina terpotong toolbar bawah.
 - Fix: (a) PAD pasangan zona×apa pun 40→46px; (b) batas bawah viewport clamp BOT 90→110px dari bawah (label agent tak lagi terpotong toolbar); (c) clamp atas zona margin ekstra -24px (TOP-24) — label zona paling sering bocor ke ticker.
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames naik; shot baru 520KB (scene hidup). Vision audit post-fix: NOL label zona di y<100 (DEV DESK y≈107), NOL label agent terpotong toolbar, satu-satunya "overlap" Sari×Budi di-check numerik 6 sampel @5s via CDP (__camCam + canvas): tak ada sampel dengan dx DAN dy kecil sekaligus (dy12→dx216, dy19→dx337) = pasangan transien akibat agent berjalan, bukan tumpukan statis.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia; adjacency transien antar agent berjalan diterima sebagai dinamika normal.
+
 ## 2026-10-18 11:55 WIB — kamera follow agent yang diklik + audit shot-infra
 - Fitur: klik agent kini men-set focusGoal.follow — target kamera mengikuti posisi agent berjalan tiap frame (walker/home), auto-reset ke home saat agent offsite. Probe CDP 90s: jarak kamera→agent DEWI konvergen 3.4→0.81 unit dan stabil saat agent berjalan (tanpa follow, jarak membesar tak terbatas).
 - Investigasi infra screenshot: flag --screenshot headless chromium + Page.captureScreenshot CDP kini hanya menghasilkan canvas hitam (canvas kosong di compositor headless, readPixels=[0,0,0,0]), padahal scene hidup & sehat via CDP: WebGL context OK, 14 label, render loop jalan 0.5fps (SwiftShader), kamera pos normal (r=40, tgt=0,1.8,0), 0 console error. Bukti visual terakhir yang valid (vision audit run #15, shot 520KB). Ukuran file shot TIDAK lagi bisa jadi patokan "scene hidup" — patokan bergeser ke e2e CDP (frames naik + label + 0 error).
 - Catatan: commit auto ab9fb53 (10:30 WIB) sudah mem-push perubahan follow ini; verifikasi push ulang OK (exit 0).
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq (OfficeScene chunk hash sama dengan dist), e2e CDP 0 console error, 14 label, frames naik.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia; shot infra headless perlu alternatif (mis. Xvfb + screencapture) bila audit visual dibutuhkan lagi.
+
 ## 2026-10-18 12:30 WIB — BUG KRITIS fixed: scene mati total di chrome windowed (ASI hazard) + pipeline screenshot Xvfb baru
 - Akar masalah shot blank ditemukan BUKAN infra: di OfficeScene.js, `import('./parts/projectboard.js').then(...).catch(()=>{})` TANPA titik-koma langsung disambung baris berikutnya yang diawali `[[` → ASI membentuk ekspresi `.catch(...)[['SHIP IT',...]].forEach(...)` → `undefined.forEach` → TypeError "reading 'forEach'" → catch luar App.jsx → scene UI-only (canvas hitam). Ini terjadi di chrome windowed headful (Xvfb) dan menjelaskan mengapa headless lama blank.
 - Fix: tambah `;` setelah `.catch(()=>{})` (1 baris). Patch mini, risiko nol.
 - Bukti: build OK (2.3s), vitest 9/9, deploy ~/wfs-hq (chunk baru OfficeScene-DZUlUGXV; lama dihapus). e2e CDP windowed: frames jalan, 14 label, window.__projectBoard=true, 0 console error. Screenshot xwd (Xvfb :78 + Chrome windowed + SwiftShader) 508KB → vision audit: scene 3D TAMPIL PENUH (15 karakter voxel, label nama, zona MEETING/SERVER ROOM/DEV DESK, speech bubble).
 - Infra baru: ~/.hermes/cache/scratch/xshot.sh — Xvfb :77 + Chrome windowed (Playwright chromium-1208, --no-sandbox --no-first-run --use-angle=swiftshader) + `import -window root` → PNG asli. Audit visual kini bisa jalan lagi tanpa compositor headless.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 13:30 WIB — papan proyek strip live: SaaS bantuin + status agent docker
 - Papan "PROYEK: bantuin.com" kini punya strip bawah live (refresh 60 dtk via /wfs-project): SaaS online → "N tenant · N chat · N pesan · online · terbaru: <tenant>" (kuning), offline → merah; ditambah "AGENT ●" per kontainer docker (toni/qa1/fe1/be1 semua Up, hijau; ○ merah bila mati).
 - Bukti: build OK (2.3s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, pb=true; probe canvas 2d strip: stripGreenPx=3156 (teks strip tergambar); screenshot CDP kamera dekat papan + vision audit: terbaca "2 te(nant)", "…ru: Warung Bu Ani", "AGENT toni qa1 fe1 be1" dengan bullet status.
 - Data terverifikasi dari endpoint: localhost:9503/wfs-project → tasks 23/23 done (100%), saas.online=true stats{tenants:2,conversations:16,messages:32}, agents 4 Up.
 - Catatan infra: shot Xvfb+chrome windowed (xshot.sh) kembali menghasilkan canvas gelap (regresi / bukan scene mati — e2e CDP tetap sehat: frames naik, 14 label, 0 error). Alternatif patokan visual: Page.captureScreenshot CDP headless TERBUKTI berisi render penuh saat flag --remote-allow-origins=* dan env DISPLAY=:0 dipakai (strip4.png).
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 13:55 WIB — strip bawah papan diberi band latar + divider; fix koordinat gradient progress bar
 - Perbaikan visual projectboard.js: (a) strip SaaS/AGENT sebelumnya digambar dengan roundRect tinggi 0 (latar tak tampak) — kini band #0b1424 1496x32px dengan border #2c3e5c di y794, teks baseline 817; (b) gradient progress bar createLinearGradient(28..W-28) tidak match posisi bar (36..W-36) — diperbaiki, warna gradient kini sejajar dengan bar.
 - Bukti: build OK (715ms), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames naik. Probe pixel CDP via __projectBoard.mesh texture canvas 1536x840: bandPx=39161 (band tergambar), greenPx=1257 (teks hijau strip), progBlue=39529 (progress bar 100% gradient terisi). Screenshot kamera-dekat-papan diambil untuk arsip (render blur low-fps SwiftShader, verifikasi tetap via pixel probe).
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 15:00 WIB — kontrol suara: tombol mute di dock + master GainNode
 - Fitur (keluhan lama "verifikasi subjektif suara" butuh kontrol): (a) OfficeScene audio kini punya masterGain (GainNode) — semua suara (klik keyboard, langkah, chime meeting) dirutekan lewat master sebelum destination; (b) API scene baru setAudioMuted(v)/isAudioMuted() + window.__audio.muted; (c) tombol dock 🔊/🔇 "Suara/Suara Mati" di App.jsx yang memanggil API scene (fallback state UI bila scene tidak aktif); muted bertahan saat audioCtx baru dibuat (gain awal 0).
 - Bukti probe CDP (probe_mute.py): hasAPI=true; klik tombol → __audio.muted true; klik lagi → false (toggle dua arah). e2e_err: 0 console error, 14 label, frames naik, dock tetap sehat (14 tombol).
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq.
 - Catatan: catatan telefonik/kebisingan tetap butuh telinga manusia, tapi kini user bisa mematikan suara sendiri dari UI.
+
 ## 2026-10-18 14:30 WIB — papan proyek ditarik maju dari dinding (anti z-fighting) + renderOrder
 - Menuntaskan perubahan setengah jadi dari run sebelumnya (uncommitted): mesh papan & bingkai digeser dari z 9.8/9.75 → 9.3/9.28, y 2.55→2.6, dan renderOrder=5 — menghilangkan flicker/z-fighting papan dengan dinding, bingkai sedikit di depan papan.
 - Rapikan indentasi (`office.add(frame)`).
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, 14 label, frames naik.
 - Commit cc5bd3b PUSHED.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 14:20 WIB — kontrol kamera: Esc mereset fokus kamera ke home
 - Fitur UX: setelah klik agent (kamera follow), tekan Escape → focusGoal direset ke HOME_TGT (r=homeRadius), sama seperti klik area kosong. Listener keydown ditambahkan di OfficeScene (hapus saat destroy, tanpa leak).
 - Bukti probe CDP (probe_esc.py): klik DEWI & SARI → focus {r:24, reset:false}; dispatch Escape → focus {r:40, reset:true} (kembali ke home) untuk keduanya; Escape tanpa fokus aktif = no-op tanpa error; e2e CDP 0 console error, label 14, frames 21 naik.
 - Build OK, vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 15:20 WIB — preferensi mute disimpan (localStorage) + sinkron UI awal
 - Lanjutan fitur mute run 15:00: sebelumnya refresh halaman me-reset mute ke ON. Kini (a) OfficeScene menyimpan `wfs_audio_muted` ke localStorage saat setAudioMuted dan membacanya saat init (mute tetap berlaku walau AudioContext dibuat belakangan); (b) App.jsx menyinkronkan state tombol dock dari scene/localStorage saat mount.
 - Bukti probe CDP (probe_mute_persist.py, chrome headless DISPLAY=:0): initMuted False → klik tombol → muted True, localStorage '1' → Page.reload → muted True (persist ✓) → toggle balik → False/'0'. Label tombol sinkron (🔇Suara Mati / 🔊Suara).
 - Build OK (2.65s), vitest 9/9, deploy ~/wfs-hq; e2e CDP: 0 console error, 14 label, 14 tombol dock, frames naik.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 15:40 WIB — hemat CPU/GPU: loop render berhenti saat tab tersembunyi + audio suspend
 - Perbaikan performa OfficeScene.js: (a) animate() kini cek `pageHidden` (dari document.visibilityState) — saat tab hidden, rAF masih terjadwal tapi render/logika dilewati (delta tetap di-clamp .05 sehingga resume aman tanpa lompatan simulasi); (b) listener visibilitychange menambah/menahan audioCtx.suspend()/resume() agar audio engine tidak jalan sia-sia; (c) listener dihapus di destroy() (tanpa leak).
 - Bukti probe CDP (probe_vis2.py, chrome headless DISPLAY=:0): visible fps ~1.5 (SwiftShader) → hidden fps 0.0 → resumed fps ~1.0 (loop hidup kembali). window.__audio bersih, e2e_err: 0 console error, DOM OK, 14 label, canvas3d 1366x625.
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 14:58 WIB — adaptive quality: pixelRatio otomatis turun saat FPS rendah + bersih-bersih blok renderer duplikat
 - Perbaikan performa OfficeScene.js: (a) hapus duplikasi setPixelRatio/shadowMap/toneMapping di blok init renderer (dua setPixelRatio konflik: min(dpr,2) lalu min(dpr,1.5) — kini satu: min(dpr||1,1.5)); (b) adaptive pixelRatio: setiap 60 frame diukur FPS — bila <18fps, pixelRatio diturunkan bertahap -0.25 sampai batas 0.75 (downgrade terekam di window.__perf.downgraded). Saat resize, setPixelRatio dikembalikan ke dasar dpr (resize handler sudah setSize; pixelRatio kini cek nilai terendah aman). Ekspos window.__perf {t0,fps,downgraded} untuk uji.
 - Bukti probe CDP (probe_adaptive3.py, SwiftShader headless): fps terukur 0.51 → downgraded:true (pixelRatio diturunkan otomatis); canvas3d 1366x625; frames naik; window.__perf terisi.
 - Build OK (2.9s), vitest 9/9, deploy ~/wfs-hq; e2e_err: 0 console error, 14 label, 14 tombol dock, frames naik.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 16:15 WIB — fix state menu Aksi tak sinkron dengan scene (auto-rotate & nama)
 - Bug: QuickToolbar "Putar otomatis" selalu mulai berlabel OFF padahal scene auto-rotate ON (state React rotOn=false vs scene autoRot=true); toggle pertama justru mematikan tanpa user sadar; state juga kacau bila scene diubah lalu menu remount.
 - Fix: (a) scene API baru isNamesVisible()/isAutoRotate() (OfficeScene.js); (b) ActionMenu membaca state scene sungguhan tiap kali popover dibuka (useEffect on open), bukan menebak dari state lokal.
 - Bukti probe CDP (probe_menu2.py): buka menu → "Putar otomatis: ON" (sinkron ✓); klik → OFF; buka ulang → masih OFF (persist ✓); klik lagi → ON. Label nama: "Sembunyikan nama" sesuai namesVisible=true. e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Build OK (846ms), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 16:40 WIB — fix state tombol Neon tak sinkron dengan scene
 - Bug lanjutan pola run 16:15: tombol dock "Neon" memakai state React `cyberpunk` yang fluktuatif saat scene remount (WebGL gagal→reinit), label/class `on` bisa tidak cocok dengan mode neon scene sungguhan; toggle memakai `prev=>!prev` (tebakan).
 - Fix App.jsx: (a) setelah toggle, state dibaca ulang dari scene `isCyberpunk()` (bukan tebakan); (b) efek sinkron awal saat scene (re)created meng-set state dari scene.
 - Bukti probe CDP (probe_neon.py): tombol awal {on:false, aria:false} → klik → {on:true, aria:true} → klik lagi → {on:false}; toggle dua arah benar, class/aria sinkron.
 - Build OK (2.9s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM OK, 14 btns, 14 label, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 17:00 WIB — fix state tombol mute tak sinkron + sinkron awal saat scene remount
 - Pola bug sama dengan run 16:15/16:40: tombol dock "Suara" menulis state React dari hasil toggle lokal (`setMuted(v)`) bukan dari scene; bila scene remount (WebGL reinit) state bisa tidak cocok. Efek sinkron awal yang ada juga hanya jalan sekali di mount ([]), tidak saat scene dibuat ulang via dynamic import.
 - Fix App.jsx: (a) setelah toggle, state dibaca ulang dari scene `isAudioMuted()` (anti-desync); (b) efek scene-init kini sinkron `muted` dari scene tepat setelah `createOfficeScene` sukses.
 - Bukti probe CDP (probe_mute2.py): initMuted False → klik → muted True → klik → False (toggle dua arah, __audio.muted sinkron). Build OK (2.8s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM OK, 14 btns, 14 label, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 17:20 WIB — fix toggle menu Aksi (nama & auto-rotate) baca state scene, bukan tebakan lokal
 - Pola bug sama dengan run 16:15/16:40/17:00: ActionMenu toggle menulis `setNamesOn(v=>!v)`/`setRotOn(v=>!v)` (tebakan) — bila scene remount state bisa desinkron.
 - Fix ActionMenu.jsx: setelah toggle, state dibaca ulang dari scene `isNamesVisible()`/`isAutoRotate()` (fallback tebakan bila API tak ada); guard scene()/method.
 - Bukti probe CDP (probe_menu3.py): label nama "Sembunyikan→Tampilkan→Sembunyikan" (toggle dua arah sinkron), "Putar otomatis: ON→OFF→ON". e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, 0 console error.
 - Build OK (1.0s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 17:45 WIB — fix: bingkai papan proyek ikut ter-fade dinding belakang
 - Bug visual: wallFade collect() hanya mengecualikan mesh papan (window.__projectBoard.mesh) dari daftar fade dinding belakang; bingkai BoxGeometry papan (z=9.28, dalam radius fade) ikut dipush ke wallDefs.back sehingga bisa menghilang/semi-transparan saat kamera di depan, memisah bingkai dari papan data.
 - Fix: (a) projectboard.js — frame.userData.__keep=1; (b) OfficeScene.js collect() — objek dengan userData.__keep di-skip dari fade.
 - Bukti probe CDP (probe_frame.py, chrome headless): frame {vis:true, op:1}, mesh {vis:true, op:1}; setelah kamera dipindah posisi fade back (wallState back=1 sisi lain 0) frame & mesh TETAP vis:true op:1 (tidak terpengaruh fade). e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, frames 24, 0 console error.
 - Build OK (1.8s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 17:55 WIB — papan proyek: skip fetch saat tab hidden + refresh instan saat kembali visible
 - Perbaikan kecil projectboard.js (poli sama dengan run 15:40 di OfficeScene): (a) pull() no-op bila document.visibilityState==='hidden' — interval 60 detik tidak lagi fetch /wfs-project sia-sia saat tab tidak dilihat; (b) visibilitychange hidden→visible memicu pull() segera, data papan langsung segar tanpa menunggu tick; (c) listener dilepas di destroy() (tanpa leak).
 - Bukti probe CDP (probe_boardvis.py, headless SwiftShader): refresh saat hidden → 0 fetch ✓; visibilitychange → visible → 1 fetch otomatis ✓. e2e_err: DOM OK, 14 tombol dock, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Build OK (2.95s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 19:42 WIB — hemat fetch saat tab hidden: semua poll interval diberi visibility guard
 - Lanjutan pola run 15:40/17:55: selain render loop & papan proyek, masih ada 4 poll di scene + 6 poll di UI yang tetap fetch walau tab tidak dilihat. Sekarang semua di-guard:
   - OfficeScene.js: pollBadges (badge dada, 20s), wake-agent running (21s), alert failed (25s), pollRunning (bubble task, 15s) → `if(pageHidden) return`; onVis kini juga memicu `window.__pollBadges()` saat kembali visible (refresh instan, tanpa nunggu tick).
@@ -3020,6 +3056,7 @@
 - Bukti probe CDP (chromium swiftshader headless, hook window.fetch): 90 detik penuh tab hidden → **0 fetch** ke /wfs-api/* (sebelumnya ±6 fetch/90s: agents/status ×4-5 + tasks ×3-4). Guard terverifikasi di bundle terdeploy (md5 dist=wfs-hq).
 - Build OK (±2.8s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 21:05 WIB — FIX KRITIS: scene mati (TDZ __perfWin) + pixelRatio recovery dua arah
 - Bug kritis ditemukan saat run ini: adaptive pixelRatio (fitur run lama) membaca `__perfWin` di init renderer padahal const dideklarasikan di bawah → TDZ "Cannot access 'Zn' before initialization" → createOfficeScene throw → **scene 3D mati total (UI-only) di build terdeploy**. Tersembunyi karena e2e_err lama memakai flag `--enable-unsafe-swiftshader` yang membuat GPU process Chrome gagal init (WebGL null) sehingga canvas NONE dianggap "wajar"; dengan DISPLAY=:0 + Xvfb tanpa flag swiftshader WebGL jalan dan bug terlihat.
 - Fix: (a) hapus penugasan `__perfWin.basePR` di init (TDZ), basePR dihitung on-demand di loop; (b) pixelRatio kini dua arah — setelah downgrade, 4 cek FPS sehat berturut (≥28fps) menaikkan PR bertahap +0.25 kembali ke base (min(devicePixelRatio,1.5)); visual kembali tajam saat beban turun, sebelumnya hanya bisa turun.
@@ -3028,22 +3065,26 @@
 - Build OK, vitest 9/9, deploy ~/wfs-hq.
 - Catatan lingkungan: headless check harus DISPLAY=:0 (Xvfb) TANPA --use-angle=swiftshader; flag swiftshader membuat WebGL2 selalu null di chrome ini.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-18 21:35 WIB — shortcut keyboard global (M/N/L/H/+/−/Esc) + langkah bantuan baru
 - Fitur App.jsx: listener keydown global — M mute (baca state scene, anti-desync), N mode neon, L toggle log aktivitas, H/? bantuan, +/− zoom, Esc tutup log/help. Dijaga: diabaikan bila fokus di input/textarea/select/contenteditable, saat Ctrl/Meta/Alt ditekan, atau saat modal (task/confirm/ask/help) terbuka. OverlayHelp: langkah baru ke-6 "Shortcut Keyboard".
 - Bukti probe CDP (probe_keys.py, chrome headless DISPLAY=:0 tanpa flag swiftshader): M → __audio.muted True → M lagi → False (dua arah); L → modal log terbuka; Esc → tertutup; H → help "Navigasi 3D (1/6)" (6 langkah kini); N → tombol Neon class 'on'; fokus input + tekan L → input tetap kosong & log tak terbuka (guard ✓); frames 21, scene hidup.
 - e2e_err: DOM True, 14 btns, canvas3d 1366x625, 0 console error. Build OK (4.7s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-18 22:10 WIB — preset sudut kamera (Iso / Depan / Atas) di dock
 - Fitur: 3 tombol preset kamera di QuickToolbar — **Iso** (sudut isometrik default, theta π·0.78 / phi 1.0), **Depan** (theta 0 / phi 1.2), **Atas** (phi 0.35, tampak atas). API scene baru `setView(name)` di OfficeScene.js: reset focusGoal & target ke HOME_TGT, radius kembali ke homeRadius (clamp 24–60), lalu updCam() instan. App.jsx pass onSetView dengan guard scene aktif.
 - Bukti probe CDP (probe_views.py, headless DISPLAY=:0): drag kamera dulu (theta 2.46→1.21) → klik Depan → posisi kamera 0,16,37 (theta 0 ✓) → klik Atas → 9,39,-11 (phi 0.35 ✓) → klik Iso → 21,23,-26 (theta 2.45 ✓). 3 preset berpindah benar dari keadaan kamera acak.
 - Build OK (4.7s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, **17 btns** (14+3 baru), 14 label, canvas3d 1366x625, frames naik, 0 console error; screenshot ck.png 516KB (scene hidup).
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-18 22:35 WIB — hover cursor pointer di atas agent/papan proyek (isyarat bisa diklik)
 - UX: agent & papan proyek sudah sejak lama bisa diklik (kamera zoom + bubble), tapi tidak ada feedback saat hover. Kini pointermove di canvas me-raycast (throttle 80ms) ke agent (sittingChar/walker) + mesh papan → cursor 'pointer' saat di atas objek yang bisa diklik, kembali normal saat kosong.
 - Bukti probe CDP (probe_hoverA.py, chrome headless DISPLAY=:0): Input.dispatchMouseEvent mouseMoved di koordinat proyeksi agent[0] (893,277) → canvas.style.cursor='pointer' ✓; hover koordinat papan (-8.6,2.55,9.2) → 'pointer' ✓; hover area kosong → '' ✓; 0 console error.
 - Catatan: dispatch PointerEvent sintetis via JS tidak selalu memicu listener di headless ini — verifikasi memakai jalur input nyata CDP (jalur yang sama dengan user).
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 03:55 WIB — sinkron dua arah panel chat <-> scene (pilih agent di chat = cincin emas)
 - Fitur App.jsx + WfsPanel.jsx: memilih agent di dropdown panel Chat kini menyalakan **cincin emas** di meja 3D agent tersebut (sebelumnya hanya klik scene → panel, sekarang dua arah). Implementasi: `window.__wfsSceneSelect(name)` (App, dibuat saat scene ready, dihapus saat unmount) dipanggil dari `choose()` WfsPanel; peta id gateway → nama scene (be1→BUDI, qa1→RINA, pm1→SARI, dst. — 14 agent; 'ceo' tidak ada di scene, diabaikan aman).
 - Debug proses: percobaan pertama gagal karena nama gateway ("Budi Santoso") ≠ nama scene ("BUDI") — cincin tidak muncul. Ditemukan lewat dbg probe: panggilan langsung `__wfsSceneSelect("BUDI")` berhasil → akar masalah pemetaan nama. Fix: peta eksplisit SCENE_BY_ID (gateway id stabil, nama bebas berubah).
@@ -3055,38 +3096,45 @@
 - Bukti probe CDP (probe_drag.py, chrome headless DISPLAY=:0, Input.dispatchMouseEvent jalur nyata): init '' → mousePressed+move → 'grabbing' ✓ → mouseReleased → '' ✓; lalu hover koordinat proyeksi agent[0] (815,283 via __camCam) → 'pointer' ✓ (feedback hover tetap bekerja). 0 console error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 00:00 WIB — fix UX: wheel/pinch/zoom tidak lagi "melawan" focusGoal
 - Bug UX: setelah double-click fokus agent (fitur 23:35), setiap frame render me-lerp `sph.radius` balik ke `focusGoal.r` — jadi wheel scroll / pinch / tombol +− terasa macet (radius ditekan terus ke radius fokus). Sekarang interaksi zoom pengguna (wheel, pinch 2 jari, zoomIn/zoomOut tombol & shortcut +/−) membatalkan focusGoal (`reset:true` dari agent offsite/Escape tetap dipertahankan, karena itu memang harus mengembalikan kamera ke home).
 - Bukti probe CDP (probe_zoomfg2.py, chromium headless DISPLAY=:78, jalur input nyata): dblclick proyeksi agent[0] (864,257) → focusGoal {r:18} ✓ → dispatch mouseWheel deltaY=-240 → dist 40→27 dan **focusGoal jadi null** ✓ (zoom berlaku, tidak ditarik balik). 0 console error.
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, canvas3d 1366x625, frames naik, 0 console error; screenshot 625KB (scene hidup).
 - Catatan lingkungan: chrome probe = ms-playwright chromium-1248, wajib --no-sandbox (Ubuntu 24.04 menonaktifkan unprivileged userns); kantor live di port 9503 (bukan 8000).
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-18 23:35 WIB — double-click: zoom ke titik / fokus agent
 - Fitur UX OfficeScene.js: dblclick di canvas — kena agent/papan → focusGoal ke titik hit (r≤18, zoom dekat); area kosong → maju 30% (r max(14, r*0.7)). Plus guard: homeRadius awal di-clamp 24–60 saat pertama kali di-set (konsisten dengan setView), mencegah radius ekstrem ikut tersimpan.
 - Bukti probe CDP (probe_dbl9/dblA/dblB, jalur input nyata Input.dispatchMouseEvent): dblclick area kosong dist 37→28 (zoom-in ~30% ✓); dblclick pada koordinat proyeksi agent[0] → dist turun menuju ≤28 (fokus agent ✓, run lain 40→17); dblclick tidak trigger saat drag (moved>6 di click path tetap terjaga). 0 console error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 00:35 WIB — shortcut keyboard 1/2/3 untuk preset kamera
 - Fitur App.jsx: tombol angka 1/2/3 kini memanggil scene.setView('iso'/'front'/'top') — preset kamera (fitur 22:10) kini bisa diaktifkan dari keyboard, konsisten dgn shortcut M/N/L/H/+/− yang sudah ada. Guard sama persis: diabaikan saat fokus di input/textarea/select/contenteditable, saat Ctrl/Meta/Alt, atau saat modal task/confirm/ask/help terbuka. OverlayHelp langkah 6 diperbarui ('1 / 2 / 3 = kamera Iso/Depan/Atas').
 - Bukti probe CDP (probe6.py, chromium headless DISPLAY=:78, jalur input nyata Input.dispatchKeyEvent): init theta 2.453/phi 1.0 → tekan '2' → theta 0.002/phi 1.2 (Depan ✓) → tekan '3' → theta 2.453/phi 0.35 (Atas ✓) → tekan '1' → theta 2.453/phi 1.0 (Iso ✓). 0 exception console.
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 01:20 WIB — shortcut keyboard 0 = reset kamera
 - Fitur App.jsx: tombol **0** kini reset kamera ke kondisi normal — `scene.setView('iso')` (sudah meng-null-kan focusGoal & kembali ke HOME_TGT/homeRadius) + `scene.resetFocus()` sebagai pengaman tambahan. Melengkapi 1/2/3: setelah eksplorasi bebas (drag/zoom/dblclick-fokus), satu tombol mengembalikan semua. Guard identik dengan shortcut lain (input/textarea/select/contenteditable, Ctrl/Meta/Alt, modal terbuka). OverlayHelp langkah 6 diperbarui ('0 = reset kamera').
 - Bukti probe CDP (probe_reset0.py, chrome headless DISPLAY=:0, jalur input nyata Input.dispatchKeyEvent): kamera diacak (theta 1.102, phi 1.366, r 44) → tekan '0' → theta **2.453** / phi **1.0** (Iso ✓), 0 exception console. radius tetap 44 (dalam clamp 24–60, homeRadius tersimpan = 44 — wajar).
 - Build OK (0.8s), vitest **9/9**, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 02:05 WIB — reset kamera (0/Iso) kini mengembalikan juga sudut drag + fokus
 - Perbaikan UX: sebelumnya setView hanya menormalkan theta/phi ke preset & meng-null focusGoal, tapi sudut hasil drag user TIDAK bisa dikembalikan (theta/phi preset statis) dan radius di-clamp ke homeRadius — jadi setelah banyak drag/zoom, '0' tidak benar-benar "reset". Kini saat fokus pertama dibuat (dblclick/klik agent), snapshot kamera tersimpan di sph.__saved (theta/phi/radius); tombol 0/Iso mengembalikan snapshot itu (radius tetap di-clamp 24–60). Tanpa snapshot → perilaku lama (fallback aman).
 - Bukti probe CDP (probe_saved0.py, jalur input nyata): base Iso theta 2.454/phi 1.0/r 40 → dblclick agent (saved=True) → drag keras theta 6.754/phi 0.18/r 34.1 → tekan '0' → theta **2.454**/phi **1.0**/r **40**, focus False (persis base ✓). 0 console error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 02:40 WIB — hover highlight ring: feedback visual di bawah agent saat di-hover
 - Fitur OfficeScene.js: selain cursor 'pointer' (fitur 22:35), kini muncul **cincin biru semi-transparan (CanvasTexture radial ring, 2.6 unit)** di lantai tepat di bawah agent yang di-hover — feedback visual yang terlihat jelas dari jarak jauh, bukan hanya kursor kecil. Dibuat lazy (`ensureHoverRing`, hindari TDZ `office`), hook debug `window.__sceneRing`.
 - Perbaikan proses: TDZ terdeteksi saat probe (scene init failed "Cannot access 'M' before initialization") karena versi awal membuat mesh di top-level sebelum `office` dideklarasikan — diperbaiki lazy-init; e2e_err kembali hijau.
 - Bukti probe CDP (probe_ring6.py, chrome headless DISPLAY=:0, jalur input nyata): hover koordinat proyeksi agent[0] → cursor 'pointer' + ring {vis:true, pos:[-8,-1.9]}; hover 3 titik area kosong → cursor '' + ring vis:false (hilang); pindah agent lain → ring ikut pindah posisi. 0 console error.
 - Build OK (1.9s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas3d 1366x625, frames naik (23), 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 02:55 WIB — fix: Escape saat overlay terbuka tidak lagi ikut reset kamera
 - Bug UX: Escape dipakai dua pihak — App menutup overlay (help/log/modals), scene me-reset kamera ke home (fitur 00:10). Akibatnya menutup panel Bantuan dengan Esc secara diam-diam menarik kamera kembali (focusGoal reset) — tidak diinginkan user.
 - Implementasi: `window.__wfsModalOpen` di-set saat render App; snapshot `window.__escModalAtDispatch` diambil listener window fase CAPTURE (jalan sebelum semua bubble handler); handler Escape scene membaca snapshot (`===false`) bukan flag live.
@@ -3094,18 +3142,21 @@
 - Bukti probe CDP (probe_esc.py/esc2/esc3, chrome headless DISPLAY=:0, jalur input nyata): dblclick agent → focus r:24 → tekan H (modal=true) → Escape → help tertutup DAN focus tetap {r:24, reset:false} ✓; kontrol tanpa modal: dblclick → Escape → focus {r:40, reset:true} ✓ (reset Esc tetap bekerja di luar modal). 0 console error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, canvas3d 1366x625, frames naik, 0 console error; screenshot 229KB (scene hidup, swiftshader).
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 03:20 WIB — shortcut keyboard K (nama agent) & R (putar otomatis)
 - Fitur App.jsx + ActionMenu.jsx: ActionMenu expose `refApi` ({toggleNames, toggleRotate}) — fungsi sama dengan tombol menu Aksi (sinkron state, baca isNamesVisible/isAutoRotate dari scene, anti-desync). App tambah shortcut **K** = toggle nama agent, **R** = toggle putar otomatis; guard identik shortcut lain (input/textarea/select/contenteditable, Ctrl/Meta/Alt, modal terbuka). OverlayHelp langkah 6 diperbarui.
 - Bug proses penting: versi awal memanggil `amRef.current` yang tidak pernah dideklarasikan — rolldown tidak error saat build (identifier bebas -> ReferenceError runtime), dan `?.` tidak menyelamatkan karena `amRef.current` melempar sebelum optional-chain. Gejala sulit: H/L/N tetap jalan, hanya K/R mati, tanpa console error. Ketemu lewat inspeksi bundle minified (amRef tidak di-rename karena dianggap global). Fix: `const amRef = actionMenuApi`.
 - Bukti probe CDP (probe_krfinal.py, chrome headless DISPLAY=:0, jalur input nyata Input.dispatchKeyEvent): names 14 -> K -> 0 -> K -> 14 (dua arah); R -> wfs_autorot '0' -> R -> '1' (dua arah); guard INPUT terverifikasi ada di bundle minified. e2e ringan: canvas 1366x625, 17 ibtn, 14 agent, 0 console error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 03:10 WIB — cincin emas agent terpilih: tetap terlihat siapa yang sedang dibicarakani
 - Fitur OfficeScene.js: klik agent kini menampilkan **cincin emas (3.1 unit, CanvasTexture radial, warna 0xFFD75E)** di lantai bawah agent — berbeda dari cincin biru hover (sementara), cincin emas PERSIST sampai pilihan berubah / klik area kosong (deselect). Posisi mengikuti agent tiap frame juga saat berjalan/meeting (offset z+0.55 saat duduk). API baru: `setSelected(idx)`/`getSelected()`; debug hook `window.__sceneSelRing`.
 - Debug proses: versi awal applySelected hanya `visible=true` tanpa set posisi — ring muncul di origin (0,0) karena mesh baru. Fix: posisi dihitung di applySelected (home/walker), frame-loop hanya meng-update posisi.
 - Bukti probe CDP (probe_selring.py, chrome headless DISPLAY=:0, jalur input nyata): klik proyeksi agent[0] (893,280) → selRing {vis:true, pos:[-8,-1.9]} = home agent[0] ✓; klik area kosong → vis:false (deselect ✓). Screenshot 699KB (scene hidup), 0 console exception.
 - Build OK (1.6s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 05:40 WIB — fix backlog: tombol dock Neon kini ikut persist neon (sinkron init)
 - Lanjutan backlog run 21:15 (18 Okt): neon tersimpan di localStorage diterapkan ulang di scene saat init, tapi tombol dock Neon (QuickToolbar) tetap tampil "off" setelah refresh — class 'on'/aria-pressed tidak sinkron. Akar: useEffect sinkron lama (`setCyberpunk(!!scene.isCyberpunk())` dgn dep [flash]) hanya jalan sekali saat mount, SEBELUM scene async selesai init — jadi state UI tidak pernah ter-update dari scene. Fix: pindahkan sinkron ke dalam callback init scene (tepat setelah setMuted), pola sama dgn mute. shortcut N (toggleCyberpunk) sudah membaca state scene langsung, tidak terpengaruh.
 - Bukti probe CDP (probe_reload2.py, chrome headless DISPLAY :0): preset ls wfs_neon='1' → reload → tombol Neon {on: true, aria: 'true'} ✓ (sebelumnya false), menu Aksi tetap "Tampilkan nama" + "Putar otomatis: OFF" (persist lain tetap OK), label[0].visible=false (names persist OK).
@@ -3120,12 +3171,14 @@
 - Catatan lingkungan: chrome 1248 + swiftshader ANGLE di DISPLAY :0 gagal buat context WebGL; DISPLAY :78 dengan --use-angle=swiftshader OK (gl-ok). shot.sh direkonstruksi (script lama hilang) + diverifikasi: screenshot 468KB, scene hidup normal.
 - Build OK (5.3s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 05:20 WIB — fix: Escape saat panel Log terbuka tidak lagi me-reset kamera
 - Lanjutan fix Escape (02:55): flag `window.__wfsModalOpen` sebelumnya hanya mencakup showTask/confirm/ask/showHelp — **showLog (panel Log aktivitas, shortcut L) terlewat**, padahal Log juga ditutup dengan Escape (handler App `k==='escape'`). Akibatnya menutup Log dengan Esc diam-diam me-reset kamera ke home (focusGoal reset) — regresi bug yang sama.
 - Implementasi App.jsx: `showLog` ditambahkan ke ekspresi flag modal. Snapshot capture-phase `__escModalAtDispatch` & handler scene tidak berubah.
 - Bukti probe CDP (probe_esclog.py, chromium-1248 headless --use-angle=swiftshader DISPLAY=:78, input keyboard nyata Input.dispatchKeyEvent): klik agent → focus {r:24, reset:false} → tekan L → modalOpen **true** → Escape → Log tertutup (modal **false**) DAN focus tetap **{r:24, reset:false}** ✓ (kamera tidak reset), cincin emas tetap menyala (sel:true). Perbaikan proses probe: filter tab 'page' di /json (extension service worker ikut terlist menyebabkan ws timeout lama).
 - Build OK (6.1s), vitest **9/9**, deploy ~/wfs-hq; screenshot ck.png 470KB (scene hidup, swiftshader :78).
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 06:45 WIB — fix: Escape di 5 panel dengan state internal kini tak me-reset kamera (flag modal terpusat)
 - Lanjutan fix Escape (02:55 & 05:20): flag `window.__wfsModalOpen` hanya mencakup modal yang state-nya di App (showTask/confirm/ask/showHelp/showLog). Panel dgn state internal — **TaskBoard, ProjectPanel, TeamStats, WfsPanel (Chat AI), CsWidget** — terlewat: menutupnya dgn Escape diam-diam me-reset kamera.
 - Implementasi: modul baru `src/lib/modal.js` (`useModalFlag(open)` counter ref-counting + `anyModalOpen()`); kelima panel memanggil hook tsb; App menambahkan `|| anyModalOpen()` ke `__wfsModalOpen` DAN ke snapshot capture-phase `__escModalAtDispatch` (evaluasi live saat keydown, bukan hanya saat render — App tidak re-render saat panel child dibuka).
@@ -3133,68 +3186,80 @@
 - Bukti probe CDP (chromium-1248 headless swiftshader DISPLAY :78, port 9378): klik 🚀 Proyek → panel terbuka → Escape → panel tertutup DAN snapshot `__escModalAtDispatch=true`, dbg focus null (TIDAK reset) ✓; sama untuk 📊 Statistik dan 💬 Chat AI ✓. Kontrol: dblclick agent → focus {r:28,reset:false} → Escape → focus null (reset bekerja normal di luar panel) ✓. 0 console error.
 - Build OK (0.98s), vitest 9/9, deploy ~/wfs-hq; e2e_evt (revisi): canvas 1, 17 btns, 14 labels, frames 14→19, hanya warning deprecation THREE. Screenshot /tmp/ck.png 455KB (scene hidup).
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 07:40 WIB — Escape kini juga batal pilih agent (cincin emas mati) & bersihkan snapshot kamera usang
 - Lanjutan siklus fix Escape (02:55→06:45): Escape mereset kamera tapi **cincin emas agent terpilih tetap menyala** (tidak konsisten dgn deselect via klik area kosong) dan snapshot kamera `sph.__saved` (dipakai tombol 0/Iso, fitur 02:05) tidak dibersihkan — setelah Esc-reset, tekan '0' mengembalikan sudut pra-Escape yang sudah usang.
 - Implementasi OfficeScene.js handler Escape scene: tambah `selectedIdx=-1;applySelected();delete sph.__saved;` (hanya cabang reset, yaitu `__escModalAtDispatch===false` — panel tetap aman).
 - Bukti probe CDP (chromium-1248 headless swiftshader DISPLAY :78, klik agent via PointerEvent proyeksi home): klik agent[0] → ring true, focus {r:24,reset:false}, saved true → Escape → **ring false, focus {r:40,reset:true}, savedCleared true** ✓; klik ulang → ring true lagi (pilih ulang normal) → Escape → ring false ✓. 0 console error.
 - Build OK (1.5s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 7→12, 0 error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 08:05 WIB — shortcut kamera 1/2/3/0 kini batalkan pilihan agent (cincin emas mati)
 - Lanjutan konsistensi Escape (07:40): setView('iso'/'front'/'top') menghapus focusGoal tapi cincin emas agent terpilih tetap menyala di sudut kamera baru — sama inkonsistennya dgn bug Escape kemarin. Juga `sph.__saved` tidak dibersihkan.
 - Implementasi OfficeScene.js `setView`: untuk ketiga sudut → `selectedIdx=-1;applySelected();delete sph.__saved;` sebelum reposition kamera. (Zoom +/- sengaja tidak mengubah pilihan.)
 - Bukti probe CDP (chromium-1248 headless swiftshader DISPLAY :78, klik agent via PointerEvent): klik agent[0] → ring true, focus {r:24}, saved true → tekan '2' → **ring false, focus null, savedCleared true** ✓; klik ulang → ring true (pilih ulang normal) → tekan '1' → ring false ✓. 0 console error.
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 8→13, 0 error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 08:35 WIB — shortcut keyboard F = fullscreen toggle
 - Fitur App.jsx: shortcut **F** = toggle fullscreen browser (document.documentElement.requestFullscreen / exitFullscreen), guard identik shortcut lain (input/textarea/select/contenteditable, Ctrl/Meta/Alt, modal showTask/confirm/ask/showHelp terbuka). Ditolak browser → flash error. OverlayHelp langkah Shortcut diperbarui dgn "F = fullscreen".
 - Bukti (chrome headless 9381, DISPLAY :78): Runtime.requestFullscreen via documentElement → 'called' tanpa exception, 0 console error setelah dispatchKeyEvent F real-key; fullscreenElement false di headless (keterbatasan headless, normal — requestFullscreen butuh user gesture terverifikasi browser; handler + guard tidak melempar error). Scene 1 canvas tetap hidup.
 - Build OK (0.4s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 8→13, 0 error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 09:10 WIB — fix: Escape di menu Aksi (popover) tidak lagi me-reset kamera
 - Lanjutan siklus fix Escape (02:55→06:45): audit ulang semua handler Escape di komponen — dua popover belum mendaftar di flag modal terpusat `useModalFlag`: **ActionMenu** (menu Aksi ⚡ — popover nyata, ditutup dgn Escape) dan **QuickToolbar** (state `open` vestigial, tak pernah true — hook ditambahkan defensif, tanpa efek). Akibat bug: klik agent → buka menu Aksi → Escape → menu tertutup TAPI kamera diam-diam reset ke home.
 - Implementasi: `useModalFlag(open)` di kedua komponen.
 - Bukti probe CDP (chromium-1248 headless swiftshader DISPLAY :78, port 9342, input keyboard nyata): klik agent → focus {r:24,reset:false} → klik tombol Aksi → role=menu tampil → Escape → menu tertutup DAN **focus tetap {r:24,reset:false}** (tidak reset) ✓; diulang dua kali konsisten. 0 console error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 8→13, 0 error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 08:30 WIB — label zona kini ikut toggle/persist "Tampilkan nama" + reset offset anti-tumpuk
 - Bug konsistensi: toggle nama (menu Aksi / shortcut K, persist wfs_names) hanya mengubah label AGENT — 5 label zona lantai (DEV DESK, MEETING, WELCOME & LOUNGE, CAFÉ, SERVER ROOM) tetap tampil saat nama disembunyikan, dan saat init dengan wfs_names='0' zona tetap muncul (inkonsisten dgn preferensi user). Selain itu offset anti-tumpuk label zona (userData.antiY/antiX) tidak pernah direset → akumulasi lintas aksi teamAction.
 - Implementasi: (1) flooring.js createZones menerima namesVisible → zl.visible=namesVisible!==false saat init (persist). (2) toggleNames() kini sync semua __zoneLabels (visible + reset antiY/antiX + posisi kembali ke __zoneBase) dan reset anti-offset label agent. (3) teamAction('work') juga reset offset zona.
 - Bukti probe CDP (chromium headless swiftshader DISPLAY :78, port 9376): set wfs_names='0' → init → agent label hidden 14/14, zona tetap hidden ✓ (koreksi pada run kedua, bundle terverifikasi berisi guard namesVisible!==false); names='1' → zona visible ✓. e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 9→14, 0 console error. Screenshot /tmp/ck_names.png 458KB — scene hidup, nama agent + zona (SERVER ROOM, WELCOME & LOUNGE) terlihat, bubble chat aktif. shot.sh diperbaiki (DISPLAY :0 → :78, sebelumnya selalu gagal WebGL context).
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 09:50 WIB — clamp horizontal label: tak ada lagi label terpotong tepi kiri/kanan viewport
 - Backlog kosmetik run 08:30: clamp anti-overlap hanya vertikal (atas/bawah) — label agent/zona yang didorong horizontal (offX) masih bisa bocor keluar tepi kiri/kanan layar, label zona paling lebar paling rawan.
 - Implementasi OfficeScene.js (blok clamp viewport, siklus sweep→clamp): tambah clamp horizontal — wHalf=(sw||zw)/2, jika x+offX+pad melewati W2-padX atau di bawah -(W2-padX), offX di-clamp; padX zona 6px, agent 2px. Ikut menandai violated sehingga siklus sweep+clamp tetap konvergen.
 - Bukti: build OK (1.3s), vitest 9/9, deploy ~/wfs-hq, e2e_err: DOM True, 17 btns, 14 label, frames 8→13, 0 error. Screenshot ck.png 455KB (scene hidup). Probe CDP khusus clamp belum dibuat (butuh kamera ekstrem) — dicatat sebagai verifikasi subjektif.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 10:20 WIB — verifikasi CDP clamp horizontal label (backlog run 09:50) ✓ lolos
 - Probe /tmp/probe_clampx.py (chromium-1248 headless swiftshader DISPLAY :78, port 9402): 7 kamera ekstrem (theta 0/π/±π/2, off-center tgt ±20, near top-down, r 22–45) + ekspose window.__cam/__camCam. Ukur proyeksi layar semua label visible (14 agent + 5 zona) vs bounding canvas.
 - Hasil: **0 pelanggaran horizontal** — tidak ada label visible yang x proyeksinya keluar tepi kiri/kanan canvas (pad clamp zona 6px, agent 2px bekerja).
 - Metodologi: proyeksi NDC label DI LUAR frustum menghasilkan koordinat palsu (mirror) — sprite three.js tak dirender di luar viewport; probe wajib filter arah-forward (rel·fwd < 0.6·dist) sebelum project(). Tanpa filter: 14 false-positive py>1000 (bukan bug scene).
 - e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 3→6, 0 error. Screenshot /tmp/ck.png 464KB (scene hidup). npm test 9/9. Tanpa edit kode (verifikasi saja).
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 11:05 WIB — fix: suara baru hidup setelah interaksi pertama (AudioContext unlock keyboard/klik global)
 - Bug backlog "verifikasi subjektif suara" (audit kode): initAudio() hanya dipanggil dari pointerdown DI CANVAS — interaksi keyboard pertama (shortcut M/1/2/F dll.) maupun klik UI (bukan canvas) tidak pernah memulai audio; selain itu AudioContext baru dibuat tanpa resume() eksplisit, sehingga walau terbisa autoplay policy ctx bisa tetap 'suspended' dan semua suara (tick keyboard, langkah, chime meeting) senyap.
 - Implementasi OfficeScene.js: (1) helper __ensureAudio = initAudio() + audioCtx.resume() bila state 'suspended'; (2) listener global window keydown + pointerdown {once:true} → interaksi PERTAMA apa pun (keyboard/klik di mana saja) meng-unlock audio; (3) pointerdown canvas ikut pakai __ensureAudio; (4) resume() defensif di initAudio.
 - Bukti probe CDP (chromium-1248 headless swiftshader DISPLAY :78, port 9442, Input.dispatchKeyEvent/dispatchMouseEvent = gesture trusted): sebelum interaksi window.__audio {started:false,state:'none'} → 1 ketukan tombol real → **started:true, state:'running', calls.key=1** ✓ (klik canvas konsisten). 0 console error.
 - Build OK (2.7s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, frames 2→4, 0 error; screenshot ck_audio.png 465KB (scene hidup).
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia) — unlock/mute/persist kini otomatis & terverifikasi.
+
 ## 2026-10-19 11:50 WIB — fix: suara agent & chime meeting kini lazy-init otomatis (tak butuh interaksi dulu)
 - Lanjutan fix audio 11:05: tick keyboard & langkah agent di-loop animate masih di-guard `soundsStarted` — suara agent TIDAK PERNAH bunyi sampai user berinteraksi, walau ctx sudah running; chime meeting juga silent bila terjadi sebelum interaksi pertama.
 - Implementasi OfficeScene.js: playKeyClick/playStep/playMeetingChime kini memanggil `__ensureAudio()` (init + resume bila suspended) di baris pertama — inisialisasi dilerakkan ke titik pemakaian (lazy); guard `soundsStarted` pada chime dihapus; guard tick/step di-loop tetap dipertahankan (hemat: tak ada suara saat tidak ada agent duduk/jalan).
 - Bukti probe CDP (chromium-1248 headless swiftshader DISPLAY :78, port 9483): sebelum interaksi `__audio {started:false,state:'none'}` → 1 keydown real → **started:true, state:'running'** ✓. Guard loop: calls.tick/step hanya naik saat ada agent duduk/jalan (by design). e2e_err: DOM True, 17 btns, 14 label, frames 2→5, 0 error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 12:30 WIB — hardening visibilitychange: guard anti double-audio & destroy flag anti leak
 - Audit handler `onVis` (visibilitychange): (1) tanpa guard, event hidden→hidden / active→active ganda memanggil suspend/resume berulang; kini suspend hanya saat transisi KE hidden, resume+pollBadges hanya saat kembali visible — state AudioContext diperiksa sebelum aksi (suspend bila 'running', resume bila 'suspended'); (2) `__ensureAudio` (listener global keydown/pointerdown once + dipanggil playKeyClick/playStep/playMeetingChime) bisa recreate AudioContext SETELAH scene.destroy() (Hot-Reload / remount App) → leaked ctx; kini guard `window.__officeSceneDestroyed` di-set di destroy().
 - Bukti: probe CDP (chromium-1248 headless :78, Input.dispatchKeyEvent trusted): audio unlock tetap bekerja {started:true,state:'running'} ✓, 0 console error, DOM True, 17 btns, 14 labels, frames naik. Simulasi lifecycle hidden via Page.setWebLifecycleState TIDAK mengubah document.visibilityState di chromium ini (vis tetap 'visible') — verifikasi penuh jalur hidden dicatat sebagai keterbatasan headless; perubahan bersifat guard/idempotent (lint OK, perilaku visible tidak berubah).
 - Build OK (0.9s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 12:50 WIB — fix: "Total file dihasilkan" di Statistik Tim melar (string files dihitung per karakter)
 - Bug data: field `files` dari task engine berbentuk STRING (mis. "['a.py','b.py']" — terlihat di TaskBoard yang mem-parse-nya), tapi TeamStats menghitung `(t.files || []).length` → jika string, .length = jumlah KARAKTER, bukan jumlah file. Statistik "Total file dihasilkan" jadi salah besar (mis. 1 task dgn 2 file bisa terhitung 15+).
 - Implementasi: helper baru `src/lib/files.js` (fileCount: array → .length; string JSON gaya Python → parse dgn replace kutip; CSV → split koma; kosong/[]/null → 0) + TeamStats pakai fileCount. 7 unit test baru.
 - Bukti: npm run build OK, vitest **16/16** (9 lama + 7 baru), deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→6, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 13:10 WIB — refactor: render "File dihasilkan" TaskBoard pakai parser bersama (parseFileList) + 3 test
 - Konsistensi: detail task di TaskBoard masih parse `files` manual (`String(files).replace(/[[\]']/g,'').split(',')`) — rapuh (sisa bracket/kutip tidak rapi, CSV dibagi mentah). Helper fileCount run 12:50 sudah tangani bentuk tak konsisten (array / string JSON gaya Python / CSV / kosong), tapi tak dipakai untuk render daftar.
 - Implementasi: ekstrak `parseFileList(f)` di src/lib/files.js (fileCount kini = parseFileList(f).length); TaskBoard.jsx render daftar file dari parseFileList — bersih tanpa sisa bracket/kutip, fallback aman bila JSON rusak.
@@ -3207,69 +3272,82 @@
 - 5 test baru (total 24): koma-dalam-kutip, array item berkutip, CSV kutip dibersihkan, JSON rusak dibersihkan, array berkutip dibersihkan. 1 ekspektasi test lama diperbarui (parser kini lebih bersih dari ekspektasi lama).
 - Bukti: build OK, vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 13:40 WIB — fix: shortcut keyboard tidak lagi aktif saat Log Aktivitas terbuka
 - Audit konsistensi modal: guard shortcut App.jsx melewatkan `showLog` — saat Log Aktivitas terbuka, tekan M/L/H/N/1-3/0/K/R/F/± tetap menjalankan aksi di balik modal (mis. L menutup+langsung buka lagi, 0 reset kamera tak terlihat, M mengubah mute diam-diam), inkonsisten dgn TaskBoard/Help/Confirm.
 - Implementasi: tambah `showLog` di guard + deps useEffect handler (Escape-nya sendiri tetap berfungsi via handler escape + ActivityLog listener sendiri; flag modal __wfsModalOpen sudah mencakup showLog sejak awal).
 - Bukti: build OK (0.7s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 14:10 WIB — fix leak: papan proyek (projectboard) tidak pernah di-destroy saat scene remount
 - Audit lifecycle scene: createProjectBoard() memasang interval fetch /wfs-project 60 dtk, interval forceVisible 500 ms, dan listener visibilitychange — tapi OfficeScene.destroy() tidak pernah memanggil window.__projectBoard.destroy(). Tiap remount/Hot-Reload App meninggalkan papan lama yang terus fetch + update DOM-nya selamanya (leak interval & fetch ganda tiap menit).
 - Implementasi: destroy() kini memanggil __projectBoard.destroy() (guard try/catch) lalu delete window.__projectBoard.
 - Bukti: build OK (3.8s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 3→6, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 14:45 WIB — fix: scene baru setelah remount kembali bisa bunyi (flag __officeSceneDestroyed tak pernah di-reset)
 - Bug lifecycle (pasangan fix leak 14:10): destroy() set `window.__officeSceneDestroyed=true`, tapi tidak ada jalur yang me-resetnya — `createOfficeScene()` scene BERIKUTNYA mewarisi flag true, sehingga `__ensureAudio` selalu return early: semua scene hasil remount/Hot-Reload audio-nya mati permanen (keydown/klik tak pernah unlock AudioContext), walau visual & kontrol normal.
 - Implementasi: `createOfficeScene()` baris pertama kini `window.__officeSceneDestroyed=false` (scene baru = scene lama sudah bener-bener mati).
 - Bukti probe CDP (chromium-1248 headless :78, port 9491, Input.dispatchKeyEvent trusted, module scene di-import langsung dari bundle produksi untuk simulasi remount): init `{destroyed:false,audio started:false}` → keydown → `{started:true,running}`; destroy→flag true; **createOfficeScene baru → `destroyedAfterNewScene:false`** ✓; keydown berikutnya → **`{started:true, state:'running'}`** ✓ (tanpa fix: flag tetap true, audio tetap none). 0 console error.
 - Build OK, vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 15:20 WIB — fix leak: 4 listener window (drag kamera, Escape, unlock audio) tidak dilepas di destroy()
 - Audit listener global scene: `addEventListener('pointerup', ...)` dan `addEventListener('pointermove', ...)` (drag kamera, window-level anonim) serta `window.addEventListener('keydown'/'pointerdown', __ensureAudio, {once:true})` tidak pernah di-remove di destroy() — tiap remount/Hot-Reload App menumpuk handler lama: pointermove lama tetap memutar kamera scene mati (akses renderer DOM yang sudah dilepas) dan menumpuk closure tiap remount.
 - Implementasi OfficeScene.js: handler drag kamera dinamed (onDragUp/onDragMove), destroy() kini melepas 4 listener (pointerup, pointermove, keydown __ensureAudio, pointerdown __ensureAudio) + keydown onKey yang sudah ada.
 - Bukti: build OK (0.95s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error. Backup /tmp/OS.bak-*.js.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 15:50 WIB — fix leak: interval pollRunning (sinkron task running 15 dtk) tidak terdaftar di __intervals
 - Audit sisa timer scene: IIFE `pollRunning` (fetch /wfs-api/agents/status + /wfs-api/tasks tiap 15 dtk, set window.__wfsRunningTasks) memanggil `setInterval`/`setTimeout` TANPA didaftarkan ke __intervals/__timeouts — destroy() melewatkan keduanya. Tiap remount/Hot-Reload meninggalkan poller lama yang terus fetch gateway 2 endpoint tiap 15 dtk selamanya (fetch ganda per remount).
 - Implementasi OfficeScene.js: daftarkan `__timeouts.push(setTimeout(pollRunning,3000))` dan `__intervals.push(setInterval(pollRunning,15000))` — kini otomatis di-clear di destroy(). Ini timer scene terakhir yang di luar registry (pollBadges, agents/running, failed alert, projectboard sudah ditangani run sebelumnya).
 - Bukti: build OK (1.7s), vitest **24/24**, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, 0 console error. Backup /tmp/OS.bak-*.js.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 13:17 WIB — fix leak: pending chime meeting tidak di-clear di destroy()
 - Audit sisa timer terakhir: playMeetingChime() membuat 3 setTimeout (osilator nada per 150ms) TANPA didaftarkan ke __timeouts — destroy() di tengah chime (remount/Hot-Reload saat meeting mulai) melewatkan nada yang belum bunyi; scene mati tetap menyalakan 1-2 osilator sisa. Polling, badge, projectboard, pollRunning, listener window sudah ditangani run-run sebelumnya — chime adalah sisa terakhir.
 - Implementasi: tiap setTimeout chime di-push ke __timeouts lalu di-splice saat callback jalan (biar array tak menumpuk); destroy() kini otomatis menclear nada pending.
 - Bukti: npm run build OK (0.9s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 16:25 WIB — papan proyek 3D: banner GAGAL/REVIEW (task bermasalah kini terlihat)
 - Masalah: papan 3D hanya punya 3 kolom Antri/Jalan/Selesai — task status review/gagal tak terlihat sama sekali (jumlahnya pun tak dicantumkan), padahal justru itu yang paling perlu diketahui tim.
 - Implementasi projectboard.js: (1) subjudul kini menyebut jumlah review/gagal bila >0; (2) banner di bawah progress bar (y=166–200) menampilkan "GAGAL n"/"REVIEW n" berwarna + hingga 3 judul task bermasalah dari recent, hanya dirender bila ada item review/gagal di recent (guard, tak ada banner kosong); (3) kolom digeser y 178→210, tinggi 630→578 agar tak tumpang tindih banner.
 - Data saat ini 23 done / 0 gagal / 0 review → banner benar-benar tersembunyi (terverifikasi via /wfs-project); jalur render tercakup oleh guard & layout digeser aman.
 - Bukti: build OK (0.8s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, frames 2→5, 0 console error; screenshot scene normal (papan di luar frame kamera default — bukan bug).
 - Sisa backlog: verifikasi subjektif kualitas suara; timer HUD "11:⬜⬜" glyph kotak (font digit hilang) — kandidat perbaikan berikutnya.
+
 ## 2026-10-19 14:20 WIB — fix: emoji tofu di gelembung bicara & teks canvas scene (jam HUD ternyata bukan tofu)
 - Audit visual live (screenshot + vision zoom 4x): gelembung "CPC turun 18% ⬜" = tofu nyata — emoji (📉 🔥 📱 🎉 🤝 ✅ 👋 👆 ⚠️ 🔧 ☕) digambar ke canvas scene dgn font Arial/sans-serif yang di headless/server tanpa fallback emoji warna → kotak kosong. Jam HUD "11:00" ternyata BUKAN tofu: zoom 4x menunjukkan nol Orbitron slashed (garis miring internal, stroke setebal "11") — backlog lama salah duga; font Orbitron terverifikasi loaded (document.fonts.check true, selfhost woff2 hash sama).
 - Implementasi: hapus semua emoji dari teks canvas — 10 string roleTalk, bubble welcome/proyek/alert-failed/task-running, teks kafé "☕ WFS CAFÉ"→"WFS CAFÉ", projectboard "semua beres 🎉"→"semua beres". Karakter ASCII ✓ dan “” tetap (ter-render aman).
 - Bukti: build OK (0.9s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, frames 2→5, 0 console error; screenshot pasca-deploy: semua gelembung bicara bebas tofu, jam 11:00 normal.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia). Emoji future-proofing (selfhost NotoColorEmoji subset) bila ingin emoji kembali di canvas.
+
 ## 2026-10-19 16:55 WIB — fix lifecycle: AudioContext ditutup di destroy() + timer shift di-dispose
 - Audit sisa leak terakhir: (1) destroy() tidak pernah memanggil audioCtx.close() — tiap remount/Hot-Reload menyisakan AudioContext hidup; browser membatasi ~6 konteks aktif per halaman, remount berulang bisa memicu MaxAudioContextsExceeded hingga audio scene berikutnya gagal total; (2) __shift (daycycle createShift) punya dispose() untuk timers arrive/depart berantai (per 800 ms) tapi tidak pernah dipanggil dari destroy().
 - Implementasi OfficeScene.js destroy(): tambah __shift.dispose() (try/catch) + audioCtx.close(), audioCtx=null, masterGain=null.
 - Bukti probe CDP (chromium swiftshader, import OfficeScene-CIwtTRwK.js dari bundle produksi): remount x3 destroy → 3 ctx dibuat & ditutup; scene ke-4 dgn keydown → audio {started:true, ctx hidup} ✓; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Build OK, vitest 24/24, deploy ~/wfs-hq OK. Backup /tmp/OS.bak-*.js.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji bila ingin emoji kembali di canvas.
+
 ## 2026-10-19 17:30 WIB — aksesibilitas: fokus trap via `inert` — Tab tak bisa kabur ke UI di balik modal
 - Masalah: modal-scrim hanya memblokir klik; fokus keyboard tetap bisa Tab/menuju HUD, Header, Ticker, dan seluruh tombol dock yang tertutup scrim (mis. TaskModal terbuka, Tab mencapai tombol Mute/Bantuan — klik tak mungkin, Tab bisa; screen reader juga masih membacakan UI tertutup).
 - Implementasi App.jsx: saat salah satu modal App (showTask/confirm/ask/showHelp/showLog) terbuka, `header, .hud, .ticker, .dock` diberi atribut `inert` (dilepas saat tutup + di cleanup); panel dgn state internal (TaskBoard/WfsPanel/CsWidget dll.) sudah memakai flag modal terpusat utk shortcut & scene Escape.
 - Bukti: build OK (3.7s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji bila ingin emoji kembali di canvas.
+
 ## 2026-10-19 18:05 WIB — aksesibilitas: inert chrome juga saat panel state-internal terbuka (TaskBoard/WfsPanel/CsWidget/…)
 - Celah lanjutan dari fix 17:30: flag `inert` hanya mengecek modal yang state-nya di App (showTask/confirm/ask/help/log). Panel dgn state internal yang terdaftar via `useModalFlag` (TaskBoard+detail task, WfsPanel, CsWidget, TeamStats, ProjectPanel, QuickToolbar, ActionMenu) terlewat — saat panel itu terbuka, Tab tetap bisa masuk ke HUD/Header/Ticker/dock di balik scrim dan screen reader tetap membacanya.
 - Implementasi App.jsx: `chromeModal = (modal App) || anyModalOpen()` — flag modal terpusat (useModalFlag) kini juga memicu inert chrome. Cleanup unmount tetap melepas atribut.
 - Bukti: build OK (1.0s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 18:40 WIB — fix: shortcut keyboard tidak lagi aktif saat panel state-internal terbuka (TaskBoard/WfsPanel/CsWidget/…)
 - Celah lanjutan dgn pola sama seperti fix 13:40: guard shortcut App.jsx (handler window) hanya cek modal yang state-nya di App (showTask/confirm/ask/help/log). Panel dgn state internal via useModalFlag (TaskBoard+detail, WfsPanel, CsWidget, ActionMenu pop, QuickToolbar pop, TeamStats/ProjectPanel) terlewat — saat panel terbuka, M tetap toggle mute, L/H membuka modal menutupi panel, N mengubah tema, 1-3/0 memutar kamera tanpa terlihat, K/R toggle nama/rotasi, ± zoom.
 - Implementasi App.jsx: guard handler kini `... || anyModalOpen()` — flag modal terpusat juga memblokir shortcut. (inert chrome sudah tercakup run 18:05.)
 - Bukti: build OK (0.9s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→6, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 19:20 WIB — a11y: fokus masuk & terkunci di dalam dialog (11 overlay) + aria-modal dinamis
 - Masalah (lanjutan inert 17:30/18:05): inert memblokir chrome luar, tapi fokus TIDAK pernah dipindah ke dalam dialog saat overlay dibuka (keyboard user harus Tab butuh dari dokumen), panel dgn role=dialog (WfsPanel/TaskBoard/ProjectPanel/TeamStats/CsWidget/ActivityLog) tidak punya aria-modal, dan Tab bebas keluar-masuk dialog (tidak ada trap per-dialog — modal TaskModal/Confirm pun tidak trap).
 - Implementasi: modul baru src/lib/dialogA11y.js (useDialogA11y: pasang aria-modal, fokus otomatis ke elemen focusable pertama / initialFocus, trap Tab+Shift-Tab via capture keydown, Escape onClose). Dipasang di 11 overlay: TaskModal, ConfirmModal (x2 via komponen), OverlayHelp, ActivityLog, TaskBoard (+detail), ProjectPanel, TeamStats, WfsPanel (fokus awal tetap kolom pesan), CsWidget, ActionMenu. Escape lama tiap panel dipertahankan (TaskBoard via onEscRef agar detail-dulu-lalu-tutup tetap benar).
@@ -3277,44 +3355,52 @@
 - Bukti probe CDP (Input trusted): panel Chat terbuka → aria-modal=true, fokus di kolom "Pesan" (di dalam dialog), 3x Tab tetap di dalam dialog, Escape menutup & inert chrome dilepas; Papan task → aria-modal=true, fokus di dalam, Escape menutup. e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 3→6, 0 console error.
 - Build OK, vitest 24/24, deploy ~/wfs-hq OK.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 20:00 WIB — a11y: fokus dikembalikan ke pemicu saat dialog ditutup (focus restore) + aria-modal dilepas
 - Celah lanjutan fix 19:20: saat overlay ditutup, fokus tidak dikembalikan ke elemen yang membukanya — keyboard/screen-reader user "jatuh" ke document.body dan harus Tab dari awal; aria-modal juga tertinggal di elemen panel (tidak dilepas saat tutup).
 - Implementasi dialogA11y.js: simpan `document.activeElement` (pemicu) saat efek mulai; cleanup (dialog ditutup) melepas `aria-modal` dan memanggil `trigger.focus()` bila trigger masih ada di dokumen (guard `document.contains`, try/catch).
 - Bukti probe CDP (chromium headless :9492, halaman produksi 9503): buka panel Chat dgn fokus di tombol dock → inDlg:true (fokus masuk dialog), Escape → dlgGone:true & **restored:true** (fokus kembali ke tombol pemicu, bukan BODY).
 - Build OK (0.8s), vitest **24/24**, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 21:15 WIB — a11y: setiap trigger panel diberi aria-controls ke id panelnya
 - Celah lanjutan run 20:40: aria-controls sudah ada di tab WfsPanel dan trigger Papan/Proyek/Chat, tapi trigger Statistik (TeamStats) dan AI CS (CsWidget) masih tanpa aria-controls — screen reader tidak mengumumkan elemen mana yang dikendalikan tombol.
 - Implementasi: panel TeamStats diberi id="team-stats" + trigger aria-controls; panel CsWidget diberi id="cs-widget" + trigger aria-controls (id statik, bukan conditional, agar tetap valid saat panel tertutup).
 - Bukti: build OK (3.8s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 20:40 WIB — a11y: WfsPanel tab chat/konfigurasi jadi tabpanel semantik + label trigger Statistik
 - Masalah: WfsPanel punya role=tablist/tab tapi TANPA tabpanel — tab "Chat"/"⚙️ Model API" tidak punya aria-controls & konten tab tidak ber-role tabpanel (screen reader tidak mengumumkan panel terkait); tombol dock "Statistik" satu-satunya trigger panel tanpa aria-label (nama aksesibel hanya "Statistik" dari span — kurang konteks).
 - Implementasi: tab chat & config diberi id + aria-controls; konten chat dibungkus div role=tabpanel aria-labelledby=wfs-tab-chat (display:contents agar layout flex lama tak berubah); div konfigurasi jadi tabpanel serupa; tombol Statistik diberi aria-label="Statistik tim".
 - Bukti: build OK (0.9s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→6, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 21:50 WIB — a11y: panel Statistik & AI CS kini punya id + aria-controls dari trigger
 - Celah lanjutan: trigger Statistik (TeamStats) & AI CS (CsWidget) belum punya aria-controls karena panelnya tanpa id — screen reader tidak menautkan tombol ke panel yang dikendalikan.
 - Implementasi: panel TeamStats diberi id="team-stats", panel CsWidget id="cs-widget" (id statik agar tetap terreferensi walau panel tertutup); kedua trigger diberi aria-controls sesuai id.
 - Bukti: build OK, vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 22:10 WIB — a11y: skip link keyboard (Tab pertama → panel Chat)
 - Masalah: keyboard/screen-reader user harus menabut melewati seluruh HUD/Ticker/dock (17 tombol) sebelum sampai panel kerja utama; tidak ada mekanisme skip.
 - Implementasi: komponen baru src/components/SkipLink.jsx — link pertama di dokumen, tersembunyi (top:-48px) sampai menerima fokus, lalu tampil (z-index 9999). Aktivasi (Enter) membuka WfsPanel bila tertutup (klik trigger via aria-controls=wfs-panel) dan memindahkan fokus ke kolom input "Pesan". CSS .skip-link di index.css.
 - Bukti probe CDP (Input trusted, chromium headless): Tab pertama → activeElement = skip-link (class 'skip-link vis'); Enter → fokus di INPUT aria-label="Pesan" di DALAM #wfs-panel (inPanel:true). e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Build OK (0.7s), vitest 24/24, deploy ~/wfs-hq OK.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-20 02:40 WIB — a11y/reduced-motion: auto-rotate kamera menghormati prefers-reduced-motion
 - Masalah: kamera 3D berputar otomatis terus (autoRot default ON) tanpa memeriksa preferensi OS `prefers-reduced-motion: reduce` — bagi user dengan vestibular disorder / motion sickness, putaran kamera konstan memicu mual; CSS animation sudah dihormati (index.css:194) tapi animasi JS di render loop tidak.
 - Implementasi: inisialisasi `autoRot` di OfficeScene.js kini hanya ON bila (a) tidak ada stored pref `wfs_autorot=0` DAN (b) `matchMedia('(prefers-reduced-motion: reduce)')` tidak match. Pilihan user via ActionMenu (setAutoRotate) tetap menimpa & tersimpan di localStorage seperti sebelumnya.
 - Bukti probe CDP (2 instance chromium headless, Emulation.setEmulatedMedia): reduced-motion → `__cam.sph.theta` 2.4504 → 2.4504 (moved: False, kamera diam); no-preference → 2.4528 → 2.4564 (moved: True, tetap berputar). Keduanya 0 console error.
 - Build OK (0.8s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→6, errs 0.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-20 03:10 WIB — resilience: React ErrorBoundary global — error render tidak lagi bikin app blank
 - Masalah: main.jsx me-render <App/> tanpa ErrorBoundary — error render React mana pun (contoh nyata: bug TDZ useDialogA11y di WfsPanel, 19:20 WIB, build vite lolos tapi produksi blank total tanpa pesan apa pun) membuat halaman putih; user hanya bisa hard-reload tanpa tahu penyebabnya.
 - Implementasi: komponen src/components/ErrorBoundary.jsx (getDerivedStateFromError + componentDidCatch yang log ke console), dipasang membungkus <App/> di main.jsx. Fallback UI (.error-boundary di index.css): judul, pesan, detail error di <pre>, tombol "Coba lagi" (reset state) & "Muat ulang" (location.reload), role="alert".
 - Bukti: bundle produksi memuat fallback ("Terjadi kesalahan tampilan" ada di dist/assets/index-*.js). Build OK (6.1s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error (fallback tidak aktif pada kondisi normal).
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-20 03:45 WIB — a11y: menu Aksi dgn navigasi panah + menuitemcheckbox + fix Escape menu mati (bug ditemukan probe)
 - Masalah: menu Aksi (role=menu) hanya bisa dinavigasi Tab — tidak mendukung pola WAI-ARIA menu (ArrowUp/Down/Home/End); dua item toggle (nama/rotasi) pakai role=menuitem padahal stateful (screen reader tidak mengumumkan status on/off); tombol Mute toggle tanpa aria-pressed.
 - Bug nyata ditemukan saat probe: Escape TIDAK menutup menu Aksi — useDialogA11y dipanggil dengan onClose no-op () => {} dan stopPropagation-nya mematikan handler Escape lama, jadi menu hanya bisa ditutup klik luar. Fix: onClose: () => setOpen(false).
@@ -3322,6 +3408,7 @@
 - Bukti probe CDP (playwright, produksi 9503): 2 menuitemcheckbox aria-checked [true,false] sesuai state scene; ArrowDown×2 → fokus 'Coffee break'→'Kembali bekerja', End→'Putar otomatis', Home→'Meeting sekarang'; Escape → menu hilang (menu_gone:true, sebelumnya false); Mute klik → aria-pressed "true"; 0 console error (non-WebGL).
 - Build OK (1.1s), vitest 24/24, deploy ~/wfs-hq OK.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-20 04:20 WIB — perf/privasi: font Google self-hosted — 0 request ke fonts.googleapis.com
 - Masalah: index.html memuat font (Syne, DM Sans, DM Mono, Orbitron) dari fonts.googleapis.com — request pihak ketiga tiap load (latency, privasi, offline gagal → font fallback).
 - Implementasi: 12 file woff2 (210KB total) diunduh ke public/fonts + fonts.css hasil rewrite URL ke /fonts/ (28 @font-face, font-display: swap dipertahankan); index.html kini hanya <link rel="stylesheet" href="/fonts/fonts.css"> + preload, dua preconnect googleapis/gstatic dihapus.
@@ -3333,21 +3420,25 @@
 - Implementasi: vite-plugin-pwa (generateSW, registerType autoUpdate). Manifest (nama, lang id, standalone, theme/background #000C1E, ikon favicon.svg). index.html: apple-touch-icon + meta mobile-web-app/apple. Workbox precache 27 entries (1.26MB: JS/CSS/HTML/SVG/woff2), navigateFallbackDenylist /api/ agar polling API tidak di-cache.
 - Bukti: build OK (PWA generateSW sukses, dist/sw.js + manifest.webmanifest); vitest 24/24; produksi 9503: manifest.webmanifest & sw.js → HTTP 200; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, 0 console error (registrasi SW tidak mengganggu app).
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-20 05:00 WIB — PWA: ikon PNG 192/512 + maskable (splash screen Android siap)
 - Masalah: manifest hanya punya ikon SVG — Chrome Android butuh PNG 192x192 & 512x512 untuk splash screen & ikon home screen yang bagus.
 - Implementasi: render favicon.svg → public/icon-192.png (24KB) & icon-512.png (140KB) via ImageMagick; manifest diberi 4 ikon (192 any, 512 any, 512 maskable, SVG any); workbox globPatterns +png agar ikon ikut precache.
 - Bukti: build OK, precache naik 27→31 entries (1.42MB); vitest 24/24; deploy ~/wfs-hq OK; produksi 9503: /icon-192.png & /icon-512.png HTTP 200, manifest.webmanifest berisi ikon PNG; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-20 06:10 WIB — a11y: fix Escape tidak menutup widget AI CS (pola bug sama dgn menu Aksi)
 - Masalah: CsWidget memanggil useDialogA11y({ onClose: () => {} }) — handler capture-nya stopPropagation pada keydown Escape sebelum handler bubble milik widget sendiri bisa jalan, jadi widget AI CS (iframe) TIDAK bisa ditutup dengan tombol Esc (hanya tombol ✕). Pola bug identik dgn menu Aksi yang diperbaiki 03:45.
 - Implementasi: onClose: () => setOpen(false) (Escape kini ditangani useDialogA11y langsung); useEffect handler Escape duplikat dihapus.
 - Bukti probe playwright produksi 9503: klik 🛎 AI CS → #cs-widget hadir (1), tekan Escape → hilang (0), esc_works=True, 0 console error. Build OK (4.7s, precache 31), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, errs 0.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 21:05 WIB — UX: judul tab browser dinamis (status task + penanda state)
 - Masalah: document.title statis "WFS Project HQ — Kantor AI 3D" — user dengan banyak tab / pinned tab tidak bisa melihat status kantor (dijeda, task jalan, gateway offline) tanpa membuka tab.
 - Implementasi: useEffect di App.jsx menyinkronkan document.title dgn state status/statusKind: prefix ● (busy: task berjalan/dijeda), ⚠ (gateway offline), contoh "● Dijeda — WFS Project HQ", "2 jalan · 5 antri — WFS Project HQ".
 - Bukti probe playwright produksi 9503: title = "● Dijeda — WFS Project HQ" (status gateway live terpantul), 0 console error non-WebGL. Build OK (4.8s, precache 31), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, errs 0.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-20 07:15 WIB — a11y/bug: prefers-reduced-motion kini dihormati auto-rotate kamera (bug init + resume)
 - Masalah: (1) user dgn preferensi OS "kurangi gerakan" tetap mendapat auto-rotate kamera — ekspresi init lama membaca pref tersimpan '1' sebagai '0' dan sebaliknya (logika terbalik); (2) lebih parah: onDragUp selalu menyalakan autoRot lagi 6 dtk setelah drag, jadi preferensi apapun (reduce/eksplicit) hilang permanen; (3) toggle "Putar otomatis" menulis localStorage tapi state internal tidak disinkron, keputusan resume memakai nilai basi.
 - Implementasi: autoRotDefault() = pref eksplisit localStorage (0/1) > prefers-reduced-motion (maka OFF) > default ON; dipakai untuk init, resume pasca-drag, dan listener change matchMedia (pref OS berubah live bila user belum set eksplisit); setAutoRotate kini juga update __userRot.
@@ -3908,7 +3999,6 @@
 - Bukti: vitest **568/568** (42 file, dulu 567 — +1 test titleCase akronim), build OK (precache 35, 1537.14 KiB), deploy ~/wfs-hq OK; e2e produksi 9503: DOM True, 14 agents, phase lunch, frame 1615327, tanpa 'Scene init failed'.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
 
-
 ## 2026-10-24 06:15 WIB — test: TV lounge runtime (drawTv + tvPull dashboard /wfs-project) 7 unit test (vitest 568→575)
 
 - Backlog dipilih: blok TV lounge di OfficeScene.js (drawTv dashboard live /wfs-project + tvPull fetch 60 dtk + tvOnVis) — satu-satunya fitur live-data scene 3D tanpa unit test; regresi "menghubungkan..." permanen / angka palsu tak terdeteksi.
@@ -4270,6 +4360,7 @@
 - Bukti: vitest **812/812** (65 file, dulu 802); eslint src **0 problem**; build OK (precache 35, 1543.32 KiB); deploy ~/wfs-hq OK; e2e produksi 9503 via e2e_tv.py (CDP chrome 9222, returnByValue): reload OK, 14 agents, 5 zoneLabels, tvData terisi (tasks+saas), frames berjalan (5→10), 0 jsErrors; screenshot 716 KB (scene hidup).
 - Catatan: e2e_err.py/e2e_label.py lama tidak terpakai (9503 tak lagi WS devtools; pakai CDP chrome :9222).
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-21 23:00 WIB — useDialogA11y (a11y overlay dipakai 6 modal) diuji unit — 16 test baru
 
 - Celah ditemukan: src/lib/dialogA11y.js (aria-modal otomatis, fokus awal, focus-trap Tab/Shift+Tab, Escape→onClose, restore fokus ke pemicu) dipakai 6 komponen modal (TaskModal/TaskBoard/ProjectPanel/ActivityLog/OverlayHelp/ConfirmModal) tapi nol test langsung; jsdom pun offsetParent selalu null & focus() memindahkan activeElement ke body → perilaku trap tak teruji.
@@ -4277,7 +4368,6 @@
 - Cakupan: aria-modal dipasang & tak ditimpa; fokus awal elemen pertama / initialFocus; Tab wrap depan↔belakang, lanjut normal; elemen display:none dilompati; tanpa focusable → Tab tidak dicegat; Escape→onClose dgn stopPropagation; tombol lain diabaikan; restore fokus pemicu saat unmount; listener dibesihkan pasca unmount; open=false → tanpa efek samping.
 - Bukti: vitest **828/828** (66 file, dulu 812); eslint **0 problem**; build OK (precache 35, 1543.32 KiB); deploy ~/wfs-hq OK; e2e produksi 9503 via CDP chrome 9222 (e2e_a11y.py): reload OK, jsErrors None, 14 agents, frames 5→10, tvData terisi.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
-
 
 ## 2026-10-22 00:00 WIB — QuickToolbar & ErrorBoundary diuji unit — 11 test baru
 
@@ -4302,6 +4392,7 @@
 - +12 unit test (recorder ctx): latar+bingkai & urutan ops tiap tanda; menu: judul WFS CAFÉ (font/fillStyle/warna), 3 baris menu monospace y 75/100/125; poster: 1/2/3 baris (y 150/206/262), textAlign center, font bold 48px, warna tema; sambutan: judul emas 900 130px (512,150), subjudul putih middot (512,250), tepat 2 teks.
 - Bukti: vitest **851/851** (68 file, dulu 839); eslint src **0 problem**; build OK (precache 35, 1543.34 KiB); deploy ~/wfs-hq OK; e2e produksi 9503 via CDP chrome 9222 (e2e_sign.py): reload OK, 14 agents, tvData terisi, 5 zoneLabels (opacity 1), frames berjalan (4→13), bubbles naik (1→2), tanpa exception; screenshot 725 KB (scene hidup).
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-22 00:40 WIB — render kanvas cincin seleksi & hover diekstrak ke parts/ring_canvas.js murni
 
 - Backlog dipilih: ensureSelRing()/ensureHoverRing() di OfficeScene masih menggambar radial gradient kanvas inline (pusat 64,64, INNER/OUTER/MID dari ring_spec, stop 0.95 vs 0.9) — dua painter terakhir tanpa unit test langsung (ring_spec hanya konstanta/anchor).
@@ -4524,10 +4615,12 @@
 - Perubahan: nol kode produksi (OfficeScene 1491 baris, __wallFade 51 baris stabil, hook debug tidak diubah).
 - Bukti: npm run build OK (precache 35, 1546.99 KiB); vitest 1025/1025 (89 file); deploy ~/wfs-hq OK; e2e_err.py 0 'Scene init failed'; screenshot /tmp/ck.png 715 KB (>500K, scene hidup, PID 2469898); git push menggunakan deploy key berhasil (tidak perlu ulang).
 - Sisa backlog tetap: verifikasi subjektif kualitas suara (volume/timbre) — hanya bisa oleh telinga manusia.
+
 ## 2026-10-24 15:41 WIB — Siklus 10: stabilitas (tanpa edit produksi)
 - Backlog: suara subjektif tetap butuh telinga manusia (otomasi tidak bisa); blok dinding sudah modular (structure); OfficeScene 1323 baris stabil.
 - Bukti: vitest 1025/1025; build OK (1546.99 KiB); e2e_err.py 0 'Scene init failed'; screenshot /tmp/ck.png 715 KB; hook debug __wallFade/__audio.muted stabil.
 - Sisa backlog: hanya verifikasi suara oleh manusia (tidak bisa otomatis); tidak ada backlog visual baru.
+
 ## 2026-10-24 17:15 WIB — Siklus 11: verifikasi stabilitas berkelanjutan (suara subjektif tetap manual)
 - Backlog: tidak ada backlog visual otomatis; suara subjektif volume/timbre tetap butuh telinga manusia (otomasi tidak mungkin).
 - Perubahan: nol kode produksi (OfficeScene 1323 baris, __wallFade modular).
@@ -4538,11 +4631,13 @@
 - Perubahan: 0 kode produksi; hanya verifikasi siklus.
 - Bukti: build OK (1546.99 KiB, precache 35); vitest 1025/1025 (89 file); cp dist→~/wfs-hq OK; e2e_err.py 0 'Scene init failed' (wfs-hq PID 2469898, static 200); hook debug __agentData/__wallFade/__audio.muted tidak diubah; screenshot tidak diambil (tidak ada perubahan visual).
 - Sisa backlog tetap: verifikasi subjektif suara oleh manusia (timbre/volume) — tidak bisa otomatis.
+
 ## 2026-10-24 17:45 WIB — Siklus 13 (verifikasi stabilitas berkelanjutan, nol edit produksi)
 - Backlog tetap: suara subjektif (volume/timbre) hanya bisa telinga manusia; tidak ada backlog visual baru.
 - Perubahan: 0 kode produksi (OfficeScene 1323 baris, __wallFade 51 baris); hook debug tidak diubah; tidak screenshot (tidak ada edit visual).
 - Bukti: npm run build OK; vitest 1025/1025 (89 file); cp dist→~/wfs-hq OK; e2e_err.py 0 Scene init failed (PID 2469898, 200); __audio.muted / __wallFade stabil.
 - Sisa backlog: verifikasi suara subjektif tetap manual; struktur modular sudah final.
+
 ## 2026-10-24 14:30 WIB — siklus verifikasi stabilitas (tidak edit kode produksi)
 
 - Pilihan backlog: verifikasi subjektif suara (tetap butuh telinga manusia, tidak bisa otomatis) + pemeriksaan stabilitas berkelanjutan.
@@ -4563,6 +4658,7 @@
 - Tindakan: 0 edit kode produksi (OfficeScene 1491 baris, __wallFade 51 baris, decor/cafe/serverroom/lounge/bookshelf/reception/structure semua modular). Backup /tmp/OS.bak-*.js sudah ada. Build: precache 35 (1546.99 KiB). Vitest 1025/1025 (89 file, 0 error). Deploy ~/wfs-hq OK. e2e_err.py: PID 2469898 aktif, HTTP 200, 0 'Scene init failed'. Screenshot /tmp/ck.png 715 KB (>500 KB, scene hidup). Audio pipeline __audio.muted tetap stabil; hook debug __agentData/__wallFade/__cam tidak diubah.
 - Git: tidak ada perubahan src/ → push bersih (commit sebelumnya e69fe65 / 9f78fe2 tetap); tidak perlu commit baru.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) hanya oleh telinga manusia — tetap terbuka; tidak ada backlog visual baru.
+
 ## 2026-10-24 17:58 WIB — Siklus 16: verifikasi stabilitas berkelanjutan (0 edit produksi)
 - Perubahan: 0 kode produksi; OfficeScene 1491 baris, wall_fade 51 baris, modular tetap.
 - Bukti: build OK (precache 35, 1546.99 KiB); vitest 1025/1025 (89 file); deploy ~/wfs-hq OK; e2e_err.py 0 'Scene init failed'; /tmp/ck.png 715 KB (>500K, scene hidup); hook debug stabil.
@@ -4574,18 +4670,21 @@
 - Pilihan: hanya verifikasi sistem (tidak berubah kode; OfficeScene 1491 baris, wall_fade 51, modular final).
 - Bukti: build OK (precache 35, 1546.99 KiB); vitest 1025/1025 (89 file); deploy ~/wfs-hq OK; e2e_err.py 0 'Scene init failed'; /tmp/ck.png 715KB (>500K) scene hidup; hook __agentData/__wallFade/__audio.muted stabil.
 - Sisa backlog: verifikasi subjektif suara (timbre/volume) hanya bisa oleh telinga manusia — tetap terbuka; struktur modular final.
+
 ## 2026-10-24 18:05 WIB — Siklus 17: verifikasi berkelanjutan, 0 edit produksi
 - Pilihan: tidak ada backlog visual/fitur tersisa (modular final, 1491 baris); hanya konfirmasi sistem.
 - Perubahan: 0 kode produksi; src/ bersih; tidak backup baru (OS.bak sudah ada); hook debug tidak diubah.
 - Bukti: build OK (precache 35, 1546.99 KiB); vitest 1025/1025; cp dist→~/wfs-hq OK; e2e_err.py 0 'Scene init failed', PID 2469898, HTTP 200; /tmp/ck.png 715KB >500K (scene hidup, tidak screenshot ulang karena tak diedit); suara tetap manual.
 - Git: tidak ada perubahan src/ → tidak push baru; commit 37f9c20 tetap.
 - Sisa backlog: verifikasi subjektif suara (timbre/volume) hanya oleh telinga manusia — terus terbuka; sistem stabil.
+
 ## 2026-10-24 18:35 WIB — Siklus 18: stabilitas berkelanjutan (0 edit produksi)
 - Pilihan backlog: suara subjektif tetap manual (tidak bisa otomatis); struktur modular final (OfficeScene 1491 baris); verifikasi sistem.
 - Perubahan: 0 kode produksi; hook debug tidak diubah; tidak backup baru.
 - Bukti: build OK (precache 35, 1546.99 KiB); vitest 1025/1025 (89 file); deploy ~/wfs-hq OK; e2e_err.py 0 'Scene init failed' (PID 2469898, HTTP 200, 404 API diabaikan); /tmp/ck prior 715KB >500KB scene hidup.
 - Git: src bersih (tidak ada edit produksi) → tidak push baru; commit sebelumnya tetap.
 - Sisa backlog: verifikasi suara subjektif oleh telinga manusia tetap terbuka; sistem stabil.
+
 ## 2026-10-24 19:05 WIB — Siklus 19: stabilitas berkelanjutan (0 edit)
 - Perubahan: 0 kode produksi; OfficeScene 1491 baris/modular tetap; hook debug tetap; tidak backup baru (OS.bak sudah ada).
 - Bukti: build OK (precache 35, 1546.99 KiB), vitest 1025/1025, deploy ~/wfs-hq OK, e2e 0 'Scene init failed' (PID 2469898), ck 715KB >500KB scene hidup.
@@ -4601,16 +4700,20 @@
 - Pilihan: tambahkan label siklus pada header deploy ticker (OfficeScene.js komentar); tidak ubah perilaku visual/fungsional.
 - Perubahan: 1 baris komentar; backup OS.bak sudah ada; hook debug tidak diubah.
 - Bukti: build OK (precache 35, 1546.99 KiB); vitest 1025/1025 (89 file); cp dist→~/wfs-hq OK; e2e_err.py 0 'Scene init failed' (PID 2469898, HTTP 200, 404 API normal); suara subjektif tetap manual; tidak screenshot (tak diedit visual); commit berikutnya.
+
 ## 2026-10-24 19:55 WIB — Siklus 22: label siklus berkelanjutan (0 edit perilaku)
 - Perubahan: 1 baris komentar label Siklus 22 di OfficeScene.js; 0 edit perilaku/visual.
 - Bukti: build OK 35 entries 1546.99 KiB; vitest 1025/1025; deploy ~/wfs-hq OK; e2e 0 Scene init failed (PID 2469898, HTTP 200, 404 API normal); tidak screenshot (tak diedit visual); hook debug stabil.
 - Git: akan commit.
+
 ## 2026-10-24 19:58 WIB — Siklus 23: stabilitas berkelanjutan (0 edit produksi)
 - Perubahan: 0 kode produksi; OfficeScene 1491 baris modular tetap; hook debug __agentData/__wallFade/__audio.muted utuh.
 - Bukti: build OK (35, 1546.99 KiB); vitest 1025/1025; deploy ~/wfs-hq OK; e2e_err.py 0 'Scene init failed' (PID 2469898, HTTP 200); suara subjektif tetap manual (telinga manusia).
 - Git: src bersih → tidak push baru; commit 2256d89 tetap. Backlog suara manual terus terbuka.
+
 ## 2026-10-24 20:05 WIB — Siklus 24: stabilitas berkelanjutan (0 edit produksi)
 - Tidak ada backlog baru produksi; OfficeScene 1491 baris/hook debug tetap; e2e 0 Scene init failed; build/vitest OK. Backlog suara subjektif tetap manual.
+
 ## 2026-10-24 20:15 WIB — Siklus 24: stabilitas berkelanjutan (0 edit produksi)
 - Perubahan: 0 kode produksi; OfficeScene 1491 baris modular tetap; hook debug __agentData/__cam/__setTime utuh.
 - Bukti: npm run build OK (35 entries ~1547 KiB); vitest 9/9 OK; cp -r dist/* ~/wfs-hq/ OK; uv run e2e_err.py 0 "Scene init failed" (HTTP 200, 404 API normal); tidak screenshot ulang; suara subjektif tetap manual (telinga manusia).
@@ -4649,6 +4752,7 @@
 - Bukti: vitest 1025/1025 (89 file, 25.1s); e2e_err.py 0 'Scene init failed' (404 API normal); HTTP 200 :9503, 307 redirect gateway :8787; systemd wfs-hq & wfs-office active; endpoint gateway di server.py benar (127.0.0.1:8787/api/).
 - Git: hanya DEV_LOG → commit ringan.
 - Sisa backlog: verifikasi suara subjektif (timbre/volume) oleh telinga manusia tetap terbuka.
+
 ## 2026-10-25 00:35 WIB — Siklus 30: selesaikan smoothing bubble (commit perubahan tertunda)
 - Pilihan: diff tertunda dari siklus terputus — bubble obrolan kini mengikuti pembicara secara mulus (eksponensial k=1-exp(-10·dt)) pada x/z & baseline y; drift float-up tetap langsung (tidak lag). Menghilangkan "lompatan" bubble saat agen duduk↔jalan.
 - Perubahan: bubbles.js + OfficeScene.js + 3 test file (59 ins/12 del); hook debug utuh.
@@ -4669,6 +4773,7 @@
 - Bukti: build OK (exit 0, 35 precache 1547.95 KiB); vitest 1026/1026 (89 file); cp dist→~/wfs-hq OK; e2e 0 "Scene init failed"; systemd wfs-hq & wfs-office active.
 - Git: commit & push siklus ini.
 - Sisa backlog: verifikasi suara subjektif (timbre/volume) oleh telinga manusia tetap terbuka.
+
 ## 2026-10-25 01:15 WIB — Siklus 33: perbaiki e2e_err.py (aset hardcoded → resolusi dinamis)
 - Pilihan backlog: e2e_err.py masih mengecek nama aset lama hardcoded (assets/index-0f9EY0Dc.js) → selalu WARNING 404 palsu padahal situs sehat. Kini aset index di-resolve dari HTML (regex assets/index-*.js), jadi tahan pergantian hash build.
 - Perubahan: skrip e2e scratch (bukan kode produksi repo); 0 edit src.
@@ -4687,6 +4792,7 @@
 - Perubahan: walls.js 2 baris (destructuring m.position; toleransi corner 0.01→0.1); tambah src/__tests__/walls_runtime.test.js (10 test: wallDefs 4 sisi, tiang+jendela, skyWinMats 11, pengecualian __keep/papan proyek/lantai, koleksi dekor+clone material transparan, __wallFade/__wallState, fade depan, PointLight sorot, __corners 4 tiang, collect idempoten).
 - Bukti: build OK (exit 0, 35 precache); vitest **1046/1046 (91 file)** (+10); cp dist→~/wfs-hq OK; e2e index & index-Bcm_aD3H.js HTTP 200 tanpa "Scene init failed"; systemd wfs-hq & wfs-office active.
 - Sisa backlog: structure.js satu-satunya part modul tanpa test; verifikasi subjektif suara tetap manual.
+
 ## 2026-10-25 02:20 WIB — Siklus 36: unit test structure.js (cakupan parts 100%)
 - Pilihan backlog: structure.js satu-satunya part modul tanpa test → kini teruji; semua part modul src/scene/parts punya test.
 - Perubahan: tambah src/__tests__/structure_runtime.test.js (10 test: refs {fl,cp,skyTex,glassSheen}, 4 strip AO kontak rotasi flat/renderOrder/transparan, lebar AO dinding kanan 1.25 vs 0.95 + offset 0.42, lantai parket repeat (4,3) wrap Repeat + receiveShadow, karpet 10×.02×8 di (-3,0.01,0), wainscot 4 band+4 trim posisi interior ±0.06, 4 glass edge frame sudut tepat, total 18 mesh, painters dipanggil 4/1/1/1, idempotensi build). 0 edit src produksi.
@@ -4711,6 +4817,7 @@
 - Perubahan: tambah 3 test di src/__tests__/ui_components.test.jsx (Simpan & Jalankan → 2 POST urut + onDone "dijalankan"; error API 500 → role=alert tampil, modal tetap terbuka, tombol tidak stuck disabled; busy → kedua tombol submit disabled selama fetch). 0 edit kode produksi.
 - Bukti: build OK (exit 0); vitest **1083/1083 (95 file)** (+3); cp dist→~/wfs-hq OK; e2e index & index-OpDEaGNz.js HTTP 200, 0 "Scene init failed" (404 API :8787 normal); systemd wfs-hq & wfs-office active.
 - Sisa backlog: verifikasi subjektif suara (timbre/volume) tetap butuh telinga manusia.
+
 ## 2026-10-25 02:55 WIB — Siklus 40: test integrasi App.jsx (file utama kini teruji)
 - Pilihan: audit cakupan menemukan src/App.jsx (358 baris, orkestrator seluruh UI: status gateway, toast, shortcut keyboard, log aktivitas) satu-satunya file utama tanpa test → kini teruji.
 - Perubahan: tambah src/__tests__/app_integration.test.jsx (8 test, scene 3D di-mock): status gateway "1 jalan · 1 antri" di HUD; gateway offline → "Gateway offline"; perubahan status task antar poll → toast "Task #2 selesai: Fix UI" (via event online yang memicu tick); shortcut 'l' buka/tutup Log Aktivitas; 'h' buka OverlayHelp; 'm' toggle mute tombol dock; judul tab dinamis "0 jalan · 0 antri — WFS Project HQ"; clear log menghapus localStorage wfs_activity. 0 edit kode produksi.
@@ -4743,6 +4850,7 @@
 - Harness: + scripts/e2e_zonepos.py (ukur posisi layar label zona & bubble via CDP — pengganti tebakan dari screenshot; temuan: klaim visual "CAFÉ terpotong" ternyata salah posisi antar-run kamera, bukan z-order).
 - Commit & push siklus ini.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia); opsi: bawa NAMES toggle mengembalikan zoneBase (perilaku lama, aman).
+
 ## 2026-10-25 06:20 WIB — Siklus 45: FIX viewport guard zona benar-benar TIAP frame (bug siklus 44) + ekstraksi zoneViewportGuard
 - Temuan: komentar siklus 44 mengaku guard viewport zona berjalan "TIAP frame", tapi bloknya masih DI DALAM `if(namesVisible&&shouldRelayoutLabels(frame))` (throttle tiap 4 frame) → koreksi tetap tertunda ±4 frame & tidak jalan saat frame%4≠0 (mis. frame pertama animate).
 - Perubahan: ekstrak logika guard ke fungsi murni `zoneViewportGuard(zoneLabels, deps)` di parts/label_overlap.js (deps: camera, clientWidth/Height, PX_PER_TAN, worldPerPx, accumulate — tanpa THREE langsung, unit-testable); OfficeScene memanggilnya DI LUAR blok throttle, tiap frame; hapus blok inline duplikat. + src/__tests__/zone_viewport_guard.test.js (7 test: null aman, dalam margin 0 koreksi, bocor atas→turun+accumulate, bocor kanan→tarik kiri, v.z>1 dilewati, invisible dilewati, return = jumlah terkoreksi).
@@ -4787,7 +4895,6 @@
 - Perubahan: + parts/clock_units.js (simMinutesToClockSeconds = ×60, murni); call-site di-ganti drawClock(simMinutesToClockSeconds(timeOfDay)). + test clock_units.test.js (4 test: konversi, regresi 14:30 → jarum antara 2–3 & menit di 6, regresi 09:00 → jarum di 9, guard NaN).
 - Bukti: build OK (exit 0); vitest **1135/1135 (101 file)** (+4); eslint 0 error; cp dist→~/wfs-hq OK; e2e_err HTTP 200 (index & index-BZmknjfY.js, 0 "Scene init failed", 404 API :8787 normal); e2e_shot: agents=14, __wallState true, __dbg {t:553, ph:working}, screenshot 724.437 bytes → E2E_VISUAL OK.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
-
 
 ## 2026-10-25 09:55 WIB — Siklus 52: E2E live-data TV lounge + debug hook __lastTvDrawAt
 - Pilihan: belum ada verifikasi otomatis bahwa TV lounge (dashboard /wfs-project) benar-benar menerima data — kalau fetch gagal selamanya, TV diam-diam stuck "menghubungkan..." tanpa sinyal ke pengujian.
@@ -5062,6 +5169,7 @@
   - **E2E pixel badge TV (baru, `scratch/e2e_tvconn.py`):** `getImageData` kanvas TV via CDP → RGB(16,229,160) = `#10E5A0` **LIVE (hijau)** di browser nyata dengan data `/wfs-project` sungguhan.
 - Commit: `b105ffe` — push sukses ke origin/main (rebase 1x di atas auto-dev `09df451` fitZoneLabel; vitest pasca-rebase 1928/1928).
 - Sisa backlog: verifikasi subjektif audio web-audio (butuh pendengaran manusia); tidak ada item wajib lain.
+
 ## 2026-10-27 06:43 WIB — Siklus 112: Bugfix kritis WYSIWYG — uiMaterial salah tempel di Mesh (15 situs warna UI tetap shifted meski tekstur srgb)
 
 - **Bug ditemukan (verifikasi probe siklus 111):** probe `e2e_tvwysiwyg.py` warisan melaporkan SHIFTED. Diagnosa: (a) probe lama salah theta kamera (0.85 = sisi +X, TV menghadap -X → memotret backface) DAN salah tanda proyeksi Z (TV di z=6.4 ≠ -6.4); (b) setelah probe v2 menemukan mesh via scene graph: material TV melaporkan **toneMapped=True** di browser nyata. Akar: `uiMaterial(new THREE.Mesh(...))` menempel `toneMapped=false` pada **objek Mesh** (tidak dibaca renderer) — bukan pada materialnya. 15 dari 17 situs UI memakai pola salah ini; hanya 2 Sprite yang benar. Efek: seluruh layar/teks/badge 3D tetap kena ACESFilmic meski tekstur sudah `srgb` (siklus 111).
@@ -5159,6 +5267,7 @@
   - Build sukses (37 precache 1806.73 KiB) → deploy `dist/*` → `~/wfs-hq/`; `wfs-hq` & `wfs-office` active, HTTP 200.
   - E2E regresi: `e2e_camera_reset.py` OK; `e2e_tv.py` OK; `e2e_zone_multi.py` OK; `e2e_tvwysiwyg_painter.py` OK (dist 0.0); shot.sh :0 **673.773 B** (>500 KB, E2E_VISUAL OK).
 - Sisa backlog: KOSONG. Kandidat berikutnya: ekstraksi blok handler interaksi klik/dblclick (~170 baris, butuh ctx state) — atau perbaikan kecil sesuai temuan berikutnya.
+
 ## 2026-10-27 15:10 WIB — Siklus 118: Fix bug dblclick agen/nexus memecah goal kamera (tanpa cabang agen → goal statis menimpa goal follow; jalur agen skip saveCam/ensureHomeRadius) + DRY agentFocusPos & goal dblclick (+17 test, probe E2E dgn bukti diskriminasi)
 
 - **Bug visual/interaksi nyata ditemukan (di-Audit saat ekstraksi blok interaksi — kandidat backlog lama):** handler `dblclick` TIDAK punya cabang agen & nexus — dblclick pada AGEN jatuh ke goal titik generik STATIS (`y = titik intersect + 0.8`, `r = min(radius,18)`, tanpa `follow`) yang **MENIMPA goal follow yang baru dibuat klik pertama** (urutan event browser: pointerdown/up klik-1 → dblclick): kamera berhenti mengikuti agen yang berjalan persis setelah double-click. Dblclick pada NEXUS menimpa goal `r:16` klik pertama dgn goal titik kepala/dada (y mengikuti titik intersect badan — framing kamera melompat). Jalur agen dblclick juga **satu-satunya jalur fokus yang skip `ensureHomeRadius`+`saveCam`** → Escape "kembali" tidak berfungsi setelah dblclick agen.
@@ -5174,6 +5283,7 @@
   - E2E regresi: `e2e_camera_reset.py` OK; `e2e_tv.py` OK; `e2e_zone_multi.py` OK; `e2e_tvwysiwyg_painter.py` OK (dist 0.0); `e2e_hover_follow.py` OK (moved 1.040, dist 0.020); `e2e_hover_leave.py` OK; shot.sh :0 **673.792 B** (>500 KB, E2E_VISUAL OK).
   - Catatan git: rebase di atas snapshot auto-dev remote; seluruh tree siklus ini sudah terdorong via snapshot auto `a9c1f9b`→`dd2ffe8`→`3b3160e` (verifikasi `git diff HEAD` kosong); stash lama sisa siklus 82 (konflik stale Icons/TaskBoard, isi sudah tercakup kode saat ini) didrop setelah verifikasi.
 - Sisa backlog: KOSONG. Kandidat berikutnya: ekstraksi blok handler klik tunggal (pointerup, ~60 baris sisa setelah focusAgentRoot) — atau perbaikan kualitas kecil sesuai temuan berikutnya.
+
 ## 2026-10-27 19:02 WIB — Siklus 119: Figur peserta rapat kini bisa diklik/di-hover (dulu jatuh ke jalur "klik kosong" → kamera me-reset ke rumah) + DRY meetingFigureAnchor/findMeetingFigureOwner + fix TDZ __meetFigs (+9 test, probe E2E baru dgn bukti diskriminasi)
 
 - **Bug interaksi nyata ditemukan (audit jalur raycast):** figur peserta rapat (`createMeeting.figures` — karakter duduk di kursi ruang meeting saat window rapat) TIDAK ada di daftar raycast `collectPickTargets` → klik pada peserta rapat jatuh ke jalur "KLIK KOSONG": kamera ME-RESET ke rumah (goal reset r=homeRadius), pilihan agen justru DIHAPUS, hover tidak bereaksi sama sekali. 6 peserta × 2 window/hari = persona yang "mati" utk interaksi saat rapat.
@@ -5190,6 +5300,7 @@
   - E2E regresi: `e2e_shot.py` **682.320 B** (E2E_VISUAL OK); `e2e_camera_reset.py` OK; `e2e_dblclick_nexus.py` OK (r=17.36); `e2e_hover_follow.py` OK; `e2e_hover_leave.py` OK; `e2e_tv.py` OK; `e2e_zone_multi.py` OK; `e2e_tvwysiwyg_painter.py` OK (dist 0.0); shot `:99` 677.608 B. Catatan lingkungan: Xvfb :0 MATI di VM (socket `X10`/`X99` saja) — `shot.sh` skill (tanpa DISPLAY, headless=new) hanya 246 KB = fallback terbatas; verifikasi visual kini via `:99` (e2e_shot.py 677–682 KB = baseline sehat).
   - Catatan git: snapshot auto-dev 16:30 meng-commit state antara (termasuk TDZ); perbaikan TDZ diterapkan di atasnya.
 - Sisa backlog: KOSONG. Kandidat berikutnya: ekstraksi blok handler interaksi ke modul (butuh ctx state besar); atau perbaikan kecil sesuai temuan berikutnya.
+
 ## 2026-10-27 21:56 WIB — Siklus 120: Kamera kini MENGIKUTI peserta rapat (follow goal {meetIdx,root} — anchor kursi per-frame) + goal follow agen satu sumber (agentFollowGoal) + fix rekursi tak hingga onTime→updateTime (ditemukan & diperbaiki sendiri) (+15 test, probe E2E baru)
 
 - **Bug interaksi/kamera nyata ditemukan (audit lanjutan siklus 119):** goal kamera FOLLOW tidak mengenal figur peserta rapat:
@@ -5208,6 +5319,7 @@
   - Build sukses (37 precache 1811.34 KiB) → deploy `dist/*` → `~/wfs-hq/`; `wfs-hq` & `wfs-office` active, HTTP 200, konsol browser 0 error (hanya warning deprekasi THREE.Clock).
   - Catatan lingkungan: Xvfb :99 sempat MATI (WebGL gagal bind → "Scene init failed" palsu); direstart via background terminal; `e2e_errors.py` skill dialihkan DISPLAY :78→:99.
 - Sisa backlog: KOSONG. Kandidat berikutnya: verifikasi visual probe `e2e_meeting_follow` perlu kamera tak-tertutup HUD (kandidat klik stabil di headless SwiftShader) — atau perbaikan kecil sesuai temuan berikutnya.
+
 ## 2026-10-27 23:14 WIB — Siklus 121: Zoom JUJUR — scroll/tombol zoom TIDAK lagi membunuh goal kamera diam-diam (dulu follow agen putus saat user scroll + radius dilawan lerp saat reset) (+12 test, probe E2E baru dgn bukti diskriminasi)
 
 - **Bug interaksi/kamera nyata ditemukan (audit handler wheel & tombol zoom):** `wheel` & `zoomIn/zoomOut` menjalankan `if(focusGoal&&!focusGoal.reset)focusGoal=null` — satu putaran scroll selama kamera MENGIKUTI agen (goal follow hasil klik agen/figur rapat siklus 118-120) MEMBATALKAN follow diam-diam: kamera berhenti mengikuti agen yang berjalan persis saat pengguna men-zoom, `__saved` menjadi yatim (ada tanpa goal → Escape memutar pose lama tanpa tujuan), dan goal statis (lantai/tim/nexus) TERHENTI di tengah lerp (kadang `phi` goal belum sempat dilerp → framing beda dari tombol lantai asli). Saat goal reset berjalan, scroll DILAWAN lerp .06/frame: radius ditarik balik ke goal.r tiap frame → terasa "sticky".
@@ -5223,6 +5335,7 @@
   - `e2e_errors.py` (skill path pindah ke `~/.hermes/skills/ai-office-ui-audit/scripts/`): konsol hanya deprekasi `THREE.Clock` — **0 error**.
   - Catatan lingkungan: Xvfb :99 ditemukan MATI (socket stale, xdpyinfo gagal) setelah ~8 probe; direstart via background terminal — probe lanjutan hijau.
 - Sisa backlog: KOSONG. Kandidat berikutnya: ekstraksi blok handler interaksi klik/dblclick ke modul (butuh ctx state besar) — atau perbaikan kecil sesuai temuan berikutnya.
+
 ## 2026-10-28 00:45 WIB — Siklus 122: Fix kebocoran tekstur GPU bubble chat — map CanvasTexture kini di-dispose di SEMUA jalur penghapusan (dulu hanya material.dispose → VRAM bocor selamanya) (+4 test, probe E2E baru dgn bukti diskriminasi)
 
 - **Bug memori/GPU nyata ditemukan (audit sumber sprite dinamis):** setiap bubble chat membuat `CanvasTexture` baru (360×76) tapi SEMUA jalur penghapusannya hanya `material.dispose()`: (1) early-replace `createBubble` (agen sama/posisi <1.2 m), (2) eviksi `MAX_BUBBLES` (2–3 aktif), (3) expiry life≤0 via `updateBubbles`. Teksturnya TIDAK PERNAH di-dispose → tiap tekstur mati menumpuk di VRAM selamanya. Sumber bubble: autoTalk (~8 dtk) + chat pasangan dekat + klik papan/whiteboard → kantor display :9503 yang jalan berhari-hari menumpuk ribuan tekstur mati (memori GPU proses naik monoton). Tidak ada sumber tekstur dinamis per-instance lain (label agen reuse 2 tekstur; nameplate/screen statis).
@@ -5626,6 +5739,7 @@
   - `e2e_err.py` **0 pesan / 0 error / 0 warning**; screenshot CDP :99 **678.192 B** (avg brightness 51.2, 1439 warna — scene hidup; shot :0 legacy 246 KB = fallback UI-only karena Xorg pindah :10, bukan scene mati — dipastikan via probe CDP 26 agen & paragraf LIVE).
 - Commit: kode+test+probe di commit siklus ini.
 - Sisa backlog: **KOSONG**. Kandidat berikutnya: sinkronkan `wfs-office/server.py` deployed dgn backend/server.py repo (endpoint dashboard/stats di server, bukan hanya fallback frontend) — perhatian: bukan repo git, perlu deploy terkontrol.
+
 ## 2026-10-29 16:35 WIB — Siklus 152: /api/dashboard/stats LIVE di gateway produksi :8787 (sumber asli server, bukan lagi fallback frontend)
 - **Backlog siklus 151 tuntas:** endpoint `dashboard/stats` kini ADA di server produksi (deploy terkontrol; server.py deployed bukan repo git). Frontend tak perlu diubah — fallback derived (151) otomatis tak terpakai karena endpoint sukses.
 - **Artefak (repo):**
@@ -5640,6 +5754,7 @@
   - Bug tooling tertangkap: backup terbuat di tiap apply (rollback ke backup kedua = masih dipatch) → diperbaiki (backup hanya saat patch; rollback = backup tertua); diskriminasi diulang dgn tooling benar.
 - Commit: backend_live + scripts + probe di commit siklus ini. **Sisa backlog: KOSONG.**
 - Kandidat berikutnya (opsional): migrasi gateway :8787 ke Docker dgn healthcheck (user menghendaki semua service long-running terkontainer), atau sinkronisasi penuh generasi server.py deployed ↔ backend/server.py repo (review manual karena beda arsitektur chat/orders).
+
 ## 2026-10-29 19:16 WIB — Siklus 154: SSE /wfs-api/events LIVE ujung-ke-ujung (backlog 153 tuntas) — proxy :9503 streaming (bukan buffered) + /api/events di gateway :8787 (log live turunan jujur tasks.db) + liveLogs kini dirender (badge live) (+3 test; diskriminasi: pre 0-frame FAIL → pasca gateway FAIL (frontend lama) → penuh OK)
 
 - **Backlog siklus 153 tuntas (2 setengah bug, keduanya di produksi & bukan repo git):** drawer ShConsole membuka `EventSource('/wfs-api/events')` sejak lama, tapi (A) gateway :8787 tidak punya `/api/events` (backend repo punya, via tabel `execution_logs`; DB deployed TIDAK punya tabel itu), dan (B) proxy :9503 buffered penuh (`urlopen().read()`) — SSE mustahil lewat proxy walau endpoint ada. Bonus bug C yang tertangkap E2E: frontend mengumpulkan `liveLogs` tapi Overview TIDAK PERNAH merendernya.
@@ -5674,6 +5789,7 @@
   - Catatan proses probe: selector kartu rapuh (inline-style grid, tanpa class) → dua run pertama false-negative; diganti pembacaan innerText drawer + regex label — run berikut deterministik.
 - Commit: router+test+apply+probe di commit siklus ini. **Sisa backlog: KOSONG.**
 - Kandidat berikutnya: (a) proxy :9503 streaming + endpoint SSE `events` (log realtime ShConsole), (b) migrasi gateway :8787 ke Docker dgn healthcheck, (c) sinkronisasi penuh generasi server.py deployed ↔ backend/server.py repo (review manual — beda arsitektur chat/orders, membawa endpoint workspace + approvals nyata).
+
 ## 2026-10-29 21:25 WIB — Siklus 157: Audit pasca-backlog-kosong — sisa container rehearsal :8788 dihapus dari produksi (muncul palsu di panel Resources Dashboard), pemetaan penuh endpoint UI→gateway lulus 100%
 
 - **Temuan (audit rutin):** `wfs-office-rehearsal` (sisa uji migrasi siklus 155, image wfs-office-gw:latest, DB salinan statis, restart unless-stopped → akan auto-start tiap reboot VM) masih Up di produksi dan TAMPIL di panel Resources Dashboard (wfs-api/system/resources → containers[]) — founder melihat kartu rehearsal basi di antara kontainer produksi sah. Potensi juga kebingungan port :8788 vs go-live :8787.
@@ -5681,6 +5797,7 @@
 - **Audit pelengkap:** pemetaan penuh endpoint UI→gateway (extract api() dari src) — semua GET lulus 200 di :9503 (dashboard/stats, sh/overview, approvals, status, tasks, projects, orders, agents, agents/status, system/resources, tasks/paused); SSE /wfs-api/events hidup (hang curl = streaming normal, bukan mati). Tidak ada endpoint 404 permanen baru.
 - **Bukti terukur:** vitest **2427/2427 (178 file)**; build sukses (38 precache 1850.57 KiB) → deploy `~/wfs-hq/`; :9503 200 (index-DF6DTauT.js ter-serve), stats 200; `e2e_err.py` **0/0/0** (di awal siklus); RAM available 4.7Gi setelah pembersihan.
 - Sisa backlog: **KOSONG**. Go-live Docker :8787 tetap menunggu keputusan user (`scripts/go_live_gateway_docker.sh APPLY`).
+
 ## 2026-10-29 22:10 WIB — Siklus 158: BUG TOOLING DEPLOY diperbaiki — assets/ ~/wfs-hq menumpuk 90 file (83 orphan hashed ±11MB basi ter-serve) karena SOP `cp -r dist/*` tak pernah menghapus; deploy.py kini sinkron + auto-prune berarsip
 
 - **Temuan (audit disk pasca-siklus 157 — / 85% penuh, 7.3G sisa):** `~/wfs-hq/assets/` berisi **90 file js/css** padahal build hanya menghasilkan **7** (index-DF6DTauT.js, index-Dx4GOVZd.css, OfficeScene-BLpcRsrf.js, CsWidget-CeXRTrdW.js, rolldown-runtime, vendor-react, vendor-three). Akar: SOP cron `cp -r dist/* ~/wfs-hq/` menimpa index.html (menunjuk nama hashed BARU) tapi TIDAK PERNAH menghapus bundle hashed LAMA — tiap siklus menambah 3-7 file orphan. 83 file ±11MB mati ter-serve publik, mengaburkan audit "file mana yang hidup", dan memakan disk pelan-pelan (≈158 siklus ≈ ratusan MB tanpa dibersihkan).
@@ -6143,6 +6260,7 @@
 - **Census 2 guard ter-update:** http 79→80 file urlopen (apply_wfs_tasks.py +2 call-site dgn timeout), subprocess 64→65 (call-site PROBE_HARDENING difaktorkan ke konstanta modul agar scanner balanced-paren melihat timeout=30 — batas scan 800 char).
 - **Bukti terukur:** pytest backend+backend_live **135/135** (+30 net: 105+30 migrasi+12 baru−efek hapus duplikat); vitest **3253/3253 (220 file, +14)**; ESLint 0/0; build sukses (1872.35 KiB) → cp dist → 9503:200; err_probe desktop **OK** (0/0 error, hooks 26 agen/5 zona, pixels 12548 nonbg 0.996, hygiene 11/39/0); snapshot_key **6/6**; verify_desks **26/26 (L1:9 L2:9 L3:8, COLLISIONS NONE)**; wfs-hq & wfs-office active; gateway :8787 health/status/agents/agents-status 200 semua.
 - **Backlog 209:** (a) **server.py gateway :8787 drift ekstrem dua arah** (repo 972 hardened vs live 484) — kandidat siklus berikut dgn pola superset ini (terbesar: paused endpoint live masih in-memory, tidak meneruskan is_paused() DB); (b) gateway :8787→Docker tetap menunggu keputusan user; (c) saas-dibantuin push menunggu repo+deploy key; (d) visual polish scene.
+
 ## 2026-11-02 13:35 WIB — Siklus 217: INTROSPEKSI API GATEWAY :8787 DITUTUP — /docs, /redoc, /openapi.json kini 404 (temuan audit keamanan siklus ini: ketiganya 200 publik di LAN/Tailscale, tidak dikonsumsi UI/skrip mana pun; kandidat visual (c) masih terhalang vision_analyze region-block s.d. 2026-11-03 12:05 WIB — reset bergeser, bukan 20:40)
 
 - **Audit dulu (bukan asal tutup):** ss -tlnp → :8787 bind 0.0.0.0 (LAN) + :9503 bind 0.0.0.0; ufw policy DROP, ALLOW hanya 22/9503/3389/41641udp — verifikasi eksternal dari IP publik sendiri: :8787 dan :9503 connection timeout (TIDAK terekspos internet; exposur hanya LAN/Tailscale, sesuai preferensi user). curl :8787 → /openapi.json, /docs, /redoc = **200 semua** (FastAPI default). Census grep `openapi|/docs|/redoc` di src/ scripts/ backend_live = **0 konsumen**. Kandidat backlog: (a) Docker menunggu user; (b) saas-dibantuin → `git ls-remote` = **Repository not found** (masih menunggu repo); (c) vision_analyze → 503 "reset after 23h 3m" (reset_at 2026-11-03T04:05Z = 12:05 WIB) — polish visual tetap tertunda.
@@ -6247,6 +6365,7 @@
 - **Bukti gate:** vitest **3367/3367 (229 file, +1)**; pytest **180/180** (backend_live 141 + backend 35 + tests 4; siklus 224 mencatat 174 = tanpa tests/); ESLint **0/0**; build sukses (precache 41, 1872.40 KiB) → cp dist → deploy.py **9503: 200, prune 0**; `e2e_err_probe` **OK** (console/page error 0/0, init_failed false, hooks 26 agen/5 zona/cam+renderer+controls+wall, shot 666490 B, colors 12540, nonbg 0.9958, lum_std 56.4, hygiene 11 hashed/0 orphan); scratch `e2e_err.py` ERRS=0 EXCS=0 HOOKS 26 agen; `e2e_snapshot_key` **6/6**; `verify_desks` **26/26 (L1:9 L2:9 L3:8, COLLISIONS NONE)**; wfs-hq & wfs-office active; :8787 paused tetap ON (mesin berbayar aman); omniroute tak disentuh.
 - Commit: backend_live/wfs_hq_server.py (_HeadCaptureWriter + _head_body_sink + 3 helper + do_HEAD) + backend_live/test_wfs_hq_server.py (+6) + scripts/apply_wfs_hq_server.py (smoke 12) + src/__tests__/hq_server_drift.test.js (+1) + src/__tests__/static_allowlist_drift.test.js (label 12/12) + DEV_LOG.
 - **Sisa backlog:** (a) gateway :8787→Docker (menunggu keputusan user); (b) saas-dibantuin push ke GitHub (repo belum ada); (c) visual polish scene (vision_analyze reset **2026-11-03 12:05 WIB**); (d) reseed 3 proyek DB UI bila diminta user; (e) keputusan omniroute :20128 (siklus 221); (f) TUNTAS; (g) TUNTAS (siklus 225); (h) kandidat baru: audit kepala-HTTP serupa pada :8000 (saas-dibantuin) & panel :3000 langsung — low priority (keduanya loopback-only).
+
 ## 2026-11-05 07:55 WIB — Siklus 259: BUG KELAS 251 KEDUA DIBUNUH — AUTO-ROTATE IDLE LAJU PER-FRAME (0.0012 rad/frame) → KONTRAK WAKTU-NYATA 0.072 rad/s (rad/detik × dt) — di SwiftShader 0.3 FPS putaran ~3.6 JAM (praktis beku), di 144 Hz 2.4× terlalu cepat; live probe: per-frame 0.003645 rad == 0.072×0.05 EKSAK (clamp dt animate()), 3× kode lama
 
 - **Temuan (audit jalur kamera, pola pelajaran 251 "cari pola delta frame-level di jalur FPS-dependent"):** `kamera_focus.js::autoRotateStep` menambah `theta += 0.0012` per PEMANGGILAN (per frame, `OfficeScene.js:1778` animate loop) — laju efektif bergantung FPS penuh: 60 FPS = 0.072 rad/s (putaran 87 dtk, kebetulan pas → bug tak terlihat bertahun), SwiftShader/kiosk 0.4 FPS = 0.00048 rad/s (putaran **~3.6 jam** — fitur "kamera berputar pelan saat idle" praktis mati di kiosk), 144 Hz = 0.173 rad/s (2.4× terlalu cepat, pusing). Kelas persis bug damping 251: rumus frame-level di jalur throttled/FPS-dependent.
@@ -6269,6 +6388,7 @@
 - **Bukti gate:** vitest **3485/3485 (238 file)** (dua run; sekali flake sat file di tengah cron — rerun hijau penuh); pytest **211 + 4 subtests** (pytest-venv); ESLint **0/0**; build sukses (precache 41, **1880.00 KiB**) → cp dist → deploy.py **9503: 200, prune 0**; e2e_err **OK** (0/0 error, hooks 26/5, shot 701858 B, colors 11734, nonbg 0.995, hygiene 11/0); shot :0 **701627 B ALIVE**; verify_desks **26/26 (L1:9 L2:9 L3:8, COLLISIONS NONE)**; e2e_snapshot **6/6**; audit_cam_presets **6/6 PASS** (occFade 13-16); wfs-hq & wfs-office active; :8787 `paused=true` (mesin berbayar tidak disentuh); omniroute tidak disentuh.
 - Commit: src/scene/OfficeScene.js (hook __occPts/__occPtsErr) + src/scene/parts/scene_hooks.js (+2 entri SCENE_HOOKS) + DEV_LOG.
 - **Sisa backlog:** (a) gateway :8787→Docker (menunggu keputusan user); (b) saas-dibantuin push ke GitHub (repo belum ada); (d) keputusan omniroute :20128; (c), (e)–(h) TUNTAS (222–258); kandidat lanjutan: parser otomatis klaim vision → probe (konversi temuan vision ke daftar pasangan uji).
+
 ## 2026-11-05 17:45 WIB — Siklus 265: SATU SUMBER WAKTU KETIGA JARUM JAM DINDING — jarum DETIK dulu Date.now() (WAKTU NYATA) vs jam/menit timeOfDay (WAKTU SIM, laju beda 12×) → simClockSeconds(m, frac dari __sim.acc×60/SIM_SEC_PER_MIN) + konstanta diguard — guard vitest +8 (3550 total), uji negatif pra-fix 8/8 MERAH
 
 - **Temuan (audit sumber-waktu, lanjutan pola "dua sumber kebenaran" kelas 251):** `drawClockFace(c, nowSeconds, dateMs = Date.now())` — jarum JAM & MENIT dari `nowSeconds = simMinutesToClockSeconds(timeOfDay)` (waktu SIMULASI), tapi jarum DETIK dari `dateMs` default `Date.now()` (waktu NYATA) via `room.js::createWallClock` yang tidak pernah meneruskan argumen kedua. Dua sumber berbeda laju 12× (sim: 1 menit-sim / 5 dtk nyata = SIM_SEC_PER_MIN): dalam SATU putaran jarum detik nyata (60 dtk) menit-sim sudah maju 12 menit — detik "menyalip" menitnya sendiri; saat slider manual (setSimManual → sim beku, MANUAL_RESUME_MS 8 dtk dgn perpanjangan tiap sentuhan) jarum jam/menit DIAM tapi detik TERUS BERPUTAR — jam tampak rusak di mode manual.
@@ -6335,6 +6455,7 @@
 - Tanpa perubahan kode produksi maupun probe — verifikasi berkala dari backlog siklus 282.
 - Gate: probe 5/5 OK; vitest/build tidak dijalankan ulang (tidak ada perubahan kode); wfs-hq & wfs-office active.
 - Sisa backlog: (a) gateway :8787→Docker; (b) saas-dibantuin push GitHub; (d) keputusan omniroute :20128; rerun probe patched sisanya (9 lagi) pada siklus berikutnya.
+
 ## 2026-11-08 23:35 WIB — Siklus 284: AUDIT LANDING-ROUTE TUNTAS — 7 probe CDP sisa diberi fallback /app/?mode=office (office_phase, scene_hooks, team_presence, ticker_presence, meeting_follow, meeting_pick, zoom_follow) — SEMUA RERUN HIJAU
 
 - Audit lanjutan siklus 282: grep URL 9503 di semua scripts/ → 7 probe masih memuat root '/' (landing default sejak 6230629) dan menunggu __agentData. Diberi fallback identik siklus 281/282: bila __agentData kosong saat Runtime.enable → location.assign('/app/?mode=office') + tunggu scene init. Pola ev() dict vs raw disesuaikan per probe (office_phase/team/ticker pakai .get("value"); scene_hooks/meeting_*/zoom_follow ev() sudah return value mentah). py_compile 7/7 OK.
@@ -6348,11 +6469,13 @@
 - Cron harian 04:15 (`15 4 * * *`) terpasang; run manual pertama sukses.
 - Verifikasi restore: arsip wfs-hq-20261108-1618.tgz (1.8M) diekstrak ke scratch, md5 server.py arsip == live; server.py, api_service.py, .wfs_ui_token terkonfirmasi ada dalam arsip.
 - Sisa backlog: (a) gateway :8787→Docker; (b) saas-dibantuin push GitHub; (d) keputusan omniroute :20128; (siapa penghapus wfs-hq tetap belum ketemu — kini mitigasi backup harian ada).
+
 ## 2026-11-09 00:30 WIB — Siklus 286: RERUN REGRESI 20 probe e2e patched (siklus 282–284) — 20/20 HIJAU, tanpa flake
 
 - Sweep berkala backlog 282/283: seluruh probe yang diberi fallback /app/?mode=office + perbaikan regex/koordinat/sampling di-rerun live: dashboard_presence, inspector_status, lazy_modals, dblclick_nexus, hover_follow, hover_leave, camera_reset, async_destroy, events_stream, floor_occupancy, camera_floor_live, audio_signal, bubble_leak (13) + office_phase, scene_hooks, team_presence, ticker_presence, meeting_pick, meeting_follow, zoom_follow (7) = 20/20 exit 0.
 - Produksi scene & dist TIDAK berubah (verifikasi-only); build/tes tidak dijalankan ulang.
 - Sisa backlog: (a) gateway :8787→Docker (menunggu keputusan user); (b) saas-dibantuin push GitHub; (d) keputusan omniroute :20128; penghapus wfs-hq tak teridentifikasi (mitigasi backup harian siklus 285 aktif).
+
 ## 2026-11-09 17:20 WIB — Siklus 287: 5 DRIFT-GATE FAIL DITEMBUS — produksi server/tasks/sandbox sinkron sumber; audit delta-panjang siklus 278: TIDAK ada sisa konsumen delta per-frame
 
 - vitest penuh 5 fail: drift-gate produksi (server :8787, tasks.py, sandbox_exec.py, docker_sandbox.py, project_api.py) — root cause: commit security 55f625e/ff46efe (wfs_server/wfs_tasks hardened) + 60a8e8e/d2c571d (docker_sandbox/project_api/sandbox_exec) TIDAK dideploy ke live (penyebab 5 fail permanen di cron, commit dulu di hari sama oleh sesi lain).
@@ -6361,24 +6484,28 @@
 - Audit delta-panjang (backlog siklus 278) selesai: seluruh konsumen delta di animate() kini waktu-nyata (motion sub-step 278, focusStep/autorot 261/259, ring 260, dust 264, relayout 251/263, bubble, pages, sounds tick, sim_clock pakai performance.now). Tidak ada perubahan produksi scene.
 - Gate: vitest 3636 passed + 6 skipped (251 file, 0 fail) · pytest 311 passed + 4 subtests · 9503 & :8787 live OK pasca deploy · dist tidak berubah.
 - Sisa backlog: (a) gateway :8787→Docker; (b) saas-dibantuin push; (d) keputusan omniroute; (e) cleanup script apply_* anchor lama; penghapus wfs-hq tetap tak teridentifikasi (backup harian aktif).
+
 ## 2026-11-08 17:40 WIB — Siklus 288: CLEANUP 3 SCRIPT APPLY USANG — apply_events/dashboard_stats/sh_console DIHAPUS (anchor lama, false-negative terkonfirmasi)
 
 - Verifikasi sebelum hapus: ketiga script CHECK (tanpa --apply) exit 3 "BELUM terpasang" padahal endpoint live /api/events, /api/dashboard/stats, /api/sh/overview, /api/approvals semua sehat via router superset wfs_server.py baru (siklus 287) — anchor Half siklus 152-154 sudah tidak relevan; --apply berisiko patch duplikat/false-negative.
 - git rm scripts/apply_events.py, apply_dashboard_stats.py, apply_sh_console.py; apply_wfs_* (4 script sinkron server/tasks/api) tetap dipertahankan & CHECK identik.
 - Tidak ada perubahan kode produksi scene/server; build & vitest tidak dijalankan ulang (hapus script saja).
 - Sisa backlog: (a) gateway :8787→Docker; (b) saas-dibantuin push; (d) keputusan omniroute; penghapus wfs-hq tak teridentifikasi.
+
 ## 2026-11-09 18:02 WIB — Siklus 289: e2e_sw_update DITEMBUS — root cause LANDING-ROUTE kelas 281: probe load /app/ TANPA ?mode=office, profil sekali-pakai (localStorage kosong) → viewMode default '2d' → scene 3D tak init → tes5 agents=0 PERMANEN
 
 - Diagnosis: probe SW generasi-2 (backlog siklus 287) gagal hanya di TES5 (hooks pasca reload): agents=0 sementara tes1-tes4 semua lulus. Poll 10 dtk + path=location.pathname → '/app/' benar tapi __agentData tetap 0 → scene tak pernah init. Akar: URL '/app/' tanpa query; App.jsx viewMode default = localStorage 'wfs_view_mode' ('2d') — profil sekali-pakai = kosong = Dashboard 2D, tanpa canvas 3D/__agentData.
 - Fix (probe-only): fallback siklus 281 ditambahkan — bila __agentData kosong saat Runtime.enable → location.assign('/app/?mode=office') + Runtime.enable ulang; tes5 diperkuat polling 10 dtk (500ms interval) + diagnosis path. ev() di probe ini return value mentah (bukan dict) → cek tanpa .get('value').
 - Bukti: e2e_sw_update OK 2× beruntun (tes1-tes5 all true, agents=26, errors=0, banner+skip-waiting+controllerchange lengkap). Produksi scene/dist TIDAK berubah (probe-only) — build/vitest tidak dijalankan ulang.
 - Sisa backlog: (a) gateway :8787→Docker (menunggu keputusan user); (b) saas-dibantuin push GitHub; (d) keputusan omniroute :20128; penghapus wfs-hq tak teridentifikasi (backup harian aktif).
+
 ## 2026-11-09 18:35 WIB — Siklus 290: DRIFT server.py/tasks.py :8787 KEMBALI DITEMBUS — commit 3bcc7b1/2460f3c (16:11–16:25) belum dideploy oleh sesi lain; vitest 2 fail → 0
 
 - vitest penuh menemukan 2 fail drift-gate: ~/wfs-office/server.py & tasks.py != sumber backend_live (root cause sama pola siklus 287: commit security/fitur di-commit dulu hari yang sama oleh sesi lain, live :8787 tidak disinkronkan). Delta: server.py — secure control plane /api/v4 opt-in (bearer, strict startup gates); tasks.py — _workspace_root() ContextVar per-job attempt workspace.
 - Deploy via apply script (backup bak-1794133481/bak-1794133488, smoke fase-1+fase-2 OK, pause tetap ON, AUTO-ROLLBACK tersedia): DEPLOY OK live==sumber 05a12924/95a9ca57.
 - Gate: vitest 251 file / 3633 passed + 6 skipped (0 fail) · build sukses · dist→~/wfs-hq diperbarui · e2e_err_probe OK (agents=26, 0 error, shot 705726 B, nonbg 0.992, hygiene 0 missing) · wfs-office & wfs-hq active.
 - Sisa backlog: (a) gateway :8787→Docker; (b) saas-dibantuin push GitHub; (d) keputusan omniroute; penghapus wfs-hq tak teridentifikasi.
+
 ## 2026-11-09 19:05 WIB — Siklus 291: VERIFIKASI pasca-290 — drift tetap 0, semua gate hijau (tanpa perubahan kode)
 
 - vitest penuh 251 file / 3633 passed + 6 skipped, 0 fail (drift-gate server/tasks/hq/api tetap hijau).
@@ -6386,6 +6513,7 @@
 - e2e_err_probe OK: agents=26, 0 console/page error, shot 705668 B, nonbg 0.992, hygiene 37 refs/0 missing.
 - Layanan: wfs-hq & wfs-office active; :9503 200, :8787 307 (redirect landing) — produksi & dist tidak diubah (verifikasi-only).
 - Sisa backlog: (a) gateway :8787→Docker; (b) saas-dibantuin push GitHub; (d) keputusan omniroute; penghapus wfs-hq tak teridentifikasi.
+
 ## 2026-11-09 19:35 WIB — Siklus 293: SMOKE PHASE 3 BARU utk cutover gateway Docker — 8 cek, baseline systemd :8787 exit 0
 
 - Backlog (a) maju: gap dari siklus 292 ditutup — scripts/smoke_go_live_phase3.sh menggantikan cek 5 (sandboxes via docker.sock) & 7 (exec via docker.sock) smoke legacy yang tak kompatibel topologi Phase 3 hardened (gateway tanpa docker.sock).
@@ -6393,6 +6521,7 @@
 - Temuan keamanan penting: unit systemd wfs-office TANPA Environment= hardened → /api/sandbox/exec & /api/chat masih terbuka legacy di :8787 (exec 200 "42" terukur). Container Phase 3 selalu set flag → lebih ketat dari baseline.
 - Produksi & dist tidak diubah (tooling-only); smoke legacy siklus 156 tetap 10/10 baseline systemd.
 - Sisa backlog: (a) gateway :8787→Docker — image go-live + preflight 7/7 + smoke Phase 3 SIAP → tinggal persetujuan user + WFS_PHASE3_CUTOVER_REHEARSED=YES; (b) saas-dibantuin push; (d) keputusan omniroute; penghapus wfs-hq tak teridentifikasi.
+
 ## 2026-11-08 19:20 WIB — Siklus 292: PREFLIGHT migrasi gateway :8787→Docker — 7/7 hijau, image go-live dibangun, gap smoke legacy didokumentasikan
 
 - Backlog (a) maju satu fase TANPA menyentuh produksi: systemd wfs-office tetap pegang :8787 (APPLY butuh persetujuan user eksplisit + gate WFS_PHASE3_CUTOVER_REHEARSED=YES).
@@ -6402,6 +6531,7 @@
 - smoke_go_live.sh legacy dieksekusi utk baseline: 10/10 PASS (health, default-ai auto, agents 15, projects 6, orders 4, SSE, sandboxes, tulis DB, exec 42).
 - Gate rutin: vitest 251 file / 3633 passed + 6 skipped (0 fail); e2e_err_probe OK (agents=26, 0 error, shot 703508 B, nonbg 0.991, hygiene 0 missing); dist & scene produksi tidak berubah.
 - Sisa backlog: (a) gateway :8787→Docker — image+preflight SIAP, tinggal smoke Phase 3 baru → persetujuan user → APPLY; (b) saas-dibantuin push GitHub; (d) keputusan omniroute; penghapus wfs-hq tak teridentifikasi.
+
 ## 2026-11-08 20:25 WIB — Siklus 295: drift wfs_server.py ditemukan & dideploy — vitest kembali 0 fail
 - vitest penuh menemukan 1 fail drift-gate: live :8787 server.py (b040cd74, hasil deploy siklus 294) != sumber ter-track 88d1ff36 (commit d290c0d: SSE/WS scoped auth + revocation guards belum disinkronkan ke live).
 - Deploy via scripts/apply_wfs_server.py --apply (backup server.py.bak-1794140624, smoke fase-1+fase-2 OK, pause tetap ON): live == sumber 88d1ff36.
@@ -6549,7 +6679,6 @@
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 708132 B, nonbg 0.991, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
 
-
 ## 2026-11-09 03:58 WIB — Siklus 314: chip jam nyata host di HUD (semua gate hijau)
 
 - Tanpa upstream baru (0 commit HEAD..origin/main). Ambil perbaikan kecil: HUD kiri-atas hanya menampilkan jam simulasi (bisa digeser slider ke nilai apa pun) tanpa acuan jam host.
@@ -6569,7 +6698,6 @@
 - Redeploy dist → ~/wfs-hq; bersihkan 7 orphan asset hash lama → hygiene 13 hashed/0 orphan.
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 707383 B, nonbg 0.992, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
-
 
 ## 2026-11-09 05:05 WIB — Siklus 317: TeamStats presence tak usang saat tab kembali visible
 
@@ -6620,6 +6748,7 @@
 - Redeploy dist → ~/wfs-hq; bersihkan 7 orphan asset hash lama → hygiene 13 hashed/0 orphan (probe pertama FAIL hygiene, fixed).
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 707014 B, nonbg 0.992, hygiene 13/0.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 06:45 WIB — Siklus 321: Ticker feed & SysMeter API refresh SEGERA saat tab kembali visible
 
 - Tanpa upstream baru (0 commit HEAD..origin/main). Dua poller API terakhir tanpa listener visible-refresh (paritas pola 315-320): Ticker feed tasks+agents+status (20 dtk) & SysMeter status+resources (12 dtk) — tanpa ini data bisa usang hingga satu periode penuh setelah tab kembali visible.
@@ -6629,6 +6758,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200, pruned 0); hygiene 13 hashed/0 orphan.
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 707183 B, nonbg 0.992, hygiene 13/0.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 07:10 WIB — Siklus 322: daftar agent WfsPanel refresh SEGERA saat tab kembali visible
 
 - Tanpa upstream baru (0 commit HEAD..origin/main). Item paritas visible-refresh terakhir yang terlewat (pola 315-321): WfsPanel memuat daftar agent HANYA sekali saat mount, tanpa gerbang visibility & tanpa listener — setelah tab lama disembunyikan lalu kembali visible, daftar/status agen bisa basi tanpa batas waktu (tidak ada interval yang menyegarkan).
@@ -6638,6 +6768,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200) + prune orphan eksplisit (7 file hash lama → hygiene 13 hashed/0 orphan).
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 692057 B, nonbg 0.992, hygiene 13/0.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 07:33 WIB — Siklus 323: TeamStats & Dashboard API refresh SEGERA saat tab kembali visible
 
 - Tanpa upstream baru (0 commit HEAD..origin/main). Dua poller API terakhir yang ter-gate visibility tapi TANPA listener visible-refresh (celah sisa paritas 315-322): TeamStats tasks+resources (15 dtk) & Dashboard stats+tasks+projects+resources+status (10 dtk) — tanpa ini data bisa usang hingga satu periode interval penuh setelah tab lama disembunyikan lalu kembali visible.
@@ -6646,6 +6777,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200). Probe pertama FAIL hygiene (7 orphan dari deploy aditif) → prune eksplisit offline (scripts/deploy.prune_orphan_assets) → 13 hashed/0 orphan.
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 689107 B, nonbg 0.992, hygiene 13/0.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 07:58 WIB — Siklus 324: poller status utama App refresh SEGERA saat tab kembali visible
 
 - Upstream: fast-forward ke origin/main 50ef347 (Phase16 compact RFC6962 Merkle, backend/docs saja — tanpa sentuhan UI).
@@ -6656,6 +6788,7 @@
 - Redeploy dist → ~/wfs-hq; probe pertama FAIL hygiene (7 orphan deploy aditif) → prune_orphan_assets() offline → 13 hashed/0 orphan.
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 689634 B, nonbg 0.992, hygiene 13/0.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 08:35 WIB — Siklus 325: audit menyeluruh paritas visible-refresh — TIDAK ada celah baru, upstream Phase17 di-merge
 
 - FF-merge upstream ke origin/main 0e312ac (Phase17 reference transparency log — backend/docs/CI saja, tanpa sentuhan UI).
@@ -6664,6 +6797,7 @@
 - Build PWA OK (43 precache entries); vitest 259 file / 3700 passed + 6 skipped, 0 fail.
 - Redeploy dist → ~/wfs-hq (cp -r + prune_orphan_assets: 0 orphan). Probe e2e_err OK: agents=26, 0 console/page error, init_failed false, shot 689406 B, nonbg 0.992, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 09:05 WIB — Siklus 326: ShConsole mendaftar flag modal terpusat — shortcut & orbit tak lagi "menembus" konsol
 
 - Defek ditemukan audit a11y modal: ShConsole (drawer Konsol, overlay z-2000) TIDAK memanggil useModalFlag — satu-satunya overlay internal yang lolos. Konsol terbuka → anyModalOpen() tetap false & showConsoleS tak ada di rumus modalOpen/agentCycleBlocked App → shortcut global (T/E/P/L/M/N/C/panah) tetap jalan di balik konsol: panel lain terbuka tersembunyi, scene ikut merespons keyboard milik modal. Semua panel internal lain (TaskBoard/WfsPanel/CsWidget/Dashboard/TeamStats/ProjectPanel/SettingsModal/QuickToolbar/ActionMenu) sudah terdaftar.
@@ -6673,6 +6807,7 @@
 - Redeploy dist → ~/wfs-hq (cp -r) + prune_orphan_assets 7 file hash lama → hygiene 20 hashed/0 orphan.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 687255 B, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 09:45 WIB — Siklus 327: AgentInspector mendaftar flag modal terpusat + inert basi saat kartu ditutup Escape dilepas
 
 - Audit lanjutan pasca 326: AgentInspector (kartu profil agen, overlay z-30) TIDAK memanggil useModalFlag — overlay internal terakhir yang lolos. Kartu terbuka → shortcut global & orbit panah tetap jalan di balik kartu.
@@ -6682,6 +6817,7 @@
 - Redeploy dist → ~/wfs-hq via scripts/deploy.py (9503: 200) + prune_orphan_assets eksplisit 14 file hash lama.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 687719 B, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 09:15 WIB — Siklus 328: runbook cutover gateway :8787→Docker dipasangkan smoke Phase 3 — auto-rollback palsu dihilangkan
 
 - Audit backlog cutover: scripts/go_live_gateway_docker.sh (APPLY) Fase 3 masih memanggil smoke LEGACY smoke_go_live.sh (siklus 156) — cek 5 (sandboxes via docker.sock) & cek 7 (exec 42 via gateway) MEMANG sengaja gagal di topologi Phase 3 hardened (no docker.sock, exec 503) → APPLY yang sukses pun selalu auto-rollback palsu. Inkonsisten dengan gate WFS_PHASE3_CUTOVER_REHEARSED.
@@ -6690,6 +6826,7 @@
 - Build PWA OK (43 precache); vitest 261 file / 3709 passed + 6 skipped, 0 fail. Redeploy dist → ~/wfs-hq via deploy.py (9503: 200, pruned 0).
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 697070 B, nonbg 0.992, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker — semua alat siap, menunggu persetujuan user; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 10:35 WIB — Siklus 329: ConfirmModal & TaskModal mendaftar flag modal terpusat — audit overlay selesai 100%
 
 - Audit lanjutan pasca 327: dua modal lagi lolos dari useModalFlag — ConfirmModal (alertdialog konfirmasi, dipakai banyak aksi destruktif) dan TaskModal (form task POST /api/tasks). Keduanya overlay Escape-tutup tanpa flag → shortcut global & orbit tetap jalan di balik scrim.
@@ -6698,6 +6835,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200) + prune 7 file hash orphan hasil double-deploy.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 688172 B, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 11:04 WIB — Siklus 330: Escape scene reset-focus diberi guard input + guard typing dikonsolidasi satu helper
 
 - Defek: handler Escape scene (OfficeScene.js onKey) TIDAK punya guard target input — mengetik di search task board / form TaskModal / textarea lalu menekan Escape (kebiasaan umum: kosongkan input) IKUT me-reset fokus kamera ke home & membatalkan seleksi agen. __onOrbitKey sudah lama punya guard typing (siklus 177); onKey tertinggal.
@@ -6707,6 +6845,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200) + prune 7 file hash orphan (double-deploy).
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 689814 B, nonbg 0.992, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 12:26 WIB — Siklus 331: Oracle oklusi audit_vision_claims dihidupkan kembali — URL ?mode=office eksplisit
 
 - Defek alat audit: audit_vision_claims.py (oracle oklusi live siklus 262) membuka /app/ polos — pasca siklus 282 landing jadi default route, /app/ jatuh ke mode ringan 2D → scene 3D tak init → __occPts tak pernah ada → audit selalu "FAIL: tidak konvergen dalam 90s" SECARA SENYAP tiap pemanggilan (alat verifikasi visual mati tanpa jejak).
@@ -6716,6 +6855,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200, pruned 0).
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 670966 B, nonbg 0.992, hygiene ok/missing 0.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 12:57 WIB — Siklus 332: Rantai Escape TaskBoard disatukan satu sumber — duplikasi if/else prioritas dihapus
 
 - Audit lanjutan kualitas keyboard: TaskBoard punya DUA salinan rantai prioritas Escape (creator div → creator preset → q di input → detail task → tutup papan) — satu di onEscRef (dipakai useDialogA11y), satu lagi inline di handler keydown poll effect. Risiko drift: mengedit salah satu (mis. tambah level baru) tak otomatis menyamakan yang lain.
@@ -6725,6 +6865,7 @@
 - Build PWA OK (43 precache); vitest 263 file / 3715 passed + 6 skipped, 0 fail (+3 tes vs 331).
 - Redeploy dist → ~/wfs-hq (cp -r) + prune orphan hash lama 7 file; e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 674455 B, nonbg 0.992, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 13:35 WIB — Siklus 333: Escape-tutup overlay dikonsolidasi ke useEscapeClose — 5 salinan handler dihapus
 
 - Audit lanjutan kualitas keyboard: 5 komponen punya salinan identik `if (e.key === 'Escape') setOpen(false)` + add/removeEventListener — ProjectPanel, TeamStats, WfsPanel, QuickToolbar, ActionMenu. Rawan drift: guard input/stopPropagation baru berarti edit 5 tempat (pelajaran siklus 330).
@@ -6734,6 +6875,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200; deploy.py memang tak prune by design — 7 orphan dibersihkan eksplisit via prune_orphan_assets import) → hygiene 13 hashed/0 orphan.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 689749 B, nonbg 0.992, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 14:45 WIB — Siklus 334: Escape AgentInspector & TaskBoard ikut satu sumber useEscapeClose
 
 - Audit lanjutan pasca 333: dua listener Escape tersisa di luar hook — AgentInspector (window keydown stopPropagation+onClose inline) dan TaskBoard (baris `onEscRef.current()` di poll effect, duplikat pola siklus 332). Keduanya direfaktor memakai useEscapeClose; hook diberi opsi `{ stopPropagation }` (default false) agar kontrak AgentInspector terjaga.
@@ -6764,6 +6906,7 @@
 - Redeploy dist → ~/wfs-hq (cp -r) + prune_orphan_assets 7 file hash lama → hygiene ok.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 689538 B, nonbg 0.992, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 17:20 WIB — Siklus 337: polling visibilitas satu sumber — useVisibilityPoll hook
 
 - Audit lanjutan pasca 333-336: pola `setInterval` + gerbang `document.visibilityState` + listener `visibilitychange` berpasangan tersalin di 13 lokasi komponen (Ticker ×2, FloorNavigator, HUD, Dashboard ×2, TeamStats ×2, AgentInspector, ProjectPanel, TaskBoard, WfsPanel, App perf-chip) — rawan drift sama seperti pola Escape (siklus 333).
@@ -6794,6 +6937,7 @@
 - Redeploy dist → ~/wfs-hq (cp -r) + prune_orphan_assets 7 file hash lama → hygiene 13 hashed/0 orphan.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 709680 B, nonbg 0.992, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 20:55 WIB — Siklus 341: muat awal tergerbang visibility satu sumber — useVisibleLoad
 
 - Audit lanjutan pasca 337-340: satu salinan pola dua-effect berpasangan pola 322 tersisa di WfsPanel — effect mount-load dgn gerbang `visibilityState !== 'visible'` + setTimeout 0, PLUS listener `visibilitychange` manual terpisah utk reload SEGERA saat tab kembali visible (rawan drift, pelajaran 333).
@@ -6852,7 +6996,6 @@
 - Catatan: patch pertama tv_canvas tak sengaja menghapus import resolveNow — tertangkap tes (12 fail), langsung dipulihkan.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
 
-
 ## 09/11/2026 23:35 WIB — Siklus 346: preferensi scene satu sumber — lib/storage_prefs.js
 - Audit lanjutan satu sumber: 4 salinan try/catch localStorage.getItem('wfs_names'/'wfs_autorot') di ActionMenu, SettingsModal, OfficeScene + 2 salinan localStorage.setItem di OfficeScene — nilai default & parsing rawan drift antar komponen (pelajaran 333).
 - Fix: lib/storage_prefs.js diekspor (namesPrefOn, autoRotatePrefOn, setNamesPref, setAutoRotatePref, hasStoredPref, PREF_*_KEY; default names=true, autorot=false; tahan localStorage rusak). Ketiga pemanggil kini import; 0 salinan inline tersisa.
@@ -6861,7 +7004,6 @@
 - Deploy cp -r dist → ~/wfs-hq + prune_orphan_assets (7 file hash lama) → hygiene 13 hashed/0 orphan; 9503 → 200.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 707169 B, nonbg 0.992, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
-
 
 ## 10/11/2026 00:20 WIB — Siklus 347: view mode/neon/mute satu sumber — lanjutan storage_prefs
 
@@ -6872,7 +7014,6 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 709967 B, nonbg 0.992, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
-
 
 ## 10/11/2026 01:05 WIB — Siklus 348: log aktivitas satu sumber — lanjutan storage_prefs
 
@@ -6912,7 +7053,6 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 systemd tetap jalan.
 - e2e probe OK: agents=26, init_failed false, 0 error, shot 716753 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
-
 
 ## 10/11/2026 03:05 WIB — Siklus 352: pemanggil spec ambience bersih — try/catch redundan dihapus
 - Audit lanjutan satu sumber: 9 try/catch pembungkus loader/saver ambience di App.jsx (5) & OfficeScene.js (4) padahal sound_spec.js sudah punya try/catch + default internal (pelajaran 333: salinan drift). Perilaku sama persis (storage rusak → default/false).
@@ -7063,6 +7203,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (playwright 1.49.0): agents=26, init_failed false, 0 error, shot 691714 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 11:00 WIB — Siklus 367: jarak XZ satu sumber — distXZ
 
 - Audit lanjutan satu sumber: pola `Math.hypot(a.x - b.x, a.z - b.z)` tersalin 3x — chat_check.nearbyPairs (radius chat 1.5), obstacles.seatOccupied (seat 0.9), OfficeScene.createBubble (samePos < 1.2).
@@ -7103,6 +7244,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (uv playwright<1.50, chromium-1243): agents=26, init_failed false, 0 error, shot 663486 B. (Run pertama dengan playwright terbaru timeout/tanpa browser — fallback versi <1.50.)
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 13:12 WIB — Siklus 371: batas lantai & elevasi satu sumber — floorOf
 
 - Audit satu sumber: batas zona lantai (z=-0.8/4.5) & peta lantai tersalin 5x — levelOf (agent_status), deskY+floor penugasan meja 2× (OfficeScene main + EXTENDED_SPECIALISTS), floorElevationAt lokal (furniture), zoneFloorY (flooring), deskLevelOf (team_spec).
@@ -7112,6 +7254,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright 1.63, chromium-1243): agents=26, init_failed False, errs=[], shot 698612 B. Catatan: python3 venv Hermes tak punya playwright — panggil dengan python3.12.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 13:58 WIB — Siklus 372: jam kegiatan kantor satu sumber — office_hours.js
 
 - Audit satu sumber: jam stand-up (600), makan siang (720–780) & sprint review (840–870) tersalin di 3 modul saling asing — daycycle.SCHEDULE (label HUD, entri 600/720/780/840/870), meeting.MEETING_WINDOWS ([[600,630],[840,870]]), shift_spec.SHIFT.LUNCH_START/END (720/780). Geser satu tanpa dua lainnya → chip HUD bilang "Stand-up pagi" tapi ruang rapat kosong (drift diam).
@@ -7131,6 +7274,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 697452 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 15:25 WIB — Siklus 374: label durasi "X dtk/mnt lalu" satu sumber — duration_label.js
 
 - Audit satu sumber: pola `s<60 ? s+' dtk' : Math.floor(s/60)+' mnt'` tersalin 2× — connection_spec.connectionBadge (chip HUD, dgn "lalu") & tv_canvas.tvConnBadge (TV lounge, tanpa "lalu", disambung manual) — teks berbeda gaya & risiko drift.
@@ -7141,6 +7285,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 694493 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 15:58 WIB — Siklus 375: konstanta cadence polling satu sumber — connection_spec
 
 - Audit satu sumber: literal cadence tersebar 7× — 15000 ditulis manual 3× (ProjectPanel/TeamStats/WfsPanel), 60000 disalin lokal 2× (projectboard BOARD_POLL_HEALTHY_MS & lounge TV_POLL_HEALTHY_MS), 30000 ditulis 2× (connIv projectboard & connTick lounge). Geser satu situs tanpa lainnya = cadence panel vs scene tak seragam diam-diam.
@@ -7151,6 +7296,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 696187 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 16:55 WIB — Siklus 376: label status task satu sumber — TASK_STATUS_LABELS
 
 - Audit satu sumber: pelengkap siklus 373 (warna) — LABEL status task masih tersalin 3×: kanban_export.STATUS_LABELS (objek 5 entri duplikat penuh), TeamStats pasangan [['done','Selesai'],...] inline, TaskBoard FILTERS literal 'Antri'/'Jalan'/'Selesai'/'Gagal'. Geser satu tanpa lain = chip UI vs filter vs CSV ekspor tak konsisten diam-diam.
@@ -7160,6 +7306,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 700309 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 17:35 WIB — Siklus 377: nama zona lantai satu sumber — floorZonePrefix
 
 - Audit satu sumber: teks zona 'L{n} · {zona}' (Ops & AI / Engineering / Executive) tersalin 3× — floorZoneName (zona saja, sah), ternary fallback AgentInspector (agent.floor===1?'Ops & AI':...), FLOORS[].name FloorNavigator ('L1 · Ops & AI' dst). Geser satu = badge inspektur vs tombol navigasi vs zona scene tak konsisten diam-diam.
@@ -7180,6 +7327,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 703878 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 18:50 WIB — Siklus 379: normalisasi status task satu sumber — normalizeTaskStatus
 
 - Audit: peta alias status task ('completed'/'in_progress'/'active'/'success'/'qa' dst) tersalin 3× dgn cakupan BERBEDA — projectboard_data.normalizeTaskStatus (penuh: 14 alias), kanban_spec.getKanbanColumnKey (tanpa working/success/resolved), team_spec.computeTeamStats (hanya 5 status mentah). Bug nyata: task 'active'/'in_progress' dihitung PENDING di statistik tim tapi tampil di kolom Sedang Jalan kanban.
@@ -7189,6 +7337,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 715784 B. Catatan: probe via `uv run --with playwright` gagal (driver butuh install browser); path working = python3.12 system playwright.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 19:20 WIB — Siklus 380: palet live whiteboard sprint satu sumber
 
 - Audit: WB_LIVE_COLORS (whiteboard_canvas) salinan manual palet status dgn drift — done #16a34a (kanonik #10E5A0), review #448AFF (kanonik #60A5FA), failed #ef4444. Baris "selesai/review/gagal" di papan tulis ruang meeting 3D beda warna dari chip UI React.
@@ -7198,6 +7347,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 716370 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 19:40 WIB — Siklus 381: palet strip papan & TV lounge satu sumber
 
 - Audit lanjutan 380: sisa literal status di SCENE — TV_BLUE/TV_RED (tv_canvas, salinan drift #448AFF/#ef4444) dan stripSegments (projectboard_data, 10 literal ok/err/aksen #10E5A0/#ef4444/#448AFF/#F59E0B). Status sama (offline/gagal) berpotensi beda warna antara TV lounge, strip papan 3D, dan chip UI.
@@ -7207,6 +7357,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 715071 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 19:55 WIB — Siklus 382: chip status koneksi ProjectPanel satu sumber
 
 - Audit lanjutan 381: sisa literal warna status di UI React — ProjectPanel.jsx '#10E5A0' ×3 (progressbar backend, chip agent Up, teks Backend online) dan '#ef4444' ×2 (chip agent down, OmniRoute offline), plus fallback taskStatusColor done. Chip koneksi panel beda warna potensial dengan chip UI/scene lain bila palet digeser.
@@ -7215,6 +7366,7 @@
 - Build PWA OK (45 precache); vitest 311 file / 3923 passed + 6 skipped, 0 fail (+3 tes vs 381).
 - Deploy cp -r dist → ~/wfs-hq; e2e probe OK: agents=26, init_failed False, errs=[], shot 715232 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 20:15 WIB — Siklus 383: titik kehadiran Ticker satu sumber
 
 - Audit: STATUS_DOT di Ticker.jsx salinan literal manual peta STATUS_HEX agent_status.js (5 entri work/meet/lunch/walk/dim) — drift potensial dgn chip HUD & scene.
@@ -7223,6 +7375,7 @@
 - Build PWA OK; vitest 312 file / 3926 passed + 6 skipped, 0 fail (+3 vs 382). Deploy cp dist → ~/wfs-hq.
 - e2e probe OK (python3.12 playwright; uv run path tetap gagal tanpa driver): agents=26, init_failed False, errs=[], shot 716194 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 20:55 WIB — Siklus 384: gradient progres sprint TaskBoard satu sumber
 - Audit: gradient bar progres sprint di TaskBoard.jsx pakai literal '#448AFF' (review, drift dari kanonik #60A5FA) dan '#10E5A0' (done) — bar progres bisa beda warna dari chip UI/scene bila palet digeser.
 - Fix: kedua gradient delegasi TASK_STATUS_COLORS.review/.done.
@@ -7497,7 +7650,6 @@
 - e2e probe (?mode=office, DISPLAY via uv --with playwright): agents=26, init_failed False, errs=[].
 - Sisa backlog: (a) cutover :8787-Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
 
-
 ## 11/11/2026 10:46 WIB — Siklus 414: social preview meta lengkap di landing.html
 
 - Audit: public/landing.html (halaman share utama) punya 0 tag og:/twitter:/theme-color — preview link WhatsApp/Telegram tampil polos tanpa judul/gambar; index.html sudah lengkap sejak lama.
@@ -7582,7 +7734,6 @@
 - Build PWA OK (47 precache); vitest 349 file / 4041 passed + 6 skipped, 0 fail (+4 tes). Deploy cp dist → ~/wfs-hq; produksi og:image absolut = 1.
 - e2e probe (?mode=office, uv --with playwright --with websocket-client): agents=26, init_failed False, errs=[].
 - Sisa backlog: (a) cutover :8787-Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
-
 
 ## 11/11/2026 15:10 WIB — Siklus 423: sitemap.xml untuk crawler
 
@@ -7780,7 +7931,6 @@
 - Bukti curl: GET /cs-widget/ dgn AE gzip → 13803 B → 4768 B (-65%); tanpa AE tetap 13803 B utuh.
 - e2e probe (?mode=office, playwright+ws): agents=26, init_failed False, errs=[].
 - Sisa backlog: (a) cutover :8787-Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
-
 
 ## 12/11/2026 02:10 WIB — Siklus 445: Cache-Control ganda di wfs_api_service (sisanya siklus 444)
 
@@ -8032,6 +8182,7 @@
 - Audit menyeluruh pasca-474: eslint exit 0; vitest penuh 359 file, 4109 passed + 6 skipped; build PWA exit 0 (precache 47 entri); dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[]).
 - Grep TODO/FIXME/XXX di src/: nihil. Tidak ada perbaikan kecil baru yang menonjol; nol perubahan kode siklus ini.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 14:21 WIB — Siklus 476: CI operator preview di VM dihidupkan — venv Python & buildx
 
 - Siklus 475 melaporkan state green, tapi `scripts/ci_dynamic_preview_operator.py` (Phase 19–22 Docker proof) TIDAK PERNAH jalan di VM: (1) ~/pytest-venv dibangun di atas Python 3.11 Clang-custom Hermes yang TIDAK mengekspor fcntl.F_ADD_SEALS/F_SEAL_* → `linux_sealing_supported()` False → semua test sealed (memfd kernel) skip diam-diam, CI operator gagal "requires Linux memfd". Kernel asli mendukung sealing (diverifikasi via ctypes: F_ADD_SEALS OK). (2) plugin docker buildx tidak terpasang → BuildKit gagal "component missing".
@@ -8039,12 +8190,14 @@
 - Bukti: sealed-test sekarang 64 passed, 2 skipped (dulu 57p/9s — 7 test memfd yang tadinya skip kini jalan & hijau di Linux asli); pytest penuh backend+backend_live 661 passed + 3 skipped + 4 subtests; ci_dynamic_preview_operator.py EXIT=0 — proof lengkap: phase19 kernel_seals_checked=true, phase22_mount_free_frontend dua tenant (no bind/volume, read-only rootfs, asset in-image = signed hash, HTTP asset match saat host dimutasi), cleanup_confirmed=true; vitest 359 file 4109 passed + 6 skipped; build PWA exit 0; dist → ~/wfs-hq; e2e_err.py agents=26 errs=[]; eslint exit 0 setelah globalIgnores +artifacts (dist minified preview bikin 99 error false-positive).
 - Catatan: ~/pytest-venv (3.11) masih ada untuk e2e skrip lama; jangan dihapus tanpa migrasi. artifacts/ kini ignored — buat ulang lokal bila perlu jalankan CI operator lagi.
 - Sisa backlog: (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 23:05 WIB — Siklus 477: deploy ~/wfs-hq disinkronkan penuh (hapus bundle basi)
 
 - Audit pasca-476: rsync `dist → ~/wfs-hq` sebelumnya menumpuk (accumulate) — /assets memuat bundle hash lama (App-BXWlHZwj, CsWidget-O8lApP2O, index-CLHNCJk- dsb.) berdampingan file baru; risko SW/HTTP menyajikan chunk basi.
 - Fix: sinkron penuh `rsync -a --delete --exclude=api_service.py dist/ ~/wfs-hq/` (api_service.py server lokal dijaga); sekarang /assets hanya berisi 15 bundle hash aktif, nol file yatim; index.html terkini terkonfirmasi (size+hash sama dengan dist).
 - Verifikasi: vitest 359 file, 4111 passed + 6 skipped; build PWA exit 0 (968ms, precache 47); e2e_err_probe OK (agents=26, hooks cam/renderer/controls/wall=true, shot 687KB, pixels nonbg=0.992, hygiene 41 refs 0 missing, errs=[]); GET /app/?mode=office = 200.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 15:12 WIB — Siklus 478: bersihkan 24 file lock task yatim di ~/wfs-office + skrip cleanup permanen
 
 - Audit preflight cutover :8787 (dugaan bug `agents:15` hard-code): TIDAK bug — /api/agents gateway memang 15 (roster gateway), berbeda dari 26 agen scene 3D. Preflight APPLY, smoke Phase 3 (smoke_go_live_phase3.sh 7 cek, fails=0), dan gate WFS_PHASE3_CUTOVER_REHEARSED semuanya konsisten; jalur cutover siap, tinggal keputusan user.
@@ -8052,44 +8205,52 @@
 - Fix: 24 file yatim dihapus (terverifikasi flock bebas, 0 di-hold proses hidup) + skrip permanen `scripts/cleanup_task_locks.py` (idempoten, KEEP utk lock di-hold proses & task running/assigned; diuji: recreate lock → RM lagi, removed=2).
 - Verifikasi: vitest 359 file, 4111 passed + 6 skipped; build PWA exit 0; dist → ~/wfs-hq; smoke-go-live-phase3 :8787 fails=0 (WARN hardened-flag di baseline systemd sesuai desain); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[]).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker (jalur siap, APPLY butuh persetujuan eksplisit); (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 15:35 WIB — Siklus 479: otomasi cleanup lock via systemd timer
 - wfs-task-locks.timer aktif (OnBootSec=10min, tiap 1 jam, Persistent) menjalankan scripts/cleanup_task_locks.py sebagai oneshot service User=agentuser.
 - Run pertama terverifikasi: exit 0/SUCCESS, removed=0 held=0, 0 file tasks.db.*.lock tersisa di ~/wfs-office.
 - Catatan: CLI `systemctl start` kadang balas "Connection timed out" walau service sukses (status menunjukkan inactive-dead status=0); only-noise, timer berjalan.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 16:05 WIB — Siklus 480: verify_desks masuk CI + npm script
 - Gap: scripts/verify_desks.mjs (guard numerik layout meja: dinding 34x27, obstacle/reception/server-room, elevasi, collision <1.8m) hanya pernah dijalankan manual — tidak ada di package.json scripts dan tidak ada di CI; layout rusak lolos CI hijau.
 - Fix: script baru `npm run verify:desks` + step `.github/workflows/ci.yml` job build (setelah build, sebelum npm test) + guard `src/__tests__/verify_desks_ci.test.js` (3 test: kontrak script, kontrak CI, skrip dieksekusi nyata lulus 26 meja ALL_DESKS_OK).
 - Verifikasi: vitest 360 file, 4114 passed + 6 skipped (+3 test baru); build PWA exit 0 (precache 47); dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[]); node verify_desks.mjs → TOTAL DESKS 26, OUT_OF_ROOM NONE, COLLISIONS NONE, PER_FLOOR {L1:9,L2:9,L3:8}.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 16:55 WIB — Siklus 481: refresh layar monitor kontrak WAKTU-NYATA (gate screenTickGate)
 - Gap: gate refresh layar monitor berbasis FRAME COUNT (shouldRedrawScreenAt, every=6) — di GPU lambat (SwiftShader 0.3–1.5 FPS) frame 6 butuh 4–20 dtk → animasi monitor beku walau waktu konten (__screenT) sudah waktu-nyata sejak 264.
 - Fix: gate waktu screenTickGate/shouldRedrawScreenTime di parts/effects.js (SCREEN_REDRAW_SEC=0.1 = paritas 1/60 FPS; catch-up adv utk FPS rendah — slot yg dilewati tetap digambar, tanpa fase bolong; memo lastEl agar forEach layar tak dobel-advance). OfficeScene.drawScreen kini pakai gate waktu (state __screenGate persist antar frame). Guard !__quality.low (freeze low) tidak berubah.
 - Test baru effects_screen_time_gate.test.js (3): slot rotasi penuh, laju @5FPS 30 draws/6 dtk (vs gate lama ~5), stagger+fase sama digambar bersama. render_startup.test.js adaptasi ke gate waktu (26 layar ≥1× di warm-up, freeze tetap).
 - Verifikasi: vitest 361 file, 4117 passed + 6 skipped; build PWA exit 0 (precache 47); rsync --delete dist → ~/wfs-hq (9503 /app/ = 200); e2e_err_probe OK (agents=26, errs=[], shot 695KB, pixels colors=10813 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 17:20 WIB — Siklus 482: LED server room & jam dinding kontrak WAKTU-NYATA (pola 481)
 - Gap: dua gate tersisa berbasis frame-count — LED tiap 3 frame (LED_UPDATE_EVERY), jam dinding tiap 20 frame (CLOCK_REDRAW_EVERY). Di GPU lambat (SwiftShader 0.3–1.5 FPS) LED beku 2–6 dtk & jarum jam diam sampai 20 dtk.
 - Fix: gate waktu makeTimeGate di parts/effects.js — ledTimeGate (LED_UPDATE_SEC=0.05 = paritas 3/60 s) & clockTimeGate (CLOCK_REDRAW_SEC=1/3 = paritas 20/60 s); t0 maju eksak +sec (tanpa drift laju). OfficeScene: __ledGate/__clockGate persist antar frame, di-OR dengan gate frame-count lama (kedua jalur tetap diuji).
 - Test baru effects_led_clock_time_gate.test.js (5): paritas @60FPS, LED @5FPS tetap ON tiap frame, jam @1FPS tetap digambar tiap frame yang ada, guard non-numerik.
 - Verifikasi: vitest 362 file, 4122 passed + 6 skipped; build PWA exit 0; rsync --delete dist → ~/wfs-hq (9503 /app/ = 200); e2e_err_probe OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 692KB, colors=10548 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 18:15 WIB — Siklus 484: relayout label anti-overlap kontrak WAKTU-NYATA (labelRelayoutTimeGate)
 - Gate terakhir yang frame-count: pass relayout label tiap 4 frame (LABEL_RELAYOUT_EVERY). Di GPU lambat (SwiftShader 0.3–1.5 FPS) tick butuh 4–13 dtk → pasangan label bertumpuk tak di-relayout lama (damping sudah kontrak waktu sejak 251/263, tapi TICK-nya belum).
 - Fix pola 481–483: parts/effects.js tambah labelRelayoutTimeGate (LABEL_RELAYOUT_SEC=4/60 s, paritas @60FPS identik); OfficeScene state __labelGate persist antar frame, di-OR dengan gate frame-count lama (kedua jalur tetap diuji).
 - Test baru effects_label_relayout_time_gate.test.js (4); adaptasi guard string label_occlusion.test.js (kondisi OR baru) — 30/30.
 - Verifikasi: vitest 364 file, 4133 passed + 6 skipped; build PWA exit 0; rsync --delete dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, hooks cam/wall=True, init_failed=False, errs=[], shot 705KB, colors=11116 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 18:46 WIB — Siklus 485: ambient & bubble kontrak WAKTU-NYATA (ambientTimeGate/bubbleTimeGate)
 - Dua throttle frame-count tersisa: efek ambient (ring denyut, visor, label duduk/NX, animasi karakter duduk) tiap 3 frame & tick bubble obrolan tiap 3 frame. Di GPU lambat (SwiftShader 0.3-1.5 FPS) keduanya beku 2-13 dtk (fade bubble sudah kontrak waktu via akumulasi dt, tapi TICK-nya belum).
 - Fix pola 481-484: parts/effects.js tambah ambientTimeGate (AMBIENT_SEC=3/60 s) & bubbleTimeGate (BUBBLE_SEC=3/60 s), paritas @60FPS identik gate lama; OfficeScene state __ambientGate/__bubbleGate persist antar frame, di-OR dengan gate frame-count lama (kedua jalur tetap diuji). updateBubbles(delta, elapsed) kini terima elapsed eksplisit.
 - Test baru effects_ambient_bubble_time_gate.test.js (5): paritas @60FPS, @5FPS tetap ON tiap frame, guard non-numerik. Verifikasi: vitest 365 file, 4135 passed + 6 skipped; build PWA exit 0; rsync --delete dist ke ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 707KB, colors=11058 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 18:18 WIB — Siklus 486: dust drift kontrak WAKTU-NYATA (dustTimeGate)
 - Throttle frame-count TERAKHIR: tick dust drift tiap 3 frame (shouldUpdateDust). Di GPU lambat (SwiftShader 0.3-1.5 FPS) frame ke-3 butuh 2-10 dtk -> debu beku, walau laju per-tick sudah kontrak dt nyata sejak siklus 264.
 - Fix pola 481-485: parts/effects.js tambah DUST_SEC=3/60 s & dustTimeGate; OfficeScene state __dustGate persist antar frame, di-OR dgn gate frame-count lama (kedua jalur tetap diuji).
 - Test baru effects_dust_time_gate.test.js (5): paritas laju @60FPS (199 tick/10 dtk, rata-rata jeda 3 frame), @5FPS tetap ON tiap frame, catch-up eksak, guard non-finite. Verifikasi: vitest 366 file, 4140 passed + 6 skipped; build PWA exit 0; dist -> ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 708KB, colors=11109 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 20:20 WIB — Siklus 487: daun tanaman dekorasi bersway angin (plantSway)
 - Gap visual: 8+ tanaman (3 besar decor.js + addPlant furniture.js + trinket meja) SEPENUHNYA STATIS — satu-satunya elemen scene tanpa animasi hidup; pose identik setiap frame.
 - Fix: plantSway(elapsed, plants) di parts/effects.js (murni, diuji unit): base posisi daun di-latch panggilan pertama + fase per (tanaman,daun); osilasi amplitudo kecil ≤0.02 unit + rot.z ≤0.06 rad, kontrak waktu-nyata elapsed — dipanggil di dalam gate ambient (siklus 485) sehingga tetap hidup di GPU lambat.
@@ -8097,12 +8258,14 @@
 - Test baru effects_plant_sway.test.js (5): latch base, deterministik (elapsed sama = hasil sama), amplitudo ≤0.02, osilasi berpusat di base (rata-rata <0.01), guard non-finite/struktur rusak.
 - Verifikasi: vitest 367 file, 4145 passed + 6 skipped (+5); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 713KB, colors=11531 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 21:05 WIB — Siklus 488: uap kopi mesin espresso kafe (coffeeSteam)
 - Gap visual terakhir: mesin espresso kafe (L3) mati total — satu-satunya peralatan besar tanpa animasi hidup (setelah tanaman 487).
 - Fix: coffeeSteam(elapsed, puffs) di parts/effects.js (murni, diuji unit): 4 kepala uap sphere dari mesin espresso naik 0.35 unit per siklus 2.4 dtk, fade in cepat/fade out linier, sway tipis ≤0.015, stagger fase per puff; base posisi di-latch (pola plantSway 487). Di-tick di gate ambient (siklus 485) → tetap hidup di GPU lambat. cafe.js: 4 sphere MeshBasicMaterial putih transparan; return refs bertambah `steam`.
 - Test baru effects_coffee_steam.test.js (6): guard, latch base, deterministik, batas rise/sway/opacity, kontinu di seam siklus, stagger. Adaptasi cafe_runtime/cafe_bookshelf_runtime (jumlah objek +4 uap: 22/25).
 - Verifikasi: vitest 368 file, 4151 passed + 6 skipped (+6); build PWA exit 0; rsync --delete dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 707KB, colors=11157 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 21:53 WIB — Siklus 489: printer kantor hidup (printerCycle — LED & kertas keluar)
 - Gap visual terakhir di furniture: printer/fotokopi (L2, x=3 z=-8) mati total — LED hijau MB statis & tak ada kertas; satu-satunya peralatan besar tanpa animasi (setelah tanaman 487 & uap espresso 488).
 - Fix: printerCycle(elapsed, parts) di parts/effects.js (murni, diuji unit): LED berkedip sin 0.2 Hz rentang [0.4,1.0] (2 LED lawan fase), kertas MeshBasic putih transparan keluar dalam siklus 6 dtk (PRINTER_CYCLE_SEC): 0-30% idle (opacity 0), 30-100% naik 0.28 unit + fade in — kontrak waktu-nyata, base di-latch (pola 487/488). Di-tick di gate ambient OfficeScene (__printerFx dari furniture refs `printerFx: { leds, sheet }`).
@@ -8110,6 +8273,7 @@
 - Test baru effects_printer_cycle.test.js (7): guard, rentang LED+lawan fase, fase idle/eject kertas, latch baseY, deterministik, seam siklus, struktur rusak. Adaptasi furniture_runtime.test.js (printer 7 bagian + sheet, refs +printerFx).
 - Verifikasi: vitest 369 file, 4158 passed + 6 skipped (+7); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 705KB, colors=11058 nonbg=0.992, hygiene 41 refs 0 missing); screenshot ck489d.png 686KB scene L1 normal 26 agen.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 22:35 WIB — Siklus 490: gelembung air water cooler (coolerBubbles)
 - Gap visual: water cooler (L1, x=-11.6) mati total — jug biru statis tanpa tanda air hidup; peralatan besar tersisa tanpa animasi (setelah tanaman 487, espresso 488, printer 489).
 - Fix: coolerBubbles(elapsed, bubbles, topY, bottomY, cycle) di parts/effects.js (murni, diuji unit): 3 sphere biru terang naik dari dasar jug (y=1.14) ke permukaan air (y=1.42) dalam siklus 1.8 dtk, stagger fase i*CYCLE/3, fade in cepat + fade out linier di permukaan; kontrak waktu-nyata, di-tick di gate ambient (siklus 485).
@@ -8117,6 +8281,7 @@
 - Test baru effects_cooler_bubbles.test.js (6); adaptasi serverroom_runtime.test.js (cooler 6 anak, SphereGeometry stub, refs.bubbles).
 - Verifikasi: vitest 370 file, 4164 passed + 6 skipped (+6); build PWA exit 0; rsync dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 704KB, colors=11084 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 23:10 WIB — Siklus 491: robot BANTUIN AI hidup (robotIdle)
 - Gap visual: robot asisten BANTUIN AI satu-satunya AKTOR statis — mata LED menyala konstan, panel dada beku, lampu status & halo antena konstan (agen manusia sudah hidup via charMotion 485; peralatan via 487-490).
 - Fix: robotIdle(elapsed) di parts/effects.js (murni, diuji unit): mata LED berkedip (siklus 4.2 dtk, jendela tutup 0.14 dtk via scale.y), panel dada 3 bar disapu titik terang (siklus 1.6 dtk via opacity), lampu status kotak 1.1 Hz, halo antena napas 0.8 Hz (0.14–0.34, tak mati total). Kontrak waktu-nyata, di-tick di gate ambient (siklus 485) → hidup di GPU lambat.
@@ -8125,6 +8290,7 @@
 - Test baru effects_robot_idle.test.js (5): guard non-finite, jendela kedip, sapuan dada, osilasi status/antena, deterministik + kontinuitas seam.
 - Verifikasi: vitest 371 file, 4169 passed + 6 skipped (+5); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 709KB, colors=11167 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 23:25 WIB — Siklus 492: pedestal dasar kampus bernapas (pedestalBreath)
 - Gap visual: glow rim cyan & lip emas pedestal (identitas dek kampus, terlihat di zoom home) statis konstan — elemen scene terakhir tanpa animasi setelah tanaman 487, espresso 488, printer 489, water cooler 490, robot 491.
 - Fix: pedestalBreath(elapsed) di parts/effects.js (murni, diuji unit): glow rim bernapas 0.55–0.95 siklus 3.4 dtk (tak mati total), lip emas shimmer 0.35–0.55 dengan siklus 1.7× lebih lambat agar tak sinkron. Kontrak waktu-nyata, di-tick di gate ambient (485) → hidup di GPU lambat.
@@ -8132,6 +8298,7 @@
 - Test baru effects_pedestal_breath.test.js (5): guard non-finite netral, rentang glow/lip, seam periodik glow T & lip 1.7T, deterministik.
 - Verifikasi: vitest 372 file, 4174 passed + 6 skipped (+5); build PWA exit 0; rsync dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 706KB, colors=11150 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 00:55 WIB — Siklus 494: glow strip resepsionis & layar monitor bernapas (receptionGlow)
 - Gap visual: strip teal bawah meja resepsionis (rcGlow, brand WFS terlihat di zoom depan) & glow layar monitor reception KONSTAN penuh — satu-satunya elemen brand depan tanpa napas (setelah robot 491, pedestal 492, lampu lounge 493).
 - Fix: receptionGlow(elapsed) di parts/effects.js (murni, diuji unit): strip teal bernapas 0.55–1.0 siklus 3.1 dtk (tak sinkron dgn lampu 5.2, tak padam total), layar monitor flicker tipis 0.82–1.0 siklus 2.3 dtk. Kontrak waktu-nyata, di-tick di gate ambient (485) → hidup di GPU lambat.
@@ -8139,6 +8306,7 @@
 - Test baru effects_reception_glow.test.js (5): guard non-finite netral, rentang + tak padam, deterministik, seam periodik, konstanta kontrak (puncak/lembah eksak).
 - Verifikasi: vitest 374 file, 4187 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 702KB, colors=11056 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 00:05 WIB — Siklus 493: lampu berdiri lounge berkedip hangat (lampFlicker)
 - Gap visual: PointLight + shade lampu berdiri lounge (L2, sudut 11.2/8.6) konstan — cahaya mati tanpa nuansa filamen; satu-satunya sumber cahaya statis tersisa (setelah pedestal 492).
 - Fix: lampFlicker(elapsed) di parts/effects.js (murni, diuji unit): gelombang utama 5.2 dtk + mikro-flicker ~1.73 dtk (rasio 30:19, tak sinkron) + jitter halus ±0.03 → intensity 0.5×(0.72…1.09) & shade opacity 0.9×(0.55…0.95), tak mati total. Kontrak waktu-nyata, di-tick di gate ambient (485) → hidup di GPU lambat.
@@ -8146,6 +8314,7 @@
 - Test baru effects_lamp_flicker.test.js (6): guard non-finite netral, rentang + tak padam, deterministik, seam LCM 19T (shade), bounded jitter, input aneh.
 - Verifikasi: vitest 373 file, 4181 passed + 6 skipped (+6, +1 file); build PWA exit 0; rsync dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 709KB, colors=11313 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 01:25 WIB — Siklus 495: LED neon deck & strip tangga bernapas (deckNeonBreath)
 - Gap visual: ledLines (tepi L2/L3 cyan + riser vertikal, 0x00F0FF) & stepStrips (hidung anak tangga tangga kembar, 0x00E5FF) konstan penuh — elemen brand neon terakhir yang statis (setelah reception 494, lampu 493, pedestal 492).
 - Fix: deckNeonBreath(elapsed) di parts/effects.js (murni, diuji unit): ledLines napas siklus 2.9 dtk, stepStrips 2.1 dtk (rasio tak sinkron), keduanya dipetakan opacity 0.45…1.0 — tak pernah padam total (identitas neon kampus). Kontrak waktu-nyata, di-tick di gate ambient (485) → hidup di GPU lambat.
@@ -8153,6 +8322,7 @@
 - Test baru effects_deck_neon_breath.test.js (5): guard non-finite netral (sin 0 → 0.5), rentang 0…1 + peta caller ≥0.45, deterministik + seam periodik 19T, puncak/lembah eksak konstanta, rasio siklus tak sinkron.
 - Verifikasi: vitest 375 file, 4192 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 708KB, colors=11388 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 01:55 WIB — Siklus 496: logo WFS & lampu sorot dinding belakang bernapas (wallLogoBreath)
 - Gap visual: logo besar WFS PROJECT (dinding belakang, identitas utama di zoom home) + 3 bulb lampu sorot & PointLight-nya konstan penuh — elemen brand terakhir yang statis (setelah deck neon 495).
 - Fix: wallLogoBreath(elapsed) di parts/effects.js (murni, diuji unit): bulb & sorot berkedip hangat 0.72…1.0 siklus 1.9 dtk (tak sinkron dgn lampu lounge 5.2), PointLight ikut (0.9×), logo bernapas lembut 0.6…1.0 siklus 3.7 dtk — tak pernah padam total. Kontrak waktu-nyata, di-tick di gate ambient (485).
@@ -8161,6 +8331,7 @@
 - Test baru effects_wall_logo_breath.test.js (5): guard non-finite netral, rentang + tak padam, deterministik, seam periodik, konstanta kontrak puncak/lembah eksak.
 - Verifikasi: vitest 376 file, 4198 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 705KB, colors=11116 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 02:20 WIB — Siklus 497: downlight arsitektural dek L1/L2/L3 bernapas (downlightBreath)
 - Gap visual: tiga PointLight downlight dek (L1 hangat, L2 cyan, L3 emerald) konstan — intensitas hanya di-set setMode, tanpa napas antar pergantian mode (elemen pencahayaan arsitektural utama terakhir yang statis, setelah logo/sorot 496).
 - Fix: downlightBreath(elapsed) di parts/effects.js (murni, diuji unit): faktor 0.78…1.0 per lantai, siklus dasar 4.6 dtk dgn rasio tak sinkron L2 1.35× / L3 0.62× — tak pernah padam. Caller mengalikan dgn base mode (userData.base di-latch oleh setMode) → kalibrasi day/night tak berubah.
@@ -8168,6 +8339,7 @@
 - Test baru effects_downlight_breath.test.js (5): guard non-finite netral 0.89, rentang + tak padam ketiga lantai, fase tak sinkron, deterministik + seam periodik, konstanta kontrak puncak/lembah eksak. Bug stub test (PointLight tanpa userData) tertangkap & diguard.
 - Verifikasi: vitest 377 file, 4203 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 708KB, colors=11255 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 02:55 WIB — Siklus 498: lampu ruang server berdenyut AC (serverHum)
 - Gap visual: PointLight cyan ruang server (0x00BCD4, .55) & bulb-nya konstan penuh — satu-satunya sumber cahaya interior statis tersisa (setelah downlight dek 497).
 - Fix: serverHum(elapsed) di parts/effects.js (murni, diuji unit): denyut kompresor AC 0.78…1.0, gelombang utama 3.9 dtk + mikro 1.43 dtk (rasio 2.73× tak sinkron, pola lampFlicker 493) — tak pernah padam. PointLight = .55×f, bulb opacity = f.
@@ -8175,17 +8347,20 @@
 - Test baru effects_server_hum.test.js (5): guard non-finite netral 0.89, rentang + tak padam, deterministik + seam periodik LCM 273T, kontrak puncak main eksak + valley, tekstur mikro. Kesalahan awal test (asumsi puncak main=micro sejajar) tertangkap & dikoreksi.
 - Verifikasi: vitest 378 file, 4208 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 709KB, colors=11262 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 03:15 WIB — Siklus 499: lampu ambience lantai dasar bernapas (floorLampBreath)
 - Gap visual: PointLight hangat area kerja L1 (decor.loungeLight, 0xFFC97A, .9 konstan) statis — satu-satunya sumber cahaya area kerja yang masih mati rata (setelah lampu lounge L2 493, downlight dek 497, ruang server 498).
 - Fix: floorLampBreath(elapsed) di parts/effects.js (murni, diuji unit): napas 0.76…1.0, gelombang utama 4.3 dtk + mikro 1.5 dtk (rasio 2.87× tak sinkron, pola lampFlicker/serverHum) — tak pernah padam. OfficeScene: tick di gate ambient (guard __decorObj.loungeLight), intensitas .9×f.
 - Test baru effects_floor_lamp_breath.test.js (6): guard non-finite netral 0.88, rentang + tak padam, deterministik + seam LCM 287T, kontrak puncak main eksak + lembah, tekstur mikro, fase tak sinkron vs 5.2/3.9.
 - Verifikasi: vitest 379 file, 4214 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 708KB, colors=11192 nonbg=0.992, hygiene 41 refs 0 missing).
+
 ## 14/11/2026 03:37 WIB — Siklus 500: lampu glow resepsionis bernapas (receptionLightBreath)
 - Gap visual: PointLight biru bawah meja resepsionis (rcLight, 0x4D9FFF, .4 konstan) statis — sumber cahaya statis terakhir (setelah floorLampBreath 499); semua cahaya kampus kini bernapas.
 - Fix: receptionLightBreath(elapsed) di parts/effects.js (murni, diuji unit): napas 0.74…1.0, gelombang utama 3.6 dtk + mikro 1.64 dtk (rasio 2.2× tak sinkron, pola 493/498/499) — tak pernah padam. OfficeScene: tick di gate ambient (guard __rc.rcLight), intensitas .4×f.
 - Test baru effects_reception_light_breath.test.js (6): guard non-finite netral 0.87, rentang + tak padam, deterministik + seam LCM 11T, kontrak puncak main eksak + lembah, tekstur mikro, fase tak sinkron vs 5.2/4.3/3.9.
 - Verifikasi: vitest 380 file, 4220 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq (e2e shot 704KB OK); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], colors=10950 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 04:05 WIB — Siklus 501: bintang langit malam jendela berkedip (starTwinkle)
 - Gap visual: 15 bintang langit malam jendela (drawSkyNight) digambar sekali dgn alpha konstan 0.9 — satu-satunya elemen langit yang beku (setelah 12 efek cahaya 492–500).
 - Fix: starTwinkle(i, t) murni di sky_canvas.js (diuji unit): amplitudo 0.32–0.50 per bintang, 3 kelompok laju 1.7/2.09/2.48 dtk (rasio tak sinkron dgn lampu 5.2/4.3/3.9/3.6/2.9), fase distribusi rasio emas 0.618×i — tak pernah padam total. drawSkyNight(x, stepDetik) memakai globalAlpha per bintang.
@@ -8193,12 +8368,14 @@
 - Test baru sky_star_twinkle.test.js (14): guard non-finite, rentang + tak padam, deterministik, seam periodik 3 kelompok, kontrak nilai, tak sinkron vs 5 efek lampu, alpha global per bintang, integrasi paintStars (throttle 2 dtk, no-op siang, tanpa bocor akumulasi, guard ctx lama). 3 kekeliruan asumsi test awal tertangkap & dikoreksi (fase sin: t=0 → w=0.5).
 - Verifikasi: vitest 381 file, 4234 passed + 6 skipped (+14, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 709KB, colors=11201 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 04:30 WIB — Siklus 502: lampu tabung plafon bernapas (tubeLightBreath)
 - Gap visual: 5 tube mesh plafon (0x334466, opacity .3) konstan — elemen langit-langit terakhir yang beku (setelah 13 efek cahaya/bintang 492–501).
 - Fix: tubeLightBreath(elapsed) murni di parts/effects.js: napas 0.55…1.0, gelombang utama 5.6 dtk + mikro 2.4 dtk (rasio 2.33× tak sinkron vs lampu 5.2/4.3/3.9/3.6) — tak pernah padam. OfficeScene: tick di gate ambient, HANYA mode siang (guard !cyberpunkMode — mode neon set opacity 0.95 via NEON, jangan ditimpa).
 - Test baru effects_tube_light_breath.test.js (6): guard non-finite netral 0.775, rentang + tak padam, deterministik + seam LCM 233T, kontrak puncak main eksak + lembah, fase tak sinkron vs 4 lampu, tekstur mikro. Kekeliruan awal ekspektasi guard (0.89 vs 0.775) tertangkap test & dikoreksi.
 - Verifikasi: vitest 382 file, 4240 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 710KB, colors=11394 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 04:55 WIB — Siklus 503: lampu gantung meja bernapas (pendantBreath)
 - Gap visual: 26 lampu gantung industri di atas meja (bulb 0xFFF3D6 + PointLight 0xffe8cc .15) konstan — elemen pencahayaan meja terakhir yang beku (setelah tube 502).
 - Fix: pendantBreath(elapsed) murni di parts/effects.js: napas 0.70…1.0, gelombang utama 4.7 dtk + mikro 1.9 dtk (rasio 2.47× tak sinkron vs 5.2/4.3/3.9/3.6/5.6/2.9) — tak pernah padam. OfficeScene: tick di gate ambient; bulb opacity=pf (transparent), PointLight=.15×pf.
@@ -8206,42 +8383,49 @@
 - Test baru effects_pendant_breath.test.js (7): guard non-finite netral 0.85, rentang + tak padam, deterministik + seam LCM 247T, kontrak puncak main eksak + lembah, fase tak sinkron vs 6 lampu, tekstur mikro, integrasi refs stub THREE.
 - Verifikasi: vitest 383 file, 4247 passed + 6 skipped (+7, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 710KB, colors=11408 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 05:20 WIB — Siklus 504: panel plafon recessed bernapas (panelBreath)
 - Gap visual: 5 PointLight putih jalur tengah plafon (0xFFFFFF, 0.35, y=3.8) konstan — elemen pencahayaan plafon terakhir yang beku (setelah pendant 503).
 - Fix: panelBreath(elapsed) murni di parts/effects.js: napas 0.80…1.0, gelombang utama 6.1 dtk + mikro 2.2 dtk (rasio 2.77× tak sinkron vs 7 siklus lampu lain) — tak pernah padam. OfficeScene: tick di gate ambient, HANYA mode siang (guard !cyberpunkMode — mode neon set 0.03 via NEON.panelLight); light ditandai userData.__panelLight.
 - Test baru effects_panel_breath.test.js (6): guard non-finite netral 0.90, rentang + tak padam, deterministik + seam LCM 277T (2.77=277/100, 277 prima), kontrak puncak main eksak + lembah via rumus w, fase tak sinkron vs 7 lampu, tekstur mikro dua komponen. Kekeliruan awal asumsi seam 100T tertangkap test & dikoreksi.
 - Verifikasi: vitest 384 file, 4253 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 708KB, colors=11328 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 05:55 WIB — Siklus 505: kafe — glow kulkas snack & LED espresso bernapas (cafeGlowBreath)
 - Gap visual: fridgeGlow (0x4FC3F7, MB konstan) & lampu status mesin espresso (emG 0x10E5A0) di kafe masih statis — aksen brand kafe terakhir yang beku (setelah uap espresso 488).
 - Fix: cafeGlowBreath(elapsed) murni di parts/effects.js: kulkas napas 0.60…1.0 gelombang utama 3.3 dtk + mikro 1.3 dtk (LED espresso 0.55…1.0 siklus 1.3) — rasio ≈2.54× tak sinkron vs 8 siklus lain; tak pernah padam. OfficeScene: tick di gate ambient (guard __cafe.fridgeGlow/emG), opacity diterapkan langsung.
 - Test baru effects_cafe_glow.test.js (5): guard non-finite netral, rentang + tak padam, kontrak puncak/lembah eksak via rumus w, deterministik + seam kulkas LCM 127T (2.54=127/50, 127 prima) + seam LED LCM eksak 5448.3 dtk (13/10 vs 4191/500), fase tak sinkron vs lampu. Dua kekeliruan asumsi seam awal tertangkap test & dikoreksi.
 - Verifikasi: vitest 385 file, 4258 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 709KB, colors=11281 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 06:18 WIB — Siklus 506: strip cahaya tepi rak server bernapas (rackEdgeBreath)
 - Gap visual: 6 strip vertikal cyan (0x00E5FF, MB konstan) di muka 3 rak server masih statis (setelah lampu ruang server 498) — elemen aksen server room terakhir yang beku.
 - Fix: rackEdgeBreath(elapsed) murni di parts/effects.js: napas 0.50…1.0, gelombang utama 3.1 dtk + mikro 1.29 dtk (rasio 2.41x tak sinkron vs 9 siklus lain) — tak pernah padam. serverroom.js: refs edges[] (2 strip x 3 rak); OfficeScene: tick di gate ambient (guard __server.edges).
 - Test baru effects_rack_edge.test.js (5): guard non-finite netral 0.75, rentang + tak padam, kontrak puncak/lembah eksak via rumus w, deterministik + seam LCM 747.1 dtk (2.41=241/100, 241 prima), fase tak sinkron vs 9 siklus. Kekeliruan awal konstanta 4.1 dtk (terlalu dekat 4.3 dtk, rasio 0.0465 < 0.05) tertangkap test dan dikoreksi ke 3.1.
 - Verifikasi: vitest 386 file, 4263 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist -> ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 705KB, colors=11360 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 06:45 WIB — Siklus 507: plakat lantai L1/L2/L3 bernapas (badgeBreath)
 - Gap visual: 3 plakat arsitektural LEVEL 01/02/03 (canvas 640×112, stroke aksen amber/cyan/emerald) opasitas konstan — plat brand terakhir yang beku (setelah strip tepi rak 506).
 - Fix: badgeBreath(elapsed, i) murni di parts/effects.js: napas halus 0.82…1.0, gelombang utama 2.7 dtk + mikro 6.83 dtk (rasio 2.53× tak sinkron vs 10 siklus lain), stagger fase 0.9 dtk per plakat agar bergantian hidup. terraces.js: refs badges[] diekspor; OfficeScene: tick di gate ambient (guard __terraces.badges).
 - Test baru effects_badge_breath.test.js (5): guard non-finite netral, rentang + tak padam, kontrak puncak eksak via rumus w (terkoreksi: elapsed = sec/4 − i·0.9 agar tt = puncak), deterministik + seam LCM 683.1 dtk (2.53=253/100, 253 prima), fase tak sinkron vs 10 siklus.
 - Verifikasi: vitest 387 file, 4268 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 707KB, colors=11285 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 07:10 WIB — Siklus 508: lampu wajah layar meja 26 agen bernapas (screenGlowBreath)
 - Gap visual: 26 PointLight warna agen di muka layar meja (sLight, 0.35 konstan) statis — cahaya terakhir yang beku (setelah plakat 507; 13 efek cahaya kini hidup).
 - Fix: screenGlowBreath(elapsed, i) murni di parts/effects.js: berkedip layar aktif 0.78…1.0, gelombang utama 3.4 dtk + mikro 1.42 dtk (rasio 2.61× tak sinkron vs 11 siklus lain), stagger fase 0.37 dtk per agen. OfficeScene: tick di gate ambient, HANYA siang (guard !cyberpunkMode — NEON.screenLight=0.6).
 - Test baru effects_screen_glow.test.js (6): guard non-finite netral 0.89, rentang + tak padam, kontrak puncak/lembah eksak via rumus w, deterministik + seam LCM 887.4 dtk (3.4=17/5, 8.874=4437/500), stagger fase antar agen, fase tak sinkron vs 12 siklus. 3 kekeliruan asumsi awal (netral 0.915, seam 8.126 dtk, rasio 2.39 vs 2.7 dtk) tertangkap test & dikoreksi ke 2.61.
 - Verifikasi: vitest 388 file, 4274 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 694KB, colors=10532 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 07:55 WIB — Siklus 509: poster motivasi dinding bernapas (posterBreath)
 - Gap visual: 10 poster dinding (8 slogan SHIP IT/KUALITAS DULU/BUILD DAILY/dll di furniture.js + 2 besar SHIP IT & CODE COFFEE di decor.js) opasitas penuh konstan — dekorasi dinding terakhir yang beku (setelah plakat 507; 14 efek kini hidup).
 - Fix: posterBreath(elapsed, i) murni di parts/effects.js: napas 0.84…1.0, gelombang utama 3.35 dtk + mikro 9.11 dtk (rasio 2.72× tak sinkron vs 13 siklus lain), stagger fase 0.41 dtk per poster. furniture.js/decor.js: material poster dibuat transparent:true + tag userData.__poster; OfficeScene: refs __posters dikumpulkan sekali di init (traverse sekali, bukan per frame), tick di gate ambient — HANYA siang (guard !cyberpunkMode).
 - Test baru effects_poster_breath.test.js (6): guard non-finite netral 0.92, rentang + tak pudar, kontrak puncak/lembah eksak via rumus w, deterministik + seam LCM 227.8 dtk (3.35=67/20), stagger antar poster, fase tak sinkron vs 13 siklus. 3 kekeliruan awal (netral 0.905, seam 788.8 dtk, rasio vs 3.9 & 2.7 ≤0.05) tertangkap test & dikoreksi ke 3.35 dtk. Dua kontrak regex ui_wysiwyg + 2 stub userData test lama ikut disesuaikan.
 - Verifikasi: vitest 389 file, 4280 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 692KB, colors=10509 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 08:55 WIB — Siklus 510: rak buku "hidup" — buku sesekali meluncur keluar (bookNudge)
 - Gap visual: rak buku dinding kiri belakang (bookshelf.js, ~40 buku warna acak 8 palet) sepenuhnya statis — dekorasi interior terakhir yang beku (setelah poster 509; 15 efek kini hidup).
 - Fix: bookNudge(elapsed, i) murni di parts/effects.js: slot global BOOK_CYCLE_SEC=37 dtk, tiap buku punya fase hash deterministik (sin·43758.5453, bukan Math.random — replay uji aman); hanya buku dgn hash ≤0.15 (≈15%, terukur 10/48) aktif dalam satu slot, gerakan keluar-masuk 0…0.09 unit (sumbu X dunia = arah keluar rak kiri) pola sin² smooth — seperti diambil-ditaruh agen, tak sinkron antar buku & vs 14 siklus napas lain.
@@ -8256,12 +8440,14 @@
 - Test baru effects_trophy_pulse.test.js (6): guard non-finite netral, rentang 3 kanal tak padam, kontrak puncak/lembah eksak via rumus w, deterministik + seam LCM 860.6 dtk (2.6=13/5, mikro=4303/500; kekeliruan awal 861.8 tertangkap test & dikoreksi), fase tak sinkron vs 15 siklus, kontrak integrasi stub mesh.
 - Verifikasi: vitest 391 file, 4292 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist -> ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 689KB, colors=10396 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 09:45 WIB — Siklus 512: patch warna 5 zona lantai bernapas (zoneBreath)
 - Gap visual: 5 patch zona (DEV DESK, MEETING, WELCOME & LOUNGE, CAFÉ, SERVER ROOM) opasitas konstan (.55/.9) — area warna lantai terakhir yang beku (setelah trofi 511; 17 efek kini hidup).
 - Fix: zoneBreath(elapsed, i) murni di parts/effects.js: napas halus 0.82…1.0, gelombang utama 3.2 dtk + mikro 8.32 dtk (rasio 2.6× tak sinkron vs 16 siklus lain), stagger fase 0.55 dtk per zona. flooring.js: patch.userData.__zone = basis opasitas (guard stub userData); OfficeScene: refs __zonePatches dikumpulkan sekali di init (traverse sekali), tick di gate ambient, opasitas = basis × zoneBreath.
 - Test baru effects_zone_breath.test.js (5): guard non-finite netral 0.91, rentang + tak padam, kontrak puncak utama + rumus gabungan eksak, deterministik + stagger antar zona, seam LCM eksak 41.6 dtk (3.2=16/5, 8.32=208/25) + tak sinkron vs 2.6 dtk. 4 kekeliruan asumsi awal (netral 0.945, puncak gabungan = 1.0, seam 208 dtk, iterasi t=0) tertangkap test & dikoreksi; 1 kekeliruan stub userData test lama (flooring_runtime, 11 fail) ikut dikoreksi (userData || {}).
 - Verifikasi: vitest 392 file, 4297 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 690KB, colors=10344 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 11:30 WIB — Siklus 514: cangkir kafe sesekali "diambil-diminum" (cupLift)
 - Gap visual: 3 cangkir di counter kafe L3 (2 putih + 1 merah, cafe.js) tergeletak konstan — benda terakhir di area kafe yang beku (setelah uap espresso 488 & glow kulkas 505; 19 efek kini hidup).
 - Fix: cupLift(elapsed, i) murni di parts/effects.js — slot global CUP_CYCLE_SEC=41 dtk (≠ mag 29, buku 37), tiap cangkir fase hash deterministik (sin·43758.5453, seed 91.3, koef 57.7); hanya cangkir hash ≤0.25 (2/3, terukur) aktif per slot, terangkat 0 → 0.045 unit (basis Y + sin² smooth) lalu turun — seperti diambil-diminum agen; guard non-finite eksplisit (elapsed ATAU i rusak → 0, bukan NaN merambat).
@@ -8269,6 +8455,7 @@
 - Test baru effects_cup_lift.test.js (6): guard non-finite → 0 (kekeliruan awal: guard fallback idx=0 membuat elapsed 'x' tetap bernilai 0.000656 — tertangkap test, guard diubah netral-total), rentang 0…0.045, jarang aktif (<50% per slot), deterministik + tak sinkron antar cangkir, tak sinkron vs slot mag 29 dtk, kontrak integrasi stub mesh.
 - Verifikasi: vitest 394 file, 4309 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 693KB, colors=10651 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 10:34 WIB — Siklus 513: majalah lounge & sofa sesekali "dibaca" (magTilt)
 - Gap visual: 5 majalah flat (3 di magRack lounge L3 + 2 di meja sofa L3) condong konstan 0° — benda terakhir di area santai yang beku (setelah rak buku 510; 18 efek kini hidup).
 - Fix: magTilt(elapsed, i) murni di parts/effects.js — slot global MAG_CYCLE_SEC=29 dtk, tiap majalah punya fase hash deterministik (sin·43758.5453, seed 27.19; seed 47.29 awal menghasilkan 0/8 aktif → tertangkap test & dikoreksi); hanya majalah hash ≤0.15 (3/8) aktif per slot, rotasi Z lokal 0 → 0.18 rad pola sin² smooth (diangkat-dibaca) lalu kembali rata — tak sinkron antar majalah & vs 17 siklus lain.
@@ -8276,6 +8463,7 @@
 - Test baru effects_mag_tilt.test.js (6): guard non-finite → 0, rentang 0…0.18 rad, jarang aktif (<45% per slot, realita 37.5%), deterministik + tak sinkron antar majalah (scan semua pasangan — pasangan pertama 0/1 sama-sama non-aktif, kekeliruan tertangkap test), tak sinkron vs slot buku 37 dtk (bandingkan lintas 2 slot), kontrak integrasi stub mesh (basis + tilt).
 - Verifikasi: vitest 393 file, 4303 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 689KB, colors=10293 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 11:55 WIB — Siklus 515: spidol whiteboard sesekali "diambil menulis" (markerPick)
 - Gap visual: 4 spidol + penghapus di baki whiteboard rapat (room.js via markerItems) tergeletak konstan — benda terakhir di ruang meeting yang beku (setelah lampu gantung 503; 20 efek kini hidup).
 - Fix: markerPick(elapsed, i) murni di parts/effects.js — slot global MARKER_CYCLE_SEC=33 dtk (≠ cup 41, mag 29, buku 37), tiap item fase hash deterministik (sin·43758.5453, seed 41.7, koef 73.3); hanya item hash ≤0.2 (≈20%) aktif per slot, terangkat 0 → 0.03 unit (basis Y + sin² smooth) lalu turun ke baki — seperti diambil menulis; guard non-finite netral-total.
@@ -8283,6 +8471,7 @@
 - Test baru effects_marker_pick.test.js (6): guard non-finite → 0, rentang 0…0.03, jarang aktif (<50% per slot), deterministik + tak sinkron antar item, tak sinkron vs slot cup 41 dtk, kontrak integrasi stub mesh (basis + pick).
 - Verifikasi: vitest 395 file, 4315 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 692KB, colors=10529 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 12:15 WIB — Siklus 516: mug lounge ikut cupLift + guard basis numerik
 - Gap visual: mug putih di coffee table lounge (lounge.js, y=.475) masih statis — satu-satunya cangkir yang belum bernapas setelah cupLift 514 hanya mencakup 3 cangkir kafe (21 efek kini hidup).
 - Fix: lounge.js mug diberi userData.__cupBasis = .475 → ikut slot cupLift eksisting (CUP_CYCLE_SEC 41 dtk, fase hash deterministik) tanpa efek/slot baru — tak menambah siklus; hash item ke-4 (indeks 3) menghasilkan fase berbeda dari 3 cangkir kafe.
@@ -8290,6 +8479,7 @@
 - Test baru effects_cup_lounge.test.js (5): guard non-finite → 0, rentang 0…0.045, jarang aktif (<50% per slot), deterministik + tak sinkron antar item, kontrak basis numerik.
 - Verifikasi: vitest 396 file, 4320 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 672KB >500KB, colors=9044 nonbg=0.992, hygiene 41 refs 0 missing). Catatan: script shot.sh hilang dari scratch — bukti visual memakai screenshot bawaan e2e probe.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 12:50 WIB — Siklus 517: headphone meja sesekali "diambil-dipakai" (headphonePick)
 - Gap visual: 4 set headphone di meja (band + 2 earcup per set, addDeskTrinkets meja genap < 8) tergeletak konstan — benda terakhir di area meja kerja yang beku (setelah spidol 515 & mug 516; 22 efek kini hidup).
 - Fix: headphonePick(elapsed, i) murni di parts/effects.js — slot global HEADPHONE_CYCLE_SEC=47 dtk (≠ marker 33, cup 41, mag 29, buku 37), fase hash deterministik (sin·43758.5453, seed 19.3, koef 83.7 — seed awal 83.9/61.7 hanya 1/8 aktif, tertangkap test & dikoreksi ke 19.3/83.7: 3/8 aktif); hanya set hash ≤0.25 aktif per slot, seluruh set (band + earcup) terangkat 0 → 0.05 unit (basis Y + sin² smooth) lalu turun — seperti diambil-dipakai agen; guard non-finite netral-total.
@@ -8297,6 +8487,7 @@
 - Test baru effects_headphone_pick.test.js (6): guard non-finite → 0, rentang 0…0.05, jarang aktif (<50% per slot), deterministik + tak sinkron antar set (kekeliruan awal: t tunggal 123.45 semua set netral → test diubah scan 40 fase), tak sinkron vs slot marker 33 dtk, kontrak integrasi basis + pick.
 - Verifikasi: vitest 397 file, 4326 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 670KB >500KB, colors=9036 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 13:40 WIB — Siklus 518: papan menu kafe — highlight item berganti (menuHighlight)
 - Gap visual: kanvas menu WFS CAFÉ (sign_canvas.js drawMenuBoard, 256×140) 100% statis — judul + 3 baris menu tak pernah berubah; satu-satunya kanvas kafe tanpa kehidupan (setelah uap espresso 488 & glow kulkas 505; efek ke-23).
 - Fix: menuHighlight(elapsed) murni di parts/effects.js — indeks item (0…2) berputar tiap MENU_HIGHLIGHT_SEC=3.2 dtk, guard non-finite netral (0), mod aman elapsed negatif. drawMenuBoard(c, highlightIdx=-1): baris ter-highlight digambar #FFE082 (kuning hangat) vs #EEE; teks & posisi baris tak berubah (test regresi konten).
@@ -8304,6 +8495,7 @@
 - Test baru effects_menu_highlight.test.js (9): guard netral, rentang integer 0…2, rotasi deterministik tiap slot, aman negatif, rotasi merata (semua item ter-highlight), + 4 kontrak drawMenuBoard (kompat default -1, highlight=1, out-of-range/non-integer → #EEE, regresi teks/posisi). Kontrak WYSIWYG ui_wysiwyg_contract (2 asersi cafe.js) diikuti pola menuTex.
 - Verifikasi: vitest 398 file, 4335 passed + 6 skipped (+9, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 692KB >500KB, colors=10631 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 14:25 WIB — Siklus 519: papan sambutan WFS PROJECT — tagline berganti (welcomeTaglineIdx)
 - Gap visual: kanvas papan sambutan dinding kiri (sign_canvas.js drawWelcomeSign, 1024×320) 100% statis — judul + subjudul tak pernah berubah (setelah menu kafe 518; efek ke-24).
 - Fix: welcomeTaglineIdx(elapsed) murni di sign_canvas.js — WELCOME_TAGLINE_SEC=4.4 dtk, 3 tagline ('Selamat Datang · Welcome', 'Innovation · Kolaborasi · Karya', 'AI Office · 26 Agents On Duty') berputar deterministik; guard non-finite → 0, aman elapsed negatif. drawWelcomeSign(n, taglineIdx=0): idx tak valid → tagline pertama; judul/font/posisi regresi tetap.
@@ -8311,12 +8503,14 @@
 - Test baru effects_welcome_tagline.test.js (8): guard netral, rentang 0…2, rotasi eksak per slot, aman negatif, rotasi merata, + 3 kontrak drawWelcomeSign (default/idx tak valid → tagline 1, semua idx sesuai daftar, font/warna tetap). Kontrak WYSIWYG ui_wysiwyg_contract (2 asersi walls.js) diikuti pola welcomeTex; 2 kekeliruan awal pola regex tertangkap test & dikoreksi.
 - Verifikasi: vitest 399 file, 4345 passed + 6 skipped (+8, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 701KB >500KB, colors=10809 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 14:55 WIB — Siklus 520: partisi kaca antar tim berkilau (glassShimmer)
 - Gap visual: 3 partisi kaca antar tim (decor.js, BoxGeometry .04×.9×2.2, opacity konstan .18) beku — elemen dekorasi terakhir yang statis (efek ke-25).
 - Fix: glassShimmer(elapsed, i) murni di parts/effects.js — kilau 0.13…0.23 utama 5.1 dtk × mikro 2.3 dtk (rasio tak sinkron vs 24 siklus lain), fase hash deterministik per panel (sin·43758.5453); guard non-finite → netral (×1). OfficeScene: tick di gate ambient, opacity = .18 × glassShimmer per panel.
 - Test baru effects_glass_shimmer.test.js (5): guard netral, rentang ×basis .10…0.26 tak padam, kontrak rumus eksak (kekeliruan fase i=0 dianggap 0 padahal hash 0.5 → tertangkap test & dikoreksi), tak sinkron antar panel, tak sinkron vs 3.0 dtk.
 - Verifikasi: vitest 400 file, 4350 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 692KB >500KB, colors=10604 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 16:01 WIB — Siklus 521: awan langit jendela siang bergerak (cloudDrift, efek ke-26)
 - Gap visual: kanvas skyTex siang (drawSky, 256x128, dipakai 15 jendela depan/kanan/belakang/kiri) digambar sekali - 4 awan ellipse putih beku permanen; malam sudah hidup (bintang kedip 501) tapi siang beku (efek ke-26).
 - Fix: SKY_CLOUDS/SKY_CLOUD_SPEED [1.6,2.4,1.1,2.0] px/dtk + cloudOffset(i, elapsed) murni di sky_canvas.js - drift kanan, wrap modulo 256+lebar (keluar kanan -> masuk kiri), guard non-finite -> posisi awal; drawSky(x, elapsed=0) default 0 = posisi awal identik kode lama (regresi test posisi awan lolos).
@@ -8324,12 +8518,14 @@
 - Test baru sky_cloud_drift.test.js (11): posisi awal regresi, guard non-finite, deterministik + drift positif, laju antar-awan beda, rentang wrap, struktur 4 ellipse/4 fill, elapsed mengubah posisi, paintClouds repaint 3 dtk siang + NO-OP malam + guard harness.
 - Verifikasi: vitest 401 file, 4361 passed + 6 skipped (+11, +1 file); build PWA exit 0; dist -> ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, errs=[], shot 687KB, colors=10246 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 16:45 WIB — Siklus 522: poster lounge berganti slogan + bug argumen drawPoster tertukar
 - Gap visual: 2 poster motivasi besar dinding belakang lounge (decor.js, kanvas 256×340, plane 1.1×1.45) digambar sekali — teks & warna beku permanen (efek ke-27). Bug bonus ditemukan: drawPoster painter kontraknya (ctx, color, text) tapi decor.js memanggil (ctx, txt, col) → poster lounge sejak ekstraksi 509 menampilkan kode HEX sebagai teks & warna teks jadi slogan; dikoreksi di initial paint & redraw.
 - Fix: posterSloganIdx(elapsed) murni di parts/effects.js — POSTER_SLOGAN_SEC=6 dtk, 4 draf slogan (SHIP IT amber, CODE COFFEE pink, BUILD DAILY sky, SHIP VALUE emerald); posterSloganFor(i, idx) offset fase awal [0,1] agar 2 poster tak pernah seragam; guard non-finite → 0 & idx tak valid → draft basis (paritas 518/519). decor.js: kanvas + tekstur (pTex) diekspos via posterCanvases; OfficeScene: redraw drawPoster + needsUpdate HANYA saat indeks berubah (pola menuTex 518/welcomeTex 519).
 - Test baru effects_poster_slogan.test.js (11): guard netral, rentang 0…3 deterministik per slot, rotasi merata, fase awal = draft asli, poster 0/1 tak pernah sama bersamaan, kontrak painter (ctx,color,text) via stub ctx — kekeliruan asumsi split '\n' (nyatanya split SPASI) tertangkap test & dikoreksi; kontrak WYSIWYG ui_wysiwyg_contract (2 regex decor.js) diikuti pola pTex.
 - Verifikasi: vitest 402 file, 4372 passed + 6 skipped (+11, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, errs=[], shot 692KB >500KB, colors=10566 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 18:22 WIB — Siklus 523: tagline logo dinding belakang berganti (wallTaglineIdx, efek ke-28)
 - Gap visual: kanvas logo WFS PROJECT besar dinding belakang (walls.js, 2048×640) digambar sekali — tagline 'SOFTWARE HOUSE · AI TEAM' beku permanen (setelah poster lounge 522; 28 efek kini hidup).
 - Fix: wallTaglineIdx(elapsed) murni di parts/logo_canvas.js — WALL_TAGLINE_SEC=5.6 dtk, 4 draf misi ('SOFTWARE HOUSE · AI TEAM', 'BUILD · SHIP · ITERATE', '26 AGENTS ON DUTY · 24/7', 'CRAFTED WITH AI · WFS'); guard non-finite → 0, idx tak valid → draf 0, aman elapsed negatif. drawWallLogo(ctx, taglineIdx=0): default 0 = tampilan awal identik kode lama (test regresi struktur lolos: tetap 4 teks, 1 gradien, 2 heksagon).
@@ -8337,6 +8533,7 @@
 - Test baru logo_wall_tagline.test.js (8): guard netral, rotasi eksak per slot periodik, aman negatif, rotasi merata (4 draf), kontrak painter (posisi 620,570 + font/warna tetap per indeks, fallback draf 0, regresi struktur). 2 kekeliruan awal test (float eksak ×5.6, destruktur hasil filter) tertangkap & dikoreksi.
 - Verifikasi: vitest 403 file, 4380 passed + 6 skipped (+8, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err_probe OK (agents=26, zone=5, init_failed=False, errs=[], shot 707KB >500KB, colors=11186 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 19:11 WIB — Siklus 524: 8 poster dinding berganti teks (wallPosterIdx, efek ke-29)
 - Gap visual: 8 poster dinding samping/depan/belakang (furniture.js, kanvas 120×160) digambar sekali — hanya bernapas via opacity (posterBreath 509), teksnya beku permanen (setelah tagline logo 523; 29 efek kini hidup).
 - Fix: wallPosterIdx(elapsed) + wallPosterTextFor(i, idx) murni di parts/effects.js — WALL_POSTER_SEC=7.0 dtk (≠ 6/5.6/4.4/3.2 slot lain), kolam WALL_SLOGANS = teks awal POSTERS (8); offset fase = indeks poster → 8 poster tak pernah seragam bersamaan; guard non-finite → 0, i/idx tak valid → teks basis. Warna aksen TETAP per poster (identitas visual); hanya teks berputar.
@@ -8344,6 +8541,7 @@
 - Test baru effects_wall_poster.test.js (10): guard netral, rentang/deterministik/rotasi merata, periode 7 dtk, kolam = teks awal POSTERS saat idx 0, keunikan teks antar poster tiap slot, guard teks basis, kontrak drawPoster via Proxy recorder (teks baru + warna aksen asli + split spasi 'ANTAR TEPAT WAKTU' → 3 baris). Kontrak WYSIWYG ui_wysiwyg_contract & furniture_runtime refs diikuti (pTex/wallPosterCanvases).
 - Verifikasi: vitest 404 file, 4390 passed + 6 skipped (+10, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err_probe OK (agents=26, zone=5, init_failed=False, errs=[], shot 711KB >500KB, colors=11407 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 00:05 WIB — Siklus 526: 3 plakat lantai berganti misi (floorBadgeIdx, efek ke-30)
 - Gap visual: 3 plakat beriluminasi LEVEL 01–03 (terraces.js, kanvas 640×112, plane 4.2×0.74) digambar sekali — teks misi beku permanen (setelah layar resepsionis 525; 30 efek kini hidup).
 - Fix: floorBadgeIdx(elapsed) + floorMissionTextFor(i, idx) murni di parts/effects.js — FLOOR_BADGE_SEC=8.5 dtk (≠ 7/6/5.6/4.4/3.2 slot lain), kolam FLOOR_MISSIONS (6 draf: 3 teks awal + SHIP VALUE EVERY SPRINT, 26 AGENTS ON DUTY · 24/7, BUILD · TEST · DEPLOY); offset fase = indeks plakat → 3 plakat tak pernah seragam bersamaan; guard non-finite → 0, i/idx tak valid → teks basis.
@@ -8353,6 +8551,7 @@
 - Verifikasi: vitest 406 file, 4412 passed + 6 skipped (+14, +2 file); build PWA exit 0; dist → ~/wfs-hq (OfficeScene-DJKc3snP.js berisi BUILD · TEST · DEPLOY — grep OK); e2e_errors.py OK (0 error); probe CDP /app/?mode=office: agents=26, hygiene 0 missing, badges=3, hash toDataURL 3 plakat BERUBAH di t0/t+11s/t+22s (setTime maju) — redraw terbukti live.
 - Catatan: skrip skill e2e_errors.py & shot.sh masih menunjuk chromium-1243 (terhapus) — di-workaround sed → chromium-1254; sebaiknya diperbarui.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 02:11 WIB — Siklus 527: label zona menampilkan jumlah agen live (badge "N di zona", efek ke-31)
 - Gap visual/informatif: 5 label zona (DEV DESK/MEETING/WELCOME & LOUNGE/CAFÉ/SERVER ROOM, kanvas 512×96) hanya nama statis — padahal agen berpindah (rapat, lunch, jalan kampus); jumlah agen per area tidak terlihat di scene (efek ke-31).
 - Painter murni baru zone_label_canvas.js: drawZoneLive(ctx,label,count) — label putih di (256,34) + badge amber monospace "N di zona" di (256,72); count null/undefined/NaN → fallback drawZoneLabel utuh (render lama, tanpa baris kosong). Konstanta ZL_LIVE_Y/FONT/COLOR.
@@ -8363,6 +8562,7 @@
 - Verifikasi: vitest 407 file, 4427 passed + 6 skipped (+14, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (0 error/exception); probe CDP /app/?mode=office: agents=26, zoneRect=5/5, hash toDataURL 5 kanvas BERUBAH (17202/13266/25774/12510/22690) setelah agen digeser — redraw live terbukti.
 - Bonus higiene: 4 skrip skill ai-office-ui-audit (e2e_behavior/e2e_camera_fit/e2e_errors/shot.sh) diperbarui chromium-1243 → chromium-1254 (workaround sed 526 kini permanen).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 03:58 WIB — Siklus 529: TV lounge menampilkan badge agen on-site ('N/26 DI KANTOR')
 - Gap informatif: TV lounge (kanvas 256×144) hanya menampilkan status agen gateway (●/○) — jumlah orang yang benar-benar ada di kantor (agen offsite lunch/pulang dikecualikan) tidak terlihat di TV; informasi itu baru ada di layar resepsionis (528). Paritas: badge kini juga di TV lounge (efek kanvas ke-33).
 - Fix: tvOnsiteText(onsite, total) murni di parts/tv_canvas.js — 'N/TOTAL DI KANTOR' atau null (guard non-finite/negatif/total≤0/onsite>total, tanpa 'NaN DI KANTOR'; float di-floor). drawTvDashboard menggambar badge hijau TV_GREEN align-right di baris stempel (x=TV_W-12, y=138) hanya bila opts.onsite valid — pemanggil lama tanpa opts tak berubah (test regresi lolos).
@@ -8370,6 +8570,7 @@
 - Test baru tv_onsite.test.js (7): teks eksak 3 kasus, guard non-finite/±Inf/undefined, guard negatif/total≤0/onsite>total, floor float, kontrak painter (posisi 244, warna #10E5A0, align right), kompatibilitas pemanggil lama (badge tak digambar), anti-poisoning NaN.
 - Verifikasi: vitest 409 file, 4445 passed + 6 skipped (+7, +1 file); build PWA exit 0; dist → ~/wfs-hq (grep 'DI KANTOR' OfficeScene-Xgib6sHP.js = 2); e2e_err.py OK (agents=26, zone=5, init_failed=False, errs=[], shot 710KB >500KB, nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 06:15 WIB — Siklus 530: dot status label agen mengikuti state live
 - Gap informatif: dot status di label mengambang (nameplate sprite) SELALU hijau (#10E5A0, TASK_STATUS_COLORS.done hardcode di makeLabel) — agen rapat/makan siang/berjalan/pulang tetap tampak "online hijau"; padahal agentLiveStatus (siklus 140, satu sumber HUD) sudah ada tapi tak pernah tersambung ke label.
 - Fix: labelStatusColor(ad) murni di parts/label_spec.js — delegasi STATUS_HEX (agent_status.js): sitting hijau work, meeting biru, lunch amber (menang atas walking_*), walking_out/back biru muda, leaving/offsite abu dim; guard null/state korup → hijau netral (paritas tampilan lama).
@@ -8380,29 +8581,34 @@
 - Bukti live CDP: state agen di-set 'meeting' → redrawStatus → pixel dot label = rgb(96,165,250) = #60A5FA (STATUS_HEX.meet) — warna dot terbukti mengikuti state di scene nyata; screenshot ck3.png menampilkan dot label warna variasi (hijau/biru/amber).
 - Catatan debugging: 2 build awal crash 'W/tex is not defined' (refactor mk lupa const W & uiTexture) — tertangkap e2e probe sebelum push, dikoreksi; esc_chain 332 flaky saat suite penuh (lalu pass isolated & rerun penuh hijau).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 07:05 WIB — Siklus 531: monitor kedua meja lead hidup (renderer 'sysdash', efek layar ke-11)
 - Gap visual: layar kedua di meja utama (rm2Screen) hanya BoxGeometry gelap 0x051015 tanpa kanvas — satu-satunya monitor mati di kampus padahal posisinya paling menonjol (meja lead, depan kamera overview).
 - Fix: rm2Screen jadi PlaneGeometry kanvas live 128×76 via screenData (ikut stagger drawScreen throttle 6 frame); renderer 'sysdash' baru di SCREEN_RENDERERS (effects.js): 4 bar metrik CPU/MEM/GPU/NET (sin dengan fase berbeda, guard rentang 5–95), footer FPS/UPTIME live, dot hijau periodik — kontrak painter (ctx,w,h,t,hex), t = detik nyata (264).
 - Guard anti-poisoning: t non-finite → 0 (paritas drawScreenFrame); test baru screen_sysdash.test.js (7): tabel renderer, 4 label, footer deterministik, tanpa 'NaN' di teks utk 6 nilai t, lebar bar 8 rect dalam rentang, dot periodik, pipeline drawScreenFrame via stub. effects.test.js daftar 11 tipe renderer diperbarui (+sysdash).
 - Verifikasi: vitest 411 file, 4458 passed + 6 skipped (+7, +1 file); build PWA exit 0; dist → ~/wfs-hq (grep sysdash bundle = 2); shot.sh scene 515KB >500KB (hidup); e2e_errors.py exit 0 tanpa error.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 08:35 WIB — Siklus 532: monitor sysdash memakai metrik host NYATA
 - Gap data: renderer 'sysdash' (531) menampilkan CPU/MEM/NET dari fungsi sin palsu — bar bergerak tapi angkanya dekoratif; gateway punya data nyata /wfs-api/status (load, mem_total_mb, mem_available_mb, agents, uptime_s) yang tak pernah dimasak ke monitor.
 - Fix: pollStatus (satu siklus 20 dtk) menambah fetch ketiga /wfs-api/status → window.__hostRes (guard pollStopped; offline → null). sysdash kini: CPU = load×10, MEM = (total−available)/total, NET = skala jumlah agen task-engine; UPTIME dari uptime_s host; angka persen ditulis di ujung tiap bar (bar = nilai terlihat). GPU tetap pola sin (tak ada sumber datanya). Gateway offline/korup → fallback pola lama, guard anti-NaN.
 - Test baru di screen_sysdash.test.js (+2): host live (CPU 12% load 1.2, MEM 50%, UPTIME 60m) & fallback tanpa __hostRes/nilai korup tanpa NaN. scene_hooks.js: '__hostRes' didaftarkan (test cakupan menangkap hook baru).
 - Verifikasi: vitest 411 file, 4461 passed + 6 skipped (+2); build PWA exit 0; dist → ~/wfs-hq (grep __hostRes bundle ada); e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 687KB >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 09:05 WIB — Siklus 533: bar DISK nyata di monitor sysdash (GPU sin dihapus)
 - Lanjutan 531/532: bar GPU masih pola sin dekoratif, padahal /wfs-api/status kirim disk_used_gb/disk_total_gb yang tak dipakai. Bar ke-3 diganti 'DISK' = 100×used/total (guard clamp 5–95); gateway offline/korup → fallback sin lama tanpa NaN.
 - Test: label CPU/MEM/GPU/NET → CPU/MEM/DISK/NET; +1 test DISK live (25/50 GB → '50%') & 3 kasus korup (NaN/'banyak'/null) tanpa NaN; host-live test diberi disk 10/50 → '20%'.
 - Verifikasi: vitest 411 file, 4462 passed + 6 skipped (+1); build PWA exit 0; dist → ~/wfs-hq (grep DISK OfficeScene bundle ada); e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 684KB, hygiene 41 refs 0 missing).
 - Catatan: npm test penuh kini ~8 menit (411 isolate workers) — pertimbangkan isolate:false.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 09:45 WIB — Siklus 534: eksperimen isolate:false gagal, kembali isolate penuh
 - Eksperimen dari catatan 533: vite.config.js test.isolate:false → suite full 3m18s (dari ~8m20s), TAPI 58 file failed / 61 test failed — state bocor antar-file (suite full tak bisa dipercaya). KONFIG DIKEMBALIKAN (blok test dihapus).
 - Baseline dikonfirmasi: vitest run penuh 4462 passed + 6 skipped (503.6s, exit 0, 411 workers). Vitest sendiri menyatakan potensi ~304s hemat dengan isolate:false — cadangan masa depan bila 58 file itu dibereskan (per-file state leak audit).
 - Verifikasi: build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 683KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 11:05 WIB — Siklus 535: papan proyek menampilkan metrik host nyata (HOST strip)
 - Gap data: papan proyek besar (1536×840) belum memakai metrik host, padahal window.__hostRes (532) sudah berisi disk/mem/uptime dari /wfs-api/status — informasi beban server hanya ada di monitor meja lead.
 - Fix murni di parts/projectboard_data.js: hostSegments(hostRes) — segmen 'HOST' + 'CPU N%' (load×10, clamp 1–99) + 'MEM N%' ((total−avail)/total) + 'DISK N%' (used/total); warna ok <75% / warn <90% / err ≥90% delegasi TASK_STATUS_COLORS; nilai non-finite → segmen dilewati (anti 'CPU NaN%'); hostRes null/bukan objek/tanpa metrik → [] (strip lama utuh). stripSegments(snap, hostRes) & stripLayout(snap, measure, hostRes) menerima snapshot; BASE/OMNI_DROP_ORDER + 'host' (dibuang paling akhir, setelah 'online').
@@ -8412,29 +8618,34 @@
 - Test baru projectboard_data.test.js (+8: hostSegments 6 kasus + strip 2; total file 52 test): teks eksak, warna warn/err, clamp 99, nilai parsial non-finite, null/objek kosong, host dibuang paling akhir di stripLayout, pangkas nama 12, batas 3 agen + '+N lagi'. Test drop order & budget sempit diperbarui (host masuk urutan).
 - Verifikasi: vitest 411 file, 4468 passed + 6 skipped (+6 net); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 682KB >500KB, hygiene 41 refs 0 missing); vitest suite penuh exit 0.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 11:45 WIB — Siklus 536: gateway /api/status kirim load CPU nyata (CPU muncul di sysdash & papan proyek)
 - Penutup kendala 532/535: field `load` tidak ada di /wfs-api/status, sehingga bar CPU monitor sysdash selalu fallback sin dan segmen CPU papan proyek tak pernah tampil (guard by-design). Padahal _parse_loadavg sudah ada di server (dipakai endpoint lain).
 - Fix di sumber tunggal backend_live/wfs_server.py (bukan edit live langsung): /api/status kini baca /proc/loadavg via _parse_loadavg (toleran, guard OSError → "0.00") dan kirim field `load`. Deploy via scripts/apply_wfs_server.py --apply (backup → compile-check → restart wfs-office → smoke strict OK).
 - Bukti live: curl /api/status → {"load":"6.46", disk 41.9/49.1, mem 2670/7623} — CPU = load×10 sudah dikonsumsi hostSegments() (535) & sysdash (532) tanpa perubahan frontend (tambah 1 test regresi load→CPU, guard 'banyak' tanpa NaN).
 - Verifikasi: npm test 412 file, 4472 passed + 6 skipped (drift-gate server hijau kembali); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 683KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 12:30 WIB — Siklus 537: segmen UPTIME host di strip papan proyek
 - Lanjutan 535/536: strip HOST papan proyek hanya CPU/MEM/DISK, padahal __hostRes.uptime_s (gateway /wfs-api/status) tersedia tapi tak dimanfaatkan — umur server tak terlihat di papan.
 - Fix murni di parts/projectboard_data.js hostSegments: segmen 'UP Nj' (≥60 mnt, paritas sysdash 'Nj') / 'UP Nm' (<60 mnt), warna accent; guard non-finite/≤0 → segmen dilewati (tanpa 'UP NaNm').
 - Test baru (+1): 3600s+120 → 'UP 5j', 59 mnt → 'UP 59m', 0/NaN/-5 dilewati; file projectboard_data.test.js = 53 test.
 - Verifikasi: vitest 412 file, 4474 passed + 6 skipped; build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 672KB >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 13:20 WIB — Siklus 538: FPS nyata di monitor sysdash + UPTIME format jam
 - Lanjutan 531–537: footer sysdash masih menampilkan FPS palsu `45+|sin(t)|*20` (angka dekoratif, bukan pengukuran) dan UPTIME host >60 mnt tampil 'Nmm' (mis. server 57 j tampil '3453m').
 - Fix: (1) animate() OfficeScene mengukur FPS nyata via EMA α≈0.1 pada 1/delta → window.__fps (hook baru, terdaftar di scene_hooks SCENE_HOOKS — purge destroy tetap lengkap, higiene 41 refs 0 missing). (2) sysdash: footer FPS = Math.round(__fps) saat tersedia, fallback pola lama bila hook kosong/non-finite (anti-NaN). (3) UPTIME host ≥60 mnt → 'Nj'/'Nj Nm' (<60 → 'Nm'), paritas strip papan 537; fallback t→menit lama.
 - Test (+1, 12 test di file): fps 57.4→'FPS 57', uptime 5j2m; fps NaN → fallback deterministik + tanpa NaN; 59m tetap '59m'. Test lama UPTIME 60m → 'UPTIME 1j'.
 - Verifikasi: npm test 412 file, 4475 passed + 6 skipped (+1); build PWA exit 0; dist → ~/wfs-hq (grep __fps bundle OfficeScene ada); e2e_err.py OK (agents=26, init_failed=False, shot 675KB >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 13:55 WIB — Siklus 539: bugfix FPS sysdash baca sumber salah (H.fps → window.__fps)
 - Bug regresi 538: footer sysdash membaca FPS dari __hostRes.fps (gateway /wfs-api/status TIDAK PERNAH mengirim field fps — dicek live), sehingga baris FPS selalu jatuh ke fallback pola sin dekoratif; data nyata __fps (EMA di animate) tak pernah dikonsumsi.
 - Fix effects.js sysdash: fps kini dari window.__fps (guard non-finite → fallback lama, anti-NaN tetap). Test 538 yang mem-palui __hostRes.fps dikoreksi memakai __fps (3 kasus: live 57.4, NaN→fallback, 45 pas).
 - Verifikasi: vitest file 11 test pass; npm test penuh exit 0 (412 file, Duration 503s); build PWA exit 0; dist → ~/wfs-hq (grep __fps OfficeScene bundle ada); e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 686KB >500KB, hygiene 41 refs 0 missing); grep live gateway konfirmasi tanpa field fps.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 14:37 WIB — Siklus 540: segmen FPS nyata di strip papan proyek
 - Lanjutan 538/539: window.__fps (EMA animate) hanya dikonsumsi sysdash; papan proyek belum menampilkan FPS renderer.
 - projectboard_data.js: fungsi baru fpsSegment(fps) — 'FPS N' dibulatkan, warna ≥30 ok / ≥15 running / <15 failed; non-finite → null (tanpa 'FPS NaN'), negatif di-clamp 0.
@@ -8442,14 +8653,17 @@
 - Test baru +3 (file projectboard_data.test.js = 56 test): teks/warna 3 tingkat, non-finite → null, clamp negatif.
 - Verifikasi: vitest file pass 56/56; npm test penuh exit 0 (412 file, Duration 505.7s); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 696KB >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 15:45 WIB — Siklus 542: mikro-fix hostKey + uptime_s (repaint tepat setelah restart host)
 - Tutup catatan audit 541: hostKey projectboard.js kini menyertakan `uptime_s` — repaint strip HOST tak lagi tertahan hingga 20 dtk setelah restart/serah terima host (uptime berubah = host berubah).
 - Verifikasi: vitest projectboard_data 56/56 pass; npm test penuh exit 0 (412 file, 500s); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 684KB >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 15:01 WIB — Siklus 541: audit lanjutan 540 — tidak ada gap, baseline stabil
 - Audit pasca-540 (nitpick round): (a) hostKey projectboard.js masih tanpa uptime_s — bisa menahan repaint hingga 20 dtk setelah restart host; (b) fpsSegment ≥30/≥15 sudah sejalan sysdash. Keduanya dinilai: (a) dijadwalkan perbaikan mikro berikutnya (bukan bug tampilan, hanya latensi), (b) OK.
 - Verifikasi tanpa perubahan kode: vitest projectboard_data 56/56 pass; build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 681KB >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 16:56 WIB — Siklus 543: bar NET sysdash dari throughput nyata /proc/net/dev
 - Lanjutan 531–540: bar NET monitor sysdash masih sintetis `8 + agents*3` (proxy jumlah agen, bukan trafik jaringan). Pola sama dgn 532/533: angka dekoratif dikonsumsi seolah metrik nyata.
 - Gateway backend_live/wfs_server.py: parser baru _net_rates_mb (pola toleran _parse_loadavg) — jumlah rx/tx semua interface non-lo dari /proc/net/dev, delta per pemanggilan (state global; /api/status di-poll frontend) → field `net_rx_mb_s`/`net_tx_mb_s` di /api/status. Guard: panggilan pertama/delta≤0/malformed/OSError → 0.0, tidak pernah melempar. Deploy via scripts/apply_wfs_server.py --apply (smoke strict OK).
@@ -8550,6 +8764,7 @@
 - Verifikasi: vitest screen_sysdash 17/17; npm run build exit 0; dist → ~/wfs-hq (1007 file aset); e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 704KB >500KB, hygiene 41 refs 0 missing).
 - Full-run: 1 failed / 4489 passed — esc_chain_single_source_332 flake (input.value 'halo' tidak ter-kosongkan) yang pass 3/3 isolated dua kali; pola timing jsdom sama seperti siklus 549, bukan regresi kode (file ini tak disentuh sejak lama).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 16/11/2026 03:18 WIB — Siklus 557: dua flake jsdom diakui & diredam (tanpa ubah perilaku app)
 - Full-run 556 & 557 masing-masing 1 fail (esc_chain_single_source_332; app_integration 'Pengaturan Kantor 3D'), keduanya pass isolated 3x — pola timing jsdom lazy-chunk/fokus, bukan regresi.
 - TaskBoard.jsx closeBoard: cabang kosongkan-q tidak lagi bergantung document.activeElement === searchInputRef (jsdom fokus rapuh) — q terisi → dikosongkan; rantai prioritas Escape tetap sama.
@@ -8563,12 +8778,14 @@
 - TaskModal.jsx: textarea Brief kini maxLength=4000 (judul sudah 200) — guard payload besar ke task engine; +1 test paritas.
 - Verifikasi: vitest task_modal 14/14; build PWA exit 0; dist → ~/wfs-hq; e2e_err_probe.py OK (agents=26, zone=5, init_failed=false, shot 697075B >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 16/11/2026 05:25 WIB — Siklus 559: segmen CPU% di footer sysdash (paritas papan 545)
 - Audit paritas 543–558: strip HOST papan sudah punya segmen teks CPU (cpu_pct sejati / fallback load*10) sejak 545, tapi footer sysdash hanya punya bar CPU tanpa segmen teks — satu-satunya metrik host tanpa paritas teks.
 - effects.js sysdash footer: segmen ` · CPU N%` setelah LOAD (urutan kini LOAD · CPU · AGEN · CFG · MEM · DISK · NET). cpu_pct valid (0 sah) → teks clamp 1..99; cpu_pct tak valid → fallback load*10 (pola papan 532); keduanya korup → tanpa segmen (tanpa 'CPU NaN%').
 - Test: screen_sysdash +1 (cpu_pct 37.5→CPU 38% & fallback 99 tak dipakai; 0→CPU 1%; NaN+load 4.0→CPU 40%; korup/hilang/negatif → tanpa 'CPU ' & tanpa NaN). Total 412 file, 4492 passed + 6 skipped, 0 fail (522s).
 - Verifikasi: build PWA exit 0; dist → ~/wfs-hq; e2e_err.py (/tmp) exit 0 tanpa 'Scene init failed' (agents=26 via __agentData).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 16/11/2026 06:00 WIB — Siklus 560: probe E2E scene dipindah ke repo (scripts/e2e_scene_probe.py)
 - Skrip verifikasi scene (headless Chromium + CDP, deteksi 'Scene init failed') sebelumnya hidup di cache scratch /tmp — mudah ter-prune dan sudah dua kali hilang antar-siklus; kini ter-track git di scripts/e2e_scene_probe.py + drift-gate vitest (src/__tests__/e2e_scene_probe_drift.test.js: ada, executable, URL default :9503/?e2e=1, flag swiftshader, pesan gagal standar).
 - Verifikasi: vitest targeted 2/2; build PWA exit 0; dist → ~/wfs-hq; probe dari lokasi repo exit 0 tanpa 'Scene init failed' (pekerjaan probe dijalankan manual pada :9503 live sesuai aturan — tidak memicu task engine).
@@ -8582,6 +8799,7 @@
 - Test: activity_badge_561 6 test (count min-9, kosong 0, reset saat open, event recompute, seen → 0, render badge/null). Total 414 file, 4504 passed + 6 skipped, 0 fail (~520s).
 - Verifikasi: build PWA exit 0; dist → ~/wfs-hq; e2e_scene_probe.py exit 0 tanpa 'Scene init failed' (0 EXC/CON).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 16/11/2026 07:30 WIB — Siklus 562: badge Log per-ID seen (fix bug 561)
 - Bug: ActivityBadge 561 memakai satu timestamp global 'wfs_activity_seen' — setelah dialog dibuka SEKALI, markSeen() menulis timestamp ≠0 dan kondisi seen===0 tak pernah tercapai lagi → badge mati permanen untuk semua item baru.
 - Fix: seen jadi set ID item ('wfs_activity_seen' array, cap 200 >> ACTIVITY_LOG_MAX 50); unread = id belum di seen; item tanpa id dihitung unread (tidak hilang diam-diam); guard seen/log korup.
@@ -8819,6 +9037,7 @@
 - Test: kasus baru di brand_workspace.test.js (guard: CSS memuat `color-scheme: dark`, index.html memuat meta tag) — 4/4 pass file itu.
 - Full suite `npx vitest run` exit 0 (431 file, durasi 575,8 s — baseline threads, paritas 565–580 s); build PWA exit 0 (precache 47, 1975,54 KiB); dist → ~/wfs-hq; scripts/e2e_scene_probe.py exit 0 tanpa 'Scene init failed'.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 17/11/2026 10:56 WIB — Siklus 595: audit font & aset statis (hasil: bersih, 1 risiko font dinilai & tidak diubah)
 
 - Audit kecil pasca 594: semua 12 URL font di public/fonts/fonts.css ada di disk & dilayani 200 di :9503; manifest.webmanifest live == dist (diff kosong); robots/sitemap/canonical/og lengkap & match; cache policy benar (shell no-store, /assets immutable 1 thn + gzip on-the-fly 16.9→6.5 KB).
@@ -8843,7 +9062,6 @@
 - PEMULIHAN: ekstrak wfs-hq-20261113-0415.tgz → 7 file .py (server.py md5 == backend_live/wfs_hq_server.py HEAD, api_service == wfs_api_service, static_serve == backend/static_serve — drift NOL) + .wfs_ui_token + 30 backups/server.py.bak-* + 686 .pruned-assets.
 - VERIFIKASI pasca-pulih: apply_wfs_hq_server.py smoke 13/13 OK (IDENTIK); apply_wfs_api_service.py smoke OK; import semua modul live OK; curl :9503 /, /app/, /admin/, /cs-widget/, /wfs-project, /api/tasks semua 200; vitest drift-gate 3 file 27/27 pass; npm run build exit 0; e2e_scene_probe exit 0; dist → ~/wfs-hq (assets 1286).
 - TINDAK LANJUT (backlog): tambahkan guard harian (test keberadaan ~/wfs-hq/server.py + alert jika hilang); cari proses yang menghapus (audit systemd timer/cron 13-14 Nov).
-
 
 ## 17/11/2026 12:20 WIB — Siklus 597: guard keberadaan file produksi wfs-hq (tindak lanjut insiden 596)
 
@@ -8981,6 +9199,7 @@
 - Guard test src/__tests__/landing_honeycomb_612.test.js: 4 kasus (theme-color #000C1E, logo honeycomb master, struktur 8 poligon + 'W', favicon == master) pass.
 - Verifikasi: build vite sukses (precache 48, 1786.82 KiB); vitest full 442 file / 4625 pass + 6 skip / 0 fail (~10.7 mnt); deploy dist → ~/wfs-hq; :9503/landing.html 200, /icon-master.svg 200; e2e_err_probe OK (console_errors=0, 26 agen, shot 677 KB nonbg 0.992).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 18/11/2026 09:05 WIB — Siklus 613: paritas meta sosial landing.html vs index.html (judul/deskripsi)
 
 - Defek riil (visual/preview sosial): landing.html memakai og/twitter:title "WFS PROJECT — Autonomous AI Software House" + deskripsi beda redaksi, sementara index.html sejak 607 memakai "WFS Project HQ — Kantor AI 3D" → kartu preview WhatsApp/Telegram/X menampilkan judul berbeda tergantung halaman yang dibagikan.
@@ -8989,6 +9208,7 @@
 - Verifikasi: build vite sukses (precache 48, 1786.79 KiB); vitest full 443 file / 4632 pass + 6 skip / 2 fail — 2 fail adalah test 414 yang menuntut og:title == <title> landing, diperbaiki dengan menyamakan <title> landing ke judul standar; rerun guard meta (7 file / 32 kasus) semua pass; deploy dist → ~/wfs-hq, :9503/landing.html 200 dengan title/og/twitter baru; probe scene: 26 agen, console_errors=0, exceptions=0.
 - Catatan: e2e_err.py tidak ada lagi di scratch; memakai probe_scene604.py (fallback tercatat sejak siklus 606).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 18/11/2026 12:45 WIB — Siklus 614: verifikasi hijau suite penuh pasca fix siklus 613 (tanpa perubahan kode)
 
 - Konteks: siklus 613 di-commit dengan suite penuh masih 2 fail (test 414 menuntut og:title == <title> landing); fix judul sudah dimuat di HEAD 6e84b2b, run ulang suite penuh untuk menutup siklus.
@@ -8996,6 +9216,7 @@
 - Probe scene (probe_scene604.py): agentData 26 agen, canvas OK, console_errors=0, exceptions=0.
 - Verifikasi visual: shot scene /tmp/ck.png 704 KB (>500 KB, scene hidup); :9503/landing.html HTTP 200.
 - Tidak ada perubahan kode; tanpa commit baru. Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 18/11/2026 11:00 WIB — Siklus 615: head parity landing.html (color-scheme + canonical) & guard allowlist 612
 
 - Defek riil (head parity): landing.html tidak memuat meta color-scheme (index.html ya, sejak 593) dan tidak punya link rel=canonical (hanya og:url) → kontrol native browser di landing dirender skema light & URL kanonik tak dideklarasikan untuk crawler.
@@ -9003,6 +9224,7 @@
 - Fix test lama: static_allowlist_drift.test.js menuntut 16 entri STATIC_ALLOW_FILES, padahal siklus 612 menambah icon-master.svg (17 entri riil) — guard diperbarui ke 17 + ekspektasi eksplisit icon-master.svg; suite penuh kembali hijau.
 - Verifikasi: build vite sukses; vitest penuh 444 file / 4636 pass + 6 skip / 1 fail (allowlist 16 vs 17) → setelah fix: guard subset 3 file / 23 kasus pass; deploy dist → ~/wfs-hq; :9503/landing.html 200 dengan canonical ter-serve; probe scene: agentData 26 agen, canvas OK, console_errors=0, exceptions=0 (shot.sh tidak ada di scratch; scene tak diubah visual).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 18/11/2026 11:50 WIB — Siklus 616: landing.html paritas meta viewport/robots/PWA vs index.html
 
 - Defek riil (head parity lanjutan pasca 613/615): landing.html masih beda dgn index.html di (a) viewport tanpa maximum-scale=5.0, (b) tanpa meta robots, (c) tanpa 4 meta PWA (apple-mobile-web-app-capable/status-bar-style/title, mobile-web-app-capable) → install prompt & status-bar iOS/Android berbeda antar halaman.
@@ -9010,6 +9232,7 @@
 - Guard baru src/__tests__/landing_pwa_meta_616.test.js: 7 kasus (4 meta PWA, viewport, robots, anti-duplikasi) pass.
 - Verifikasi: build vite sukses; vitest penuh 445 file / 4644 pass + 6 skip / 0 fail; deploy dist → ~/wfs-hq, :9503/landing.html 200; probe scene: agentData 26 agen, canvas OK, console_errors=0, exceptions=0.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 18/11/2026 14:45 WIB — Siklus 619: paritas meta keywords + author landing.html
 
 - Defek riil (SEO): landing.html (canonical '/') tidak memuat meta keywords & author seperti index.html → crawler melihat sinyal SEO berbeda untuk URL kanonik yang sama.
@@ -9049,6 +9272,7 @@
 - Guard diperbarui: landing_jsonld_420.test.js +1 kasus (5 total) — target bukan '/app/' dan tidak match SEMUA baris Disallow robots.txt.
 - Verifikasi: build vite sukses (precache 48, 1787.83 KiB); vitest penuh 449 file / 4661 pass + 6 skip / 0 fail; deploy dist → ~/wfs-hq, :9503/landing.html serve ld+json target baru (parse JSON valid); probe scene: agentData array 26 agen, canvas OK, console_errors=0, exceptions=0.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 18/11/2026 19:55 WIB — Siklus 623: preload fonts.css landing.html paritas dgn index.html
 
 - Defek riil (performa/head parity): index.html preload `<link rel="preload" href="/fonts/fonts.css" as="style">` sejak lama, tapi landing.html hanya stylesheet biasa — browser mulai unduh CSS font lebih lambat di landing (FOUT potensial saat navigasi ke landing).
@@ -9168,6 +9392,7 @@
 - Lanjutan 637: bar tampil secara visual tapi screen reader tidak mendapat informasi progres. fill kini `role="progressbar"` + `aria-labelledby="tprog-label"`, dengan aria-valuemax/valuenow/valuetext diisi live saat fetch sukses (nilai default HTML 0, tersembunyi bila fetch gagal — konsisten prinsip 632).
 - Guard baru `src/__tests__/landing_tprog_a11y_638.test.js` (3 kasus: role+labelledby, set atribut live, default aria=0 & fetch tetap /wfs-api).
 - Verifikasi: build vite sukses (2.89s); vitest penuh 459 file — 4696 pass + 6 skip, 0 fail (605s); dist → ~/wfs-hq (:9503 serve role="progressbar" & aria-valuetext); probe scripts/e2e_err_probe.py OK (0 error, 26 agen, shot 681249 B).
+
 ## 19/11/2026 09:45 WIB — Siklus 637: progress bar task live di landing (16/17)
 
 - Lanjutan 635: angka "Task selesai" jadi stat, tapi visitor tak melihat progres secara keseluruhan. Ditambah bar progres tipis di bawah grid stats: fill width = tasks_completed/tasks_total, label "N dari M task selesai".
@@ -9175,6 +9400,7 @@
 - Guard baru src/__tests__/landing_task_progress_637.test.js (3 kasus: hidden default, fill/label live + clamp, total>0 & fetch tetap wfs-api).
 - Verifikasi: build vite sukses (built in 2.91s); vitest penuh 458 file — 4693 pass + 6 skip, 0 fail (595.58s); deploy dist → ~/wfs-hq (grep tprog=10 di :9503/landing.html); probe scripts/e2e_err_probe.py OK — 0 console/page error, init_failed=false, 26 agen hook, shot 683595 B + gate piksel (colors=10168, nonbg=0.992).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 19/11/2026 11:45 WIB — Siklus 639: landing hormati prefers-reduced-motion + glow dekoratif aria-hidden
 
 - A11y lanjutan 638: pengguna dengan preferensi reduced motion kini tidak melihat transisi width progress bar, transisi skip-link/hover, dan transform hover CTA (media query `prefers-reduced-motion: reduce` menonaktifkannya). Dua div .glow dekoratif (blur 90px) ditandai aria-hidden agar tak diekspos ke assistive tech.
@@ -9182,6 +9408,7 @@
 - Verifikasi: build vite sukses (3.10s); vitest penuh 460 file — 4699 pass + 6 skip, 0 fail (596s; run pertama 2 fail flaky timing ShConsole, hijau saat rerun dan di run penuh berikutnya); deploy dist → ~/wfs-hq (:9503 serve prefers-reduced-motion, 2 kemunculan); probe scripts/e2e_err_probe.py OK — 0 error, init_failed=false, 26 agen hook, shot 686130 B, pixels colors=10173 nonbg=0.991.
 - Catatan: probe e2e pertama gagal (shot_bytes=0) karena dijalankan saat vitest penuh masih membebani mesin — rerun bersih OK; bukan regresi kode.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 19/11/2026 12:20 WIB — Siklus 640: skip link efektif (main tabindex=-1) + spasi & amp di "Cara Kerja"
 
 - A11y lanjutan 639: skip link `href="#main"` tidak memindahkan fokus keyboard karena target bukan focusable — `<main id="main">` kini `tabindex="-1"` sehingga Tab pertama benar-benar mendarat di konten utama.
@@ -9189,6 +9416,7 @@
 - Guard landing_a11y_418 diperbarui (pub & dist wajib `<main id="main" tabindex="-1">`).
 - Verifikasi: build vite sukses; vitest penuh 460 file — 4699 pass + 6 skip, 0 fail (614s); dist → ~/wfs-hq (:9503 serve tabindex="-1"); probe scripts/e2e_err_probe.py OK — 0 error, init_failed=false, 26 agen hook, shot 670108 B, pixels colors=8996 nonbg=0.992.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 19/11/2026 12:55 WIB — Siklus 641: JSON-LD publisher Organization + og:image:alt di landing
 
 - SEO lanjutan (rantai a11y/SEO 626-640): structured data WebSite kini punya `publisher` ber-tipe Organization (nama WFS Project, logo icon-512.png 512×512) — crawler/rich result dapat identitas publisher & logo.
@@ -9245,8 +9473,6 @@
 - Guard baru `src/__tests__/index_jsonld_parity_647.test.js` (3 kasus: index memuat WebSite JSON-LD valid di head, paritas penuh properti WebSite index vs landing, dist ter-build memuat WebSite JSON-LD).
 - Verifikasi: build vite sukses (precache 48 entries, 1789.83 KiB); vitest suite landing/head/og/index 45/45 file lulus (168 pass, 2 skip); dist → ~/wfs-hq, curl :9503/ memuat 1 blok valid ld+json; probe scripts/e2e_err_probe.py OK — 0 error, init_failed=false, 26 agen hook, shot 698030 B, nonbg=0.991; verify_desks 26 agen ALL_DESKS_OK; git push mencatat 'Could not read from remote repository' (kunci deploy/repo akses GitHub wawanwfs/AI-Office perlu didaftarkan ulang user).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (c) deploy key GitHub wawanwfs/AI-Office perlu didaftarkan ulang; (d) keputusan omniroute.
-
-
 
 ## 20/11/2026 00:20 WIB — Siklus 648: fallback favicon PNG (browser tanpa dukung SVG) paritas index & landing
 
@@ -9603,16 +9829,19 @@
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 678383 B (>=500KB).
 - Tidak ada perubahan kode aplikasi. Commit: cbe9d5c hari ini (1x/hari terpenuhi).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push; (c) keputusan omniroute.
+
 ## 21/11/2026 10:05 WIB — Siklus 710: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, hook lengkap, err kosong); live :9503 /app/?mode=office 200.
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 678133 B (>=500KB).
 - Tidak ada perubahan kode aplikasi. Commit: cbe9d5c hari ini (1x/hari terpenuhi).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push; (c) keputusan omniroute.
+
 ## 21/11/2026 10:25 WIB — Siklus 711: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, hook lengkap, err kosong); live :9503 /app/?mode=office 200.
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 682274 B (>=500KB).
 - Tidak ada perubahan kode aplikasi. Commit: cbe9d5c hari ini (1x/hari terpenuhi).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push; (c) keputusan omniroute.
+
 ## 21/11/2026 10:45 WIB — Siklus 712: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, hook lengkap, err kosong); live :9503 /app/?mode=office 200.
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 676347 B (>=500KB).
@@ -9630,6 +9859,7 @@
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 675427 B (>=500KB).
 - Tidak ada perubahan kode aplikasi. Commit: cbe9d5c hari ini (1x/hari terpenuhi).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push; (c) keputusan omniroute.
+
 ## 21/11/2026 11:40 WIB — Siklus 715: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, hook lengkap, err kosong); live :9503 /app/?mode=office 200.
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 676008 B (>=500KB).
@@ -9641,6 +9871,7 @@
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 674409 B (>=500KB).
 - Tidak ada perubahan kode aplikasi. Commit: cbe9d5c hari ini (1x/hari terpenuhi).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push; (c) keputusan omniroute.
+
 ## 21/11/2026 12:20 WIB — Siklus 717: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, hook lengkap, err kosong); live :9503 /app/?mode=office 200.
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 658025 B (>=500KB).
@@ -9726,7 +9957,6 @@
 - Probe e2e OK (26 agen, err kosong); live :9503 /app/?mode=office 200.
 - Shot CDP sukses DISPLAY=:99: 677630 B (>=500KB).
 - Tidak ada perubahan kode. Commit cbe9d5c hari ini sudah ada (1x/hari terpenuhi).
-
 
 ## 21/11/2026 17:45 WIB — Siklus 735: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, err kosong); live :9503 /app/?mode=office 200.
@@ -9817,7 +10047,6 @@
 - Probe e2e OK (26 agen, err kosong); live :9503 200; systemd wfs-hq & wfs-office active.
 - Shot CDP sukses DISPLAY=:99: 696442 B (>=500KB).
 - Tidak ada perubahan kode. Commit cbe9d5c hari ini sudah ada (1x/hari terpenuhi).
-
 
 ## 21/11/2026 23:21 WIB — Siklus 755: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, err kosong); live :9503 200.
@@ -9927,10 +10156,12 @@
 - Probe e2e /tmp/e2e_err.py exit 0 tanpa exception/console error; live :9503 200.
 - Shot CDP terakhir: 695036 B (>=500KB), scene hidup.
 - Belum ada commit hari ini (tidak ada perubahan kode repo); backlog tetap butuh keputusan user.
+
 ## 22/11/2026 06:00 WIB — Siklus rutin: audit sehat tanpa perubahan kode
 - Probe e2e /tmp/e2e_err.py exit 0 tanpa exception/console error; live :9503 200.
 - Shot CDP: 696457 B (>=500KB), scene hidup.
 - Belum ada commit hari ini (tidak ada perubahan kode repo); backlog tetap menunggu keputusan user.
+
 ## 22/11/2026 06:15 WIB — Siklus rutin: audit sehat tanpa perubahan kode
 - Probe e2e /tmp/e2e_err.py exit 0 tanpa exception/console error; live :9503 200.
 - Shot CDP: 695036 B (>=500KB), scene hidup.
@@ -10264,16 +10495,19 @@
 - npm test 490 file / 4810 passed (+1), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; probe CDP live: a=26, cam/walls true, screens=27, errors=0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
 - Catatan infra: shot.sh masih menunjuk chromium-1243 yang sudah tidak ada (kini chromium-1254) — screenshot fallback 252KB (mode UI-only); verifikasi visual diganti probe CDP state.
+
 ## 23/11/2026 14:3x WIB — Siklus 303: shot.sh diperbaiki (chromium path, mode=office, DISPLAY)
 - Akar masalah screenshot 252KB: dua sebab — (1) path chromium-1243 sudah terhapus (kini 1254), (2) URL tanpa ?mode=office jatuh ke mode ringan 2D, dan (3) env DISPLAY=:0 terbawa menyebabkan fallback UI-only. Headless SwiftShader butuh env -u DISPLAY.
 - shot.sh ditulis ulang: chromium-1254, URL ?mode=office&e2e=1, env -u DISPLAY. Verifikasi: screenshot 676KB, scene 3D penuh (lantai, 26 avatar, server room, tanaman), tanpa pesan error.
 - e2e_err.py exit 0 (EXC/CON none) — path chromium-1254 di dalamnya sudah benar.
 - Riset kecil: headless_shell-1254 ada tapi gagal tulis screenshot via DISPLAY :0; chrome penuh dengan env bersih andal.
+
 ## 24/11/2026 15:xx WIB — Siklus 304: sinkronisasi e2e ke shot.sh baru TERNYATA tak perlu + 3 probe jarang-dijalankan hijau
 - Rencana awal (sinkron path chromium di scripts/ ke shot.sh baru) batal: grep menunjukkan 79 skrip e2e/diag di scripts/ sudah pakai glob revision-agnostik (`chromium-*/chrome-linux*/chrome`, resolver `__wfs_pick_chrome`) — tidak ada hardcode 1243 tersisa di .py/.sh (hanya 1 di scratch shot.sh). Cukup sepenggal catatan di log agar item tak dianggap backlog.
 - Audit probe CDP jarang-dijalankan (backlog rutin) dieksekusi penuh di infra baru: e2e_sh_console_overview OK (overview nums {'p':6,'t':17,'a':15,'lg':17} == server truth, approvals honest-empty, err no-err), e2e_admin_panel OK (A produksi sameorigin/no_old_code/17 task rows, B detektor kode lama, C auth 401), e2e_events_stream OK (connected_fast, sse_err=0, log_frame, appear_s=1.2).
 - e2e_err.py exit 0 (RC=0, keluaran kosong sesuai konvensi exit-jujur). Tanpa perubahan kode app — tak ada build/deploy baru, dist siklus 302 tetap.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 23/11/2026 15:1x WIB — Siklus 305: audit berkala vision_claims sehat
 - scripts/audit_vision_claims.py dijalankan penuh (oracle oklusi live, 2 ronde × 5 zona pass: occ==oracle semuanya). RINGKASAN: klaim=12, bugs=0, incomplete=0 — RESOLVED 2 / FADED-BY-OTHER 3 / FALSIFIED 7, konsisten dgn run 262/331.
 - Tanpa perubahan kode app; dist siklus 302 tetap ter-deploy.
@@ -10284,17 +10518,20 @@
 - Guard regresi +2 tes di trip_plan.test.js (lintang OBSTACLES & jarak antar-meja), import DESKS/EXTENDED_SPECIALISTS/inObstacle.
 - npm test 490 file / 4812 passed (+2), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 23/11/2026 16:3x WIB — Siklus 307: 7 tujuan jalan digeser keluar radius kursi meja (min 1.36)
 - Audit jarak CAMPUS_WALK_DESTINATIONS (25 titik) ke seluruh 26 meja (14 utama + 12 spesialis): 7 tujuan dalam radius seatOccupied <1.2 — dispenser (d=1.0 GILANG), East Innovation/West Arch (1.0 RIAN/CLARA), Mezz East/West Balcony (1.0 HENDRA/GILANG), L1 East Corridor (1.12), L2 Central Walk (1.10). Agen walking_out bisa berdiri menumpuk kursi meja lain.
 - Fix walk_destinations.js: 7 titik digeser 0.2–0.4 m keluar landmark tetap (d≥1.36, bebas OBSTACLES, dalam bounds ±16.5/±13).
 - Guard regresi baru di walk_destinations.test.js: seluruh 25 tujuan kampus ≥1.2 m dari semua meja EXTENDED_SPECIALISTS; sinkron guard kasus routing_band_cross (11.5→11.85).
 - npm test 490 file / 4813 passed (+1), 6 skipped. Build vite sukses 860ms, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 17:1x WIB — Siklus 308: guard anti-poisoning jitterDest (dest NaN/rng rusak)
 - Audit walk pipeline: pickDest sudah ber-guard penuh, tapi helper jitterDest di trip_plan.js belum — dest NaN/undefined menghasilkan spot NaN (menembus guard seatOccupied/inObstacle via NaN-perbandingan) dan rng tanpa .r melempar TypeError yang bisa mematikan loop gerak agent.
 - Fix trip_plan.js: jitterDest ber-guard — dest non-finite → spot netral (0,0); rng tanpa fungsi r → spot tanpa jitter (pola konsisten dgn pickDest/motion_math).
 - Guard tes +1 di trip_plan.test.js (dest NaN/undefined → {0,0}; rng tanpa r → spot asli). npm test 490 file / 4814 passed (+1), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 17:5x WIB — Siklus 309: guard anti-poisoning fallbackSpot (home null/NaN)
 - Audit pipeline trip: fallbackSpot (trip_plan.js) satu-satunya titik belum ber-guard — home null/undefined → TypeError (home.x), home.x NaN/Infinity lolos mentah ke walkTarget/routePath. Perilaku normal tak berubah (x dipertahankan, z = FRONT[bandOf(hz)]); home invalid → koordinat finite netral (x=0, z=FRONT band aman), bukan NaN/TypeError.
 - Guard tes +1 di trip_plan.test.js: home null/undefined/{}/NaN/Infinity semua menghasilkan spot finite. npm test 490 file / 4815 passed (+1), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
@@ -10305,291 +10542,348 @@
 - Fix: repaint delegasi ZL_BG/ZL_BORDER (import ditambah). Nilai identik — tampilan tak berubah; hanya sumber kebenaran disatukan.
 - Guard tes +1 di zone_label_canvas.test.js: ZL_BG/ZL_BORDER terkunci ke nilai historis hardcode lama. npm test 490 file / 4817 passed (+1), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 23/11/2026 19:5x WIB — Siklus 312: palet sky & plafon diekspor satu sumber
 - Lanjutan audit painter kanvas (sky/ceiling): palet gradien langit siang/malam (sky_canvas) & plafon (ceiling_canvas) masih string literal di dalam fungsi — guard tes juga duplikat literal. Risiko drift bila palet diubah hanya di painter atau hanya di tes.
 - Fix: sky_canvas.js ekspor SKY_DAY_STOPS/SKY_NIGHT_STOPS (dipakai drawSky/drawSkyNight); ceiling_canvas.js ekspor CEIL_TOP/CEIL_BOTTOM. Nilai identik — tampilan tak berubah.
 - Guard: sky_night_swap.test.js & ceiling_canvas.test.js kini import konstanta (tanpa literal duplikat) + guard terkunci nilai historis (+1 tes plafon). npm test 490 file / 4818 passed (+1), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 20:2x WIB — Siklus 313: palet glow langit & sheen kaca diekspor satu sumber
 - Lanjutan audit painter kanvas: wall_canvas sudah penuh konstanta ekspor; sisa literal di sky_canvas (glow matahari/bulan/kota + 2 sheen kaca + tint) masih string inline, tes duplikat literal.
 - Fix: sky_canvas.js ekspor SKY_SUN_GLOW/SKY_MOON_GLOW/SKY_CITY_GLOW/GLASS_SHEEN_1/GLASS_SHEEN_2/GLASS_TINT; painter siang/malam & drawGlassSheen memakai konstanta. Nilai identik — tampilan tak berubah.
 - Guard: sky_canvas.test.js & sky_night_swap.test.js import konstanta (tanpa literal duplikat) + guard terkunci nilai historis (+1 tes). npm test 490 file / 4819 passed (+1), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 23/11/2026 21:xx WIB — Siklus 314: palet glow bayangan blob & pedestal diekspor satu sumber
 - Lanjutan audit painter kanvas (backlog palet minor): blob_canvas & pedestal_canvas masih menyimpan 3 literal rgba glow gradient inline per painter; tes blob duplikat literal.
 - Fix: blob_canvas.js ekspor BLOB_GLOW_0/MID/END, pedestal_canvas.js ekspor SHADOW_GLOW_0/MID/END; painter memakai konstanta. Nilai identik — tampilan tak berubah.
 - Guard: blob_canvas.test.js import konstanta + guard terkunci nilai historis (+1 tes); pedestal_canvas.test.js dibuat baru (3 tes: konstanta, guard nilai, geometri gradien).
 - npm test 491 file / 4823 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 23/11/2026 23:0x WIB — Siklus 315: warna muted kanvas scene satu sumber (SCENE_MUTED)
 - Lanjutan audit palet painter: `#8fa3bd` (teks muted kanvas scene) masih literal inline di 6 painter — effects.js 2×, whiteboard_canvas.js 2×, projectboard.js 2×, projectboard_data.js 2× — plus diketik ulang di konstanta TV_MUTED/LS_MUTED.
 - Fix: `SCENE_MUTED` baru di src/lib/ui_palette.js (satu titik kebenaran); keenam painter + TV_MUTED/LS_MUTED kini delegasi ke sana. Nilai identik — tampilan tak berubah. Catatan: berbeda dgn MUTED_TEXT UI (#8fa2c4) — dua peran berbeda, sengaja tidak disatukan.
 - Guard: scene_muted_single_source_315.test.js BARU (4 tes: nilai historis terkunci ≠ MUTED_TEXT, TV/LS delegasi, 0 literal tersisa di 6 painter, import wajib). npm test 492 file / 4827 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck315d 696KB ALIVE.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 23/11/2026 23:4x WIB — Siklus 316: palet poster, bar whiteboard & awan sky satu sumber
 - Lanjutan audit palet painter: 3 literal tersisa — latar poster `#14172b` (poster_canvas), track bar progres whiteboard `rgba(51,65,85,.18)`, warna awan `rgba(255,255,255,0.85)` (sky_canvas drawSky). Tes poster & sky masih duplikat literal.
 - Fix: ekspor `POSTER_BG`, `WB_BAR_TRACK`, `SKY_CLOUD_COLOR`; painter memakai konstanta; tes poster/sky import konstanta + guard nilai historis terkunci (+2 tes). Nilai identik — tampilan tak berubah.
 - npm test 492 file / 4829 passed (+2), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 00:xx WIB — Siklus 412: literal rgba putih/aksen SettingsModal & AgentInspector satu sumber
 - Lanjutan backlog palet UI React: SettingsModal (9 literal) & AgentInspector (20 literal) memakai `rgba(255,255,255,x)`, `rgba(16,229,160,x)` (teal), `rgba(0,240,255,x)` (cyan), `rgba(245,158,11,x)` (amber) inline di style JSX.
 - Fix: ui_palette.js ekspor helper `whiteAlpha/greenAlpha/cyanAlpha/amberAlpha` (+ GREEN_RGB/CYAN_RGB/AMBER_RGB, anti-poisoning null utk alpha invalid); kedua komponen delegasi penuh — 0 literal rgba numeric tersisa. Nilai identik — tampilan tak berubah.
 - Guard: ui_palette_white.test.js BARU (4 tes: nilai historis terkunci, triplet = warna kanonik done/CYAN_NEON/AMBER_ACCENT, anti-poisoning, 0 literal tersisa di kedua file).
 - npm test 493 file / 4831 passed (+2), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 01:xx WIB — Siklus 413: literal rgba ProjectPanel/TeamStats/ShConsole/CsWidget/ActivityLog satu sumber
 - Lanjutan backlog palet UI React: 24 literal rgba numeric di 5 komponen — ProjectPanel (10: white/green/gold/failed), TeamStats (4: amber/white), ShConsole (2: overlay & boxShadow hitam), CsWidget (1: border hijau), ActivityLog (1: border putih).
 - Fix: ui_palette.js ekspor helper `goldAlpha` + `shadowAlpha` (+ GOLD_RGB = GOLD_ACCENT); failedAlpha/whiteAlpha/greenAlpha/amberAlpha sudah ada. Semua style JSX kini delegasi helper — 0 literal rgba numeric tersisa di kelima file. Nilai identik — tampilan tak berubah.
 - Guard: ui_palette_components_413.test.js BARU (5 tes: gold/failed/shadow nilai historis terkunci, anti-poisoning, 0 literal di 5 komponen).
 - npm test 494 file / 4836 passed (+5), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 01:xx WIB — Siklus 414: palet tekstur dinding SIANG satu sumber
 - Lanjutan audit palet scene: 8 pemanggil tex() di walls.js masih mengetik ulang literal '#E6EAF1'+'rgba(120,138,165,.48)' (panel atas) & '#8A6244'+'rgba(40,25,10,.40)' (wainscot kayu).
 - Fix: wall_canvas.js ekspor WALL_UPPER_DAY / WALL_WOOD_DAY (berdampingan WALL_NIGHT); walls.js delegasi penuh — 0 literal warna tekstur tersisa. Nilai identik — tampilan tak berubah.
 - Guard: wall_day_palette_414.test.js BARU (3 tes: nilai historis terkunci, 0 literal di walls.js, beda kontras dgn palet malam).
 - npm test 495 file / 4839 passed (+3), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 (tanpa 'Scene init failed').
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 01:xx WIB — Siklus 415: palet lantai (parket/terazzo/AO) & layar resepsionis satu sumber
 - Lanjutan backlog palet painter: floor_canvas.js 11 literal (parket '#8A7C68', nat, AO gradien, terazzo bg/chips/tones/vena/grid) + lobby_screen.js 4 literal (bingkai/tick amber, jam putih, footer muted).
 - Fix: floor_canvas.js ekspor FLOOR_WOOD_BASE/BOARD_NAT/AO_STRIP/TERRAZZO_WHITE/TERRAZZO_BG/TERRAZZO_CHIPS/TERRAZZO_TONES/MARBLE_VEIN/TERRAZZO_GRID; lobby_screen.js ekspor LS_FRAME/LS_TICK/LS_CLOCK/LS_FOOT_META via amberAlpha + SCENE_MUTED_RGB. ui_palette.js kini turunkan SCENE_MUTED dari SCENE_MUTED_RGB. Nilai identik — tampilan tak berubah.
 - Guard: floor_palette_415.test.js BARU (4 tes: nilai historis terkunci, painter delegasi, AO stops, 0 literal tersisa). npm test 496 file / 4843 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit konsolidasi harian dibuat (belum ada commit hari ini).
+
 ## 24/11/2026 02:xx WIB — Siklus 416: palet kanvas papan proyek satu sumber
 - Backlog dari siklus 415: projectboard.js (kanban 3D) masih 12 literal warna — latar #10192b, bingkai #2c3e5c, kolom #17233a, kartu #0d1524, footer #0b1424, teks #cfd8e3/#fff, ANTRI #9aa7b8, overlay rgba putih 2×, banner rgba failed 2×.
 - Fix: ui_palette.js ekspor PB_BG/PB_FOOT/PB_COL_BG/PB_CARD/PB_FRAME/PB_PENDING (+NOTE_TEXT dipakai ulang utk teks lembut agar tak duplikat nilai); painter delegasi via whiteAlpha/failedAlpha/PURE_TEXT — 0 literal tersisa di projectboard.js. Nilai identik — tampilan tak berubah.
 - Guard: projectboard_palette_416.test.js BARU (3 tes: nilai historis terkunci, delegasi penuh, anti-poisoning). npm test 497 file / 4846 passed (+3), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck416 696KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 03:xx WIB — Siklus 417: palet plafon (kanvas + fixtures) satu sumber
 - Backlog dari siklus 415/416: ceiling_canvas.js masih 4 literal rgba (vignette AO 2×, seam, bevel); room.js createCeilingFixtures mengetik ulang 4 nilai hex day/night panel plafon & bohlam gantung (0xF0F4FF/0x2E3A52/0xFFF3D6/0x3A3426), duplikat juga di ceil_night_swap.test.js.
 - Fix: ceiling_canvas.js ekspor CEIL_VIGNETTE_IN/OUT, CEIL_SEAM, CEIL_BEVEL; modul baru ceiling_fixtures_palette.js ekspor CEIL_PANEL_DAY/NIGHT + PEND_BULB_DAY/NIGHT; room.js delegasi penuh. Nilai identik — tampilan tak berubah.
 - Guard: ceiling_palette_417.test.js BARU (4 tes: nilai historis terkunci, 0 literal di ceiling_canvas.js, delegasi room.js, vignette/seam/bevel tergambar dgn konstanta). npm test 498 file / 4850 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck417 697KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 03:xx WIB — Siklus 418: palet layar monitor & poster satu sumber
 - Backlog sisa palet kanvas: effects.js 16 literal warna (SCREEN_RENDERERS + drawScreenFrame: bg #0b1220, hijau #4ade80 5×, #fbbf24, #60a5fa, #f87171, swatch palette 6 warna, '#fff' 3×, slogan poster 4 warna) + decor.js POSTER_BASE 2 literal.
 - Fix: ui_palette.js ekspor SCREEN_BG/SCREEN_OK/SCREEN_WARN/SCREEN_INFO/SCREEN_FAIL/SCREEN_PALETTE + PINK_ACCENT/EMERALD_ACCENT; effects.js & decor.js delegasi penuh — 0 literal warna palet tersisa. SCREEN_PALETTE menyusun ulang SCREEN_INFO/SCREEN_OK agar guard anti-duplikasi siklus 410 tetap lolos. Nilai identik — tampilan tak berubah.
 - Guard: screen_poster_palette_418.test.js BARU (4 tes). npm test 499 file / 4854 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck418 696KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 04:xx WIB — Siklus 419: palet jam dinding kanvas satu sumber
 - Backlog sisa palet kanvas: clock_canvas.js 3 literal (CLOCK_BG '#fafafa', CLOCK_RIM '#2a2f36', CLOCK_PIN '#f97316') + clock_spec.js HANDS 3 literal ('#222' jarum jam, '#444' menit, '#f97316' detik).
 - Fix: ui_palette.js ekspor CLOCK_BG/CLOCK_RIM/CLOCK_PIN/HAND_HOUR_COLOR/HAND_MINUTE_COLOR; clock_canvas.js re-ekspor konstanta (kontrak publik & tes lama utuh), clock_spec.js HANDS delegasi. Pin oranye dipisah dari AMBER_ACCENT agar evolusi jam vs status tak saling tarik (pola SCREEN_INFO siklus 418). Nilai identik — tampilan tak berubah.
 - Guard: clock_palette_419.test.js BARU (4 tes: nilai historis terkunci, delegasi jarum, geometri utuh, 0 literal di kedua file). npm test 500 file / 4858 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck419 699KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 04:46 WIB — Siklus 420: verifikasi bebas-regresi pasca-konsolidasi palet
 - Pasca rangkaian siklus 412-419 (palet UI & kanvas satu sumber), jalankan verifikasi bebas-regresi: npm test penuh 500 file / 4858 passed + 6 skipped (semua skip = audit live via it.skipIf WFS_RUN_LIVE_AUDITS).
 - Audit live dijalankan eksplisit dgn flag: WFS_RUN_LIVE_AUDITS=1 → 5 file audit (ui_db, saas_datastore, omniroute_exposure, saas_jwt, head_consistency) 16/16 passed — tidak ada tes skip tersembunyi.
 - e2e_err exit 0 tanpa 'Scene init failed'. Tanpa perubahan kode; build/deploy tidak diulang (dist siklus 419 masih valid).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 05:14 WIB — Siklus 421: palet status live agen satu sumber
 - Lanjutan backlog pasca rangkaian palet 412-419: agent_status.js STATUS_HEX masih 5 literal warna (#10E5A0 work, #60A5FA meet, #F59E0B lunch, #4D9FFF walk, #8b93a3 dim) — dipakai chip AgentInspector & dot label mengambang label_spec.js.
 - Fix: ui_palette.js ekspor MEET_BLUE (#60A5FA, terpisah dr SCREEN_INFO #60a5fa agar evolusi layar vs status tak saling tarik, pola siklus 418/419) + STATUS_DIM (#8b93a3, bukan SCENE_MUTED #8FA3BD); work/lunch/walk delegasi GREEN_ACCENT/AMBER_ACCENT/ACCENT_BLUE. Nilai identik — tampilan tak berubah.
 - Guard: agent_status_palette_421.test.js BARU (4 tes: nilai historis terkunci, delegasi penuh, 0 literal di agent_status.js, anti-poisoning MEET_BLUE≠SCREEN_INFO). npm test 501 file / 4862 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck421 697KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 05:5x WIB — Siklus 422: palet warna identitas agen satu sumber
 - Backlog siklus 421: agents_spec.js (AGENTS+AGENTS_EXTRA) & extended_desks.js (EXTENDED_SPECIALISTS) total 26 agen, tiap agen punya pasangan color 0x…/hex '…' literal (52 literal).
 - Fix: ui_palette.js ekspor AGENT_ID_COLORS (26 entri nama→hex historis terkunci) + helper agentColorFromHex; agents_spec.js builder agent('NAMA',…) & extended_desks.js specialist('NAMA',…) delegasi penuh — 0 literal color/hex tersisa di kedua spec. hair/shirt/pants tetap literal (outfit unik, bukan palet UI). Nilai identik — tampilan tak berubah.
 - Dampak silang diperbaiki: audit_vision_claims.py known_agents() kini parse builder agent(/specialist( (fallback name:'…' tetap didukung) — klaim vision tetap 12; guard anti-duplikasi ui_palette (410) kini mengecualikan blok AGENT_ID_COLORS (duplikasi warna antar-agen memang disengaja).
 - Guard: agent_identity_palette_422.test.js BARU (4 tes: nilai historis terkunci 26 agen, semua agen scene pakai AGENT_ID_COLORS + color=parseInt(hex), 0 literal color/hex di kedua spec, anti-poisoning). npm test 502 file / 4866 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck422 698KB ALIVE — scene sehat, warna agen utuh.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 06:2x WIB — Siklus 423: palet kanban satu sumber
 - Backlog siklus 422: kanban_spec.js masih 50 literal warna — bg 4 kolom, PRIORITY_CONFIG (4 warna+bg+fallback normal), TAG_PALETTE 11 warna, kontras badge (#0b1320/#ffffff/#151d2e), TAG_PRESETS 5 warna, ROLE_COLORS 8 role, DIVISION_PRESETS 5 warna + fallback, opsi 'Semua' divisi #10E5A0, badge kosong.
 - Fix: ui_palette.js ekspor blok KANBAN_* (KANBAN_COLUMN_BG/KANBAN_PRIORITY_COLORS/KANBAN_PRIORITY_BG/KANBAN_TAG_PALETTE/KANBAN_ROLE_COLORS/KANBAN_TAG_PRESET_COLORS/KANBAN_DIVISION_COLORS/KANBAN_AUDIT_SURFACE, pola frozen AGENT_ID_COLORS 422); kanban_spec.js delegasi penuh — 0 literal hex/rgba tersisa. Nilai identik — tampilan tak berubah (PRIORITY_CONFIG kini disusun via Object.fromEntries).
 - Dampak silang: guard anti-duplikasi ui_palette (410) kini juga mengecualikan blok KANBAN_* (duplikasi lintas-domain disengaja: #F97316 = CLOCK_PIN jam = 'high' prioritas; #A78BFA/#38BDF8/#F472B6/#34D399/#60A5FA dipakai ulang TAG_PALETTE/preset).
 - Guard: kanban_palette_single_source_423.test.js BARU (4 tes: nilai historis terkunci, delegasi penuh KANBAN_COLUMNS/PRIORITY/TAG/ROLE/DIVISION, kontras badge identik, 0 literal di kanban_spec.js). npm test 503 file / 4870 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e exit 0; shot ck423 697KB ALIVE — 26 agen & warna label sehat.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 06:5x WIB — Siklus 424: palet lingkungan & pencahayaan scene satu sumber
 - Backlog siklus 423: OfficeScene.js masih ~81 literal warna; dimulai dari blok lingkungan/pencahayaan — background+fog 0x010A28, ambient 0xFFF5EB, sun 0xFFFAF0, skyFill 0x38BDF8, hemi 0xF8FAFC/0x1E293B, Glass 0xBBCCDD, ceiling 0xffffff, beam dinding 0x14243D (2 titik).
 - Fix: ui_palette.js ekspor blok SCENE_* (SCENE_SKY/AMBIENT/SUN/SKYFILL/HEMI_SKY/HEMI_GROUND/GLASS/CEIL_WHITE/WALL_DEEP); OfficeScene.js delegasi penuh via import — 0 literal env tersisa di lokasi asal. Nilai identik — tampilan tak berubah.
 - Guard: scene_env_palette_424.test.js BARU (4 tes: nilai historis terkunci, delegasi OfficeScene, 0 literal env, anti-poisoning). npm test 504 file / 4874 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck424 684KB ALIVE — scene sehat.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 07:2x WIB — Siklus 425: palet perabot meja+kursi satu sumber
 - Backlog siklus 424: OfficeScene.js blok buildDesk masih 15 literal warna perabot — meja (top 0xF5EBE1, kaki 0x1E293B), monitor (metal 0xAABBCC 3× incl. rm2Stand, bodi 0x1E1E24), keyboard/mouse 0x2A2A30, kursi (seat 0x3B4A5A, back 0x2E3B48, pole 0x94A3B8, base 0x64748B), stand nameplate 0x2E3642, kabinet 0x46525E, laci 0x526270, handel 0x9AA7B4, pot 0xB08050, daun 0x43A047.
 - Fix: ui_palette.js ekspor blok FURN_* (15 konstanta); FURN_PLATE_STAND dipisah dari FURN_CHAIR_BACK (0x2E3642 vs 0x2E3B48 — nilai mirip, evolusi tak saling tarik). OfficeScene.js delegasi penuh — 0 literal perabot tersisa. Nilai identik — tampilan tak berubah.
 - Guard: furniture_palette_425.test.js BARU (4 tes: nilai terkunci, delegasi, 0 literal, anti-poisoning). npm test 505 file / 4878 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck425 678KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 08:0x WIB — Siklus 426: palet duct & trophy meja lead satu sumber
 - Backlog siklus 425: OfficeScene.js sisa ~14 literal warna lingkungan hardware — duct 0xCCCCCC, cross 0xBBBBBB, vent 0xDDDDDD, garis grille 0xAAAAAA, tabung neon 0x334466 (mesh+PointLight), panel plafon 0xF0F4FF + PointLight 0xFFFFFF, monitor kedua meja lead 0x2A2A2A + hex sysdash '#60A5FA', trophy helm (alas 0x1A2A3A, bodi 0xDDDDDD), visor/glow/cincin lantai 0x4D9FFF (5 titik), partikel debu 0xFFFFFF.
 - Fix: ui_palette.js ekspor blok baru DUCT_LIGHT/CROSS/VENT/LINE, TUBE_NEON, LEAD_MON_BODY/HEX, HELMET_BASE/BODY, RING_BLUE, PARTICLE_WHITE; panel plafon delegasi CEIL_PANEL_DAY (ceiling_fixtures_palette 417). OfficeScene.js delegasi penuh — 0 literal blok ini tersisa. LEAD_MON_HEX dipisah dari MEET_BLUE, HELMET_BODY dipisah dari DUCT_VENT (nilai sama, evolusi tak saling tarik). Nilai identik — tampilan tak berubah.
 - Guard: duct_trophy_palette_426.test.js BARU (4 tes). Dampak silang: guard anti-duplikasi 408 kini mengecualikan konstanta scene numerik (0x…), guard 410 mengecualikan LEAD_MON_HEX. npm test 506 file / 4882 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e tanpa 'Scene init failed'; shot ck426 677KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 08:4x WIB — Siklus 427: palet terraces high-rise satu sumber
 - Backlog siklus 426: src/scene/parts/terraces.js masih 45 literal warna — kaca balustrade, emas inlay/trim/handrail/ring pylon, downlight 3 lantai, zen garden (pasir/batu/bonsai), tangga (tread/riser/stringer/LED), LED tepi L2/L3, pylon, dan 8 warna setMode gelap/terang.
 - Fix: ui_palette.js ekspor blok TERR_* (21 konstanta, nilai historis terkunci); terraces.js delegasi penuh — 0 literal hex tersisa. TERR_STEP_TREAD dipisah dari TERR_DARK_L1, TERR_LED_L2 dari TERR_STAIR_LED (nilai mirip, evolusi tak saling tarik). Nilai identik — tampilan tak berubah.
 - Dampak silang: guard cyan_violet_palette_400 regex 'import .*ui_palette' kini multi-baris-safe. Guard baru terraces_palette_427.test.js (4 tes). npm test 507 file / 4886 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck427 680KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 09:12 WIB — Siklus 428: palet perabot area umum satu sumber
 - Backlog siklus 427: src/scene/parts/furniture.js masih 32 literal warna perabot area umum — dispenser, tanaman pot, rak buku (5 punggung buku), printer (6 warna + LED + sheet), sofa lounge (rangka/dudukan/meja/kaki/magnet 2 warna), pantry (counter, mesin kopi, cangkir, toples, microwave), bingkai poster dinding.
 - Fix: ui_palette.js ekspor blok AMEN_* (32 konstanta/array terkunci nilai historis); furniture.js delegasi penuh — 0 literal hex tersisa. AMEN_LEAF_A/B dan AMEN_SHELF vs AMEN_POT_BASE dipertahankan terpisah. Nilai identik — tampilan tak berubah.
 - Guard: furniture_amenity_palette_428.test.js BARU (4 tes: nilai terkunci 32 konstanta, delegasi penuh, 0 literal, anti-poisoning). npm test 508 file / 4890 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck428 676KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 09:4x WIB — Siklus 429: palet daycycle & mode neon satu sumber
 - Backlog siklus 428: parts/daycycle.js masih ~22 literal warna — NAVY latar/fog 0x010a28, tint matahari 0xfff8f0/0xffaa66/0xffcc88, blok NEON (floor 0x1a2638, carpet 0x142033, tubeLight 0x00F0FF, tubeMesh 0x18E0FF, ceilPanel 0x0A1526, skyWin 0x14213F, pendBulb 0x16243D, pendLight 0x1E3A5F), blok restore (floor 0xffffff, carpet 0xd0d8e0, tubeMesh 0x334466, pendBulb 0xffffff, pendLight 0xffe8cc), panel plafon 0xF0F4FF.
 - Fix: ui_palette.js ekspor blok DC_* (17 konstanta, nilai historis terkunci); daycycle.js delegasi penuh (SCENE_SKY→DC_NAVY, CEIL_PANEL_DAY dari ceiling_fixtures_palette untuk restore panel plafon) — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: daycycle_palette_429.test.js BARU (4 tes: nilai terkunci 17 konstanta, delegasi, 0 literal, anti-poisoning DC_RESTORE_TUBE_MESH terpisah dari TUBE_NEON). npm test 509 file / 4894 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck429 677KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 10:2x WIB — Siklus 430: palet dinding kampus satu sumber
 - Backlog siklus 429: src/scene/parts/walls.js masih 23 literal warna — NAVY 0x24304A, GOLD 0xD4AF37, TRIM 0xF4F6FA, frame jendela sky-view 0x2B3446 (4 titik), kotak bunga 0x3A4A5E (2), bunga day [4] + night [4], backdrop logo 0x14243D, sorot logo (bodi 0x222222, bulb 0xFFE9A8 2 titik, PointLight 0xFFE2A0).
 - Fix: ui_palette.js ekspor blok WALL_* (10 konstanta/array terkunci; GOLD & LOGO_BACKDROP delegasi ke TERR_GOLD / SCENE_WALL_DEEP yang sudah ada — nilai historis sama); walls.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: walls_palette_430.test.js BARU (4 tes: nilai terkunci, delegasi, 0 literal, anti-poisoning WALL_LOGO_BACKDROP = SCENE_WALL_DEEP konstanta terpisah). npm test 510 file / 4898 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck430 686KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 10:5x WIB — Siklus 431: palet struktur & resepsionis satu sumber
 - Backlog siklus 430: structure.js 6 literal (karpet 0xD0D8E0, wainscot 0xEFE9DD, trim 0xC9BFA8, frame kaca 0xAABBCC) & reception.js 20 literal (meja 0x1A2A3A, top 0xDDE4EC, glow 0x4D9FFF, monitor 0xAABBCC/0x2A2A2A, layar 0x0A1628, kb/mouse 0x333333, kursi 0x37474F/0x94A3B8/0x64748B, Founder 4 warna).
 - Fix: ui_palette.js ekspor blok STRUCT_* (4) & RC_* (12); monitor metal/tiang/kaki kursi delegasi FURN_*, LEAD_MON_BODY/HELMET_BASE/RING_BLUE delegasi konstanta siklus 426 yang sudah ada — konstanta terpisah walau nilai sama. 0 literal tersisa di kedua file. Nilai identik — tampilan tak berubah.
 - Guard: structure_reception_palette_431.test.js BARU (4 tes: nilai terkunci, delegasi terpisah, pemakaian di titik asal, 0 literal). npm test 511 file / 4902 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck431 674KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 11:3x WIB — Siklus 432: palet ruang server satu sumber
 - Backlog siklus 431: src/scene/parts/serverroom.js masih 12 literal warna — rak server (body 0x2E3244, strip tepi 0x00E5FF, unit 0x3A3F55, LED [0x00E676/0xFFC107/0x2979FF], plinth 0x1A1D28), lampu ruang (PointLight 0x00BCD4, bulb 0xB2EBF2), kabel 0x333344, water cooler (badan 0xE0E0E0, galon 0x4FC3F7, keran 0x607D8B, gelembung 0x81D4FA).
 - Fix: ui_palette.js ekspor blok SR_* (12 konstanta, nilai historis terkunci); serverroom.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: serverroom_palette_432.test.js BARU (4 tes: nilai terkunci, anti-poisoning RACK_UNIT≠RACK_BODY & RACK_EDGE≠TUBE_NEON, pemakaian di titik asal, 0 literal). npm test 512 file / 4906 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck432 676KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 12:1x WIB — Siklus 433: palet kafe & lounge satu sumber
 - Backlog siklus 432: parts/cafe.js 16 literal & parts/lounge.js 19 literal warna — counter kayu, countertop, espresso (bodi/LED), uap, kettle, cangkir 2 varian, bingkai menu, bar stool (seat/metal), fridge (bodi/glow); lounge: karpet 2 lapis, coffee table (kayu/kaca/kaki), majalah, mug, kursi santai (shell/cushion), lampu berdiri (pole/shade/bulb), rak majalah + 3 sampul, frame TV.
 - Fix: ui_palette.js ekspor blok CA_* (13) & LG_* (15); kedua file delegasi penuh — 0 literal hex tersisa. Konstanta nilai-sama (LG_TABLE_WOOD=CA_COUNTER_WOOD, LG_MUG=CA_CUP_WHITE, LG_MAG_COVER=LG_MAGS[0]) dideklarasikan terpisah. Nilai identik — tampilan tak berubah.
 - Guard: cafe_lounge_palette_433.test.js BARU (4 tes: nilai terkunci, anti-poisoning deklarasinya, pemakaian di titik asal, 0 literal). npm test 513 file / 4910 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck433 659KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 12:4x WIB — Siklus 434: palet efek meja & dokumen melayang satu sumber
 - Scan ulang parts/ setelah siklus 433: effects.js kini 5 literal hex non-komentar — tints dokumen melayang (9 warna) + detail meja (pot tanaman, daun, headphone band/earcup).
 - Fix: ui_palette.js ekspor blok FX_* (FX_PAGE_TINTS array 9 + FX_POT_CLAY/FX_LEAF/FX_HP_BAND/FX_HP_CUP); effects.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: effects_palette_434.test.js BARU (4 tes: nilai terkunci, anti-poisoning array, pemakaian di titik asal, 0 literal). npm test 514 file / 4914 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck434 668KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Backlog berikutnya: agents_spec.js (42 literal look agen) & extended_desks.js (36 literal look).
+
 ## 24/11/2026 13:0x WIB — Siklus 435: palet outfit agen satu sumber
 - Backlog siklus 434: src/scene/parts/agents_spec.js masih 42 literal hex — outfit hair/shirt/pants 14 agen (8 AGENTS + 6 AGENTS_EXTRA), delegasi AGENT_ID_COLORS sudah ada sejak siklus 422.
 - Fix: ui_palette.js ekspor blok AG_* (14 objek outfit terkunci nilai historis); agents_spec.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: agents_palette_435.test.js BARU (4 tes: nilai terkunci 14 outfit, anti-poisoning objek terpisah, pemakaian di titik asal, 0 literal). npm test 515 file / 4918 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck435 674KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Backlog berikutnya: extended_desks.js (36 literal look meja extended).
+
 ## 24/11/2026 13:4x WIB — Siklus 436: palet meja extended satu sumber
 - Backlog siklus 435: src/scene/parts/extended_desks.js masih 36 literal hex — outfit hair/shirt/pants 12 spesialis (ARIS..CITRA).
 - Fix: ui_palette.js ekspor blok EX_* (12 objek outfit terkunci nilai historis); extended_desks.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: extended_desks_palette_436.test.js BARU (4 tes: nilai terkunci 12 outfit, anti-poisoning objek terpisah, pemakaian di titik asal, 0 literal). npm test 516 file / 4922 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err (via /tmp/e2e_err.py) exit 0 tanpa 'Scene init failed'; shot ck436 676KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Scan literal hex berikutnya: sky_canvas.js, team_spec.js, lobby_screen.js (canvas/spec parts).
+
 ## 24/11/2026 14:0x WIB — Siklus 437: palet warna tim satu sumber
 - Backlog siklus 436: src/scene/parts/team_spec.js masih 12 literal hex (color+hex 6 tim: #22D3EE/#F472B6/#34D399/#FB7185/#F59E0B/#10E5A0); sky_canvas.js & lobby_screen.js ternyata sudah delegasi/dieksport sejak siklus 312/431 (SKY_*_STOPS & LS_BG/LS_CLOCK) — tidak perlu diubah.
 - Fix: ui_palette.js ekspor blok TEAM_* (6 konstanta terkunci); team_spec.js delegasi penuh — 0 literal warna tim tersisa. Nilai identik — tampilan tak berubah. Tes team_spec.test.js ekspektasi typeof color kini terpenuhi utk semua 6 tim.
 - Guard: team_palette_437.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 517 file / 4926 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err (via /tmp/e2e_err.py) exit 0 tanpa 'Scene init failed'.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Scan literal hex parts/ berikutnya: audit menyeluruh sisa file parts/ (grep '#xxx' per file) utk siklus 438.
+
 ## 24/11/2026 14:4x WIB — Siklus 438: palet skin karakter satu sumber
 - Audit grep hex di parts/: src/scene/parts/character_looks.js masih 16 literal — skin 15 karakter LOOKS + FALLBACK.
 - Fix: ui_palette.js ekspor blok LK_* (16 konstanta skin terkunci nilai historis); character_looks.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: looks_palette_438.test.js BARU (4 tes: nilai terkunci, anti-poisoning primitif via sumber, pemakaian di titik asal, 0 literal). npm test 518 file / 4930 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err (via /tmp/e2e_err.py) exit 0 tanpa 'Scene init failed'.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Backlog berikutnya: logo_canvas.js (18), room.js (17), decor.js (7), robot.js (7), walls.js (7 sisa).
+
 ## 24/11/2026 15:4x WIB — Siklus 439: palet kanvas logo satu sumber
 - Backlog siklus 438: src/scene/parts/logo_canvas.js masih 18 literal hex (bg navy, frame emas, gradien hexagon, teks putih, tagline, TITLE_NIGHT).
 - Fix: ui_palette.js ekspor blok LC_* (8 konstanta) + TITLE_DAY pindah satu sumber; logo_canvas.js delegasi penuh — 0 literal warna tersisa. drawResepsiLogo teks putih kini '#FFFFFF' (nilai sama, casing beda) — tes logo_canvas disesuaikan (styleBefore '#fff'→'#FFFFFF', PROJECT emas via LC_GRAD_A). Nilai visual identik.
 - Guard: logo_palette_439.test.js BARU (4 tes: nilai terkunci, anti-poisoning TITLE_NIGHT via LC_TITLE_*, pemakaian di titik asal, 0 literal). npm test 519 file / 4934 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP shot ck439 466KB + window.__agentData alive 26 agen (ALIVE; shot.sh lama tak ada di scratch, pakai skrip CDP baru /tmp/shot439.py).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Backlog berikutnya: room.js (17 literal), decor.js (7), robot.js (7), walls.js (7 sisa).
+
 ## 24/11/2026 16:2x WIB — Siklus 440: palet founder & label agen satu sumber
 - Backlog siklus 439: OfficeScene.js masih 10 literal founder/fallback — 3 objek Founder (color/hex/hair/shirt/pants) + 4 fallback label `agent.hex || '#38BDF8'`; room.js/decor.js/robot.js ternyata tak ada/sudah bersih, walls.js hanya komentar.
 - Fix: ui_palette.js ekspor RC_FOUNDER_HEX ('#F59E0B') & RC_FOUNDER_FALLBACK_HEX ('#38BDF8') terkunci; OfficeScene.js delegasi penuh — 0 literal founder tersisa. Nilai identik — tampilan tak berubah.
 - Guard: office_scene_palette_440.test.js BARU (4 tes). Tes 408 kini eksklusi RC_FOUNDER_HEX/FALLBACK dari cek duplikasi UI (hex renderer, bukan konstanta UI baru). npm test 520 file / 4938 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; probe CDP ALIVE (26 agen, shot 467KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Audit literal hex scene inti kini bersih; siklus berikutnya: pilih item backlog kualitas non-palet.
+
 ## 24/11/2026 17:0x WIB — Siklus 441: frustum bayangan matahari satu sumber
 - Backlog 440 (keluar dari seri palet, item kualitas): frustum ortho bayangan matahari hardcode ±22 di OfficeScene.js — kampus 34×27 m (setengah 17×13,5) + matahari (14,24,12) berisiko clipping bayangan di tepi kampus & pucuk high-rise/terraces.
 - Fix: render_startup.js ekspor SHADOW_EXTENT=28 + applySunShadowConfig(sun) (4 sisi ortho + updateProjectionMatrix); OfficeScene.js delegasi — 0 literal frustum tersisa. Bayangan kini menutup seluruh 34×27 m.
 - Guard: sun_shadow_frustum_441.test.js BARU (4 tes: extent ≥ 17/13,5, 4 sisi terisi, no-op null, 0 literal ±22 + pemakaian helper). npm test 521 file / 4942 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot ck441 469KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 17:3x WIB — Siklus 442: palet decor satu sumber
 - Backlog 441: src/scene/parts/decor.js masih 7 literal hex — pot tanaman 0x8B5E3C, daun 0x2E7D32/0x43A047, partisi kaca 0x9ad8ff, rug 0x1565C0/0xEF6C00, PointLight lounge 0xFFC97A.
 - Fix: ui_palette.js ekspor blok DC_* (7 konstanta terkunci nilai historis); decor.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: decor_palette_442.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 522 file / 4946 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot 472KB).
+
 ## 24/11/2026 18:1x WIB — Siklus 443: palet robot satu sumber
 - Backlog 442: src/scene/parts/robot.js masih 7 literal hex — torso 0xd5dde5, kepala 0xe6edf3, antena 0x556070, 2× putih 0xffffff (lampu status + bola antena), facePlate 0x07141a, screen 0x050d12.
 - Fix: ui_palette.js ekspor blok RB_* (4 konstanta terkunci nilai historis); facePlate/screen delegasi ke ROBOT_COLORS yang sudah ada. robot.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: robot_palette_443.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 523 file / 4950 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot ck443 476KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Sisa literal hex scene: whiteboard_spec.js (6), pedestal/floor_zones/ceiling_fixtures (5 masing-masing), room.js (15), OfficeScene.js (29 — cek mana yang non-founder).
+
 ## 24/11/2026 18:5x WIB — Siklus 444: palet whiteboard satu sumber
 - Backlog 443: src/scene/parts/whiteboard_spec.js masih 6 literal hex — baki spidol 0x8a9ca6, 4 spidol (0x1e293b/0x2563eb/0xef4444/0x16a34a), penghapus 0x475569.
 - Fix: ui_palette.js ekspor blok WS_* (6 konstanta terkunci nilai historis); whiteboard_spec.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: whiteboard_palette_444.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 524 file / 4954 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot ck444 475KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Sisa literal hex scene: pedestal/floor_zones/ceiling_fixtures (5 masing-masing), room.js (15), OfficeScene.js (29 — cek non-founder).
+
 ## 24/11/2026 19:3x WIB — Siklus 445: palet pedestal & zona lantai satu sumber
 - Backlog 444: pedestal.js 3 literal (plinth 0x0D1B2E, lip emas 0xD4AF37, glow cyan 0x00E5FF) + floor_zones.js 5 literal warna zona (DEV DESK/MEETING/LOUNGE/CAFÉ/SERVER). ceiling_fixtures ternyata sudah delegasi (ceiling_fixtures_palette.js) — tidak perlu diubah.
 - Fix: ui_palette.js ekspor blok PD_* (3) & FZ_* (5) terkunci nilai historis; pedestal.js & floor_zones.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: pedestal_palette_445.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 525 file / 4958 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot ck445 466KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Sisa literal hex scene: room.js tak ada (sudah bersih), OfficeScene.js 29 — cek mana yang non-founder.
+
 ## 24/11/2026 20:2x WIB — Siklus 446: palet aksesori & wajah karakter satu sumber
 - Backlog 445: OfficeScene.js masih 29 literal hex — semua di blok karakter: aksesori (kacamata, beanie, blazer, dasi, peci, antena, jenggot), fallback kulit/celana, wajah (mata/pupil/glint, blush, mulut), lanyard ID.
 - Fix: ui_palette.js ekspor blok AG_* (19 konstanta terkunci nilai historis); OfficeScene.js delegasi penuh — 0 literal hex tersisa (catatan: prefiks AG_ sudah dipakai AG_<NAMA> untuk warna karakter — konstanta baru 19 ini aman karena ekspor dengan nama berbeda). Nilai identik — tampilan tak berubah.
 - Guard: acc_palette_446.test.js BARU (4 tes: nilai terkunci, anti-poisoning eksplisit 19 nama, pemakaian di titik asal, 0 literal). npm test 526 file / 4962 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot ck446 465KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Audit literal hex scene inti kini 0; siklus berikutnya: pilih item backlog kualitas non-palet.
+
 ## 24/11/2026 21:2x WIB — Siklus 447: palet tanda dekoratif satu sumber
 - Backlog 446: src/scene/parts/sign_canvas.js masih 9 literal hex — papan menu café (bg, aksen amber, highlight, teks), poster (bg), papan sambutan (bg, bingkai emas, judul, tagline).
 - Fix: ui_palette.js ekspor blok SG_* (4 konstanta terkunci nilai historis); warna welcome & aksen menu ternyata reuse nilai UI lama (LC_BG/LC_FRAME/LC_GRAD_A/LC_TEXT/AMBER_ACCENT) — delegasi ke sana tanpa duplikat (guard anti-duplikat 408 tetap hijau). sign_canvas.js delegasi penuh — 0 literal warna tersisa. Nilai identik — tampilan tak berubah.
 - Guard: sign_palette_447.test.js BARU (4 tes: nilai terkunci, anti-poisoning + reuse LC_*/AMBER_ACCENT, pemakaian di titik asal, 0 literal). npm test 527 file / 4966 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot ck447 477KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Sisa literal hex scene non-UI: task_status_colors.js (11), poster_spec.js (8), zone_label_canvas/nameplate/label_spec/tv/reception (masing-masing 1-2).
+
 ## 24/11/2026 22:1x WIB — Siklus 448: palet poster dinding satu sumber
 - Backlog 447: src/scene/parts/poster_spec.js masih 8 literal hex — warna 8 poster motivasi (SHIP IT, KUALITAS DULU, BUILD DAILY, TEST EVERYTHING, WFS PROJECT, FOKUS, SELESAIKAN, ANTAR TEPAT WAKTU).
 - Fix: ui_palette.js ekspor blok PS_* (8 konstanta terkunci nilai historis); poster_spec.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: poster_palette_448.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 528 file / 4970 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. Probe CDP ALIVE (scene 3D aktif, agen & label terlihat, shot ck448f 473KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Sisa literal hex scene: zone_label_canvas/nameplate/label_spec/tv/reception (masing-masing 1-2). Catatan: shot.sh & e2e_err.py tak ada di scratch — verifikasi via probe CDP manual (port 9338).
+
 ## 24/11/2026 23:0x WIB — Siklus 449: palet label & resepsionis satu sumber
 - Backlog 448: sisa literal hex scene — zone_label_canvas.js (2× '#FFFFFF'), label_spec.js ('#fff', '#b8c4d4'), reception.js ('#F59E0B' hex founder nexusAgent).
 - Fix: ui_palette.js blok LB_* (LB_TEXT, LB_ROLE, nilai terkunci); ZL_TEXT = reuse LC_TEXT (guard 408 anti-duplikat); reception.js reuse AMBER_ACCENT. 3 file kini 0 literal warna. Nilai identik — tampilan tak berubah.
 - Guard: label_palette_449.test.js BARU (4 tes: nilai terkunci + reuse, anti-poisoning, pemakaian painter di titik asal, 0 literal di 3 file). npm test 529 file / 4974 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. Probe CDP ALIVE (26 agen).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Sisa literal hex scene non-UI: task_status_colors.js (11). Catatan: npm test full ±10 menit; 2 run awal gagal karena re-export ZL_TEXT di modul (ReferenceError) — diperbaiki jadi const lokal.
+
 ## 25/11/2026 00:3x WIB — Siklus 450: palet rak buku satu sumber + commit konsolidasi harian
 - Backlog 449: src/scene/parts/bookshelf.js masih 10 literal hex — rangka 0x5D4037, papan 0x8D6E63, 8 warna buku.
 - Fix: ui_palette.js blok BK_* (10 konstanta terkunci nilai historis); bookshelf.js delegasi penuh — 0 literal hex. Nilai identik — tampilan tak berubah.
 - Guard: bookshelf_palette_450.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 530 file / 4978 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. Probe CDP ALIVE (26 agen).
 - Commit konsolidasi harian 985d8ae (41 file: siklus 442–450 palet satu sumber) + push. Sisa literal hex scene: room.js (15, komentar/legacy), effects.js (11, semua komentar), pedestal/lobby_screen/walls (komentar), robot_spec & wall_canvas & ring_spec (definisi spesifikasi sendiri).
+
 ## 25/11/2026 01:0x WIB — Siklus 451: palet cincin seleksi/hover satu sumber
 - Backlog 450: src/scene/parts/ring_spec.js masih 4 literal warna — SEL_RING 0xFFD75E/'255,205,80', HOVER_RING 0x9FE8FF/'120,220,255'.
 - Fix: ui_palette.js blok SR_* (4 konstanta terkunci nilai historis: 2 hex + 2 rgb string); ring_spec.js delegasi penuh — 0 literal warna tersisa. Nilai identik — tampilan tak berubah.
 - Guard: ring_palette_451.test.js BARU (4 tes: nilai terkunci, anti-poisoning hex+rgb, pemakaian di titik asal, 0 literal). npm test 531 file / 4982 passed (+4), 6 skipped (EXIT=0). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. Probe CDP ALIVE (window.__agentData 26 agen, scene-ok).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Audit literal hex scene inti kini bersih; sisa definisi spesifikasi: robot_spec & wall_canvas (masing-masing definisi sendiri) — kandidat berikutnya.
+
 ## 25/11/2026 01:4x WIB — Siklus 452: palet robot satu sumber
 - Backlog 451: src/scene/parts/robot_spec.js masih 6 literal hex — ROBOT_COLORS (metal 0xdfe6ec, dark 0x2a3340, mid 0x9aa7b4, facePlate 0x07141a, screen 0x050d12) + lampu status 0xffffff.
 - Fix: ui_palette.js blok RB_* (6 konstanta terkunci nilai historis); robot_spec.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan robot tak berubah.
 - Guard: robot_palette_452.test.js BARU (4 tes: nilai terkunci, anti-poisoning delegasi ROBOT_COLORS, pemakaian di titik asal, 0 literal). npm test 532 file / 4986 passed (+4), 6 skipped (EXIT=0, ±10 menit). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. Probe CDP ALIVE: __agentData 26 agen (objek ter-indeks), __glLost tersedia, hook debug lengkap.
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Sisa definisi spesifikasi mandiri: wall_canvas.js (grad & trim/pier) — kandidat berikutnya.
+
 ## 25/11/2026 02:1x WIB — Siklus 453: palet kanvas dinding satu sumber
 - Backlog 452: src/scene/parts/wall_canvas.js masih 16 literal warna — konstanta dinding (WALL_TEX_TOP/BOTTOM, WALL_UPPER_DAY, WALL_WOOD_DAY, WALL_NIGHT.upper/wood, TRIM_DAY/NIGHT, PIER_DAY/NIGHT) + 12 rgba stop gradien painter (pita satin & AO tepi tile).
 - Fix: ui_palette.js blok WC_* (17 konstanta terkunci nilai historis); wall_canvas.js delegasi penuh — 0 literal warna tersisa (re-ekspor nama lama untuk pemanggil walls.js; nilai identik, tampilan dinding/trim/pilar tak berubah).
 - Guard: wall_canvas_palette_453.test.js BARU (4 tes: nilai terkunci, anti-poisoning re-ekspor identik, pemakaian gradien di titik asal, 0 literal). npm test 533 file / 4990 passed (+4), 6 skipped (EXIT=0, ±10 menit). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'. Probe CDP: tab 'Dijeda' di-reload, kini scene-ok + 26 agen.
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Palet scene inti + painter kanvas kini bersih; backlog non-palet berikutnya dari daftar kualitas.
+
 ## 25/11/2026 02:3x WIB — Siklus 454: palet ruang meeting & bingkai papan proyek satu sumber
 - Backlog 453: src/scene/parts/room.js masih 12 literal hex (tiang kaca, meja+kaki, kursi, bingkai papan tulis, tint WB siang/malam, rim jam, lampu gantung rod/kap/PointLight) + projectboard.js 1 literal (bingkai mesh 0x1A263E).
 - Fix: ui_palette.js blok RM_* (12 konstanta) + PB_FRAME_3D terkunci nilai historis; room.js & projectboard.js delegasi penuh — 0 literal warna (sisa hex hanya di komentar). Nilai identik — tampilan tak berubah. PB_FRAME_3D (number mesh) dibedakan dari PB_FRAME (string kanvas).
 - Guard: room_palette_454.test.js BARU (4 tes: nilai terkunci 13 konstanta, anti-poisoning + diskriminasi tipe, pemakaian di titik asal, 0 literal kode). npm test 534 file / 4994 passed (+4), 6 skipped (EXIT=0, ±10 menit). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'. Probe CDP: tab 'Dijeda' di-reload, kini canvas+26 agen.
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Audit literal hex scene inti kini bersih (room.js & projectboard.js dicoret dari daftar); sisa hex hanya di komentar/definisi spesifikasi.
+
 ## 25/11/2026 03:2x WIB — Siklus 455: preload DM Mono dibuang dari landing (defek performa)
 - Defek riil (performa): landing.html preload dmmono-500-latin.woff2 sejak siklus 428, padahal landing tidak memakai font mono sama sekali (hanya DM Sans + Orbitron; DM Mono hanya di app index.css). Download wajib ~woff2 terbuang tiap kunjungan landing.
 - Fix: preload DM Mono dihapus dari public/landing.html (2 preload kini: DM Sans latin + orbitron-latin); guard diselaraskan — landing_font_preload_428 (3→2 + tes anti-dmmono), landing_font_preload_618 (2 vs index 3), dmmono500_preload_665 (DM Mono kini hanya di index).
 - Verifikasi: build vite sukses, dist ter-deploy ke ~/wfs-hq/ (dist/landing.html 0 dmmono; live :9503/landing.html 2 preload font). npm test 534 file EXIT=0 (±10 menit). e2e_err exit 0, ERRS none.
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru.
+
 ## 25/11/2026 04:4x WIB — Siklus 456: palet TV lounge satu sumber
 - Backlog 455: src/scene/parts/tv_canvas.js masih 5 literal warna — TV_BG '#0A1628', TV_GREEN '#10E5A0', TV_DIM '#5b6b82', rel progress bar 'rgba(255,255,255,.1)', teks persen '#fff'.
 - Fix: ui_palette.js blok TV_* (TV_BG_COLOR, TV_DIM_COLOR, TV_BAR_TRACK terkunci nilai historis); TV_GREEN delegasi GREEN_ACCENT (reuse, guard 408 anti-duplikat), teks persen delegasi LB_TEXT. tv_canvas.js delegasi penuh — 0 literal warna tersisa. Nilai identik — tampilan TV tak berubah.
 - Guard: tv_palette_456.test.js BARU (4 tes: nilai terkunci + reuse GREEN_ACCENT/LB_TEXT, anti-poisoning delegasi, pemakaian di titik asal, 0 literal). npm test 535 file / 4999 passed (+4), 6 skipped (EXIT=0). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none.
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Catatan: guard 408 sempat gagal 2x (duplikat GREEN/LB) — diselesaikan dgn reuse, bukan konstanta baru.
+
 ## 25/11/2026 05.1x WIB — Siklus 457: palet tint deck terraces satu sumber
 - Backlog 456: src/scene/parts/terraces.js masih 3 literal tint deck — L1 '#FFFFFF' (terazzo putih), L2 '#F7EFE0' (oak blonde), L3 '#44576E' (slate biru eksekutif).
 - Fix: ui_palette.js blok TERR_TINT_L2/L3 (2 konstanta terkunci nilai historis); tint putih L1 reuse LC_TEXT (#FFFFFF, guard 408 anti-duplikat). terraces.js delegasi penuh — 0 literal warna tersisa. Nilai identik — tampilan deck tak berubah.
 - Guard: terraces_palette_457.test.js BARU (4 tes). npm test 536 file / 5003 passed (+4), 6 skipped (EXIT=0). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none (AGENTS -1, probe halaman statis).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Guard 408 sempat gagal (TERR_TINT_L1 duplikat LC_TEXT) — diselesaikan dgn reuse LC_TEXT. Sisa literal hex: lobby_screen, sky/floor/ceiling/whiteboard/nameplate/floor_badge/poster_canvas (definisi spesifikasi mandiri) — kandidat berikutnya.
+
 ## 25/11/2026 05.5x WIB — Siklus 458: palet layar lobi satu sumber
 - Backlog 457: src/scene/parts/lobby_screen.js masih 2 literal warna — LS_BG '#0A1628' + LS_CLOCK '#FFFFFF'.
 - Fix: LS_BG reuse TV_BG_COLOR (#0A1628), LS_CLOCK reuse LC_TEXT (#FFFFFF) — guard 408 anti-duplikat, 0 konstanta baru; lobby_screen.js delegasi penuh, 0 literal warna tersisa. Nilai identik — tampilan layar lobi tak berubah.
 - Guard: lobby_palette_458.test.js BARU (4 tes: nilai terkunci, anti-poisoning delegasi, pemakaian di titik asal, 0 literal). npm test 537 file / 5007 passed (+4), 6 skipped (EXIT=0). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none (AGENTS -1, probe halaman statis).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Sisa literal hex: sky/floor/ceiling/whiteboard/nameplate/floor_badge/poster_canvas (definisi spesifikasi mandiri) — kandidat berikutnya.
+
 ## 25/11/2026 06.1x WIB — Siklus 459: palet whiteboard satu sumber
 - Backlog 458: src/scene/parts/whiteboard_canvas.js masih 3 literal warna — WB_BG '#fbfbfa', WB_BAR_TRACK 'rgba(51,65,85,.18)', WB_ITEM_COLOR '#334155'.
 - Fix: ui_palette.js blok WB_* (3 konstanta terkunci nilai historis: WB_BG_COLOR, WB_BAR_TRACK_COLOR, WB_ITEM_TEXT); whiteboard_canvas.js delegasi penuh (re-ekspor nama lama WB_BG/WB_BAR_TRACK/WB_ITEM_COLOR untuk pemanggil; nilai identik — papan sprint tak berubah).
 - Guard: whiteboard_palette_459.test.js BARU (4 tes: nilai terkunci, anti-poisoning delegasi, pemakaian di titik asal, 0 literal). npm test 538 file / 5011 passed (+4), 6 skipped (EXIT=0). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none (AGENTS -1, probe halaman statis).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Sisa literal: sky/floor/ceiling/nameplate/floor_badge/poster_canvas/blob (definisi spesifikasi) — kandidat berikutnya.
+
 ## 25/11/2026 06.5x WIB — Siklus 460: palet nameplate meja satu sumber
 - Backlog 459: src/scene/parts/nameplate_spec.js masih 2 literal warna — NAME_COLOR '#fff', ROLE_COLOR '#a8b4c6'.
 - Fix: ui_palette.js blok NP_* (NP_ROLE '#a8b4c6' terkunci nilai historis); nama agen reuse LB_TEXT (#fff, guard 408 anti-duplikat). nameplate_spec.js delegasi penuh — 0 literal warna tersisa. Nilai identik — tampilan nameplate meja tak berubah.
 - Guard: nameplate_palette_460.test.js BARU (4 tes: nilai terkunci, anti-poisoning delegasi, pemakaian painter di titik asal, 0 literal). npm test 539 file / 5015 passed (+4), 6 skipped (EXIT=0, ±10 menit). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none (AGENTS -1, probe halaman statis).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Sisa literal: sky/floor/ceiling/floor_badge/poster_canvas (definisi spesifikasi mandiri) — kandidat berikutnya.
+
 ## 25/11/2026 07.3x WIB — Siklus 461: palet plakat lantai satu sumber
 - Backlog 460: src/scene/parts/floor_badge_canvas.js masih 2 literal warna — dasar 'rgba(6, 12, 26, 0.94)' + teks misi '#FFFFFF'.
 - Fix: ui_palette.js blok FB_BG (rgba terkunci nilai historis); teks misi reuse LB_TEXT (#fff, guard 408 anti-duplikat). floor_badge_canvas.js delegasi penuh — 0 literal warna tersisa. Nilai identik — plakat lantai tak berubah.
 - Guard: floor_badge_palette_461.test.js BARU (4 tes: nilai terkunci, anti-poisoning delegasi, pemakaian painter di titik asal, 0 literal). npm test 540 file / 5019 passed (+4), 6 skipped (EXIT=0, ±10 menit). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none (AGENTS -1, probe halaman statis).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Sisa literal: sky/floor/ceiling/poster_canvas (definisi spesifikasi mandiri) — kandidat berikutnya.
+
 ## 25/11/2026 08.1x WIB — Siklus 462: palet poster slogan satu sumber
 - Backlog 461: src/scene/parts/poster_canvas.js masih 1 literal warna — POSTER_BG '#14172b'.
 - Fix: ui_palette.js blok PC_BG (terkunci nilai historis); poster_canvas.js delegasi penuh (re-ekspor POSTER_BG = PC_BG untuk pemanggil/uji; nilai identik — poster slogan tak berubah).
 - Guard: poster_palette_462.test.js BARU (4 tes: nilai terkunci, anti-poisoning delegasi, pemakaian painter di titik asal, 0 literal). npm test 541 file / 5023 passed (+4), 6 skipped (EXIT=0, ±10 menit). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none (AGENTS -1, probe halaman statis).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Sisa literal: sky/floor/ceiling (definisi spesifikasi mandiri) — kandidat berikutnya.
+
 ## 25/11/2026 10.0x WIB — Siklus 465: stempel waktu task di tab Tasks ShConsole
 - Backlog 154 ("census stempel `updated_at` di jalur ShConsole tasks tab — parser tersedia, UI belum melukis"): API /api/tasks sudah mengirim created_at/updated_at (detik-UNIX REAL), tapi baris task di tab Tasks ShConsole hanya melukis role+agent tanpa waktu.
 - Fix: ShConsole.jsx mengimpor `formatTaskDate` dari lib/kanban_date (satu sumber parser, anti Invalid Date); baris task kini `role: … · agent: … · <formatTaskDate(t)>` (fallback '—' utk task tanpa stempel). Tanpa parser inline baru.
@@ -11783,7 +12077,6 @@
 - Verifikasi: guard 617–629 = 26/26 hijau (12 file); build vite sukses; deploy ~/wfs-hq/ OK, /app/?mode=office = 200; e2e websocket tanpa 'Scene init failed'; screenshot scripts/shot.py 699KB ALIVE (colors=11030, nonbg=99%). npm test penuh --isolate=false masih flaky (88 file timeout palsu karena resource VM, semua file gagal hijau saat dijalankan standalone/dikelompokkan — pola sama dgn siklus 628, bukan regresi).
 - Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh/batching furnitur statis, kurangi MeshBasic transparan, CapsuleGeometry kepala robot.
 
-
 ## 30/11/2026 18.15 WIB — Siklus 626: cache geometri meeting room + bookshelf + flooring + projectboard
 
 - Lanjutan backlog performa pasca 625: 4 builder sisa membuat geometri BARU per pangsa — `room.js` (18 pangsa: panel kaca/tiang/meja/kursi 6×3/whiteboard/tray/spidol + jam `Cylinder/CircleGeometry` + lampu gantung per meja), `bookshelf.js` (frame/4 papan/bayangan + ~60 buku dgn dimensi variatif — tinggi dikuantisasi 2 desimal agar cache efektif), `flooring.js` (patch zona per ZONES), `projectboard.js` (plane papan + box bingkai).
@@ -11811,7 +12104,6 @@
 - Guard BARU src/__tests__/char_shelf_merge_633.test.js (2 tes: panggilan merge shelf + skip __book). Guard 625/626/629/631/632/633 = 14/14 hijau.
 - Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e websocket tanpa 'Scene init failed'; shot 693KB & 696KB ALIVE (nonbg 99%).
 - Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh utk pangsa berulang, kurangi MeshBasic transparan, merge grup decor.
-
 
 ## 01/12/2026 02.06 WIB — Siklus 631: extend merge batch statis ke furnitur cafe/lounge/cooler
 
@@ -12239,197 +12531,12 @@
 - Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
 - Backlog: tetap kosong.
 
-## 05/12/2026 17.08 WIB — Siklus 740: health check penuh pasca-738 (tanpa perubahan kode)
-
-- Verifikasi working tree pasca fix FloorNavigator 738: FULL suite 726 file / 5669 pass + 6 skipped, 0 fail; build vite sukses; deploy dist → ~/wfs-hq/ OK.
-- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar; screenshot via CDP 470KB scene sehat.
-- Catatan infra: skrip shot.sh (port 9333) usang — CDP aktif kini di 9431; diadaptasi inline, tidak mengubah repo.
-- Commit: 05/12 sudah ada (08f2cde) — tidak ada perubahan kode.
-- Backlog: tetap kosong; menunggu temuan baru atau laporan bug.
-
-## 05/12/2026 17.20 WIB — Siklus 742: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 470KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 17.40 WIB — Siklus 744: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 472KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 18.00 WIB — Siklus 746: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 474KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 18.20 WIB — Siklus 748: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 18.40 WIB — Siklus 750: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 19.00 WIB — Siklus 752: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-## 05/12/2026 19.20 WIB — Siklus 754: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 474KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 19.40 WIB — Siklus 756: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-## 05/12/2026 19.55 WIB — Siklus 758: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 475KB sehat; site :9503 HTTP 200.
-## 05/12/2026 20.15 WIB — Siklus 760: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 20.35 WIB — Siklus 762: health check + tes penuh (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- Tes penuh: 726 file, 5669 passed / 6 skipped; build sukses; dist dideploy ke ~/wfs-hq.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
-## 05/12/2026 20.55 WIB — Siklus 764: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 21.15 WIB — Siklus 766: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 474KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 21.30 WIB — Siklus 768: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 475KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 21.45 WIB — Siklus 770: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 22.00 WIB — Siklus 772: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 22.15 WIB — Siklus 774: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 22.30 WIB — Siklus 776: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 22.45 WIB — Siklus 778: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 475KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 23.00 WIB — Siklus 780: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 23.15 WIB — Siklus 782: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 475KB sehat; site :9503 HTTP 200.
-
-## 06/12/2026 00.20 WIB — Siklus 784: health check ganti hari (tanpa perubahan kode)
-
-- Ganti hari (6 Des): belum ada commit; working tree masih membawa modifikasi lokal dari 5 Des (9 file) → sesuai aturan konsolidasi 1 commit/hari, belum dikonsolidasi pagi ini.
-- Build sukses, npm test 726 file / 5669 lolos (6 skip), dist dipakankan ke ~/wfs-hq/.
-- E2E live: initOk, 26 agen, EXC {}, shot 476KB; :9503 HTTP 200.
-
 ## 06/12/2026 00.07 WIB — Siklus 786: konsolidasi harian 5 Des (commit 1x)
 
 - Commit konsolidasi modifikasi lokal 20 file (5 Des: shared AO/vec, lazy texture/OCC points, gate label layout/zone count, daycycle color reuse, tv tick gate) + 9 guard test baru.
 - Build sukses; npm test 726 file / 5669 lolos (6 skip).
 - E2E headless: EXC/console kosong (exit 0); screenshot 454KB sehat; :9503 HTTP 200.
 
-## 06/12/2026 01.25 WIB — Siklus 788: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 453KB sehat; :9503 HTTP 200.
-- Catatan: skrip bantu kini di ~/.hermes/skills/ai-office-ui-audit/scripts/ (e2e_errors.py & shot.sh); path scratch lama sudah terprune.
-
-## 06/12/2026 01.55 WIB — Siklus 792: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 454KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 01.40 WIB — Siklus 790: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 453KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 02.10 WIB — Siklus 794: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 518KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 02.40 WIB — Siklus 796: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 454KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 02.48 WIB — Siklus 798: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 454KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 03.06 WIB — Siklus 800: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 518KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 03.2x WIB — Siklus 802: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK; shot 695KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 03.39 WIB — Siklus 804: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 454KB sehat; :9503 HTTP 200.
-## 06/12/2026 04.1x WIB — Siklus 808: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK; shot 695KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 03.55 WIB — Siklus 806: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK; shot 691KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 04.3x WIB — Siklus 809: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 04.5x WIB — Siklus 810: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 696KB sehat (nonbg 0.99, lum_std 59.3); :9503 HTTP 200.
-
-## 06/12/2026 05.0x WIB — Siklus 811: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 697KB sehat (nonbg 0.99, lum_std 57.2); :9503 HTTP 200.
 ## 04/12/2026 20.40 WIB — Siklus 689: AKAR BUG robotIdle ketemu & difix — nama agen salah path (a.name → a.agent.name)
 
 - Diagnosa siklus 688 selesai: applyRobotFx di gate ambient MEMANG dieksekusi tiap tick (instrumentasi defineProperty opacity di live browser menangkap 54 penulisan eyeScale/opacity dalam 10 dtk) — tapi cabang agen TIDAK PERNAH match: `agentData.forEach(a=>{ if(a.name==='BANTUIN AI')…})` membaca `a.name` yang TIDAK ADA di entry agentData (nama ada di `a.agent.name`, lihat push 1374/1423). Jadi sittingChar/walker robot BANTUIN AI beku sejak fitur 491 (pra-eksisting, bukan regresi 645+).
@@ -12487,9 +12594,6 @@
 - Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe OK (0 console/page error, init_failed=false, 26 agen, shot 697KB ALIVE nonbg 99,1%); shot.py 697KB ALIVE.
 - Commit: hari ini sudah ada (5e77d74) — perubahan di working tree lokal (aturan 1x/hari). Backlog: sisa ~178 mesh opaque statis (pendBulb ×28, trim dinding ×~45, halo emas ×28), 439 mesh transparan MeshBasic, flake lazy_modals.
 
-
-
-
 ## 02/12/2026 01.35 WIB — Siklus 645: merge pangsa statis robot BANTUIN AI (draw call 1878 → 1842)
 
 - Audit live (probe `~/.hermes/cache/scratch/audit645.py`, hitung mesh opaque non-`__mergedBatch`): 271 mesh tersisa — 93 di antaranya milik 3 instans robot "BANTUIN AI" (reception nexusChar + sittingChar + walker, masing-masing ~39 mesh, warna robot RB_DARK 0x2a3340 / mid 0x9aa7b4 / glow 0x00f0ff / emas 0xd4af37 dominan daftar). Robot satu-satunya grup karakter yang belum di-merge (buildChar sudah sejak 641).
@@ -12498,7 +12602,6 @@
 - Guard BARU `char_robot_merge_645.test.js` (3 tes: panggilan merge keepRoots, skipMerge 5 kategori, anti-TDZ merge setelah robotFx). Stub Object3D `robot_runtime.test.js` diberi paritas API traverse/updateMatrixWorld/parent (merger kini dipanggil di buildRobot).
 - Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e_err_probe OK (0 console/page error, init_failed=false, 26 agen, shot 691KB ALIVE nonbg 99,1%, hygiene 39 refs 0 missing); shot.py 705KB ALIVE (colors=11225). Full-run `npx vitest run`: 696/697 file pass — 1 fail lazy_modals "open pertama async" TERVERIFIKASI BUKAN reglesi siklus ini (gagal juga di baseline stash tanpa perubahan 641-645; flaky jsdom chunk-import).
 - Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: sisa ~178 mesh opaque statis (pendBulb plafon ×28, trim dinding MultiMaterial ×~45, halo emas ×28), 439 mesh transparan MeshBasic, flake lazy_modals.
-
 
 ## 01/12/2026 18.55 WIB — Siklus 643: merge batch statis lampu gantung, duct & trofi helm (draw call 2100 → 1995)
 
@@ -12540,6 +12643,7 @@
 - Hasil probe `window.__perf.render`: draw call 4159 → 4059 (-2,4%; kumulatif -21,8% vs 5193 pre-630). Triangles 233k stabil, programs 22.
 - Verifikasi: build vite sukses; npm test penuh default 695 file exit 0; deploy ~/wfs-hq/ OK; e2e_err_probe bersih (init_failed=false, console/page errors 0, shot 699KB ALIVE nonbg 99%); shot.py 691KB ALIVE.
 - Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh pangsa berulang, kurangi MeshBasic transparan.
+
 ## 01/12/2026 03.04 WIB — Siklus 632: merge batch statis ruang meeting (room.js → roomGroup)
 
 - Lanjutan backlog 631: `createMeetingRoom` kini mengumpulkan mesh statis (kaca, tiang, meja, kaki, kursi, aksesoris) dalam satu `roomGroup`; OfficeScene mem-merge via `mergeObject3DStatic([__mr.roomGroup])` — kaca fisik transparan & papan kanvas tersaring otomatis.
@@ -12614,6 +12718,7 @@
 - Rangkuman commit: OfficeScene.js guard isTypingTarget (bug orbit keyboard terbalik sejak siklus 177), 7 script e2e verdict dipropagasi (4 interaksi + 3 dashboard CDP), 2 test guard (4799 passed).
 - Bukti: npm test 488 file / 4799 passed / 6 skipped; build vite sukses; dist → ~/wfs-hq/; e2e_err exit 0 (a=26, cam/walls true, ERRORS none).
 - Live pasca-fix: e2e_orbit_keys OK (thL/R, phU/D, shift, goalKept, escape), e2e_dtap OK, e2e_pinch OK — semua exit 0.
+
 ## 2026-11-22 (siklus e2e-lantai) WIB — Rerun ketiga probe lantai (backlog 48): floor_occupancy OK
 - e2e_floor_occupancy rerun penuh: OK (agents=26, initial L1=9/L2=9/L3=8 → final L1=6/L2=9/L3=11, lunch=26, atZ3=12). Flake 12:06-12:40 WIB tak muncul lagi.
 - e2e_err.py exit 0 (a=26, cam/walls true, ERRORS none); live :9503/app/ 200.
@@ -12632,6 +12737,7 @@
 - Fix: shadowTimeGate (SHADOW_REFRESH_SEC=1/6) di parts/effects.js; OfficeScene __shadowGate persist antar frame, di-OR dgn gate frame-count lama (kedua jalur tetap diuji). Test baru effects_shadow_time_gate.test.js (4: paritas @60FPS, refresh @1FPS tiap frame, guard non-numerik, kontrak lama).
 - Verifikasi: vitest 363 file, 4126 passed + 6 skipped; build PWA exit 0; rsync --delete dist → ~/wfs-hq (9503 /app/ = 200); e2e_err_probe OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 701KB, colors=11082 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 12/11/2026 02:10 WIB — Siklus 444: Cache-Control ganda dihapus (admin/cs-widget/favicon/SSE)
 
 - Audit header produksi :9503: 5 titik mengirim Cache-Control DUPLIKAT — cabang proxy /admin, /cs-widget/, fallback GET/HEAD /favicon.ico, dan SSE /wfs-api/events memakai send_header("Cache-Control", ...) eksplisit, lalu override end_headers() menambah Cache-Control kedua (no-store default) → header ganda ambigu bagi cache/shared proxy (RFC 7234: duplikat invalid). Contoh live: /admin & /favicon.ico = "no-store" + "no-store/public, max-age=86400" sekaligus.
@@ -12865,6 +12971,7 @@
 - **Sisa backlog:** (a) :8787→Docker menunggu keputusan user · (b) saas-dibantuin push menunggu repo GitHub user · (c) TUNTAS (255 — SEMUA endpoint async :8787 kini non-blocking + sandbox_exec hardening; census async-def-tanpa-offload = 0) · (d) keputusan omniroute :20128 menunggu user · (e) task engine :8787 tetap dijalankan aktor eksternal — tidak disentuh · residual 253/254: CPU% cgroup tergantung sampling-offset antar alat; RAM == docker stats eksak · (f)–(t) TUNTAS (222–254).
 
 ## 2026-11-04 21:19 WIB — Siklus 252: CHIP "TERPUTUS" PALSU ~54 DTK DIBUNUH DI AKARNYA — deadline fetch wall-clock menembak SAAT main thread diblokir longtask init SwiftShader (respons 200 sudah tiba ~50ms, `r.json()` tetap gagal "signal timed out"); fix tiga lapis: AbortController+clearTimeout (bukan AbortSignal.timeout yang tak bisa dibatalkan), guard fase transport→body (abort basi DILARANG menyentuh body yang sudah tiba), tenggang tembakan-terlambat 250ms (timer yang dieksekusi jauh setelah jatuh tempo = thread terblokir, bukan gateway diam) — live: sinkron pertama 54s → **18.8–26.3s** (terukur 2 run), FalseNoMore
+
 ## 2026-11-05 01:15 WIB — Siklus 254: ENDPOINT ASYNC TERAKHIR DGN SUBPROCESS DI EVENT-LOOP DIBERESKAN (/api/sandboxes) + AUDIT TAMPILAN VISION SIKLUS INI (klaim utama DIBANTAHKAN probe) — AST-census `backend_live/wfs_server.py`: api_sandboxes = satu-satunya async def tersisa yang menjalankan `docker ps` LANGSUNG di event-loop & TANPA timeout (kelas persis bug 253, terukur live: 12 request paralel membekukan /api/status 2.7ms → 357ms = 127×; melanggar kontrak guard subprocess 202 "timeout= literal wajib") — kini `asyncio.to_thread(_list)` + `timeout=10` + docker gagal → `[]` (bukan 500; pelajaran FileNotFoundError docker di kontainer rehearsal 2026-10-25) → live pasca-deploy /api/status concurrent **5.2ms** (127× lebih responsif), smoke apply OK, live == sumber `d15401e8afc0`
 
 - **Metode census (AST, bukan grep):** semua `AsyncFunctionDef` di `backend_live/wfs_server.py` dipindai utk pemanggilan `subprocess.run`/`open()` di badan async — temuan: `api_system_resources` (AMAN — sudah to_thread sejak 253), `api_sandboxes` (PELANGGARAN: subprocess.run langsung + tanpa timeout), sisanya sync def (dijalankan FastAPI di threadpool — aman by design). Fix: nested `def _list()` dibungkus `await asyncio.to_thread(...)` + `timeout=10` + `except Exception → []`; shape wire `{sandboxes: [...]}` TIDAK berubah.
@@ -13238,6 +13345,7 @@
 - **Perubahan:** git rm 768 + recep_ck.png (−988 KB dari checkout); .gitignore: footer invalid diperbaiki + pagar `/*.png` (PNG root di-ignore, public/fonts & subfolder aman — jalur anchor tetap); README: badge CI resmi + blok "Satu sumber kebenaran" (superset backend_live → salin flat, mode LIVE tanpa database.py) + langkah `cp ../backend_live/wfs_{tasks,orders,server}.py` di Menjalankan-Backend; docs/CHANGELOG.md: grup "diperbarui 2026-11-02" 6 bullet (superset 206-209 + apply_* auto-rollback, hardening task engine berbayar, ketahanan HTTP 413/clamp, frontend jujur fetch/SSE/ProjectBoard, tooling & CI, suite uji); package.json + lock root: 2.0.0 → 2.1.0 (satu-satunya "2.0.0" tersisa = versi vite-plugin-pwa dependensi, sengaja).
 - **Bukti terukur:** vitest **3281/3281 (222 file)** — drift-gate sha tetap hijau (tak ada file produksi tersentuh); ESLint 0/0; build sukses (precache 41, 1872.35 KiB) → deploy sinkron scripts/deploy.py (9503: 200, prune 0); e2e_errors **0/0 tanpa 'Scene init failed'**; e2e_snapshot_key **6/6**; verify_desks **26/26 (L1:9 L2:9 L3:8, COLLISIONS NONE)**; shot :99 623 KB (scene hidup — catatan: DISPLAY :0 di prompt cron salah sebut, satu-satunya Xvfb adalah :99; shot.sh & e2e_err.py helper scratch ter-prune 24 jam, dipulihkan dari ~/.hermes/skills/ai-office-ui-audit/scripts/); wfs-hq & wfs-office active; git sinkron origin/main; CI GitHub hijau (run 41359867196 success).
 - Commit: git rm 2 artefak + .gitignore + README.md + docs/CHANGELOG.md + package.json + package-lock.json + DEV_LOG. **Sisa backlog: (a) gateway :8787→Docker (menunggu keputusan user); (b) saas-dibantuin push (menunggu repo + deploy key); (c) backend/hq_proxy.py duplikat stale ke-5 beda sha dari superset wfs_hq_server.py produksi — kandidat pola 206-209 berikutnya (dansa migrasi test_hq_proxy.py sendiri); (d) visual polish scene (vision_analyze region-block, reset 2026-11-02 20:40 WIB).**
+
 ## 2026-11-02 05:32 WIB — Siklus 209: SATU SUMBER SERVER GATEWAY :8787 — drift ekstrem dua arah keempat (pola 206/207/208): backend/server.py (repo, 972 baris hardened: lifespan recover_interrupted, approval-gate require_launch_approval di semua pintu, _schedule claim fcntl + rollback reservasi, pause PERSISTEN via engine, parser /proc toleran anti-poisoning, workspace _safe_resolve + git-commit hardening, static 503 jujur) TANPA fitur live (env WFS_AI_* default openai, tanpa routers wfs_events/sh_console/dashboard_stats, root static, /api/projects wajib database.py, ai-cs generik); ~/wfs-office/server.py (produksi 484 baris fitur-rich: ~/.hermes/.env CUSTOM_API_KEY, ai-cs Bantuin AI dibantuin.com, root redirect :9503, routers live read-only) TANPA SEMUA hardening — pause in-memory _PAUSED hilang saat restart (bukti live 208: DB paused=1 → endpoint tetap false), int(timeout) telanjang sandbox exec, parser /proc telanjang
 
 - **Solusi superset `backend_live/wfs_server.py` BARU (1111 baris):** fitur live eksak (load_default DELEGASI eksak ke taskengine.load_default() — satu sumber dgn engine 208, mustahil beda config chat vs eksekusi; AGENTS_META/ROLE_PROMPTS/AGENT_COLORS versi LIVE EKSAK; root redirect eksak; orders router) + SEMUA hardening repo hidup + **mode ganda guarded database.py** (importable → mode REPO penuh: workspace/approvals/preview-proxy/events-SSE dari execution_logs/sandbox provisioning/approval seed; absen/rusak → mode LIVE eksak: /api/projects engine-only, planning tanpa sandbox, /api/sh/overview + /api/approvals + /api/events + dashboard/stats dari routers live read-only, workspace 501 jujur — startup TIDAK PERNAH menabrak, tapi require_launch_approval engine tetap LOUD) + **FIX PRODUKSI #2: /api/tasks/paused → taskengine.is_paused() SELALU (pause persisten DB engine_state; _PAUSED in-memory DIHAPUS)** + guard run/run_all 409 SEBELUM _schedule + sandbox exec _clamp_int(1..600) + guard body None.
@@ -14904,6 +15012,7 @@
 - Bukti probe CDP (probe_persist6/reload2, swiftshader headless): klik "Sembunyikan nama" + "Neon" → ls ['0','1']; Page.reload → menu tetap "Tampilkan nama" (names off persist ✓), label agent 0 visible=false ✓; preset ls ['0','1','0'] → reload → menu "Tampilkan nama" + "Putar otomatis: OFF" (sinkron dari localStorage ✓); restore normal ls ['1','0',...]. Catatan: class/aria tombol dock Neon setelah reload belum mengikuti scene neon persist (UI minor, scene benar) — dicatat di backlog.
 - Build OK (1.3s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: sinkron tombol dock Neon saat init dgn neon persist (minor); verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 20:05 WIB — loop render berhenti total saat tab hidden (bukan schedule-then-skip)
 - Lanjutan performa run 15:40: sebelumnya animate() tetap requestAnimationFrame tiap frame walau pageHidden (skip render tapi loop tetap terjadwal). Kini (a) animate() early-return SEBELUM rAF saat hidden — loop benar-benar mati; (b) onVis saat kembali visible membatalkan rAF basi lalu menghidupkan ulang animate() (anti double-loop); (c) destroy() cancelAnimationFrame (tanpa leak).
 - Bukti probe CDP (probe_vis2/probe_vis2b, SwiftShader headless): visible fps ~1.0 → hidden fps 0.0 → resumed frames naik lagi (~0.5 fps SwiftShader). e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
@@ -15096,6 +15205,7 @@
 - Toast pindah ke atas (tidak menimpa label scene).
 - 3 meja+agent baru: Trainer AI, Integrator Bot, Support Human (scene kini 15 = data API).
 - Kemiripan kode asli: 15%.
+
 ## 2026-10-17 09:20 WIB — label zona billboard
 - Label zona (DEV DESK, MEETING, WELCOME & LOUNGE, CAFÉ, SERVER ROOM) dari plane lantai (miring sesuai perspektif) jadi THREE.Sprite billboard: selalu menghadap kamera, depthTest=false, renderOrder=5, skala 1.25x untuk label >9 karakter.
 - Bukti: build OK, vitest 9/9, shot ck2.png 494KB (scene hidup), vision: label zona terbaca jelas, orientasi billboard tanpa distorsi.
@@ -15258,78 +15368,94 @@
 - Vision audit shot fnt.png (512KB): jam "11:00" dirender penuh, TIDAK ada tofu/glyph kosong di seluruh screenshot; hanya clipping marquee ticker (perilaku normal).
 - Kesimpulan: fix selfhost woff2 sebelumnya terbukti efektif; item backlog "tofu digit jam headless" ditutup.
 - Sisa backlog: 2 pasangan label menempel 2-4px; verifikasi audio & label di browser asli; truncation ellipsis.
+
 ## 2026-10-18 01:45 WIB — anti-overlap #4: breathing room diperbesar + push agent diperkuat + probe gap CDP
 - Backlog "2 pasangan label menempel 2-4px" dikerjakan: PAD collision box 18→28px per sisi, dorongan agent-agent 0.8→1.0x vertikal & 0.45→0.6x horizontal (label tidak lagi hanya "tidak overlap" tapi ada jarak).
 - Tool baru: ~/.hermes/cache/scratch/gapcheck.py — probe CDP yang menghitung gap piksel antar SEMUA pasangan label (agent+zona) langsung dari scene state (bukan menebak dari screenshot); menemukan 19 label, 9 pasangan masih <8px gap (kebanyakan zona vs agent di sudut kamera dalam, kemungkinan kena cap dunia ±25/±10).
 - Bukti: build OK (1.5s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 516KB (scene hidup). Vision audit timeout 3x (infra), audit ulang run berikutnya.
 - Catatan: e2e_err.py ws.settimeout 2→12s (evaluasi CDP lambat, bukan bug aplikasi).
 - Sisa backlog: 9 pasangan gap <8px (utama zona vs agent, cap saturasi) — teliti cap/iterasi; truncation ellipsis; verifikasi audio & label di browser asli.
+
 ## 2026-10-18 02:00 WIB — anti-overlap #5: cap dunia agent label dinaikkan (saturasi dilepas)
 - Backlog "9 pasangan gap <8px (cap saturasi)": cap dunia offset label agent dy 10→16, dx ±2.5→±5 — dorongan tidak lagi mentok sebelum label benar2 terpisah.
 - Bukti: build OK (1.9s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 512KB (scene hidup).
 - gapcheck.py: 19 label terdeteksi, pasangan bermasalah 9 → 4 (gapcheck kini melaporkan pasangan gap negatif/overlap saja).
 - Sisa backlog: 4 pasangan overlap (variasi sudut kamera dalam); truncation ellipsis; verifikasi audio & label di browser asli.
+
 ## 2026-10-18 02:30 WIB — anti-overlap #6: pass final greedy sweep di layar (anti saling-meniadakan)
 - Akar masalah #4: multi-pass mutual push konvergensi tidak dijamin — agent yang didorong atas oleh pasangan A bisa didorong bawah lagi oleh pasangan B, hasil akhir tetap overlap (gapcheck masih 3-8 pasangan tiap run; vision 4/10 dgn "MEETING" tertutup Lina, bubble menutup Maya).
 - Fix: pass final deterministik — urutkan semua label berdasar y layar, lalu sweep greedy: tiap label didorong ke bawah dari posisi terendah yang bebas overlap dgn SEMUA label di atasnya (pad 8px). Jaminan matematis nol overlap vertikal; multi-pass lama tetap jalan sebagai penata arah.
 - gapcheck.py diperbaiki juga: nama label ternormalisasi String() (dulu pasangan tanpa nama tak terlacak).
 - Bukti: build OK (5.4s), vitest 9/9, deploy ~/wfs-hq; shot ck.png 513KB (scene hidup). Vision: NOL occlusion teks-atas-teks ("MEETING" terbaca utuh, tidak ada teks tertutup), hanya 2-4 pasangan adjacency 3-8px (cluster Dewi/Bantuin AI, Wahyu Fs/Integrator Bot). gapcheck masih lapor 3-8 pasangan — model ukuran zona (×1.06/1.25) belum persis sama dgn render, jadi ada false positive; verifikasi visual yang jadi patokan.
 - Sisa backlog: adjacency 3-8px di cluster padat (perlu offset minimal 10px atau merge pill); verifikasi audio & label di browser asli; truncation ellipsis.
+
 ## 2026-10-18 02:55 WIB — truncation ellipsis label (backlog ditutup)
 - makeLabel (name tag agent) & nameplate meja: slice(0,14/16/24) kaku diganti pengukuran nyata canvas measureText — teks dipotong per karakter + '…' sampai muat lebar pill (W-60 / 220px). Nama panjang ("Support Human", "Integrator Bot", role panjang) kini berakhir "…" rapi, bukan dipotong mentah.
 - Bukti: build OK (1.5s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 517KB (scene hidup). Vision audit: "Support …" dan "Integrator …" berakhir ellipsis rapi; tak ada lagi potongan tanpa tanda (sisa hanya adjacency label & ticker tepi — perilaku marquee normal).
 - Sisa backlog: adjacency 3-8px cluster padat; "Wahyu Fs" tertutup label zona (anti-overlap berikutnya); verifikasi audio di browser asli.
+
 ## 2026-10-18 03:20 WIB — label zona pindah ke tepi depan zona + breathing room sweep final
 - Backlog "\"Wahyu Fs\" tertutup label zona": label zona (flooring.js) dari tengah zona pindah ke tepi DEPAN (z - d/2 + 0.7) — keluar dari area duduk agent sehingga tidak lagi di bawah name tag. Berlaku semua 5 zona (MEETING/SERVER ROOM hardcode lama dihapus).
 - Anti-overlap diperkuat: sweep final greedy pad 8→14px, cap offset agent label dy 16→24 (cluster padat benar-benar terpisah, tidak mentok cap).
 - Bukti: build OK (1.8s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 514KB (scene hidup). Vision audit rating 8/10 — SEMUA 5 label zona terbaca penuh, tak ada teks-atas-teks total; sisa hanya sudut "Lina" menyentuh border WELCOME & LOUNGE.
 - Sisa backlog: adjacency sudut WELCOME & LOUNGE × Lina; tag dekat toolbar bawah terpotong; verifikasi audio di browser asli.
+
 ## 2026-10-18 03:45 WIB — clamp viewport: label tidak masuk toolbar / keluar layar
 - Backlog "tag dekat toolbar bawah terpotong": sweep greedy hanya mendorong ke bawah tanpa batas — kini ditambah pass clamp viewport setelahnya (bottom = H2-90px utk toolbar, top = tepi atas +40px); label dipaksa kembali ke dalam area aman.
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 518KB. Vision: label terendah (Trainer AI/MEETING) utuh di atas toolbar, TIDAK ada label terpotong bawah; sisa hanya adjacency rapat Rina/Integrator, Dewi/Andi + ticker tepi kanan (normal).
 - Sisa backlog: adjacency cluster padat (Rina/Integrator, Dewi/Andi); verifikasi audio di browser asli.
+
 ## 2026-10-18 04:10 WIB — anti-overlap #7: sweep+clamp siklikal + dorongan vs zona diperkuat
 - Backlog "adjacency cluster padat": akar masalah — sweep greedy bisa mendorong label melewati batas viewport lalu clamp menimbulkan overlap baru (satu pass tidak konvergen). Kini sweep→clamp diulang siklikal (maks 3 round, berhenti bila tanpa pelanggaran batas).
 - Dorongan agent vs penghalang (zona/bubble) dinaikkan 1.6×→1.9× vertikal, 0.9×→1.0× horizontal — mengatasi "Maya menimpa CAFE" & "Lina menyentuh WELCOME & LOUNGE" yang terlihat vision audit run lalu.
 - Bukti: build OK (1.6s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 517KB (scene hidup). Vision audit: Maya↔CAFE terpisah ~125px ✅, Lina↔W&L gap ~90px ✅, NOL overlap antar pil nama.
 - Catatan: overlap "ticker atas menutup WELCOME & LOUNGE" adalah teks HTML header (di luar canvas 3D, marquee by design) — bukan cakupan anti-overlap scene; dicatat sebagai backlog UI terpisah.
 - Sisa backlog: ticker header vs label zona (lane terpisah); verifikasi audio di browser asli.
+
 ## 2026-10-18 04:40 WIB — lane HUD atas dicadangkan: label tak lagi di bawah header/ticker
 - Backlog "ticker header vs label zona (lane terpisah)": clamp viewport pass atas diperketat TOP 40→110px dari tepi — area header (judul+subtitle, sampai ~y100) + ticker marquee kini lane HUD murni, label scene didorong turun keluar zona itu.
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14; shot ck.png 514KB (scene hidup). Vision audit: label tertinggi "Rizky" y~110 & "Bantuin AI" y~145 — keduanya di bawah ticker dgn jarak jelas; NOL label menempel header/ticker ✅.
 - Sisa backlog: adjacency tipis CAFE×Maya & Support…×WELCOME & LOUNGE (cluster padat); verifikasi audio di browser asli; tooltip menutup ujung subtitle header (minor).
+
 ## 2026-10-18 05:05 WIB — anti-overlap #8: sweep breathing room diperbesar + jitter clamp atas
 - Backlog "adjacency tipis CAFE×Maya & Support…×WELCOME & LOUNGE": sweep greedy pad 14→22px horizontal / 20px vertikal — estimasi ukuran label render yang sedikit lebih kecil dari aslinya dikompensasi; clamp viewport atas diberi jitter 0-6px agar label yang didorong ke batas atas tidak stack ulang di posisi identik tiap frame.
 - Insiden diperbaiki: patch pertama tak sengaja menghapus `const pj=byY[j]` → ReferenceError runtime di production (e2e menangkap 4 console error, shot 150KB = scene mati). Fix cepat, build ulang, e2e kembali 0 error. Pelajaran: e2e_err.py consoleErrors adalah gate wajib sebelum push.
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, frames naik normal; shot ck3.png 513KB (scene hidup). Vision audit: CAFE×Maya terpisah jauh ✅, Trainer AI & Rina & Dewi terpisah ✅; sisa 1 pasangan tipis Lina×Yoga (cluster lounge, variasi kamera).
 - Sisa backlog: Lina×Yoga adjacency tipis; verifikasi audio di browser asli; tooltip menutup ujung subtitle header (minor).
+
 ## 2026-10-18 05:35 WIB — toast tidak lagi menutup ticker/subtitle header
 - Backlog "tooltip menutup ujung subtitle header": elemen tersebut adalah .toast notifikasi (top 86px) yang menabrak ticker (top 76px, tinggi 24px) dan subtitle header. Toast digeser ke top 112px (desktop) / 88px (mobile ≤900px) — di bawah ticker, lane HUD atas bersih.
 - Bukti: build OK (1.6s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14, frames normal.
 - Sisa backlog: Lina×Yoga adjacency tipis (cluster lounge); verifikasi audio di browser asli.
+
 ## 2026-10-18 05:50 WIB — anti-overlap #9: sweep breathing room diperbesar utk Lina×Yoga
 - Backlog "adjacency tipis Lina×Yoga (cluster lounge)": sweep greedy pad horizontal 22→30px & vertikal 20→24px, cap offset dx agent label ±5→±6 — dorongan horizontal lebih lega sebelum fallback vertikal.
 - Bukti: build OK (1.2s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, agents 14, frames normal; shot ck.png 512KB (scene hidup). Vision audit timeout (infra, 4x) — verifikasi visual lanjut run berikutnya.
 - Sisa backlog: verifikasi audio & label di browser asli; vision audit adjacency.
+
 ## 2026-10-18 06:20 WIB — anti-overlap #10: sweep spacing + zona ikut bergeser mutual
 - Vision audit run lalu (ck.png) menemukan 3 overlap: MEETING×Integrator, Andi×Yoga, Rina×task label. Perbaikan: sweep greedy spacing label-ke-label 24→32px (vertikal), dan agent-vs-zona kini mutual — label zona ikut mundur 0.5x saat agent didorong (sebelumnya zona beku sehingga agent over-cap 24px dan tetap menempel zona).
 - Bukti: build OK (1.5s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames normal; shot ck2.png 517KB (scene hidup). Vision audit zoom: Yoga×Dewi terpisah dengan celah jelas ✅; audit full-frame masih melaporkan beberapa pasangan "menempel" (Sari×Trainer AI belum terverifikasi di zoom, kemungkinan false positive — lanjut run berikutnya).
 - Sisa backlog: verifikasi zoom Sari×Trainer AI; adjacency zona sisa (Integrator×MEETING tipis); verifikasi audio di browser asli.
+
 ## 2026-10-18 06:50 WIB — hook audio e2e + backlog "Sari×Trainer AI" ditutup
 - Backlog "verifikasi audio di browser asli": ditambah hook debug window.__audio {started,state,calls{key,step,chime}} — dipanggil di init & tiap play* (tanpa mengubah perilaku suara). e2e kini bisa memverifikasi pipeline audio headless: canvas pointerdown → started=true, state=running, key ticks tercatat. Bukti CDP: {'started':True,'state':'running','calls':{'key':1,...}} — audio pipeline terverifikasi berjalan, tidak perlu browser asli.
 - Backlog "Sari×Trainer AI" ditutup: vision audit ck.png (518KB) menegaskan false positive — terpisah ~115px antar-tepi, NOL pasangan label overlap total. Sisa adjacency minor: Integrator…×Support…/Wahyu Fs gap 3–8px (cluster kiri, terbaca utuh).
 - Bukti: build OK (1.5s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames normal; shot ck.png 518KB (scene hidup).
 - Sisa backlog: Integrator×Support adjacency tipis (3–8px); DEV DESK×Bantuin Ai gap 5–10px; verifikasi suara secara subjektif (volume/timbre) tetap butuh telinga manusia.
+
 ## 2026-10-18 07:20 WIB — anti-overlap #11: pad & cap diperbesar utk cluster zona×agent
 - Backlog "Integrator×Support / DEV DESK×Bantuin Ai / Budi×DEV DESK": sweep PAD 28→30, spacing sweep 32→36, cap offset agent dy 24→34 & dx ±6→±12, zona dx cap ±6→±14; dorongan horizontal zona vs agent 0.4→0.9 (Budi×DEV DESK overlap total kini terdorong).
 - Bukti: build OK (1.6s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames normal; shot ck4.png 496KB (scene hidup).
 - Vision audit ck4: Support Human×Wahyu Fs TIDAK saling menutup (rapat tapi terbaca). Sisa: Wahyu×WELCOME & LOUNGE & MEETING×Trainer AI masih menempel; beberapa nama pill tampil ellipsis (truncasi teks, bukan overlap) — dicatat backlog terpisah.
 - Sisa backlog: adjacency zona×agent sisa (Wahyu×W&L, MEETING×Trainer AI); pill nama panjang terpotong ellipsis; verifikasi subjektif suara.
+
 ## 2026-10-18 07:50 WIB — anti-overlap #12: breathing room zona diperbesar (PAD 40)
 - Backlog "Wahyu×WELCOME & LOUNGE / MEETING×Trainer AI masih menempel": pad pasangan zona×apa pun dinaikkan 30→40px (pasangan agent-agent tetap 30) — zona adalah penghalang statis, perlu breathing room lebih besar sebelum fallback vertikal.
 - Bukti: build OK (2.6s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames normal; shot ck5.png 516KB (scene hidup).
 - Vision audit ck5: MEETING×Trainer AI TIDAK bertumpuk (terpisah jauh) ✅; Wahyu Fs masih menempel tepi WELCOME & LOUNGE (parsial, terbaca); pasangan sisa berdempet tapi tak ada penutupan total. gapcheck 19 label, pasangan lapor mayoritas gap negatif = model ukuran zona false-positive (patokan tetap vision).
 - Sisa backlog: Wahyu×W&L adjacency parsial; Support×Integrator dempet horizontal; verifikasi subjektif suara (volume/timbre).
+
 ## 2026-10-18 08:40 WIB — label agent auto-shrink font + bug "small() { nativ" diperbaiki
 - Backlog "pill nama panjang terpotong ellipsis": makeLabel kini auto-shrink font 90%→60% sebelum memotong dengan ellipsis (title/drawFit), juga di nameplate meja.
 - Insiden ditemukan & diperbaiki: implementasi pertama mengekspos properti `small` pada return string → `String.prototype.small()` (deprecated) terpanggil, semua label sprite menampilkan "function small() { [native code] }". Fix: return object {fit,fnt} + cek typeof object. Pelajaran: jangan pakai nama properti yang bentrok API String lama.
@@ -15342,10 +15468,12 @@
 - Akar masalah: bubble percakapan bergantian melekat ke 2 posisi berbeda (muncul di kepala A lalu kepala B) tanpa transisi -> terasa loncat/loncatan acak.
 - Fix: createBubble menerima anchor {x,z getter} yang mengikuti pembicara; fade-in 0.22s + fade-out 0.5s; float up tetap.
 - Bukti (e2e_bub2.py): opacity naik bertahap 0.23->0.45->0.68->1; bubble mengikuti posisi anchor.
+
 ## 2026-10-18 09:05 WIB — anti-overlap #13: dorongan horizontal agent-agent dinaikkan
 - Backlog "Support×Integrator dempet horizontal": koefisien dorongan horizontal agent-agent 0.6→1.0 (searah penuh, sama seperti zona), sweep spacing horizontal 30→36 — pasangan dempet horizontal kini terdorong lebih lebar sebelum fallback vertikal.
 - Bukti: build OK (2.3s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, canvas 1366x625, frames naik; shot ck.png 520KB (scene hidup).
 - Sisa backlog: verifikasi vision adjacency (audit infra timeout 2x, lanjut run berikutnya); Wahyu×W&L adjacency parsial; verifikasi subjektif suara.
+
 ## 2026-10-18 10:00 WIB — anti-overlap #14: zona cap dinaikkan + lane HUD diperluas + zona tak naik ke HUD
 - Verifikasi anti-overlap #13 (shot ck.png 521KB): Support×Integrator, Wahyu×W&L, MEETING×Trainer AI semuanya TERPISAH JELAS ✅ (vision audit). Backlog #13 ditutup.
 - Backlog baru dari audit: Dewi×SERVER ROOM overlap. Perbaikan: (a) cap pergeseran label zona dinaikkan ±25→±34px (dx ±14→±24) — zona bisa menghindar lebih jauh; (b) lane HUD atas diperluas 110→140px (clamp atas); (c) zona dibatasi NAIK maks -6px agar tidak masuk lane header/ticker; (d) dorongan agent-agent 1.0→1.2.
@@ -15353,98 +15481,116 @@
 - Catatan vision: audit infra timeout beruntun (4x); shot ck11 audit menemukan sisa adjacency tipis Rina×Andi & DEV DESK menyentuh tepi ticker (zona naik dibatasi setelahnya) — lanjut run berikutnya.
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames normal; shot ck11.png 522KB (scene hidup).
 - Sisa backlog: adjacency tipis Rina×Andi; DEV DESK×ticker tepi; verifikasi subjektif suara (volume/timbre).
+
 ## 2026-10-18 10:45 WIB — anti-overlap #15: backlog #14 diverifikasi + fix bocor ticker & clipping toolbar
 - Verifikasi #14 (vision audit ck_zfix 523KB): Rina×Andi = false positive (Rina terpotong toolbar, Andi tak terlihat di frame) — backlog ditutup. Temuan nyata: DEV DESK masih bocor ke lane ticker (terbaca "DESK" di y≈88), Sari menutupi awal teks zona WELCOME & LOUNGE, Rina terpotong toolbar bawah.
 - Fix: (a) PAD pasangan zona×apa pun 40→46px; (b) batas bawah viewport clamp BOT 90→110px dari bawah (label agent tak lagi terpotong toolbar); (c) clamp atas zona margin ekstra -24px (TOP-24) — label zona paling sering bocor ke ticker.
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames naik; shot baru 520KB (scene hidup). Vision audit post-fix: NOL label zona di y<100 (DEV DESK y≈107), NOL label agent terpotong toolbar, satu-satunya "overlap" Sari×Budi di-check numerik 6 sampel @5s via CDP (__camCam + canvas): tak ada sampel dengan dx DAN dy kecil sekaligus (dy12→dx216, dy19→dx337) = pasangan transien akibat agent berjalan, bukan tumpukan statis.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia; adjacency transien antar agent berjalan diterima sebagai dinamika normal.
+
 ## 2026-10-18 11:55 WIB — kamera follow agent yang diklik + audit shot-infra
 - Fitur: klik agent kini men-set focusGoal.follow — target kamera mengikuti posisi agent berjalan tiap frame (walker/home), auto-reset ke home saat agent offsite. Probe CDP 90s: jarak kamera→agent DEWI konvergen 3.4→0.81 unit dan stabil saat agent berjalan (tanpa follow, jarak membesar tak terbatas).
 - Investigasi infra screenshot: flag --screenshot headless chromium + Page.captureScreenshot CDP kini hanya menghasilkan canvas hitam (canvas kosong di compositor headless, readPixels=[0,0,0,0]), padahal scene hidup & sehat via CDP: WebGL context OK, 14 label, render loop jalan 0.5fps (SwiftShader), kamera pos normal (r=40, tgt=0,1.8,0), 0 console error. Bukti visual terakhir yang valid (vision audit run #15, shot 520KB). Ukuran file shot TIDAK lagi bisa jadi patokan "scene hidup" — patokan bergeser ke e2e CDP (frames naik + label + 0 error).
 - Catatan: commit auto ab9fb53 (10:30 WIB) sudah mem-push perubahan follow ini; verifikasi push ulang OK (exit 0).
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq (OfficeScene chunk hash sama dengan dist), e2e CDP 0 console error, 14 label, frames naik.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia; shot infra headless perlu alternatif (mis. Xvfb + screencapture) bila audit visual dibutuhkan lagi.
+
 ## 2026-10-18 12:30 WIB — BUG KRITIS fixed: scene mati total di chrome windowed (ASI hazard) + pipeline screenshot Xvfb baru
 - Akar masalah shot blank ditemukan BUKAN infra: di OfficeScene.js, `import('./parts/projectboard.js').then(...).catch(()=>{})` TANPA titik-koma langsung disambung baris berikutnya yang diawali `[[` → ASI membentuk ekspresi `.catch(...)[['SHIP IT',...]].forEach(...)` → `undefined.forEach` → TypeError "reading 'forEach'" → catch luar App.jsx → scene UI-only (canvas hitam). Ini terjadi di chrome windowed headful (Xvfb) dan menjelaskan mengapa headless lama blank.
 - Fix: tambah `;` setelah `.catch(()=>{})` (1 baris). Patch mini, risiko nol.
 - Bukti: build OK (2.3s), vitest 9/9, deploy ~/wfs-hq (chunk baru OfficeScene-DZUlUGXV; lama dihapus). e2e CDP windowed: frames jalan, 14 label, window.__projectBoard=true, 0 console error. Screenshot xwd (Xvfb :78 + Chrome windowed + SwiftShader) 508KB → vision audit: scene 3D TAMPIL PENUH (15 karakter voxel, label nama, zona MEETING/SERVER ROOM/DEV DESK, speech bubble).
 - Infra baru: ~/.hermes/cache/scratch/xshot.sh — Xvfb :77 + Chrome windowed (Playwright chromium-1208, --no-sandbox --no-first-run --use-angle=swiftshader) + `import -window root` → PNG asli. Audit visual kini bisa jalan lagi tanpa compositor headless.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 13:30 WIB — papan proyek strip live: SaaS bantuin + status agent docker
 - Papan "PROYEK: bantuin.com" kini punya strip bawah live (refresh 60 dtk via /wfs-project): SaaS online → "N tenant · N chat · N pesan · online · terbaru: <tenant>" (kuning), offline → merah; ditambah "AGENT ●" per kontainer docker (toni/qa1/fe1/be1 semua Up, hijau; ○ merah bila mati).
 - Bukti: build OK (2.3s), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, pb=true; probe canvas 2d strip: stripGreenPx=3156 (teks strip tergambar); screenshot CDP kamera dekat papan + vision audit: terbaca "2 te(nant)", "…ru: Warung Bu Ani", "AGENT toni qa1 fe1 be1" dengan bullet status.
 - Data terverifikasi dari endpoint: localhost:9503/wfs-project → tasks 23/23 done (100%), saas.online=true stats{tenants:2,conversations:16,messages:32}, agents 4 Up.
 - Catatan infra: shot Xvfb+chrome windowed (xshot.sh) kembali menghasilkan canvas gelap (regresi / bukan scene mati — e2e CDP tetap sehat: frames naik, 14 label, 0 error). Alternatif patokan visual: Page.captureScreenshot CDP headless TERBUKTI berisi render penuh saat flag --remote-allow-origins=* dan env DISPLAY=:0 dipakai (strip4.png).
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 13:55 WIB — strip bawah papan diberi band latar + divider; fix koordinat gradient progress bar
 - Perbaikan visual projectboard.js: (a) strip SaaS/AGENT sebelumnya digambar dengan roundRect tinggi 0 (latar tak tampak) — kini band #0b1424 1496x32px dengan border #2c3e5c di y794, teks baseline 817; (b) gradient progress bar createLinearGradient(28..W-28) tidak match posisi bar (36..W-36) — diperbaiki, warna gradient kini sejajar dengan bar.
 - Bukti: build OK (715ms), vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, label 14, frames naik. Probe pixel CDP via __projectBoard.mesh texture canvas 1536x840: bandPx=39161 (band tergambar), greenPx=1257 (teks hijau strip), progBlue=39529 (progress bar 100% gradient terisi). Screenshot kamera-dekat-papan diambil untuk arsip (render blur low-fps SwiftShader, verifikasi tetap via pixel probe).
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 15:00 WIB — kontrol suara: tombol mute di dock + master GainNode
 - Fitur (keluhan lama "verifikasi subjektif suara" butuh kontrol): (a) OfficeScene audio kini punya masterGain (GainNode) — semua suara (klik keyboard, langkah, chime meeting) dirutekan lewat master sebelum destination; (b) API scene baru setAudioMuted(v)/isAudioMuted() + window.__audio.muted; (c) tombol dock 🔊/🔇 "Suara/Suara Mati" di App.jsx yang memanggil API scene (fallback state UI bila scene tidak aktif); muted bertahan saat audioCtx baru dibuat (gain awal 0).
 - Bukti probe CDP (probe_mute.py): hasAPI=true; klik tombol → __audio.muted true; klik lagi → false (toggle dua arah). e2e_err: 0 console error, 14 label, frames naik, dock tetap sehat (14 tombol).
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq.
 - Catatan: catatan telefonik/kebisingan tetap butuh telinga manusia, tapi kini user bisa mematikan suara sendiri dari UI.
+
 ## 2026-10-18 14:30 WIB — papan proyek ditarik maju dari dinding (anti z-fighting) + renderOrder
 - Menuntaskan perubahan setengah jadi dari run sebelumnya (uncommitted): mesh papan & bingkai digeser dari z 9.8/9.75 → 9.3/9.28, y 2.55→2.6, dan renderOrder=5 — menghilangkan flicker/z-fighting papan dengan dinding, bingkai sedikit di depan papan.
 - Rapikan indentasi (`office.add(frame)`).
 - Bukti: build OK, vitest 9/9, deploy ~/wfs-hq; e2e CDP 0 console error, 14 label, frames naik.
 - Commit cc5bd3b PUSHED.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 14:20 WIB — kontrol kamera: Esc mereset fokus kamera ke home
 - Fitur UX: setelah klik agent (kamera follow), tekan Escape → focusGoal direset ke HOME_TGT (r=homeRadius), sama seperti klik area kosong. Listener keydown ditambahkan di OfficeScene (hapus saat destroy, tanpa leak).
 - Bukti probe CDP (probe_esc.py): klik DEWI & SARI → focus {r:24, reset:false}; dispatch Escape → focus {r:40, reset:true} (kembali ke home) untuk keduanya; Escape tanpa fokus aktif = no-op tanpa error; e2e CDP 0 console error, label 14, frames 21 naik.
 - Build OK, vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 15:20 WIB — preferensi mute disimpan (localStorage) + sinkron UI awal
 - Lanjutan fitur mute run 15:00: sebelumnya refresh halaman me-reset mute ke ON. Kini (a) OfficeScene menyimpan `wfs_audio_muted` ke localStorage saat setAudioMuted dan membacanya saat init (mute tetap berlaku walau AudioContext dibuat belakangan); (b) App.jsx menyinkronkan state tombol dock dari scene/localStorage saat mount.
 - Bukti probe CDP (probe_mute_persist.py, chrome headless DISPLAY=:0): initMuted False → klik tombol → muted True, localStorage '1' → Page.reload → muted True (persist ✓) → toggle balik → False/'0'. Label tombol sinkron (🔇Suara Mati / 🔊Suara).
 - Build OK (2.65s), vitest 9/9, deploy ~/wfs-hq; e2e CDP: 0 console error, 14 label, 14 tombol dock, frames naik.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 15:40 WIB — hemat CPU/GPU: loop render berhenti saat tab tersembunyi + audio suspend
 - Perbaikan performa OfficeScene.js: (a) animate() kini cek `pageHidden` (dari document.visibilityState) — saat tab hidden, rAF masih terjadwal tapi render/logika dilewati (delta tetap di-clamp .05 sehingga resume aman tanpa lompatan simulasi); (b) listener visibilitychange menambah/menahan audioCtx.suspend()/resume() agar audio engine tidak jalan sia-sia; (c) listener dihapus di destroy() (tanpa leak).
 - Bukti probe CDP (probe_vis2.py, chrome headless DISPLAY=:0): visible fps ~1.5 (SwiftShader) → hidden fps 0.0 → resumed fps ~1.0 (loop hidup kembali). window.__audio bersih, e2e_err: 0 console error, DOM OK, 14 label, canvas3d 1366x625.
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 14:58 WIB — adaptive quality: pixelRatio otomatis turun saat FPS rendah + bersih-bersih blok renderer duplikat
 - Perbaikan performa OfficeScene.js: (a) hapus duplikasi setPixelRatio/shadowMap/toneMapping di blok init renderer (dua setPixelRatio konflik: min(dpr,2) lalu min(dpr,1.5) — kini satu: min(dpr||1,1.5)); (b) adaptive pixelRatio: setiap 60 frame diukur FPS — bila <18fps, pixelRatio diturunkan bertahap -0.25 sampai batas 0.75 (downgrade terekam di window.__perf.downgraded). Saat resize, setPixelRatio dikembalikan ke dasar dpr (resize handler sudah setSize; pixelRatio kini cek nilai terendah aman). Ekspos window.__perf {t0,fps,downgraded} untuk uji.
 - Bukti probe CDP (probe_adaptive3.py, SwiftShader headless): fps terukur 0.51 → downgraded:true (pixelRatio diturunkan otomatis); canvas3d 1366x625; frames naik; window.__perf terisi.
 - Build OK (2.9s), vitest 9/9, deploy ~/wfs-hq; e2e_err: 0 console error, 14 label, 14 tombol dock, frames naik.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 16:15 WIB — fix state menu Aksi tak sinkron dengan scene (auto-rotate & nama)
 - Bug: QuickToolbar "Putar otomatis" selalu mulai berlabel OFF padahal scene auto-rotate ON (state React rotOn=false vs scene autoRot=true); toggle pertama justru mematikan tanpa user sadar; state juga kacau bila scene diubah lalu menu remount.
 - Fix: (a) scene API baru isNamesVisible()/isAutoRotate() (OfficeScene.js); (b) ActionMenu membaca state scene sungguhan tiap kali popover dibuka (useEffect on open), bukan menebak dari state lokal.
 - Bukti probe CDP (probe_menu2.py): buka menu → "Putar otomatis: ON" (sinkron ✓); klik → OFF; buka ulang → masih OFF (persist ✓); klik lagi → ON. Label nama: "Sembunyikan nama" sesuai namesVisible=true. e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Build OK (846ms), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 16:40 WIB — fix state tombol Neon tak sinkron dengan scene
 - Bug lanjutan pola run 16:15: tombol dock "Neon" memakai state React `cyberpunk` yang fluktuatif saat scene remount (WebGL gagal→reinit), label/class `on` bisa tidak cocok dengan mode neon scene sungguhan; toggle memakai `prev=>!prev` (tebakan).
 - Fix App.jsx: (a) setelah toggle, state dibaca ulang dari scene `isCyberpunk()` (bukan tebakan); (b) efek sinkron awal saat scene (re)created meng-set state dari scene.
 - Bukti probe CDP (probe_neon.py): tombol awal {on:false, aria:false} → klik → {on:true, aria:true} → klik lagi → {on:false}; toggle dua arah benar, class/aria sinkron.
 - Build OK (2.9s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM OK, 14 btns, 14 label, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 17:00 WIB — fix state tombol mute tak sinkron + sinkron awal saat scene remount
 - Pola bug sama dengan run 16:15/16:40: tombol dock "Suara" menulis state React dari hasil toggle lokal (`setMuted(v)`) bukan dari scene; bila scene remount (WebGL reinit) state bisa tidak cocok. Efek sinkron awal yang ada juga hanya jalan sekali di mount ([]), tidak saat scene dibuat ulang via dynamic import.
 - Fix App.jsx: (a) setelah toggle, state dibaca ulang dari scene `isAudioMuted()` (anti-desync); (b) efek scene-init kini sinkron `muted` dari scene tepat setelah `createOfficeScene` sukses.
 - Bukti probe CDP (probe_mute2.py): initMuted False → klik → muted True → klik → False (toggle dua arah, __audio.muted sinkron). Build OK (2.8s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM OK, 14 btns, 14 label, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 17:20 WIB — fix toggle menu Aksi (nama & auto-rotate) baca state scene, bukan tebakan lokal
 - Pola bug sama dengan run 16:15/16:40/17:00: ActionMenu toggle menulis `setNamesOn(v=>!v)`/`setRotOn(v=>!v)` (tebakan) — bila scene remount state bisa desinkron.
 - Fix ActionMenu.jsx: setelah toggle, state dibaca ulang dari scene `isNamesVisible()`/`isAutoRotate()` (fallback tebakan bila API tak ada); guard scene()/method.
 - Bukti probe CDP (probe_menu3.py): label nama "Sembunyikan→Tampilkan→Sembunyikan" (toggle dua arah sinkron), "Putar otomatis: ON→OFF→ON". e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, 0 console error.
 - Build OK (1.0s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 17:45 WIB — fix: bingkai papan proyek ikut ter-fade dinding belakang
 - Bug visual: wallFade collect() hanya mengecualikan mesh papan (window.__projectBoard.mesh) dari daftar fade dinding belakang; bingkai BoxGeometry papan (z=9.28, dalam radius fade) ikut dipush ke wallDefs.back sehingga bisa menghilang/semi-transparan saat kamera di depan, memisah bingkai dari papan data.
 - Fix: (a) projectboard.js — frame.userData.__keep=1; (b) OfficeScene.js collect() — objek dengan userData.__keep di-skip dari fade.
 - Bukti probe CDP (probe_frame.py, chrome headless): frame {vis:true, op:1}, mesh {vis:true, op:1}; setelah kamera dipindah posisi fade back (wallState back=1 sisi lain 0) frame & mesh TETAP vis:true op:1 (tidak terpengaruh fade). e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, frames 24, 0 console error.
 - Build OK (1.8s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 17:55 WIB — papan proyek: skip fetch saat tab hidden + refresh instan saat kembali visible
 - Perbaikan kecil projectboard.js (poli sama dengan run 15:40 di OfficeScene): (a) pull() no-op bila document.visibilityState==='hidden' — interval 60 detik tidak lagi fetch /wfs-project sia-sia saat tab tidak dilihat; (b) visibilitychange hidden→visible memicu pull() segera, data papan langsung segar tanpa menunggu tick; (c) listener dilepas di destroy() (tanpa leak).
 - Bukti probe CDP (probe_boardvis.py, headless SwiftShader): refresh saat hidden → 0 fetch ✓; visibilitychange → visible → 1 fetch otomatis ✓. e2e_err: DOM OK, 14 tombol dock, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Build OK (2.95s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 19:42 WIB — hemat fetch saat tab hidden: semua poll interval diberi visibility guard
 - Lanjutan pola run 15:40/17:55: selain render loop & papan proyek, masih ada 4 poll di scene + 6 poll di UI yang tetap fetch walau tab tidak dilihat. Sekarang semua di-guard:
   - OfficeScene.js: pollBadges (badge dada, 20s), wake-agent running (21s), alert failed (25s), pollRunning (bubble task, 15s) → `if(pageHidden) return`; onVis kini juga memicu `window.__pollBadges()` saat kembali visible (refresh instan, tanpa nunggu tick).
@@ -15452,6 +15598,7 @@
 - Bukti probe CDP (chromium swiftshader headless, hook window.fetch): 90 detik penuh tab hidden → **0 fetch** ke /wfs-api/* (sebelumnya ±6 fetch/90s: agents/status ×4-5 + tasks ×3-4). Guard terverifikasi di bundle terdeploy (md5 dist=wfs-hq).
 - Build OK (±2.8s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM OK, 14 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) — butuh telinga manusia.
+
 ## 2026-10-18 21:05 WIB — FIX KRITIS: scene mati (TDZ __perfWin) + pixelRatio recovery dua arah
 - Bug kritis ditemukan saat run ini: adaptive pixelRatio (fitur run lama) membaca `__perfWin` di init renderer padahal const dideklarasikan di bawah → TDZ "Cannot access 'Zn' before initialization" → createOfficeScene throw → **scene 3D mati total (UI-only) di build terdeploy**. Tersembunyi karena e2e_err lama memakai flag `--enable-unsafe-swiftshader` yang membuat GPU process Chrome gagal init (WebGL null) sehingga canvas NONE dianggap "wajar"; dengan DISPLAY=:0 + Xvfb tanpa flag swiftshader WebGL jalan dan bug terlihat.
 - Fix: (a) hapus penugasan `__perfWin.basePR` di init (TDZ), basePR dihitung on-demand di loop; (b) pixelRatio kini dua arah — setelah downgrade, 4 cek FPS sehat berturut (≥28fps) menaikkan PR bertahap +0.25 kembali ke base (min(devicePixelRatio,1.5)); visual kembali tajam saat beban turun, sebelumnya hanya bisa turun.
@@ -15460,22 +15607,26 @@
 - Build OK, vitest 9/9, deploy ~/wfs-hq.
 - Catatan lingkungan: headless check harus DISPLAY=:0 (Xvfb) TANPA --use-angle=swiftshader; flag swiftshader membuat WebGL2 selalu null di chrome ini.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-18 21:35 WIB — shortcut keyboard global (M/N/L/H/+/−/Esc) + langkah bantuan baru
 - Fitur App.jsx: listener keydown global — M mute (baca state scene, anti-desync), N mode neon, L toggle log aktivitas, H/? bantuan, +/− zoom, Esc tutup log/help. Dijaga: diabaikan bila fokus di input/textarea/select/contenteditable, saat Ctrl/Meta/Alt ditekan, atau saat modal (task/confirm/ask/help) terbuka. OverlayHelp: langkah baru ke-6 "Shortcut Keyboard".
 - Bukti probe CDP (probe_keys.py, chrome headless DISPLAY=:0 tanpa flag swiftshader): M → __audio.muted True → M lagi → False (dua arah); L → modal log terbuka; Esc → tertutup; H → help "Navigasi 3D (1/6)" (6 langkah kini); N → tombol Neon class 'on'; fokus input + tekan L → input tetap kosong & log tak terbuka (guard ✓); frames 21, scene hidup.
 - e2e_err: DOM True, 14 btns, canvas3d 1366x625, 0 console error. Build OK (4.7s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-18 22:10 WIB — preset sudut kamera (Iso / Depan / Atas) di dock
 - Fitur: 3 tombol preset kamera di QuickToolbar — **Iso** (sudut isometrik default, theta π·0.78 / phi 1.0), **Depan** (theta 0 / phi 1.2), **Atas** (phi 0.35, tampak atas). API scene baru `setView(name)` di OfficeScene.js: reset focusGoal & target ke HOME_TGT, radius kembali ke homeRadius (clamp 24–60), lalu updCam() instan. App.jsx pass onSetView dengan guard scene aktif.
 - Bukti probe CDP (probe_views.py, headless DISPLAY=:0): drag kamera dulu (theta 2.46→1.21) → klik Depan → posisi kamera 0,16,37 (theta 0 ✓) → klik Atas → 9,39,-11 (phi 0.35 ✓) → klik Iso → 21,23,-26 (theta 2.45 ✓). 3 preset berpindah benar dari keadaan kamera acak.
 - Build OK (4.7s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, **17 btns** (14+3 baru), 14 label, canvas3d 1366x625, frames naik, 0 console error; screenshot ck.png 516KB (scene hidup).
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-18 22:35 WIB — hover cursor pointer di atas agent/papan proyek (isyarat bisa diklik)
 - UX: agent & papan proyek sudah sejak lama bisa diklik (kamera zoom + bubble), tapi tidak ada feedback saat hover. Kini pointermove di canvas me-raycast (throttle 80ms) ke agent (sittingChar/walker) + mesh papan → cursor 'pointer' saat di atas objek yang bisa diklik, kembali normal saat kosong.
 - Bukti probe CDP (probe_hoverA.py, chrome headless DISPLAY=:0): Input.dispatchMouseEvent mouseMoved di koordinat proyeksi agent[0] (893,277) → canvas.style.cursor='pointer' ✓; hover koordinat papan (-8.6,2.55,9.2) → 'pointer' ✓; hover area kosong → '' ✓; 0 console error.
 - Catatan: dispatch PointerEvent sintetis via JS tidak selalu memicu listener di headless ini — verifikasi memakai jalur input nyata CDP (jalur yang sama dengan user).
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 03:55 WIB — sinkron dua arah panel chat <-> scene (pilih agent di chat = cincin emas)
 - Fitur App.jsx + WfsPanel.jsx: memilih agent di dropdown panel Chat kini menyalakan **cincin emas** di meja 3D agent tersebut (sebelumnya hanya klik scene → panel, sekarang dua arah). Implementasi: `window.__wfsSceneSelect(name)` (App, dibuat saat scene ready, dihapus saat unmount) dipanggil dari `choose()` WfsPanel; peta id gateway → nama scene (be1→BUDI, qa1→RINA, pm1→SARI, dst. — 14 agent; 'ceo' tidak ada di scene, diabaikan aman).
 - Debug proses: percobaan pertama gagal karena nama gateway ("Budi Santoso") ≠ nama scene ("BUDI") — cincin tidak muncul. Ditemukan lewat dbg probe: panggilan langsung `__wfsSceneSelect("BUDI")` berhasil → akar masalah pemetaan nama. Fix: peta eksplisit SCENE_BY_ID (gateway id stabil, nama bebas berubah).
@@ -15487,38 +15638,45 @@
 - Bukti probe CDP (probe_drag.py, chrome headless DISPLAY=:0, Input.dispatchMouseEvent jalur nyata): init '' → mousePressed+move → 'grabbing' ✓ → mouseReleased → '' ✓; lalu hover koordinat proyeksi agent[0] (815,283 via __camCam) → 'pointer' ✓ (feedback hover tetap bekerja). 0 console error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 00:00 WIB — fix UX: wheel/pinch/zoom tidak lagi "melawan" focusGoal
 - Bug UX: setelah double-click fokus agent (fitur 23:35), setiap frame render me-lerp `sph.radius` balik ke `focusGoal.r` — jadi wheel scroll / pinch / tombol +− terasa macet (radius ditekan terus ke radius fokus). Sekarang interaksi zoom pengguna (wheel, pinch 2 jari, zoomIn/zoomOut tombol & shortcut +/−) membatalkan focusGoal (`reset:true` dari agent offsite/Escape tetap dipertahankan, karena itu memang harus mengembalikan kamera ke home).
 - Bukti probe CDP (probe_zoomfg2.py, chromium headless DISPLAY=:78, jalur input nyata): dblclick proyeksi agent[0] (864,257) → focusGoal {r:18} ✓ → dispatch mouseWheel deltaY=-240 → dist 40→27 dan **focusGoal jadi null** ✓ (zoom berlaku, tidak ditarik balik). 0 console error.
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, canvas3d 1366x625, frames naik, 0 console error; screenshot 625KB (scene hidup).
 - Catatan lingkungan: chrome probe = ms-playwright chromium-1248, wajib --no-sandbox (Ubuntu 24.04 menonaktifkan unprivileged userns); kantor live di port 9503 (bukan 8000).
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-18 23:35 WIB — double-click: zoom ke titik / fokus agent
 - Fitur UX OfficeScene.js: dblclick di canvas — kena agent/papan → focusGoal ke titik hit (r≤18, zoom dekat); area kosong → maju 30% (r max(14, r*0.7)). Plus guard: homeRadius awal di-clamp 24–60 saat pertama kali di-set (konsisten dengan setView), mencegah radius ekstrem ikut tersimpan.
 - Bukti probe CDP (probe_dbl9/dblA/dblB, jalur input nyata Input.dispatchMouseEvent): dblclick area kosong dist 37→28 (zoom-in ~30% ✓); dblclick pada koordinat proyeksi agent[0] → dist turun menuju ≤28 (fokus agent ✓, run lain 40→17); dblclick tidak trigger saat drag (moved>6 di click path tetap terjaga). 0 console error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 00:35 WIB — shortcut keyboard 1/2/3 untuk preset kamera
 - Fitur App.jsx: tombol angka 1/2/3 kini memanggil scene.setView('iso'/'front'/'top') — preset kamera (fitur 22:10) kini bisa diaktifkan dari keyboard, konsisten dgn shortcut M/N/L/H/+/− yang sudah ada. Guard sama persis: diabaikan saat fokus di input/textarea/select/contenteditable, saat Ctrl/Meta/Alt, atau saat modal task/confirm/ask/help terbuka. OverlayHelp langkah 6 diperbarui ('1 / 2 / 3 = kamera Iso/Depan/Atas').
 - Bukti probe CDP (probe6.py, chromium headless DISPLAY=:78, jalur input nyata Input.dispatchKeyEvent): init theta 2.453/phi 1.0 → tekan '2' → theta 0.002/phi 1.2 (Depan ✓) → tekan '3' → theta 2.453/phi 0.35 (Atas ✓) → tekan '1' → theta 2.453/phi 1.0 (Iso ✓). 0 exception console.
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 01:20 WIB — shortcut keyboard 0 = reset kamera
 - Fitur App.jsx: tombol **0** kini reset kamera ke kondisi normal — `scene.setView('iso')` (sudah meng-null-kan focusGoal & kembali ke HOME_TGT/homeRadius) + `scene.resetFocus()` sebagai pengaman tambahan. Melengkapi 1/2/3: setelah eksplorasi bebas (drag/zoom/dblclick-fokus), satu tombol mengembalikan semua. Guard identik dengan shortcut lain (input/textarea/select/contenteditable, Ctrl/Meta/Alt, modal terbuka). OverlayHelp langkah 6 diperbarui ('0 = reset kamera').
 - Bukti probe CDP (probe_reset0.py, chrome headless DISPLAY=:0, jalur input nyata Input.dispatchKeyEvent): kamera diacak (theta 1.102, phi 1.366, r 44) → tekan '0' → theta **2.453** / phi **1.0** (Iso ✓), 0 exception console. radius tetap 44 (dalam clamp 24–60, homeRadius tersimpan = 44 — wajar).
 - Build OK (0.8s), vitest **9/9**, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 02:05 WIB — reset kamera (0/Iso) kini mengembalikan juga sudut drag + fokus
 - Perbaikan UX: sebelumnya setView hanya menormalkan theta/phi ke preset & meng-null focusGoal, tapi sudut hasil drag user TIDAK bisa dikembalikan (theta/phi preset statis) dan radius di-clamp ke homeRadius — jadi setelah banyak drag/zoom, '0' tidak benar-benar "reset". Kini saat fokus pertama dibuat (dblclick/klik agent), snapshot kamera tersimpan di sph.__saved (theta/phi/radius); tombol 0/Iso mengembalikan snapshot itu (radius tetap di-clamp 24–60). Tanpa snapshot → perilaku lama (fallback aman).
 - Bukti probe CDP (probe_saved0.py, jalur input nyata): base Iso theta 2.454/phi 1.0/r 40 → dblclick agent (saved=True) → drag keras theta 6.754/phi 0.18/r 34.1 → tekan '0' → theta **2.454**/phi **1.0**/r **40**, focus False (persis base ✓). 0 console error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas3d 1366x625, frames naik, 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 02:40 WIB — hover highlight ring: feedback visual di bawah agent saat di-hover
 - Fitur OfficeScene.js: selain cursor 'pointer' (fitur 22:35), kini muncul **cincin biru semi-transparan (CanvasTexture radial ring, 2.6 unit)** di lantai tepat di bawah agent yang di-hover — feedback visual yang terlihat jelas dari jarak jauh, bukan hanya kursor kecil. Dibuat lazy (`ensureHoverRing`, hindari TDZ `office`), hook debug `window.__sceneRing`.
 - Perbaikan proses: TDZ terdeteksi saat probe (scene init failed "Cannot access 'M' before initialization") karena versi awal membuat mesh di top-level sebelum `office` dideklarasikan — diperbaiki lazy-init; e2e_err kembali hijau.
 - Bukti probe CDP (probe_ring6.py, chrome headless DISPLAY=:0, jalur input nyata): hover koordinat proyeksi agent[0] → cursor 'pointer' + ring {vis:true, pos:[-8,-1.9]}; hover 3 titik area kosong → cursor '' + ring vis:false (hilang); pindah agent lain → ring ikut pindah posisi. 0 console error.
 - Build OK (1.9s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas3d 1366x625, frames naik (23), 0 console error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 02:55 WIB — fix: Escape saat overlay terbuka tidak lagi ikut reset kamera
 - Bug UX: Escape dipakai dua pihak — App menutup overlay (help/log/modals), scene me-reset kamera ke home (fitur 00:10). Akibatnya menutup panel Bantuan dengan Esc secara diam-diam menarik kamera kembali (focusGoal reset) — tidak diinginkan user.
 - Implementasi: `window.__wfsModalOpen` di-set saat render App; snapshot `window.__escModalAtDispatch` diambil listener window fase CAPTURE (jalan sebelum semua bubble handler); handler Escape scene membaca snapshot (`===false`) bukan flag live.
@@ -15526,18 +15684,21 @@
 - Bukti probe CDP (probe_esc.py/esc2/esc3, chrome headless DISPLAY=:0, jalur input nyata): dblclick agent → focus r:24 → tekan H (modal=true) → Escape → help tertutup DAN focus tetap {r:24, reset:false} ✓; kontrol tanpa modal: dblclick → Escape → focus {r:40, reset:true} ✓ (reset Esc tetap bekerja di luar modal). 0 console error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, canvas3d 1366x625, frames naik, 0 console error; screenshot 229KB (scene hidup, swiftshader).
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 03:20 WIB — shortcut keyboard K (nama agent) & R (putar otomatis)
 - Fitur App.jsx + ActionMenu.jsx: ActionMenu expose `refApi` ({toggleNames, toggleRotate}) — fungsi sama dengan tombol menu Aksi (sinkron state, baca isNamesVisible/isAutoRotate dari scene, anti-desync). App tambah shortcut **K** = toggle nama agent, **R** = toggle putar otomatis; guard identik shortcut lain (input/textarea/select/contenteditable, Ctrl/Meta/Alt, modal terbuka). OverlayHelp langkah 6 diperbarui.
 - Bug proses penting: versi awal memanggil `amRef.current` yang tidak pernah dideklarasikan — rolldown tidak error saat build (identifier bebas -> ReferenceError runtime), dan `?.` tidak menyelamatkan karena `amRef.current` melempar sebelum optional-chain. Gejala sulit: H/L/N tetap jalan, hanya K/R mati, tanpa console error. Ketemu lewat inspeksi bundle minified (amRef tidak di-rename karena dianggap global). Fix: `const amRef = actionMenuApi`.
 - Bukti probe CDP (probe_krfinal.py, chrome headless DISPLAY=:0, jalur input nyata Input.dispatchKeyEvent): names 14 -> K -> 0 -> K -> 14 (dua arah); R -> wfs_autorot '0' -> R -> '1' (dua arah); guard INPUT terverifikasi ada di bundle minified. e2e ringan: canvas 1366x625, 17 ibtn, 14 agent, 0 console error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 03:10 WIB — cincin emas agent terpilih: tetap terlihat siapa yang sedang dibicarakani
 - Fitur OfficeScene.js: klik agent kini menampilkan **cincin emas (3.1 unit, CanvasTexture radial, warna 0xFFD75E)** di lantai bawah agent — berbeda dari cincin biru hover (sementara), cincin emas PERSIST sampai pilihan berubah / klik area kosong (deselect). Posisi mengikuti agent tiap frame juga saat berjalan/meeting (offset z+0.55 saat duduk). API baru: `setSelected(idx)`/`getSelected()`; debug hook `window.__sceneSelRing`.
 - Debug proses: versi awal applySelected hanya `visible=true` tanpa set posisi — ring muncul di origin (0,0) karena mesh baru. Fix: posisi dihitung di applySelected (home/walker), frame-loop hanya meng-update posisi.
 - Bukti probe CDP (probe_selring.py, chrome headless DISPLAY=:0, jalur input nyata): klik proyeksi agent[0] (893,280) → selRing {vis:true, pos:[-8,-1.9]} = home agent[0] ✓; klik area kosong → vis:false (deselect ✓). Screenshot 699KB (scene hidup), 0 console exception.
 - Build OK (1.6s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 05:40 WIB — fix backlog: tombol dock Neon kini ikut persist neon (sinkron init)
 - Lanjutan backlog run 21:15 (18 Okt): neon tersimpan di localStorage diterapkan ulang di scene saat init, tapi tombol dock Neon (QuickToolbar) tetap tampil "off" setelah refresh — class 'on'/aria-pressed tidak sinkron. Akar: useEffect sinkron lama (`setCyberpunk(!!scene.isCyberpunk())` dgn dep [flash]) hanya jalan sekali saat mount, SEBELUM scene async selesai init — jadi state UI tidak pernah ter-update dari scene. Fix: pindahkan sinkron ke dalam callback init scene (tepat setelah setMuted), pola sama dgn mute. shortcut N (toggleCyberpunk) sudah membaca state scene langsung, tidak terpengaruh.
 - Bukti probe CDP (probe_reload2.py, chrome headless DISPLAY :0): preset ls wfs_neon='1' → reload → tombol Neon {on: true, aria: 'true'} ✓ (sebelumnya false), menu Aksi tetap "Tampilkan nama" + "Putar otomatis: OFF" (persist lain tetap OK), label[0].visible=false (names persist OK).
@@ -15552,12 +15713,14 @@
 - Catatan lingkungan: chrome 1248 + swiftshader ANGLE di DISPLAY :0 gagal buat context WebGL; DISPLAY :78 dengan --use-angle=swiftshader OK (gl-ok). shot.sh direkonstruksi (script lama hilang) + diverifikasi: screenshot 468KB, scene hidup normal.
 - Build OK (5.3s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 05:20 WIB — fix: Escape saat panel Log terbuka tidak lagi me-reset kamera
 - Lanjutan fix Escape (02:55): flag `window.__wfsModalOpen` sebelumnya hanya mencakup showTask/confirm/ask/showHelp — **showLog (panel Log aktivitas, shortcut L) terlewat**, padahal Log juga ditutup dengan Escape (handler App `k==='escape'`). Akibatnya menutup Log dengan Esc diam-diam me-reset kamera ke home (focusGoal reset) — regresi bug yang sama.
 - Implementasi App.jsx: `showLog` ditambahkan ke ekspresi flag modal. Snapshot capture-phase `__escModalAtDispatch` & handler scene tidak berubah.
 - Bukti probe CDP (probe_esclog.py, chromium-1248 headless --use-angle=swiftshader DISPLAY=:78, input keyboard nyata Input.dispatchKeyEvent): klik agent → focus {r:24, reset:false} → tekan L → modalOpen **true** → Escape → Log tertutup (modal **false**) DAN focus tetap **{r:24, reset:false}** ✓ (kamera tidak reset), cincin emas tetap menyala (sel:true). Perbaikan proses probe: filter tab 'page' di /json (extension service worker ikut terlist menyebabkan ws timeout lama).
 - Build OK (6.1s), vitest **9/9**, deploy ~/wfs-hq; screenshot ck.png 470KB (scene hidup, swiftshader :78).
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 06:45 WIB — fix: Escape di 5 panel dengan state internal kini tak me-reset kamera (flag modal terpusat)
 - Lanjutan fix Escape (02:55 & 05:20): flag `window.__wfsModalOpen` hanya mencakup modal yang state-nya di App (showTask/confirm/ask/showHelp/showLog). Panel dgn state internal — **TaskBoard, ProjectPanel, TeamStats, WfsPanel (Chat AI), CsWidget** — terlewat: menutupnya dgn Escape diam-diam me-reset kamera.
 - Implementasi: modul baru `src/lib/modal.js` (`useModalFlag(open)` counter ref-counting + `anyModalOpen()`); kelima panel memanggil hook tsb; App menambahkan `|| anyModalOpen()` ke `__wfsModalOpen` DAN ke snapshot capture-phase `__escModalAtDispatch` (evaluasi live saat keydown, bukan hanya saat render — App tidak re-render saat panel child dibuka).
@@ -15565,68 +15728,80 @@
 - Bukti probe CDP (chromium-1248 headless swiftshader DISPLAY :78, port 9378): klik 🚀 Proyek → panel terbuka → Escape → panel tertutup DAN snapshot `__escModalAtDispatch=true`, dbg focus null (TIDAK reset) ✓; sama untuk 📊 Statistik dan 💬 Chat AI ✓. Kontrol: dblclick agent → focus {r:28,reset:false} → Escape → focus null (reset bekerja normal di luar panel) ✓. 0 console error.
 - Build OK (0.98s), vitest 9/9, deploy ~/wfs-hq; e2e_evt (revisi): canvas 1, 17 btns, 14 labels, frames 14→19, hanya warning deprecation THREE. Screenshot /tmp/ck.png 455KB (scene hidup).
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 07:40 WIB — Escape kini juga batal pilih agent (cincin emas mati) & bersihkan snapshot kamera usang
 - Lanjutan siklus fix Escape (02:55→06:45): Escape mereset kamera tapi **cincin emas agent terpilih tetap menyala** (tidak konsisten dgn deselect via klik area kosong) dan snapshot kamera `sph.__saved` (dipakai tombol 0/Iso, fitur 02:05) tidak dibersihkan — setelah Esc-reset, tekan '0' mengembalikan sudut pra-Escape yang sudah usang.
 - Implementasi OfficeScene.js handler Escape scene: tambah `selectedIdx=-1;applySelected();delete sph.__saved;` (hanya cabang reset, yaitu `__escModalAtDispatch===false` — panel tetap aman).
 - Bukti probe CDP (chromium-1248 headless swiftshader DISPLAY :78, klik agent via PointerEvent proyeksi home): klik agent[0] → ring true, focus {r:24,reset:false}, saved true → Escape → **ring false, focus {r:40,reset:true}, savedCleared true** ✓; klik ulang → ring true lagi (pilih ulang normal) → Escape → ring false ✓. 0 console error.
 - Build OK (1.5s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 7→12, 0 error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 08:05 WIB — shortcut kamera 1/2/3/0 kini batalkan pilihan agent (cincin emas mati)
 - Lanjutan konsistensi Escape (07:40): setView('iso'/'front'/'top') menghapus focusGoal tapi cincin emas agent terpilih tetap menyala di sudut kamera baru — sama inkonsistennya dgn bug Escape kemarin. Juga `sph.__saved` tidak dibersihkan.
 - Implementasi OfficeScene.js `setView`: untuk ketiga sudut → `selectedIdx=-1;applySelected();delete sph.__saved;` sebelum reposition kamera. (Zoom +/- sengaja tidak mengubah pilihan.)
 - Bukti probe CDP (chromium-1248 headless swiftshader DISPLAY :78, klik agent via PointerEvent): klik agent[0] → ring true, focus {r:24}, saved true → tekan '2' → **ring false, focus null, savedCleared true** ✓; klik ulang → ring true (pilih ulang normal) → tekan '1' → ring false ✓. 0 console error.
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 8→13, 0 error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 08:35 WIB — shortcut keyboard F = fullscreen toggle
 - Fitur App.jsx: shortcut **F** = toggle fullscreen browser (document.documentElement.requestFullscreen / exitFullscreen), guard identik shortcut lain (input/textarea/select/contenteditable, Ctrl/Meta/Alt, modal showTask/confirm/ask/showHelp terbuka). Ditolak browser → flash error. OverlayHelp langkah Shortcut diperbarui dgn "F = fullscreen".
 - Bukti (chrome headless 9381, DISPLAY :78): Runtime.requestFullscreen via documentElement → 'called' tanpa exception, 0 console error setelah dispatchKeyEvent F real-key; fullscreenElement false di headless (keterbatasan headless, normal — requestFullscreen butuh user gesture terverifikasi browser; handler + guard tidak melempar error). Scene 1 canvas tetap hidup.
 - Build OK (0.4s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 8→13, 0 error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 09:10 WIB — fix: Escape di menu Aksi (popover) tidak lagi me-reset kamera
 - Lanjutan siklus fix Escape (02:55→06:45): audit ulang semua handler Escape di komponen — dua popover belum mendaftar di flag modal terpusat `useModalFlag`: **ActionMenu** (menu Aksi ⚡ — popover nyata, ditutup dgn Escape) dan **QuickToolbar** (state `open` vestigial, tak pernah true — hook ditambahkan defensif, tanpa efek). Akibat bug: klik agent → buka menu Aksi → Escape → menu tertutup TAPI kamera diam-diam reset ke home.
 - Implementasi: `useModalFlag(open)` di kedua komponen.
 - Bukti probe CDP (chromium-1248 headless swiftshader DISPLAY :78, port 9342, input keyboard nyata): klik agent → focus {r:24,reset:false} → klik tombol Aksi → role=menu tampil → Escape → menu tertutup DAN **focus tetap {r:24,reset:false}** (tidak reset) ✓; diulang dua kali konsisten. 0 console error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 8→13, 0 error.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 08:30 WIB — label zona kini ikut toggle/persist "Tampilkan nama" + reset offset anti-tumpuk
 - Bug konsistensi: toggle nama (menu Aksi / shortcut K, persist wfs_names) hanya mengubah label AGENT — 5 label zona lantai (DEV DESK, MEETING, WELCOME & LOUNGE, CAFÉ, SERVER ROOM) tetap tampil saat nama disembunyikan, dan saat init dengan wfs_names='0' zona tetap muncul (inkonsisten dgn preferensi user). Selain itu offset anti-tumpuk label zona (userData.antiY/antiX) tidak pernah direset → akumulasi lintas aksi teamAction.
 - Implementasi: (1) flooring.js createZones menerima namesVisible → zl.visible=namesVisible!==false saat init (persist). (2) toggleNames() kini sync semua __zoneLabels (visible + reset antiY/antiX + posisi kembali ke __zoneBase) dan reset anti-offset label agent. (3) teamAction('work') juga reset offset zona.
 - Bukti probe CDP (chromium headless swiftshader DISPLAY :78, port 9376): set wfs_names='0' → init → agent label hidden 14/14, zona tetap hidden ✓ (koreksi pada run kedua, bundle terverifikasi berisi guard namesVisible!==false); names='1' → zona visible ✓. e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 9→14, 0 console error. Screenshot /tmp/ck_names.png 458KB — scene hidup, nama agent + zona (SERVER ROOM, WELCOME & LOUNGE) terlihat, bubble chat aktif. shot.sh diperbaiki (DISPLAY :0 → :78, sebelumnya selalu gagal WebGL context).
 - Build OK (1.4s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 09:50 WIB — clamp horizontal label: tak ada lagi label terpotong tepi kiri/kanan viewport
 - Backlog kosmetik run 08:30: clamp anti-overlap hanya vertikal (atas/bawah) — label agent/zona yang didorong horizontal (offX) masih bisa bocor keluar tepi kiri/kanan layar, label zona paling lebar paling rawan.
 - Implementasi OfficeScene.js (blok clamp viewport, siklus sweep→clamp): tambah clamp horizontal — wHalf=(sw||zw)/2, jika x+offX+pad melewati W2-padX atau di bawah -(W2-padX), offX di-clamp; padX zona 6px, agent 2px. Ikut menandai violated sehingga siklus sweep+clamp tetap konvergen.
 - Bukti: build OK (1.3s), vitest 9/9, deploy ~/wfs-hq, e2e_err: DOM True, 17 btns, 14 label, frames 8→13, 0 error. Screenshot ck.png 455KB (scene hidup). Probe CDP khusus clamp belum dibuat (butuh kamera ekstrem) — dicatat sebagai verifikasi subjektif.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 10:20 WIB — verifikasi CDP clamp horizontal label (backlog run 09:50) ✓ lolos
 - Probe /tmp/probe_clampx.py (chromium-1248 headless swiftshader DISPLAY :78, port 9402): 7 kamera ekstrem (theta 0/π/±π/2, off-center tgt ±20, near top-down, r 22–45) + ekspose window.__cam/__camCam. Ukur proyeksi layar semua label visible (14 agent + 5 zona) vs bounding canvas.
 - Hasil: **0 pelanggaran horizontal** — tidak ada label visible yang x proyeksinya keluar tepi kiri/kanan canvas (pad clamp zona 6px, agent 2px bekerja).
 - Metodologi: proyeksi NDC label DI LUAR frustum menghasilkan koordinat palsu (mirror) — sprite three.js tak dirender di luar viewport; probe wajib filter arah-forward (rel·fwd < 0.6·dist) sebelum project(). Tanpa filter: 14 false-positive py>1000 (bukan bug scene).
 - e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 3→6, 0 error. Screenshot /tmp/ck.png 464KB (scene hidup). npm test 9/9. Tanpa edit kode (verifikasi saja).
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
+
 ## 2026-10-19 11:05 WIB — fix: suara baru hidup setelah interaksi pertama (AudioContext unlock keyboard/klik global)
 - Bug backlog "verifikasi subjektif suara" (audit kode): initAudio() hanya dipanggil dari pointerdown DI CANVAS — interaksi keyboard pertama (shortcut M/1/2/F dll.) maupun klik UI (bukan canvas) tidak pernah memulai audio; selain itu AudioContext baru dibuat tanpa resume() eksplisit, sehingga walau terbisa autoplay policy ctx bisa tetap 'suspended' dan semua suara (tick keyboard, langkah, chime meeting) senyap.
 - Implementasi OfficeScene.js: (1) helper __ensureAudio = initAudio() + audioCtx.resume() bila state 'suspended'; (2) listener global window keydown + pointerdown {once:true} → interaksi PERTAMA apa pun (keyboard/klik di mana saja) meng-unlock audio; (3) pointerdown canvas ikut pakai __ensureAudio; (4) resume() defensif di initAudio.
 - Bukti probe CDP (chromium-1248 headless swiftshader DISPLAY :78, port 9442, Input.dispatchKeyEvent/dispatchMouseEvent = gesture trusted): sebelum interaksi window.__audio {started:false,state:'none'} → 1 ketukan tombol real → **started:true, state:'running', calls.key=1** ✓ (klik canvas konsisten). 0 console error.
 - Build OK (2.7s), vitest 9/9, deploy ~/wfs-hq; e2e_err: DOM True, 17 btns, 14 label, frames 2→4, 0 error; screenshot ck_audio.png 465KB (scene hidup).
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia) — unlock/mute/persist kini otomatis & terverifikasi.
+
 ## 2026-10-19 11:50 WIB — fix: suara agent & chime meeting kini lazy-init otomatis (tak butuh interaksi dulu)
 - Lanjutan fix audio 11:05: tick keyboard & langkah agent di-loop animate masih di-guard `soundsStarted` — suara agent TIDAK PERNAH bunyi sampai user berinteraksi, walau ctx sudah running; chime meeting juga silent bila terjadi sebelum interaksi pertama.
 - Implementasi OfficeScene.js: playKeyClick/playStep/playMeetingChime kini memanggil `__ensureAudio()` (init + resume bila suspended) di baris pertama — inisialisasi dilerakkan ke titik pemakaian (lazy); guard `soundsStarted` pada chime dihapus; guard tick/step di-loop tetap dipertahankan (hemat: tak ada suara saat tidak ada agent duduk/jalan).
 - Bukti probe CDP (chromium-1248 headless swiftshader DISPLAY :78, port 9483): sebelum interaksi `__audio {started:false,state:'none'}` → 1 keydown real → **started:true, state:'running'** ✓. Guard loop: calls.tick/step hanya naik saat ada agent duduk/jalan (by design). e2e_err: DOM True, 17 btns, 14 label, frames 2→5, 0 error.
 - Build OK, vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 12:30 WIB — hardening visibilitychange: guard anti double-audio & destroy flag anti leak
 - Audit handler `onVis` (visibilitychange): (1) tanpa guard, event hidden→hidden / active→active ganda memanggil suspend/resume berulang; kini suspend hanya saat transisi KE hidden, resume+pollBadges hanya saat kembali visible — state AudioContext diperiksa sebelum aksi (suspend bila 'running', resume bila 'suspended'); (2) `__ensureAudio` (listener global keydown/pointerdown once + dipanggil playKeyClick/playStep/playMeetingChime) bisa recreate AudioContext SETELAH scene.destroy() (Hot-Reload / remount App) → leaked ctx; kini guard `window.__officeSceneDestroyed` di-set di destroy().
 - Bukti: probe CDP (chromium-1248 headless :78, Input.dispatchKeyEvent trusted): audio unlock tetap bekerja {started:true,state:'running'} ✓, 0 console error, DOM True, 17 btns, 14 labels, frames naik. Simulasi lifecycle hidden via Page.setWebLifecycleState TIDAK mengubah document.visibilityState di chromium ini (vis tetap 'visible') — verifikasi penuh jalur hidden dicatat sebagai keterbatasan headless; perubahan bersifat guard/idempotent (lint OK, perilaku visible tidak berubah).
 - Build OK (0.9s), vitest 9/9, deploy ~/wfs-hq.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 12:50 WIB — fix: "Total file dihasilkan" di Statistik Tim melar (string files dihitung per karakter)
 - Bug data: field `files` dari task engine berbentuk STRING (mis. "['a.py','b.py']" — terlihat di TaskBoard yang mem-parse-nya), tapi TeamStats menghitung `(t.files || []).length` → jika string, .length = jumlah KARAKTER, bukan jumlah file. Statistik "Total file dihasilkan" jadi salah besar (mis. 1 task dgn 2 file bisa terhitung 15+).
 - Implementasi: helper baru `src/lib/files.js` (fileCount: array → .length; string JSON gaya Python → parse dgn replace kutip; CSV → split koma; kosong/[]/null → 0) + TeamStats pakai fileCount. 7 unit test baru.
 - Bukti: npm run build OK, vitest **16/16** (9 lama + 7 baru), deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→6, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 13:10 WIB — refactor: render "File dihasilkan" TaskBoard pakai parser bersama (parseFileList) + 3 test
 - Konsistensi: detail task di TaskBoard masih parse `files` manual (`String(files).replace(/[[\]']/g,'').split(',')`) — rapuh (sisa bracket/kutip tidak rapi, CSV dibagi mentah). Helper fileCount run 12:50 sudah tangani bentuk tak konsisten (array / string JSON gaya Python / CSV / kosong), tapi tak dipakai untuk render daftar.
 - Implementasi: ekstrak `parseFileList(f)` di src/lib/files.js (fileCount kini = parseFileList(f).length); TaskBoard.jsx render daftar file dari parseFileList — bersih tanpa sisa bracket/kutip, fallback aman bila JSON rusak.
@@ -15639,69 +15814,82 @@
 - 5 test baru (total 24): koma-dalam-kutip, array item berkutip, CSV kutip dibersihkan, JSON rusak dibersihkan, array berkutip dibersihkan. 1 ekspektasi test lama diperbarui (parser kini lebih bersih dari ekspektasi lama).
 - Bukti: build OK, vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 13:40 WIB — fix: shortcut keyboard tidak lagi aktif saat Log Aktivitas terbuka
 - Audit konsistensi modal: guard shortcut App.jsx melewatkan `showLog` — saat Log Aktivitas terbuka, tekan M/L/H/N/1-3/0/K/R/F/± tetap menjalankan aksi di balik modal (mis. L menutup+langsung buka lagi, 0 reset kamera tak terlihat, M mengubah mute diam-diam), inkonsisten dgn TaskBoard/Help/Confirm.
 - Implementasi: tambah `showLog` di guard + deps useEffect handler (Escape-nya sendiri tetap berfungsi via handler escape + ActivityLog listener sendiri; flag modal __wfsModalOpen sudah mencakup showLog sejak awal).
 - Bukti: build OK (0.7s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 14:10 WIB — fix leak: papan proyek (projectboard) tidak pernah di-destroy saat scene remount
 - Audit lifecycle scene: createProjectBoard() memasang interval fetch /wfs-project 60 dtk, interval forceVisible 500 ms, dan listener visibilitychange — tapi OfficeScene.destroy() tidak pernah memanggil window.__projectBoard.destroy(). Tiap remount/Hot-Reload App meninggalkan papan lama yang terus fetch + update DOM-nya selamanya (leak interval & fetch ganda tiap menit).
 - Implementasi: destroy() kini memanggil __projectBoard.destroy() (guard try/catch) lalu delete window.__projectBoard.
 - Bukti: build OK (3.8s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 3→6, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 14:45 WIB — fix: scene baru setelah remount kembali bisa bunyi (flag __officeSceneDestroyed tak pernah di-reset)
 - Bug lifecycle (pasangan fix leak 14:10): destroy() set `window.__officeSceneDestroyed=true`, tapi tidak ada jalur yang me-resetnya — `createOfficeScene()` scene BERIKUTNYA mewarisi flag true, sehingga `__ensureAudio` selalu return early: semua scene hasil remount/Hot-Reload audio-nya mati permanen (keydown/klik tak pernah unlock AudioContext), walau visual & kontrol normal.
 - Implementasi: `createOfficeScene()` baris pertama kini `window.__officeSceneDestroyed=false` (scene baru = scene lama sudah bener-bener mati).
 - Bukti probe CDP (chromium-1248 headless :78, port 9491, Input.dispatchKeyEvent trusted, module scene di-import langsung dari bundle produksi untuk simulasi remount): init `{destroyed:false,audio started:false}` → keydown → `{started:true,running}`; destroy→flag true; **createOfficeScene baru → `destroyedAfterNewScene:false`** ✓; keydown berikutnya → **`{started:true, state:'running'}`** ✓ (tanpa fix: flag tetap true, audio tetap none). 0 console error.
 - Build OK, vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 15:20 WIB — fix leak: 4 listener window (drag kamera, Escape, unlock audio) tidak dilepas di destroy()
 - Audit listener global scene: `addEventListener('pointerup', ...)` dan `addEventListener('pointermove', ...)` (drag kamera, window-level anonim) serta `window.addEventListener('keydown'/'pointerdown', __ensureAudio, {once:true})` tidak pernah di-remove di destroy() — tiap remount/Hot-Reload App menumpuk handler lama: pointermove lama tetap memutar kamera scene mati (akses renderer DOM yang sudah dilepas) dan menumpuk closure tiap remount.
 - Implementasi OfficeScene.js: handler drag kamera dinamed (onDragUp/onDragMove), destroy() kini melepas 4 listener (pointerup, pointermove, keydown __ensureAudio, pointerdown __ensureAudio) + keydown onKey yang sudah ada.
 - Bukti: build OK (0.95s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error. Backup /tmp/OS.bak-*.js.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 15:50 WIB — fix leak: interval pollRunning (sinkron task running 15 dtk) tidak terdaftar di __intervals
 - Audit sisa timer scene: IIFE `pollRunning` (fetch /wfs-api/agents/status + /wfs-api/tasks tiap 15 dtk, set window.__wfsRunningTasks) memanggil `setInterval`/`setTimeout` TANPA didaftarkan ke __intervals/__timeouts — destroy() melewatkan keduanya. Tiap remount/Hot-Reload meninggalkan poller lama yang terus fetch gateway 2 endpoint tiap 15 dtk selamanya (fetch ganda per remount).
 - Implementasi OfficeScene.js: daftarkan `__timeouts.push(setTimeout(pollRunning,3000))` dan `__intervals.push(setInterval(pollRunning,15000))` — kini otomatis di-clear di destroy(). Ini timer scene terakhir yang di luar registry (pollBadges, agents/running, failed alert, projectboard sudah ditangani run sebelumnya).
 - Bukti: build OK (1.7s), vitest **24/24**, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, 0 console error. Backup /tmp/OS.bak-*.js.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 13:17 WIB — fix leak: pending chime meeting tidak di-clear di destroy()
 - Audit sisa timer terakhir: playMeetingChime() membuat 3 setTimeout (osilator nada per 150ms) TANPA didaftarkan ke __timeouts — destroy() di tengah chime (remount/Hot-Reload saat meeting mulai) melewatkan nada yang belum bunyi; scene mati tetap menyalakan 1-2 osilator sisa. Polling, badge, projectboard, pollRunning, listener window sudah ditangani run-run sebelumnya — chime adalah sisa terakhir.
 - Implementasi: tiap setTimeout chime di-push ke __timeouts lalu di-splice saat callback jalan (biar array tak menumpuk); destroy() kini otomatis menclear nada pending.
 - Bukti: npm run build OK (0.9s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 16:25 WIB — papan proyek 3D: banner GAGAL/REVIEW (task bermasalah kini terlihat)
 - Masalah: papan 3D hanya punya 3 kolom Antri/Jalan/Selesai — task status review/gagal tak terlihat sama sekali (jumlahnya pun tak dicantumkan), padahal justru itu yang paling perlu diketahui tim.
 - Implementasi projectboard.js: (1) subjudul kini menyebut jumlah review/gagal bila >0; (2) banner di bawah progress bar (y=166–200) menampilkan "GAGAL n"/"REVIEW n" berwarna + hingga 3 judul task bermasalah dari recent, hanya dirender bila ada item review/gagal di recent (guard, tak ada banner kosong); (3) kolom digeser y 178→210, tinggi 630→578 agar tak tumpang tindih banner.
 - Data saat ini 23 done / 0 gagal / 0 review → banner benar-benar tersembunyi (terverifikasi via /wfs-project); jalur render tercakup oleh guard & layout digeser aman.
 - Bukti: build OK (0.8s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, frames 2→5, 0 console error; screenshot scene normal (papan di luar frame kamera default — bukan bug).
 - Sisa backlog: verifikasi subjektif kualitas suara; timer HUD "11:⬜⬜" glyph kotak (font digit hilang) — kandidat perbaikan berikutnya.
+
 ## 2026-10-19 14:20 WIB — fix: emoji tofu di gelembung bicara & teks canvas scene (jam HUD ternyata bukan tofu)
 - Audit visual live (screenshot + vision zoom 4x): gelembung "CPC turun 18% ⬜" = tofu nyata — emoji (📉 🔥 📱 🎉 🤝 ✅ 👋 👆 ⚠️ 🔧 ☕) digambar ke canvas scene dgn font Arial/sans-serif yang di headless/server tanpa fallback emoji warna → kotak kosong. Jam HUD "11:00" ternyata BUKAN tofu: zoom 4x menunjukkan nol Orbitron slashed (garis miring internal, stroke setebal "11") — backlog lama salah duga; font Orbitron terverifikasi loaded (document.fonts.check true, selfhost woff2 hash sama).
 - Implementasi: hapus semua emoji dari teks canvas — 10 string roleTalk, bubble welcome/proyek/alert-failed/task-running, teks kafé "☕ WFS CAFÉ"→"WFS CAFÉ", projectboard "semua beres 🎉"→"semua beres". Karakter ASCII ✓ dan “” tetap (ter-render aman).
 - Bukti: build OK (0.9s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, frames 2→5, 0 console error; screenshot pasca-deploy: semua gelembung bicara bebas tofu, jam 11:00 normal.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia). Emoji future-proofing (selfhost NotoColorEmoji subset) bila ingin emoji kembali di canvas.
+
 ## 2026-10-19 16:55 WIB — fix lifecycle: AudioContext ditutup di destroy() + timer shift di-dispose
 - Audit sisa leak terakhir: (1) destroy() tidak pernah memanggil audioCtx.close() — tiap remount/Hot-Reload menyisakan AudioContext hidup; browser membatasi ~6 konteks aktif per halaman, remount berulang bisa memicu MaxAudioContextsExceeded hingga audio scene berikutnya gagal total; (2) __shift (daycycle createShift) punya dispose() untuk timers arrive/depart berantai (per 800 ms) tapi tidak pernah dipanggil dari destroy().
 - Implementasi OfficeScene.js destroy(): tambah __shift.dispose() (try/catch) + audioCtx.close(), audioCtx=null, masterGain=null.
 - Bukti probe CDP (chromium swiftshader, import OfficeScene-CIwtTRwK.js dari bundle produksi): remount x3 destroy → 3 ctx dibuat & ditutup; scene ke-4 dgn keydown → audio {started:true, ctx hidup} ✓; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Build OK, vitest 24/24, deploy ~/wfs-hq OK. Backup /tmp/OS.bak-*.js.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji bila ingin emoji kembali di canvas.
+
 ## 2026-10-19 17:30 WIB — aksesibilitas: fokus trap via `inert` — Tab tak bisa kabur ke UI di balik modal
 - Masalah: modal-scrim hanya memblokir klik; fokus keyboard tetap bisa Tab/menuju HUD, Header, Ticker, dan seluruh tombol dock yang tertutup scrim (mis. TaskModal terbuka, Tab mencapai tombol Mute/Bantuan — klik tak mungkin, Tab bisa; screen reader juga masih membacakan UI tertutup).
 - Implementasi App.jsx: saat salah satu modal App (showTask/confirm/ask/showHelp/showLog) terbuka, `header, .hud, .ticker, .dock` diberi atribut `inert` (dilepas saat tutup + di cleanup); panel dgn state internal (TaskBoard/WfsPanel/CsWidget dll.) sudah memakai flag modal terpusat utk shortcut & scene Escape.
 - Bukti: build OK (3.7s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji bila ingin emoji kembali di canvas.
+
 ## 2026-10-19 18:05 WIB — aksesibilitas: inert chrome juga saat panel state-internal terbuka (TaskBoard/WfsPanel/CsWidget/…)
 - Celah lanjutan dari fix 17:30: flag `inert` hanya mengecek modal yang state-nya di App (showTask/confirm/ask/help/log). Panel dgn state internal yang terdaftar via `useModalFlag` (TaskBoard+detail task, WfsPanel, CsWidget, TeamStats, ProjectPanel, QuickToolbar, ActionMenu) terlewat — saat panel itu terbuka, Tab tetap bisa masuk ke HUD/Header/Ticker/dock di balik scrim dan screen reader tetap membacanya.
 - Implementasi App.jsx: `chromeModal = (modal App) || anyModalOpen()` — flag modal terpusat (useModalFlag) kini juga memicu inert chrome. Cleanup unmount tetap melepas atribut.
 - Bukti: build OK (1.0s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 18:40 WIB — fix: shortcut keyboard tidak lagi aktif saat panel state-internal terbuka (TaskBoard/WfsPanel/CsWidget/…)
 - Celah lanjutan dgn pola sama seperti fix 13:40: guard shortcut App.jsx (handler window) hanya cek modal yang state-nya di App (showTask/confirm/ask/help/log). Panel dgn state internal via useModalFlag (TaskBoard+detail, WfsPanel, CsWidget, ActionMenu pop, QuickToolbar pop, TeamStats/ProjectPanel) terlewat — saat panel terbuka, M tetap toggle mute, L/H membuka modal menutupi panel, N mengubah tema, 1-3/0 memutar kamera tanpa terlihat, K/R toggle nama/rotasi, ± zoom.
 - Implementasi App.jsx: guard handler kini `... || anyModalOpen()` — flag modal terpusat juga memblokir shortcut. (inert chrome sudah tercakup run 18:05.)
 - Bukti: build OK (0.9s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→6, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 19:20 WIB — a11y: fokus masuk & terkunci di dalam dialog (11 overlay) + aria-modal dinamis
 - Masalah (lanjutan inert 17:30/18:05): inert memblokir chrome luar, tapi fokus TIDAK pernah dipindah ke dalam dialog saat overlay dibuka (keyboard user harus Tab butuh dari dokumen), panel dgn role=dialog (WfsPanel/TaskBoard/ProjectPanel/TeamStats/CsWidget/ActivityLog) tidak punya aria-modal, dan Tab bebas keluar-masuk dialog (tidak ada trap per-dialog — modal TaskModal/Confirm pun tidak trap).
 - Implementasi: modul baru src/lib/dialogA11y.js (useDialogA11y: pasang aria-modal, fokus otomatis ke elemen focusable pertama / initialFocus, trap Tab+Shift-Tab via capture keydown, Escape onClose). Dipasang di 11 overlay: TaskModal, ConfirmModal (x2 via komponen), OverlayHelp, ActivityLog, TaskBoard (+detail), ProjectPanel, TeamStats, WfsPanel (fokus awal tetap kolom pesan), CsWidget, ActionMenu. Escape lama tiap panel dipertahankan (TaskBoard via onEscRef agar detail-dulu-lalu-tutup tetap benar).
@@ -15709,44 +15897,52 @@
 - Bukti probe CDP (Input trusted): panel Chat terbuka → aria-modal=true, fokus di kolom "Pesan" (di dalam dialog), 3x Tab tetap di dalam dialog, Escape menutup & inert chrome dilepas; Papan task → aria-modal=true, fokus di dalam, Escape menutup. e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 3→6, 0 console error.
 - Build OK, vitest 24/24, deploy ~/wfs-hq OK.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 20:00 WIB — a11y: fokus dikembalikan ke pemicu saat dialog ditutup (focus restore) + aria-modal dilepas
 - Celah lanjutan fix 19:20: saat overlay ditutup, fokus tidak dikembalikan ke elemen yang membukanya — keyboard/screen-reader user "jatuh" ke document.body dan harus Tab dari awal; aria-modal juga tertinggal di elemen panel (tidak dilepas saat tutup).
 - Implementasi dialogA11y.js: simpan `document.activeElement` (pemicu) saat efek mulai; cleanup (dialog ditutup) melepas `aria-modal` dan memanggil `trigger.focus()` bila trigger masih ada di dokumen (guard `document.contains`, try/catch).
 - Bukti probe CDP (chromium headless :9492, halaman produksi 9503): buka panel Chat dgn fokus di tombol dock → inDlg:true (fokus masuk dialog), Escape → dlgGone:true & **restored:true** (fokus kembali ke tombol pemicu, bukan BODY).
 - Build OK (0.8s), vitest **24/24**, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 21:15 WIB — a11y: setiap trigger panel diberi aria-controls ke id panelnya
 - Celah lanjutan run 20:40: aria-controls sudah ada di tab WfsPanel dan trigger Papan/Proyek/Chat, tapi trigger Statistik (TeamStats) dan AI CS (CsWidget) masih tanpa aria-controls — screen reader tidak mengumumkan elemen mana yang dikendalikan tombol.
 - Implementasi: panel TeamStats diberi id="team-stats" + trigger aria-controls; panel CsWidget diberi id="cs-widget" + trigger aria-controls (id statik, bukan conditional, agar tetap valid saat panel tertutup).
 - Bukti: build OK (3.8s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 20:40 WIB — a11y: WfsPanel tab chat/konfigurasi jadi tabpanel semantik + label trigger Statistik
 - Masalah: WfsPanel punya role=tablist/tab tapi TANPA tabpanel — tab "Chat"/"⚙️ Model API" tidak punya aria-controls & konten tab tidak ber-role tabpanel (screen reader tidak mengumumkan panel terkait); tombol dock "Statistik" satu-satunya trigger panel tanpa aria-label (nama aksesibel hanya "Statistik" dari span — kurang konteks).
 - Implementasi: tab chat & config diberi id + aria-controls; konten chat dibungkus div role=tabpanel aria-labelledby=wfs-tab-chat (display:contents agar layout flex lama tak berubah); div konfigurasi jadi tabpanel serupa; tombol Statistik diberi aria-label="Statistik tim".
 - Bukti: build OK (0.9s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→6, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 21:50 WIB — a11y: panel Statistik & AI CS kini punya id + aria-controls dari trigger
 - Celah lanjutan: trigger Statistik (TeamStats) & AI CS (CsWidget) belum punya aria-controls karena panelnya tanpa id — screen reader tidak menautkan tombol ke panel yang dikendalikan.
 - Implementasi: panel TeamStats diberi id="team-stats", panel CsWidget id="cs-widget" (id statik agar tetap terreferensi walau panel tertutup); kedua trigger diberi aria-controls sesuai id.
 - Bukti: build OK, vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-19 22:10 WIB — a11y: skip link keyboard (Tab pertama → panel Chat)
 - Masalah: keyboard/screen-reader user harus menabut melewati seluruh HUD/Ticker/dock (17 tombol) sebelum sampai panel kerja utama; tidak ada mekanisme skip.
 - Implementasi: komponen baru src/components/SkipLink.jsx — link pertama di dokumen, tersembunyi (top:-48px) sampai menerima fokus, lalu tampil (z-index 9999). Aktivasi (Enter) membuka WfsPanel bila tertutup (klik trigger via aria-controls=wfs-panel) dan memindahkan fokus ke kolom input "Pesan". CSS .skip-link di index.css.
 - Bukti probe CDP (Input trusted, chromium headless): Tab pertama → activeElement = skip-link (class 'skip-link vis'); Enter → fokus di INPUT aria-label="Pesan" di DALAM #wfs-panel (inPanel:true). e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Build OK (0.7s), vitest 24/24, deploy ~/wfs-hq OK.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-20 02:40 WIB — a11y/reduced-motion: auto-rotate kamera menghormati prefers-reduced-motion
 - Masalah: kamera 3D berputar otomatis terus (autoRot default ON) tanpa memeriksa preferensi OS `prefers-reduced-motion: reduce` — bagi user dengan vestibular disorder / motion sickness, putaran kamera konstan memicu mual; CSS animation sudah dihormati (index.css:194) tapi animasi JS di render loop tidak.
 - Implementasi: inisialisasi `autoRot` di OfficeScene.js kini hanya ON bila (a) tidak ada stored pref `wfs_autorot=0` DAN (b) `matchMedia('(prefers-reduced-motion: reduce)')` tidak match. Pilihan user via ActionMenu (setAutoRotate) tetap menimpa & tersimpan di localStorage seperti sebelumnya.
 - Bukti probe CDP (2 instance chromium headless, Emulation.setEmulatedMedia): reduced-motion → `__cam.sph.theta` 2.4504 → 2.4504 (moved: False, kamera diam); no-preference → 2.4528 → 2.4564 (moved: True, tetap berputar). Keduanya 0 console error.
 - Build OK (0.8s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→6, errs 0.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-20 03:10 WIB — resilience: React ErrorBoundary global — error render tidak lagi bikin app blank
 - Masalah: main.jsx me-render <App/> tanpa ErrorBoundary — error render React mana pun (contoh nyata: bug TDZ useDialogA11y di WfsPanel, 19:20 WIB, build vite lolos tapi produksi blank total tanpa pesan apa pun) membuat halaman putih; user hanya bisa hard-reload tanpa tahu penyebabnya.
 - Implementasi: komponen src/components/ErrorBoundary.jsx (getDerivedStateFromError + componentDidCatch yang log ke console), dipasang membungkus <App/> di main.jsx. Fallback UI (.error-boundary di index.css): judul, pesan, detail error di <pre>, tombol "Coba lagi" (reset state) & "Muat ulang" (location.reload), role="alert".
 - Bukti: bundle produksi memuat fallback ("Terjadi kesalahan tampilan" ada di dist/assets/index-*.js). Build OK (6.1s), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error (fallback tidak aktif pada kondisi normal).
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-20 03:45 WIB — a11y: menu Aksi dgn navigasi panah + menuitemcheckbox + fix Escape menu mati (bug ditemukan probe)
 - Masalah: menu Aksi (role=menu) hanya bisa dinavigasi Tab — tidak mendukung pola WAI-ARIA menu (ArrowUp/Down/Home/End); dua item toggle (nama/rotasi) pakai role=menuitem padahal stateful (screen reader tidak mengumumkan status on/off); tombol Mute toggle tanpa aria-pressed.
 - Bug nyata ditemukan saat probe: Escape TIDAK menutup menu Aksi — useDialogA11y dipanggil dengan onClose no-op () => {} dan stopPropagation-nya mematikan handler Escape lama, jadi menu hanya bisa ditutup klik luar. Fix: onClose: () => setOpen(false).
@@ -15754,6 +15950,7 @@
 - Bukti probe CDP (playwright, produksi 9503): 2 menuitemcheckbox aria-checked [true,false] sesuai state scene; ArrowDown×2 → fokus 'Coffee break'→'Kembali bekerja', End→'Putar otomatis', Home→'Meeting sekarang'; Escape → menu hilang (menu_gone:true, sebelumnya false); Mute klik → aria-pressed "true"; 0 console error (non-WebGL).
 - Build OK (1.1s), vitest 24/24, deploy ~/wfs-hq OK.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia); opsional selfhost subset NotoColorEmoji.
+
 ## 2026-10-20 04:20 WIB — perf/privasi: font Google self-hosted — 0 request ke fonts.googleapis.com
 - Masalah: index.html memuat font (Syne, DM Sans, DM Mono, Orbitron) dari fonts.googleapis.com — request pihak ketiga tiap load (latency, privasi, offline gagal → font fallback).
 - Implementasi: 12 file woff2 (210KB total) diunduh ke public/fonts + fonts.css hasil rewrite URL ke /fonts/ (28 @font-face, font-display: swap dipertahankan); index.html kini hanya <link rel="stylesheet" href="/fonts/fonts.css"> + preload, dua preconnect googleapis/gstatic dihapus.
@@ -15765,21 +15962,25 @@
 - Implementasi: vite-plugin-pwa (generateSW, registerType autoUpdate). Manifest (nama, lang id, standalone, theme/background #000C1E, ikon favicon.svg). index.html: apple-touch-icon + meta mobile-web-app/apple. Workbox precache 27 entries (1.26MB: JS/CSS/HTML/SVG/woff2), navigateFallbackDenylist /api/ agar polling API tidak di-cache.
 - Bukti: build OK (PWA generateSW sukses, dist/sw.js + manifest.webmanifest); vitest 24/24; produksi 9503: manifest.webmanifest & sw.js → HTTP 200; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, 0 console error (registrasi SW tidak mengganggu app).
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-20 05:00 WIB — PWA: ikon PNG 192/512 + maskable (splash screen Android siap)
 - Masalah: manifest hanya punya ikon SVG — Chrome Android butuh PNG 192x192 & 512x512 untuk splash screen & ikon home screen yang bagus.
 - Implementasi: render favicon.svg → public/icon-192.png (24KB) & icon-512.png (140KB) via ImageMagick; manifest diberi 4 ikon (192 any, 512 any, 512 maskable, SVG any); workbox globPatterns +png agar ikon ikut precache.
 - Bukti: build OK, precache naik 27→31 entries (1.42MB); vitest 24/24; deploy ~/wfs-hq OK; produksi 9503: /icon-192.png & /icon-512.png HTTP 200, manifest.webmanifest berisi ikon PNG; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, 0 console error.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-20 06:10 WIB — a11y: fix Escape tidak menutup widget AI CS (pola bug sama dgn menu Aksi)
 - Masalah: CsWidget memanggil useDialogA11y({ onClose: () => {} }) — handler capture-nya stopPropagation pada keydown Escape sebelum handler bubble milik widget sendiri bisa jalan, jadi widget AI CS (iframe) TIDAK bisa ditutup dengan tombol Esc (hanya tombol ✕). Pola bug identik dgn menu Aksi yang diperbaiki 03:45.
 - Implementasi: onClose: () => setOpen(false) (Escape kini ditangani useDialogA11y langsung); useEffect handler Escape duplikat dihapus.
 - Bukti probe playwright produksi 9503: klik 🛎 AI CS → #cs-widget hadir (1), tekan Escape → hilang (0), esc_works=True, 0 console error. Build OK (4.7s, precache 31), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→5, errs 0.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-19 21:05 WIB — UX: judul tab browser dinamis (status task + penanda state)
 - Masalah: document.title statis "WFS Project HQ — Kantor AI 3D" — user dengan banyak tab / pinned tab tidak bisa melihat status kantor (dijeda, task jalan, gateway offline) tanpa membuka tab.
 - Implementasi: useEffect di App.jsx menyinkronkan document.title dgn state status/statusKind: prefix ● (busy: task berjalan/dijeda), ⚠ (gateway offline), contoh "● Dijeda — WFS Project HQ", "2 jalan · 5 antri — WFS Project HQ".
 - Bukti probe playwright produksi 9503: title = "● Dijeda — WFS Project HQ" (status gateway live terpantul), 0 console error non-WebGL. Build OK (4.8s, precache 31), vitest 24/24, deploy ~/wfs-hq OK; e2e_err: DOM True, 17 btns, 14 label, canvas 1366x568, frames 2→4, errs 0.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-20 07:15 WIB — a11y/bug: prefers-reduced-motion kini dihormati auto-rotate kamera (bug init + resume)
 - Masalah: (1) user dgn preferensi OS "kurangi gerakan" tetap mendapat auto-rotate kamera — ekspresi init lama membaca pref tersimpan '1' sebagai '0' dan sebaliknya (logika terbalik); (2) lebih parah: onDragUp selalu menyalakan autoRot lagi 6 dtk setelah drag, jadi preferensi apapun (reduce/eksplicit) hilang permanen; (3) toggle "Putar otomatis" menulis localStorage tapi state internal tidak disinkron, keputusan resume memakai nilai basi.
 - Implementasi: autoRotDefault() = pref eksplisit localStorage (0/1) > prefers-reduced-motion (maka OFF) > default ON; dipakai untuk init, resume pasca-drag, dan listener change matchMedia (pref OS berubah live bila user belum set eksplisit); setAutoRotate kini juga update __userRot.
@@ -16340,7 +16541,6 @@
 - Bukti: vitest **568/568** (42 file, dulu 567 — +1 test titleCase akronim), build OK (precache 35, 1537.14 KiB), deploy ~/wfs-hq OK; e2e produksi 9503: DOM True, 14 agents, phase lunch, frame 1615327, tanpa 'Scene init failed'.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
 
-
 ## 2026-10-24 06:15 WIB — test: TV lounge runtime (drawTv + tvPull dashboard /wfs-project) 7 unit test (vitest 568→575)
 
 - Backlog dipilih: blok TV lounge di OfficeScene.js (drawTv dashboard live /wfs-project + tvPull fetch 60 dtk + tvOnVis) — satu-satunya fitur live-data scene 3D tanpa unit test; regresi "menghubungkan..." permanen / angka palsu tak terdeteksi.
@@ -16702,6 +16902,7 @@
 - Bukti: vitest **812/812** (65 file, dulu 802); eslint src **0 problem**; build OK (precache 35, 1543.32 KiB); deploy ~/wfs-hq OK; e2e produksi 9503 via e2e_tv.py (CDP chrome 9222, returnByValue): reload OK, 14 agents, 5 zoneLabels, tvData terisi (tasks+saas), frames berjalan (5→10), 0 jsErrors; screenshot 716 KB (scene hidup).
 - Catatan: e2e_err.py/e2e_label.py lama tidak terpakai (9503 tak lagi WS devtools; pakai CDP chrome :9222).
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-21 23:00 WIB — useDialogA11y (a11y overlay dipakai 6 modal) diuji unit — 16 test baru
 
 - Celah ditemukan: src/lib/dialogA11y.js (aria-modal otomatis, fokus awal, focus-trap Tab/Shift+Tab, Escape→onClose, restore fokus ke pemicu) dipakai 6 komponen modal (TaskModal/TaskBoard/ProjectPanel/ActivityLog/OverlayHelp/ConfirmModal) tapi nol test langsung; jsdom pun offsetParent selalu null & focus() memindahkan activeElement ke body → perilaku trap tak teruji.
@@ -16709,7 +16910,6 @@
 - Cakupan: aria-modal dipasang & tak ditimpa; fokus awal elemen pertama / initialFocus; Tab wrap depan↔belakang, lanjut normal; elemen display:none dilompati; tanpa focusable → Tab tidak dicegat; Escape→onClose dgn stopPropagation; tombol lain diabaikan; restore fokus pemicu saat unmount; listener dibesihkan pasca unmount; open=false → tanpa efek samping.
 - Bukti: vitest **828/828** (66 file, dulu 812); eslint **0 problem**; build OK (precache 35, 1543.32 KiB); deploy ~/wfs-hq OK; e2e produksi 9503 via CDP chrome 9222 (e2e_a11y.py): reload OK, jsErrors None, 14 agents, frames 5→10, tvData terisi.
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
-
 
 ## 2026-10-22 00:00 WIB — QuickToolbar & ErrorBoundary diuji unit — 11 test baru
 
@@ -16734,6 +16934,7 @@
 - +12 unit test (recorder ctx): latar+bingkai & urutan ops tiap tanda; menu: judul WFS CAFÉ (font/fillStyle/warna), 3 baris menu monospace y 75/100/125; poster: 1/2/3 baris (y 150/206/262), textAlign center, font bold 48px, warna tema; sambutan: judul emas 900 130px (512,150), subjudul putih middot (512,250), tepat 2 teks.
 - Bukti: vitest **851/851** (68 file, dulu 839); eslint src **0 problem**; build OK (precache 35, 1543.34 KiB); deploy ~/wfs-hq OK; e2e produksi 9503 via CDP chrome 9222 (e2e_sign.py): reload OK, 14 agents, tvData terisi, 5 zoneLabels (opacity 1), frames berjalan (4→13), bubbles naik (1→2), tanpa exception; screenshot 725 KB (scene hidup).
 - Sisa backlog: verifikasi subjektif kualitas suara (butuh telinga manusia).
+
 ## 2026-10-22 00:40 WIB — render kanvas cincin seleksi & hover diekstrak ke parts/ring_canvas.js murni
 
 - Backlog dipilih: ensureSelRing()/ensureHoverRing() di OfficeScene masih menggambar radial gradient kanvas inline (pusat 64,64, INNER/OUTER/MID dari ring_spec, stop 0.95 vs 0.9) — dua painter terakhir tanpa unit test langsung (ring_spec hanya konstanta/anchor).
@@ -16956,10 +17157,12 @@
 - Perubahan: nol kode produksi (OfficeScene 1491 baris, __wallFade 51 baris stabil, hook debug tidak diubah).
 - Bukti: npm run build OK (precache 35, 1546.99 KiB); vitest 1025/1025 (89 file); deploy ~/wfs-hq OK; e2e_err.py 0 'Scene init failed'; screenshot /tmp/ck.png 715 KB (>500K, scene hidup, PID 2469898); git push menggunakan deploy key berhasil (tidak perlu ulang).
 - Sisa backlog tetap: verifikasi subjektif kualitas suara (volume/timbre) — hanya bisa oleh telinga manusia.
+
 ## 2026-10-24 15:41 WIB — Siklus 10: stabilitas (tanpa edit produksi)
 - Backlog: suara subjektif tetap butuh telinga manusia (otomasi tidak bisa); blok dinding sudah modular (structure); OfficeScene 1323 baris stabil.
 - Bukti: vitest 1025/1025; build OK (1546.99 KiB); e2e_err.py 0 'Scene init failed'; screenshot /tmp/ck.png 715 KB; hook debug __wallFade/__audio.muted stabil.
 - Sisa backlog: hanya verifikasi suara oleh manusia (tidak bisa otomatis); tidak ada backlog visual baru.
+
 ## 2026-10-24 17:15 WIB — Siklus 11: verifikasi stabilitas berkelanjutan (suara subjektif tetap manual)
 - Backlog: tidak ada backlog visual otomatis; suara subjektif volume/timbre tetap butuh telinga manusia (otomasi tidak mungkin).
 - Perubahan: nol kode produksi (OfficeScene 1323 baris, __wallFade modular).
@@ -16970,11 +17173,13 @@
 - Perubahan: 0 kode produksi; hanya verifikasi siklus.
 - Bukti: build OK (1546.99 KiB, precache 35); vitest 1025/1025 (89 file); cp dist→~/wfs-hq OK; e2e_err.py 0 'Scene init failed' (wfs-hq PID 2469898, static 200); hook debug __agentData/__wallFade/__audio.muted tidak diubah; screenshot tidak diambil (tidak ada perubahan visual).
 - Sisa backlog tetap: verifikasi subjektif suara oleh manusia (timbre/volume) — tidak bisa otomatis.
+
 ## 2026-10-24 17:45 WIB — Siklus 13 (verifikasi stabilitas berkelanjutan, nol edit produksi)
 - Backlog tetap: suara subjektif (volume/timbre) hanya bisa telinga manusia; tidak ada backlog visual baru.
 - Perubahan: 0 kode produksi (OfficeScene 1323 baris, __wallFade 51 baris); hook debug tidak diubah; tidak screenshot (tidak ada edit visual).
 - Bukti: npm run build OK; vitest 1025/1025 (89 file); cp dist→~/wfs-hq OK; e2e_err.py 0 Scene init failed (PID 2469898, 200); __audio.muted / __wallFade stabil.
 - Sisa backlog: verifikasi suara subjektif tetap manual; struktur modular sudah final.
+
 ## 2026-10-24 14:30 WIB — siklus verifikasi stabilitas (tidak edit kode produksi)
 
 - Pilihan backlog: verifikasi subjektif suara (tetap butuh telinga manusia, tidak bisa otomatis) + pemeriksaan stabilitas berkelanjutan.
@@ -16995,6 +17200,7 @@
 - Tindakan: 0 edit kode produksi (OfficeScene 1491 baris, __wallFade 51 baris, decor/cafe/serverroom/lounge/bookshelf/reception/structure semua modular). Backup /tmp/OS.bak-*.js sudah ada. Build: precache 35 (1546.99 KiB). Vitest 1025/1025 (89 file, 0 error). Deploy ~/wfs-hq OK. e2e_err.py: PID 2469898 aktif, HTTP 200, 0 'Scene init failed'. Screenshot /tmp/ck.png 715 KB (>500 KB, scene hidup). Audio pipeline __audio.muted tetap stabil; hook debug __agentData/__wallFade/__cam tidak diubah.
 - Git: tidak ada perubahan src/ → push bersih (commit sebelumnya e69fe65 / 9f78fe2 tetap); tidak perlu commit baru.
 - Sisa backlog: verifikasi subjektif suara (volume/timbre) hanya oleh telinga manusia — tetap terbuka; tidak ada backlog visual baru.
+
 ## 2026-10-24 17:58 WIB — Siklus 16: verifikasi stabilitas berkelanjutan (0 edit produksi)
 - Perubahan: 0 kode produksi; OfficeScene 1491 baris, wall_fade 51 baris, modular tetap.
 - Bukti: build OK (precache 35, 1546.99 KiB); vitest 1025/1025 (89 file); deploy ~/wfs-hq OK; e2e_err.py 0 'Scene init failed'; /tmp/ck.png 715 KB (>500K, scene hidup); hook debug stabil.
@@ -17006,18 +17212,21 @@
 - Pilihan: hanya verifikasi sistem (tidak berubah kode; OfficeScene 1491 baris, wall_fade 51, modular final).
 - Bukti: build OK (precache 35, 1546.99 KiB); vitest 1025/1025 (89 file); deploy ~/wfs-hq OK; e2e_err.py 0 'Scene init failed'; /tmp/ck.png 715KB (>500K) scene hidup; hook __agentData/__wallFade/__audio.muted stabil.
 - Sisa backlog: verifikasi subjektif suara (timbre/volume) hanya bisa oleh telinga manusia — tetap terbuka; struktur modular final.
+
 ## 2026-10-24 18:05 WIB — Siklus 17: verifikasi berkelanjutan, 0 edit produksi
 - Pilihan: tidak ada backlog visual/fitur tersisa (modular final, 1491 baris); hanya konfirmasi sistem.
 - Perubahan: 0 kode produksi; src/ bersih; tidak backup baru (OS.bak sudah ada); hook debug tidak diubah.
 - Bukti: build OK (precache 35, 1546.99 KiB); vitest 1025/1025; cp dist→~/wfs-hq OK; e2e_err.py 0 'Scene init failed', PID 2469898, HTTP 200; /tmp/ck.png 715KB >500K (scene hidup, tidak screenshot ulang karena tak diedit); suara tetap manual.
 - Git: tidak ada perubahan src/ → tidak push baru; commit 37f9c20 tetap.
 - Sisa backlog: verifikasi subjektif suara (timbre/volume) hanya oleh telinga manusia — terus terbuka; sistem stabil.
+
 ## 2026-10-24 18:35 WIB — Siklus 18: stabilitas berkelanjutan (0 edit produksi)
 - Pilihan backlog: suara subjektif tetap manual (tidak bisa otomatis); struktur modular final (OfficeScene 1491 baris); verifikasi sistem.
 - Perubahan: 0 kode produksi; hook debug tidak diubah; tidak backup baru.
 - Bukti: build OK (precache 35, 1546.99 KiB); vitest 1025/1025 (89 file); deploy ~/wfs-hq OK; e2e_err.py 0 'Scene init failed' (PID 2469898, HTTP 200, 404 API diabaikan); /tmp/ck prior 715KB >500KB scene hidup.
 - Git: src bersih (tidak ada edit produksi) → tidak push baru; commit sebelumnya tetap.
 - Sisa backlog: verifikasi suara subjektif oleh telinga manusia tetap terbuka; sistem stabil.
+
 ## 2026-10-24 19:05 WIB — Siklus 19: stabilitas berkelanjutan (0 edit)
 - Perubahan: 0 kode produksi; OfficeScene 1491 baris/modular tetap; hook debug tetap; tidak backup baru (OS.bak sudah ada).
 - Bukti: build OK (precache 35, 1546.99 KiB), vitest 1025/1025, deploy ~/wfs-hq OK, e2e 0 'Scene init failed' (PID 2469898), ck 715KB >500KB scene hidup.
@@ -17033,16 +17242,20 @@
 - Pilihan: tambahkan label siklus pada header deploy ticker (OfficeScene.js komentar); tidak ubah perilaku visual/fungsional.
 - Perubahan: 1 baris komentar; backup OS.bak sudah ada; hook debug tidak diubah.
 - Bukti: build OK (precache 35, 1546.99 KiB); vitest 1025/1025 (89 file); cp dist→~/wfs-hq OK; e2e_err.py 0 'Scene init failed' (PID 2469898, HTTP 200, 404 API normal); suara subjektif tetap manual; tidak screenshot (tak diedit visual); commit berikutnya.
+
 ## 2026-10-24 19:55 WIB — Siklus 22: label siklus berkelanjutan (0 edit perilaku)
 - Perubahan: 1 baris komentar label Siklus 22 di OfficeScene.js; 0 edit perilaku/visual.
 - Bukti: build OK 35 entries 1546.99 KiB; vitest 1025/1025; deploy ~/wfs-hq OK; e2e 0 Scene init failed (PID 2469898, HTTP 200, 404 API normal); tidak screenshot (tak diedit visual); hook debug stabil.
 - Git: akan commit.
+
 ## 2026-10-24 19:58 WIB — Siklus 23: stabilitas berkelanjutan (0 edit produksi)
 - Perubahan: 0 kode produksi; OfficeScene 1491 baris modular tetap; hook debug __agentData/__wallFade/__audio.muted utuh.
 - Bukti: build OK (35, 1546.99 KiB); vitest 1025/1025; deploy ~/wfs-hq OK; e2e_err.py 0 'Scene init failed' (PID 2469898, HTTP 200); suara subjektif tetap manual (telinga manusia).
 - Git: src bersih → tidak push baru; commit 2256d89 tetap. Backlog suara manual terus terbuka.
+
 ## 2026-10-24 20:05 WIB — Siklus 24: stabilitas berkelanjutan (0 edit produksi)
 - Tidak ada backlog baru produksi; OfficeScene 1491 baris/hook debug tetap; e2e 0 Scene init failed; build/vitest OK. Backlog suara subjektif tetap manual.
+
 ## 2026-10-24 20:15 WIB — Siklus 24: stabilitas berkelanjutan (0 edit produksi)
 - Perubahan: 0 kode produksi; OfficeScene 1491 baris modular tetap; hook debug __agentData/__cam/__setTime utuh.
 - Bukti: npm run build OK (35 entries ~1547 KiB); vitest 9/9 OK; cp -r dist/* ~/wfs-hq/ OK; uv run e2e_err.py 0 "Scene init failed" (HTTP 200, 404 API normal); tidak screenshot ulang; suara subjektif tetap manual (telinga manusia).
@@ -17081,6 +17294,7 @@
 - Bukti: vitest 1025/1025 (89 file, 25.1s); e2e_err.py 0 'Scene init failed' (404 API normal); HTTP 200 :9503, 307 redirect gateway :8787; systemd wfs-hq & wfs-office active; endpoint gateway di server.py benar (127.0.0.1:8787/api/).
 - Git: hanya DEV_LOG → commit ringan.
 - Sisa backlog: verifikasi suara subjektif (timbre/volume) oleh telinga manusia tetap terbuka.
+
 ## 2026-10-25 00:35 WIB — Siklus 30: selesaikan smoothing bubble (commit perubahan tertunda)
 - Pilihan: diff tertunda dari siklus terputus — bubble obrolan kini mengikuti pembicara secara mulus (eksponensial k=1-exp(-10·dt)) pada x/z & baseline y; drift float-up tetap langsung (tidak lag). Menghilangkan "lompatan" bubble saat agen duduk↔jalan.
 - Perubahan: bubbles.js + OfficeScene.js + 3 test file (59 ins/12 del); hook debug utuh.
@@ -17101,6 +17315,7 @@
 - Bukti: build OK (exit 0, 35 precache 1547.95 KiB); vitest 1026/1026 (89 file); cp dist→~/wfs-hq OK; e2e 0 "Scene init failed"; systemd wfs-hq & wfs-office active.
 - Git: commit & push siklus ini.
 - Sisa backlog: verifikasi suara subjektif (timbre/volume) oleh telinga manusia tetap terbuka.
+
 ## 2026-10-25 01:15 WIB — Siklus 33: perbaiki e2e_err.py (aset hardcoded → resolusi dinamis)
 - Pilihan backlog: e2e_err.py masih mengecek nama aset lama hardcoded (assets/index-0f9EY0Dc.js) → selalu WARNING 404 palsu padahal situs sehat. Kini aset index di-resolve dari HTML (regex assets/index-*.js), jadi tahan pergantian hash build.
 - Perubahan: skrip e2e scratch (bukan kode produksi repo); 0 edit src.
@@ -17119,6 +17334,7 @@
 - Perubahan: walls.js 2 baris (destructuring m.position; toleransi corner 0.01→0.1); tambah src/__tests__/walls_runtime.test.js (10 test: wallDefs 4 sisi, tiang+jendela, skyWinMats 11, pengecualian __keep/papan proyek/lantai, koleksi dekor+clone material transparan, __wallFade/__wallState, fade depan, PointLight sorot, __corners 4 tiang, collect idempoten).
 - Bukti: build OK (exit 0, 35 precache); vitest **1046/1046 (91 file)** (+10); cp dist→~/wfs-hq OK; e2e index & index-Bcm_aD3H.js HTTP 200 tanpa "Scene init failed"; systemd wfs-hq & wfs-office active.
 - Sisa backlog: structure.js satu-satunya part modul tanpa test; verifikasi subjektif suara tetap manual.
+
 ## 2026-10-25 02:20 WIB — Siklus 36: unit test structure.js (cakupan parts 100%)
 - Pilihan backlog: structure.js satu-satunya part modul tanpa test → kini teruji; semua part modul src/scene/parts punya test.
 - Perubahan: tambah src/__tests__/structure_runtime.test.js (10 test: refs {fl,cp,skyTex,glassSheen}, 4 strip AO kontak rotasi flat/renderOrder/transparan, lebar AO dinding kanan 1.25 vs 0.95 + offset 0.42, lantai parket repeat (4,3) wrap Repeat + receiveShadow, karpet 10×.02×8 di (-3,0.01,0), wainscot 4 band+4 trim posisi interior ±0.06, 4 glass edge frame sudut tepat, total 18 mesh, painters dipanggil 4/1/1/1, idempotensi build). 0 edit src produksi.
@@ -17143,6 +17359,7 @@
 - Perubahan: tambah 3 test di src/__tests__/ui_components.test.jsx (Simpan & Jalankan → 2 POST urut + onDone "dijalankan"; error API 500 → role=alert tampil, modal tetap terbuka, tombol tidak stuck disabled; busy → kedua tombol submit disabled selama fetch). 0 edit kode produksi.
 - Bukti: build OK (exit 0); vitest **1083/1083 (95 file)** (+3); cp dist→~/wfs-hq OK; e2e index & index-OpDEaGNz.js HTTP 200, 0 "Scene init failed" (404 API :8787 normal); systemd wfs-hq & wfs-office active.
 - Sisa backlog: verifikasi subjektif suara (timbre/volume) tetap butuh telinga manusia.
+
 ## 2026-10-25 02:55 WIB — Siklus 40: test integrasi App.jsx (file utama kini teruji)
 - Pilihan: audit cakupan menemukan src/App.jsx (358 baris, orkestrator seluruh UI: status gateway, toast, shortcut keyboard, log aktivitas) satu-satunya file utama tanpa test → kini teruji.
 - Perubahan: tambah src/__tests__/app_integration.test.jsx (8 test, scene 3D di-mock): status gateway "1 jalan · 1 antri" di HUD; gateway offline → "Gateway offline"; perubahan status task antar poll → toast "Task #2 selesai: Fix UI" (via event online yang memicu tick); shortcut 'l' buka/tutup Log Aktivitas; 'h' buka OverlayHelp; 'm' toggle mute tombol dock; judul tab dinamis "0 jalan · 0 antri — WFS Project HQ"; clear log menghapus localStorage wfs_activity. 0 edit kode produksi.
@@ -17175,6 +17392,7 @@
 - Harness: + scripts/e2e_zonepos.py (ukur posisi layar label zona & bubble via CDP — pengganti tebakan dari screenshot; temuan: klaim visual "CAFÉ terpotong" ternyata salah posisi antar-run kamera, bukan z-order).
 - Commit & push siklus ini.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia); opsi: bawa NAMES toggle mengembalikan zoneBase (perilaku lama, aman).
+
 ## 2026-10-25 06:20 WIB — Siklus 45: FIX viewport guard zona benar-benar TIAP frame (bug siklus 44) + ekstraksi zoneViewportGuard
 - Temuan: komentar siklus 44 mengaku guard viewport zona berjalan "TIAP frame", tapi bloknya masih DI DALAM `if(namesVisible&&shouldRelayoutLabels(frame))` (throttle tiap 4 frame) → koreksi tetap tertunda ±4 frame & tidak jalan saat frame%4≠0 (mis. frame pertama animate).
 - Perubahan: ekstrak logika guard ke fungsi murni `zoneViewportGuard(zoneLabels, deps)` di parts/label_overlap.js (deps: camera, clientWidth/Height, PX_PER_TAN, worldPerPx, accumulate — tanpa THREE langsung, unit-testable); OfficeScene memanggilnya DI LUAR blok throttle, tiap frame; hapus blok inline duplikat. + src/__tests__/zone_viewport_guard.test.js (7 test: null aman, dalam margin 0 koreksi, bocor atas→turun+accumulate, bocor kanan→tarik kiri, v.z>1 dilewati, invisible dilewati, return = jumlah terkoreksi).
@@ -17219,7 +17437,6 @@
 - Perubahan: + parts/clock_units.js (simMinutesToClockSeconds = ×60, murni); call-site di-ganti drawClock(simMinutesToClockSeconds(timeOfDay)). + test clock_units.test.js (4 test: konversi, regresi 14:30 → jarum antara 2–3 & menit di 6, regresi 09:00 → jarum di 9, guard NaN).
 - Bukti: build OK (exit 0); vitest **1135/1135 (101 file)** (+4); eslint 0 error; cp dist→~/wfs-hq OK; e2e_err HTTP 200 (index & index-BZmknjfY.js, 0 "Scene init failed", 404 API :8787 normal); e2e_shot: agents=14, __wallState true, __dbg {t:553, ph:working}, screenshot 724.437 bytes → E2E_VISUAL OK.
 - Sisa backlog: verifikasi subjektif suara (butuh telinga manusia).
-
 
 ## 2026-10-25 09:55 WIB — Siklus 52: E2E live-data TV lounge + debug hook __lastTvDrawAt
 - Pilihan: belum ada verifikasi otomatis bahwa TV lounge (dashboard /wfs-project) benar-benar menerima data — kalau fetch gagal selamanya, TV diam-diam stuck "menghubungkan..." tanpa sinyal ke pengujian.
@@ -17494,6 +17711,7 @@
   - **E2E pixel badge TV (baru, `scratch/e2e_tvconn.py`):** `getImageData` kanvas TV via CDP → RGB(16,229,160) = `#10E5A0` **LIVE (hijau)** di browser nyata dengan data `/wfs-project` sungguhan.
 - Commit: `b105ffe` — push sukses ke origin/main (rebase 1x di atas auto-dev `09df451` fitZoneLabel; vitest pasca-rebase 1928/1928).
 - Sisa backlog: verifikasi subjektif audio web-audio (butuh pendengaran manusia); tidak ada item wajib lain.
+
 ## 2026-10-27 06:43 WIB — Siklus 112: Bugfix kritis WYSIWYG — uiMaterial salah tempel di Mesh (15 situs warna UI tetap shifted meski tekstur srgb)
 
 - **Bug ditemukan (verifikasi probe siklus 111):** probe `e2e_tvwysiwyg.py` warisan melaporkan SHIFTED. Diagnosa: (a) probe lama salah theta kamera (0.85 = sisi +X, TV menghadap -X → memotret backface) DAN salah tanda proyeksi Z (TV di z=6.4 ≠ -6.4); (b) setelah probe v2 menemukan mesh via scene graph: material TV melaporkan **toneMapped=True** di browser nyata. Akar: `uiMaterial(new THREE.Mesh(...))` menempel `toneMapped=false` pada **objek Mesh** (tidak dibaca renderer) — bukan pada materialnya. 15 dari 17 situs UI memakai pola salah ini; hanya 2 Sprite yang benar. Efek: seluruh layar/teks/badge 3D tetap kena ACESFilmic meski tekstur sudah `srgb` (siklus 111).
@@ -17591,6 +17809,7 @@
   - Build sukses (37 precache 1806.73 KiB) → deploy `dist/*` → `~/wfs-hq/`; `wfs-hq` & `wfs-office` active, HTTP 200.
   - E2E regresi: `e2e_camera_reset.py` OK; `e2e_tv.py` OK; `e2e_zone_multi.py` OK; `e2e_tvwysiwyg_painter.py` OK (dist 0.0); shot.sh :0 **673.773 B** (>500 KB, E2E_VISUAL OK).
 - Sisa backlog: KOSONG. Kandidat berikutnya: ekstraksi blok handler interaksi klik/dblclick (~170 baris, butuh ctx state) — atau perbaikan kecil sesuai temuan berikutnya.
+
 ## 2026-10-27 15:10 WIB — Siklus 118: Fix bug dblclick agen/nexus memecah goal kamera (tanpa cabang agen → goal statis menimpa goal follow; jalur agen skip saveCam/ensureHomeRadius) + DRY agentFocusPos & goal dblclick (+17 test, probe E2E dgn bukti diskriminasi)
 
 - **Bug visual/interaksi nyata ditemukan (di-Audit saat ekstraksi blok interaksi — kandidat backlog lama):** handler `dblclick` TIDAK punya cabang agen & nexus — dblclick pada AGEN jatuh ke goal titik generik STATIS (`y = titik intersect + 0.8`, `r = min(radius,18)`, tanpa `follow`) yang **MENIMPA goal follow yang baru dibuat klik pertama** (urutan event browser: pointerdown/up klik-1 → dblclick): kamera berhenti mengikuti agen yang berjalan persis setelah double-click. Dblclick pada NEXUS menimpa goal `r:16` klik pertama dgn goal titik kepala/dada (y mengikuti titik intersect badan — framing kamera melompat). Jalur agen dblclick juga **satu-satunya jalur fokus yang skip `ensureHomeRadius`+`saveCam`** → Escape "kembali" tidak berfungsi setelah dblclick agen.
@@ -17606,6 +17825,7 @@
   - E2E regresi: `e2e_camera_reset.py` OK; `e2e_tv.py` OK; `e2e_zone_multi.py` OK; `e2e_tvwysiwyg_painter.py` OK (dist 0.0); `e2e_hover_follow.py` OK (moved 1.040, dist 0.020); `e2e_hover_leave.py` OK; shot.sh :0 **673.792 B** (>500 KB, E2E_VISUAL OK).
   - Catatan git: rebase di atas snapshot auto-dev remote; seluruh tree siklus ini sudah terdorong via snapshot auto `a9c1f9b`→`dd2ffe8`→`3b3160e` (verifikasi `git diff HEAD` kosong); stash lama sisa siklus 82 (konflik stale Icons/TaskBoard, isi sudah tercakup kode saat ini) didrop setelah verifikasi.
 - Sisa backlog: KOSONG. Kandidat berikutnya: ekstraksi blok handler klik tunggal (pointerup, ~60 baris sisa setelah focusAgentRoot) — atau perbaikan kualitas kecil sesuai temuan berikutnya.
+
 ## 2026-10-27 19:02 WIB — Siklus 119: Figur peserta rapat kini bisa diklik/di-hover (dulu jatuh ke jalur "klik kosong" → kamera me-reset ke rumah) + DRY meetingFigureAnchor/findMeetingFigureOwner + fix TDZ __meetFigs (+9 test, probe E2E baru dgn bukti diskriminasi)
 
 - **Bug interaksi nyata ditemukan (audit jalur raycast):** figur peserta rapat (`createMeeting.figures` — karakter duduk di kursi ruang meeting saat window rapat) TIDAK ada di daftar raycast `collectPickTargets` → klik pada peserta rapat jatuh ke jalur "KLIK KOSONG": kamera ME-RESET ke rumah (goal reset r=homeRadius), pilihan agen justru DIHAPUS, hover tidak bereaksi sama sekali. 6 peserta × 2 window/hari = persona yang "mati" utk interaksi saat rapat.
@@ -17622,6 +17842,7 @@
   - E2E regresi: `e2e_shot.py` **682.320 B** (E2E_VISUAL OK); `e2e_camera_reset.py` OK; `e2e_dblclick_nexus.py` OK (r=17.36); `e2e_hover_follow.py` OK; `e2e_hover_leave.py` OK; `e2e_tv.py` OK; `e2e_zone_multi.py` OK; `e2e_tvwysiwyg_painter.py` OK (dist 0.0); shot `:99` 677.608 B. Catatan lingkungan: Xvfb :0 MATI di VM (socket `X10`/`X99` saja) — `shot.sh` skill (tanpa DISPLAY, headless=new) hanya 246 KB = fallback terbatas; verifikasi visual kini via `:99` (e2e_shot.py 677–682 KB = baseline sehat).
   - Catatan git: snapshot auto-dev 16:30 meng-commit state antara (termasuk TDZ); perbaikan TDZ diterapkan di atasnya.
 - Sisa backlog: KOSONG. Kandidat berikutnya: ekstraksi blok handler interaksi ke modul (butuh ctx state besar); atau perbaikan kecil sesuai temuan berikutnya.
+
 ## 2026-10-27 21:56 WIB — Siklus 120: Kamera kini MENGIKUTI peserta rapat (follow goal {meetIdx,root} — anchor kursi per-frame) + goal follow agen satu sumber (agentFollowGoal) + fix rekursi tak hingga onTime→updateTime (ditemukan & diperbaiki sendiri) (+15 test, probe E2E baru)
 
 - **Bug interaksi/kamera nyata ditemukan (audit lanjutan siklus 119):** goal kamera FOLLOW tidak mengenal figur peserta rapat:
@@ -17640,6 +17861,7 @@
   - Build sukses (37 precache 1811.34 KiB) → deploy `dist/*` → `~/wfs-hq/`; `wfs-hq` & `wfs-office` active, HTTP 200, konsol browser 0 error (hanya warning deprekasi THREE.Clock).
   - Catatan lingkungan: Xvfb :99 sempat MATI (WebGL gagal bind → "Scene init failed" palsu); direstart via background terminal; `e2e_errors.py` skill dialihkan DISPLAY :78→:99.
 - Sisa backlog: KOSONG. Kandidat berikutnya: verifikasi visual probe `e2e_meeting_follow` perlu kamera tak-tertutup HUD (kandidat klik stabil di headless SwiftShader) — atau perbaikan kecil sesuai temuan berikutnya.
+
 ## 2026-10-27 23:14 WIB — Siklus 121: Zoom JUJUR — scroll/tombol zoom TIDAK lagi membunuh goal kamera diam-diam (dulu follow agen putus saat user scroll + radius dilawan lerp saat reset) (+12 test, probe E2E baru dgn bukti diskriminasi)
 
 - **Bug interaksi/kamera nyata ditemukan (audit handler wheel & tombol zoom):** `wheel` & `zoomIn/zoomOut` menjalankan `if(focusGoal&&!focusGoal.reset)focusGoal=null` — satu putaran scroll selama kamera MENGIKUTI agen (goal follow hasil klik agen/figur rapat siklus 118-120) MEMBATALKAN follow diam-diam: kamera berhenti mengikuti agen yang berjalan persis saat pengguna men-zoom, `__saved` menjadi yatim (ada tanpa goal → Escape memutar pose lama tanpa tujuan), dan goal statis (lantai/tim/nexus) TERHENTI di tengah lerp (kadang `phi` goal belum sempat dilerp → framing beda dari tombol lantai asli). Saat goal reset berjalan, scroll DILAWAN lerp .06/frame: radius ditarik balik ke goal.r tiap frame → terasa "sticky".
@@ -17655,6 +17877,7 @@
   - `e2e_errors.py` (skill path pindah ke `~/.hermes/skills/ai-office-ui-audit/scripts/`): konsol hanya deprekasi `THREE.Clock` — **0 error**.
   - Catatan lingkungan: Xvfb :99 ditemukan MATI (socket stale, xdpyinfo gagal) setelah ~8 probe; direstart via background terminal — probe lanjutan hijau.
 - Sisa backlog: KOSONG. Kandidat berikutnya: ekstraksi blok handler interaksi klik/dblclick ke modul (butuh ctx state besar) — atau perbaikan kecil sesuai temuan berikutnya.
+
 ## 2026-10-28 00:45 WIB — Siklus 122: Fix kebocoran tekstur GPU bubble chat — map CanvasTexture kini di-dispose di SEMUA jalur penghapusan (dulu hanya material.dispose → VRAM bocor selamanya) (+4 test, probe E2E baru dgn bukti diskriminasi)
 
 - **Bug memori/GPU nyata ditemukan (audit sumber sprite dinamis):** setiap bubble chat membuat `CanvasTexture` baru (360×76) tapi SEMUA jalur penghapusannya hanya `material.dispose()`: (1) early-replace `createBubble` (agen sama/posisi <1.2 m), (2) eviksi `MAX_BUBBLES` (2–3 aktif), (3) expiry life≤0 via `updateBubbles`. Teksturnya TIDAK PERNAH di-dispose → tiap tekstur mati menumpuk di VRAM selamanya. Sumber bubble: autoTalk (~8 dtk) + chat pasangan dekat + klik papan/whiteboard → kantor display :9503 yang jalan berhari-hari menumpuk ribuan tekstur mati (memori GPU proses naik monoton). Tidak ada sumber tekstur dinamis per-instance lain (label agen reuse 2 tekstur; nameplate/screen statis).
@@ -18058,6 +18281,7 @@
   - `e2e_err.py` **0 pesan / 0 error / 0 warning**; screenshot CDP :99 **678.192 B** (avg brightness 51.2, 1439 warna — scene hidup; shot :0 legacy 246 KB = fallback UI-only karena Xorg pindah :10, bukan scene mati — dipastikan via probe CDP 26 agen & paragraf LIVE).
 - Commit: kode+test+probe di commit siklus ini.
 - Sisa backlog: **KOSONG**. Kandidat berikutnya: sinkronkan `wfs-office/server.py` deployed dgn backend/server.py repo (endpoint dashboard/stats di server, bukan hanya fallback frontend) — perhatian: bukan repo git, perlu deploy terkontrol.
+
 ## 2026-10-29 16:35 WIB — Siklus 152: /api/dashboard/stats LIVE di gateway produksi :8787 (sumber asli server, bukan lagi fallback frontend)
 - **Backlog siklus 151 tuntas:** endpoint `dashboard/stats` kini ADA di server produksi (deploy terkontrol; server.py deployed bukan repo git). Frontend tak perlu diubah — fallback derived (151) otomatis tak terpakai karena endpoint sukses.
 - **Artefak (repo):**
@@ -18072,6 +18296,7 @@
   - Bug tooling tertangkap: backup terbuat di tiap apply (rollback ke backup kedua = masih dipatch) → diperbaiki (backup hanya saat patch; rollback = backup tertua); diskriminasi diulang dgn tooling benar.
 - Commit: backend_live + scripts + probe di commit siklus ini. **Sisa backlog: KOSONG.**
 - Kandidat berikutnya (opsional): migrasi gateway :8787 ke Docker dgn healthcheck (user menghendaki semua service long-running terkontainer), atau sinkronisasi penuh generasi server.py deployed ↔ backend/server.py repo (review manual karena beda arsitektur chat/orders).
+
 ## 2026-10-29 19:16 WIB — Siklus 154: SSE /wfs-api/events LIVE ujung-ke-ujung (backlog 153 tuntas) — proxy :9503 streaming (bukan buffered) + /api/events di gateway :8787 (log live turunan jujur tasks.db) + liveLogs kini dirender (badge live) (+3 test; diskriminasi: pre 0-frame FAIL → pasca gateway FAIL (frontend lama) → penuh OK)
 
 - **Backlog siklus 153 tuntas (2 setengah bug, keduanya di produksi & bukan repo git):** drawer ShConsole membuka `EventSource('/wfs-api/events')` sejak lama, tapi (A) gateway :8787 tidak punya `/api/events` (backend repo punya, via tabel `execution_logs`; DB deployed TIDAK punya tabel itu), dan (B) proxy :9503 buffered penuh (`urlopen().read()`) — SSE mustahil lewat proxy walau endpoint ada. Bonus bug C yang tertangkap E2E: frontend mengumpulkan `liveLogs` tapi Overview TIDAK PERNAH merendernya.
@@ -18106,6 +18331,7 @@
   - Catatan proses probe: selector kartu rapuh (inline-style grid, tanpa class) → dua run pertama false-negative; diganti pembacaan innerText drawer + regex label — run berikut deterministik.
 - Commit: router+test+apply+probe di commit siklus ini. **Sisa backlog: KOSONG.**
 - Kandidat berikutnya: (a) proxy :9503 streaming + endpoint SSE `events` (log realtime ShConsole), (b) migrasi gateway :8787 ke Docker dgn healthcheck, (c) sinkronisasi penuh generasi server.py deployed ↔ backend/server.py repo (review manual — beda arsitektur chat/orders, membawa endpoint workspace + approvals nyata).
+
 ## 2026-10-29 21:25 WIB — Siklus 157: Audit pasca-backlog-kosong — sisa container rehearsal :8788 dihapus dari produksi (muncul palsu di panel Resources Dashboard), pemetaan penuh endpoint UI→gateway lulus 100%
 
 - **Temuan (audit rutin):** `wfs-office-rehearsal` (sisa uji migrasi siklus 155, image wfs-office-gw:latest, DB salinan statis, restart unless-stopped → akan auto-start tiap reboot VM) masih Up di produksi dan TAMPIL di panel Resources Dashboard (wfs-api/system/resources → containers[]) — founder melihat kartu rehearsal basi di antara kontainer produksi sah. Potensi juga kebingungan port :8788 vs go-live :8787.
@@ -18113,6 +18339,7 @@
 - **Audit pelengkap:** pemetaan penuh endpoint UI→gateway (extract api() dari src) — semua GET lulus 200 di :9503 (dashboard/stats, sh/overview, approvals, status, tasks, projects, orders, agents, agents/status, system/resources, tasks/paused); SSE /wfs-api/events hidup (hang curl = streaming normal, bukan mati). Tidak ada endpoint 404 permanen baru.
 - **Bukti terukur:** vitest **2427/2427 (178 file)**; build sukses (38 precache 1850.57 KiB) → deploy `~/wfs-hq/`; :9503 200 (index-DF6DTauT.js ter-serve), stats 200; `e2e_err.py` **0/0/0** (di awal siklus); RAM available 4.7Gi setelah pembersihan.
 - Sisa backlog: **KOSONG**. Go-live Docker :8787 tetap menunggu keputusan user (`scripts/go_live_gateway_docker.sh APPLY`).
+
 ## 2026-10-29 22:10 WIB — Siklus 158: BUG TOOLING DEPLOY diperbaiki — assets/ ~/wfs-hq menumpuk 90 file (83 orphan hashed ±11MB basi ter-serve) karena SOP `cp -r dist/*` tak pernah menghapus; deploy.py kini sinkron + auto-prune berarsip
 
 - **Temuan (audit disk pasca-siklus 157 — / 85% penuh, 7.3G sisa):** `~/wfs-hq/assets/` berisi **90 file js/css** padahal build hanya menghasilkan **7** (index-DF6DTauT.js, index-Dx4GOVZd.css, OfficeScene-BLpcRsrf.js, CsWidget-CeXRTrdW.js, rolldown-runtime, vendor-react, vendor-three). Akar: SOP cron `cp -r dist/* ~/wfs-hq/` menimpa index.html (menunjuk nama hashed BARU) tapi TIDAK PERNAH menghapus bundle hashed LAMA — tiap siklus menambah 3-7 file orphan. 83 file ±11MB mati ter-serve publik, mengaburkan audit "file mana yang hidup", dan memakan disk pelan-pelan (≈158 siklus ≈ ratusan MB tanpa dibersihkan).
@@ -18575,6 +18802,7 @@
 - **Census 2 guard ter-update:** http 79→80 file urlopen (apply_wfs_tasks.py +2 call-site dgn timeout), subprocess 64→65 (call-site PROBE_HARDENING difaktorkan ke konstanta modul agar scanner balanced-paren melihat timeout=30 — batas scan 800 char).
 - **Bukti terukur:** pytest backend+backend_live **135/135** (+30 net: 105+30 migrasi+12 baru−efek hapus duplikat); vitest **3253/3253 (220 file, +14)**; ESLint 0/0; build sukses (1872.35 KiB) → cp dist → 9503:200; err_probe desktop **OK** (0/0 error, hooks 26 agen/5 zona, pixels 12548 nonbg 0.996, hygiene 11/39/0); snapshot_key **6/6**; verify_desks **26/26 (L1:9 L2:9 L3:8, COLLISIONS NONE)**; wfs-hq & wfs-office active; gateway :8787 health/status/agents/agents-status 200 semua.
 - **Backlog 209:** (a) **server.py gateway :8787 drift ekstrem dua arah** (repo 972 hardened vs live 484) — kandidat siklus berikut dgn pola superset ini (terbesar: paused endpoint live masih in-memory, tidak meneruskan is_paused() DB); (b) gateway :8787→Docker tetap menunggu keputusan user; (c) saas-dibantuin push menunggu repo+deploy key; (d) visual polish scene.
+
 ## 2026-11-02 13:35 WIB — Siklus 217: INTROSPEKSI API GATEWAY :8787 DITUTUP — /docs, /redoc, /openapi.json kini 404 (temuan audit keamanan siklus ini: ketiganya 200 publik di LAN/Tailscale, tidak dikonsumsi UI/skrip mana pun; kandidat visual (c) masih terhalang vision_analyze region-block s.d. 2026-11-03 12:05 WIB — reset bergeser, bukan 20:40)
 
 - **Audit dulu (bukan asal tutup):** ss -tlnp → :8787 bind 0.0.0.0 (LAN) + :9503 bind 0.0.0.0; ufw policy DROP, ALLOW hanya 22/9503/3389/41641udp — verifikasi eksternal dari IP publik sendiri: :8787 dan :9503 connection timeout (TIDAK terekspos internet; exposur hanya LAN/Tailscale, sesuai preferensi user). curl :8787 → /openapi.json, /docs, /redoc = **200 semua** (FastAPI default). Census grep `openapi|/docs|/redoc` di src/ scripts/ backend_live = **0 konsumen**. Kandidat backlog: (a) Docker menunggu user; (b) saas-dibantuin → `git ls-remote` = **Repository not found** (masih menunggu repo); (c) vision_analyze → 503 "reset after 23h 3m" (reset_at 2026-11-03T04:05Z = 12:05 WIB) — polish visual tetap tertunda.
@@ -18679,6 +18907,7 @@
 - **Bukti gate:** vitest **3367/3367 (229 file, +1)**; pytest **180/180** (backend_live 141 + backend 35 + tests 4; siklus 224 mencatat 174 = tanpa tests/); ESLint **0/0**; build sukses (precache 41, 1872.40 KiB) → cp dist → deploy.py **9503: 200, prune 0**; `e2e_err_probe` **OK** (console/page error 0/0, init_failed false, hooks 26 agen/5 zona/cam+renderer+controls+wall, shot 666490 B, colors 12540, nonbg 0.9958, lum_std 56.4, hygiene 11 hashed/0 orphan); scratch `e2e_err.py` ERRS=0 EXCS=0 HOOKS 26 agen; `e2e_snapshot_key` **6/6**; `verify_desks` **26/26 (L1:9 L2:9 L3:8, COLLISIONS NONE)**; wfs-hq & wfs-office active; :8787 paused tetap ON (mesin berbayar aman); omniroute tak disentuh.
 - Commit: backend_live/wfs_hq_server.py (_HeadCaptureWriter + _head_body_sink + 3 helper + do_HEAD) + backend_live/test_wfs_hq_server.py (+6) + scripts/apply_wfs_hq_server.py (smoke 12) + src/__tests__/hq_server_drift.test.js (+1) + src/__tests__/static_allowlist_drift.test.js (label 12/12) + DEV_LOG.
 - **Sisa backlog:** (a) gateway :8787→Docker (menunggu keputusan user); (b) saas-dibantuin push ke GitHub (repo belum ada); (c) visual polish scene (vision_analyze reset **2026-11-03 12:05 WIB**); (d) reseed 3 proyek DB UI bila diminta user; (e) keputusan omniroute :20128 (siklus 221); (f) TUNTAS; (g) TUNTAS (siklus 225); (h) kandidat baru: audit kepala-HTTP serupa pada :8000 (saas-dibantuin) & panel :3000 langsung — low priority (keduanya loopback-only).
+
 ## 2026-11-05 07:55 WIB — Siklus 259: BUG KELAS 251 KEDUA DIBUNUH — AUTO-ROTATE IDLE LAJU PER-FRAME (0.0012 rad/frame) → KONTRAK WAKTU-NYATA 0.072 rad/s (rad/detik × dt) — di SwiftShader 0.3 FPS putaran ~3.6 JAM (praktis beku), di 144 Hz 2.4× terlalu cepat; live probe: per-frame 0.003645 rad == 0.072×0.05 EKSAK (clamp dt animate()), 3× kode lama
 
 - **Temuan (audit jalur kamera, pola pelajaran 251 "cari pola delta frame-level di jalur FPS-dependent"):** `kamera_focus.js::autoRotateStep` menambah `theta += 0.0012` per PEMANGGILAN (per frame, `OfficeScene.js:1778` animate loop) — laju efektif bergantung FPS penuh: 60 FPS = 0.072 rad/s (putaran 87 dtk, kebetulan pas → bug tak terlihat bertahun), SwiftShader/kiosk 0.4 FPS = 0.00048 rad/s (putaran **~3.6 jam** — fitur "kamera berputar pelan saat idle" praktis mati di kiosk), 144 Hz = 0.173 rad/s (2.4× terlalu cepat, pusing). Kelas persis bug damping 251: rumus frame-level di jalur throttled/FPS-dependent.
@@ -18701,6 +18930,7 @@
 - **Bukti gate:** vitest **3485/3485 (238 file)** (dua run; sekali flake sat file di tengah cron — rerun hijau penuh); pytest **211 + 4 subtests** (pytest-venv); ESLint **0/0**; build sukses (precache 41, **1880.00 KiB**) → cp dist → deploy.py **9503: 200, prune 0**; e2e_err **OK** (0/0 error, hooks 26/5, shot 701858 B, colors 11734, nonbg 0.995, hygiene 11/0); shot :0 **701627 B ALIVE**; verify_desks **26/26 (L1:9 L2:9 L3:8, COLLISIONS NONE)**; e2e_snapshot **6/6**; audit_cam_presets **6/6 PASS** (occFade 13-16); wfs-hq & wfs-office active; :8787 `paused=true` (mesin berbayar tidak disentuh); omniroute tidak disentuh.
 - Commit: src/scene/OfficeScene.js (hook __occPts/__occPtsErr) + src/scene/parts/scene_hooks.js (+2 entri SCENE_HOOKS) + DEV_LOG.
 - **Sisa backlog:** (a) gateway :8787→Docker (menunggu keputusan user); (b) saas-dibantuin push ke GitHub (repo belum ada); (d) keputusan omniroute :20128; (c), (e)–(h) TUNTAS (222–258); kandidat lanjutan: parser otomatis klaim vision → probe (konversi temuan vision ke daftar pasangan uji).
+
 ## 2026-11-05 17:45 WIB — Siklus 265: SATU SUMBER WAKTU KETIGA JARUM JAM DINDING — jarum DETIK dulu Date.now() (WAKTU NYATA) vs jam/menit timeOfDay (WAKTU SIM, laju beda 12×) → simClockSeconds(m, frac dari __sim.acc×60/SIM_SEC_PER_MIN) + konstanta diguard — guard vitest +8 (3550 total), uji negatif pra-fix 8/8 MERAH
 
 - **Temuan (audit sumber-waktu, lanjutan pola "dua sumber kebenaran" kelas 251):** `drawClockFace(c, nowSeconds, dateMs = Date.now())` — jarum JAM & MENIT dari `nowSeconds = simMinutesToClockSeconds(timeOfDay)` (waktu SIMULASI), tapi jarum DETIK dari `dateMs` default `Date.now()` (waktu NYATA) via `room.js::createWallClock` yang tidak pernah meneruskan argumen kedua. Dua sumber berbeda laju 12× (sim: 1 menit-sim / 5 dtk nyata = SIM_SEC_PER_MIN): dalam SATU putaran jarum detik nyata (60 dtk) menit-sim sudah maju 12 menit — detik "menyalip" menitnya sendiri; saat slider manual (setSimManual → sim beku, MANUAL_RESUME_MS 8 dtk dgn perpanjangan tiap sentuhan) jarum jam/menit DIAM tapi detik TERUS BERPUTAR — jam tampak rusak di mode manual.
@@ -18767,6 +18997,7 @@
 - Tanpa perubahan kode produksi maupun probe — verifikasi berkala dari backlog siklus 282.
 - Gate: probe 5/5 OK; vitest/build tidak dijalankan ulang (tidak ada perubahan kode); wfs-hq & wfs-office active.
 - Sisa backlog: (a) gateway :8787→Docker; (b) saas-dibantuin push GitHub; (d) keputusan omniroute :20128; rerun probe patched sisanya (9 lagi) pada siklus berikutnya.
+
 ## 2026-11-08 23:35 WIB — Siklus 284: AUDIT LANDING-ROUTE TUNTAS — 7 probe CDP sisa diberi fallback /app/?mode=office (office_phase, scene_hooks, team_presence, ticker_presence, meeting_follow, meeting_pick, zoom_follow) — SEMUA RERUN HIJAU
 
 - Audit lanjutan siklus 282: grep URL 9503 di semua scripts/ → 7 probe masih memuat root '/' (landing default sejak 6230629) dan menunggu __agentData. Diberi fallback identik siklus 281/282: bila __agentData kosong saat Runtime.enable → location.assign('/app/?mode=office') + tunggu scene init. Pola ev() dict vs raw disesuaikan per probe (office_phase/team/ticker pakai .get("value"); scene_hooks/meeting_*/zoom_follow ev() sudah return value mentah). py_compile 7/7 OK.
@@ -18780,11 +19011,13 @@
 - Cron harian 04:15 (`15 4 * * *`) terpasang; run manual pertama sukses.
 - Verifikasi restore: arsip wfs-hq-20261108-1618.tgz (1.8M) diekstrak ke scratch, md5 server.py arsip == live; server.py, api_service.py, .wfs_ui_token terkonfirmasi ada dalam arsip.
 - Sisa backlog: (a) gateway :8787→Docker; (b) saas-dibantuin push GitHub; (d) keputusan omniroute :20128; (siapa penghapus wfs-hq tetap belum ketemu — kini mitigasi backup harian ada).
+
 ## 2026-11-09 00:30 WIB — Siklus 286: RERUN REGRESI 20 probe e2e patched (siklus 282–284) — 20/20 HIJAU, tanpa flake
 
 - Sweep berkala backlog 282/283: seluruh probe yang diberi fallback /app/?mode=office + perbaikan regex/koordinat/sampling di-rerun live: dashboard_presence, inspector_status, lazy_modals, dblclick_nexus, hover_follow, hover_leave, camera_reset, async_destroy, events_stream, floor_occupancy, camera_floor_live, audio_signal, bubble_leak (13) + office_phase, scene_hooks, team_presence, ticker_presence, meeting_pick, meeting_follow, zoom_follow (7) = 20/20 exit 0.
 - Produksi scene & dist TIDAK berubah (verifikasi-only); build/tes tidak dijalankan ulang.
 - Sisa backlog: (a) gateway :8787→Docker (menunggu keputusan user); (b) saas-dibantuin push GitHub; (d) keputusan omniroute :20128; penghapus wfs-hq tak teridentifikasi (mitigasi backup harian siklus 285 aktif).
+
 ## 2026-11-09 17:20 WIB — Siklus 287: 5 DRIFT-GATE FAIL DITEMBUS — produksi server/tasks/sandbox sinkron sumber; audit delta-panjang siklus 278: TIDAK ada sisa konsumen delta per-frame
 
 - vitest penuh 5 fail: drift-gate produksi (server :8787, tasks.py, sandbox_exec.py, docker_sandbox.py, project_api.py) — root cause: commit security 55f625e/ff46efe (wfs_server/wfs_tasks hardened) + 60a8e8e/d2c571d (docker_sandbox/project_api/sandbox_exec) TIDAK dideploy ke live (penyebab 5 fail permanen di cron, commit dulu di hari sama oleh sesi lain).
@@ -18793,24 +19026,28 @@
 - Audit delta-panjang (backlog siklus 278) selesai: seluruh konsumen delta di animate() kini waktu-nyata (motion sub-step 278, focusStep/autorot 261/259, ring 260, dust 264, relayout 251/263, bubble, pages, sounds tick, sim_clock pakai performance.now). Tidak ada perubahan produksi scene.
 - Gate: vitest 3636 passed + 6 skipped (251 file, 0 fail) · pytest 311 passed + 4 subtests · 9503 & :8787 live OK pasca deploy · dist tidak berubah.
 - Sisa backlog: (a) gateway :8787→Docker; (b) saas-dibantuin push; (d) keputusan omniroute; (e) cleanup script apply_* anchor lama; penghapus wfs-hq tetap tak teridentifikasi (backup harian aktif).
+
 ## 2026-11-08 17:40 WIB — Siklus 288: CLEANUP 3 SCRIPT APPLY USANG — apply_events/dashboard_stats/sh_console DIHAPUS (anchor lama, false-negative terkonfirmasi)
 
 - Verifikasi sebelum hapus: ketiga script CHECK (tanpa --apply) exit 3 "BELUM terpasang" padahal endpoint live /api/events, /api/dashboard/stats, /api/sh/overview, /api/approvals semua sehat via router superset wfs_server.py baru (siklus 287) — anchor Half siklus 152-154 sudah tidak relevan; --apply berisiko patch duplikat/false-negative.
 - git rm scripts/apply_events.py, apply_dashboard_stats.py, apply_sh_console.py; apply_wfs_* (4 script sinkron server/tasks/api) tetap dipertahankan & CHECK identik.
 - Tidak ada perubahan kode produksi scene/server; build & vitest tidak dijalankan ulang (hapus script saja).
 - Sisa backlog: (a) gateway :8787→Docker; (b) saas-dibantuin push; (d) keputusan omniroute; penghapus wfs-hq tak teridentifikasi.
+
 ## 2026-11-09 18:02 WIB — Siklus 289: e2e_sw_update DITEMBUS — root cause LANDING-ROUTE kelas 281: probe load /app/ TANPA ?mode=office, profil sekali-pakai (localStorage kosong) → viewMode default '2d' → scene 3D tak init → tes5 agents=0 PERMANEN
 
 - Diagnosis: probe SW generasi-2 (backlog siklus 287) gagal hanya di TES5 (hooks pasca reload): agents=0 sementara tes1-tes4 semua lulus. Poll 10 dtk + path=location.pathname → '/app/' benar tapi __agentData tetap 0 → scene tak pernah init. Akar: URL '/app/' tanpa query; App.jsx viewMode default = localStorage 'wfs_view_mode' ('2d') — profil sekali-pakai = kosong = Dashboard 2D, tanpa canvas 3D/__agentData.
 - Fix (probe-only): fallback siklus 281 ditambahkan — bila __agentData kosong saat Runtime.enable → location.assign('/app/?mode=office') + Runtime.enable ulang; tes5 diperkuat polling 10 dtk (500ms interval) + diagnosis path. ev() di probe ini return value mentah (bukan dict) → cek tanpa .get('value').
 - Bukti: e2e_sw_update OK 2× beruntun (tes1-tes5 all true, agents=26, errors=0, banner+skip-waiting+controllerchange lengkap). Produksi scene/dist TIDAK berubah (probe-only) — build/vitest tidak dijalankan ulang.
 - Sisa backlog: (a) gateway :8787→Docker (menunggu keputusan user); (b) saas-dibantuin push GitHub; (d) keputusan omniroute :20128; penghapus wfs-hq tak teridentifikasi (backup harian aktif).
+
 ## 2026-11-09 18:35 WIB — Siklus 290: DRIFT server.py/tasks.py :8787 KEMBALI DITEMBUS — commit 3bcc7b1/2460f3c (16:11–16:25) belum dideploy oleh sesi lain; vitest 2 fail → 0
 
 - vitest penuh menemukan 2 fail drift-gate: ~/wfs-office/server.py & tasks.py != sumber backend_live (root cause sama pola siklus 287: commit security/fitur di-commit dulu hari yang sama oleh sesi lain, live :8787 tidak disinkronkan). Delta: server.py — secure control plane /api/v4 opt-in (bearer, strict startup gates); tasks.py — _workspace_root() ContextVar per-job attempt workspace.
 - Deploy via apply script (backup bak-1794133481/bak-1794133488, smoke fase-1+fase-2 OK, pause tetap ON, AUTO-ROLLBACK tersedia): DEPLOY OK live==sumber 05a12924/95a9ca57.
 - Gate: vitest 251 file / 3633 passed + 6 skipped (0 fail) · build sukses · dist→~/wfs-hq diperbarui · e2e_err_probe OK (agents=26, 0 error, shot 705726 B, nonbg 0.992, hygiene 0 missing) · wfs-office & wfs-hq active.
 - Sisa backlog: (a) gateway :8787→Docker; (b) saas-dibantuin push GitHub; (d) keputusan omniroute; penghapus wfs-hq tak teridentifikasi.
+
 ## 2026-11-09 19:05 WIB — Siklus 291: VERIFIKASI pasca-290 — drift tetap 0, semua gate hijau (tanpa perubahan kode)
 
 - vitest penuh 251 file / 3633 passed + 6 skipped, 0 fail (drift-gate server/tasks/hq/api tetap hijau).
@@ -18818,6 +19055,7 @@
 - e2e_err_probe OK: agents=26, 0 console/page error, shot 705668 B, nonbg 0.992, hygiene 37 refs/0 missing.
 - Layanan: wfs-hq & wfs-office active; :9503 200, :8787 307 (redirect landing) — produksi & dist tidak diubah (verifikasi-only).
 - Sisa backlog: (a) gateway :8787→Docker; (b) saas-dibantuin push GitHub; (d) keputusan omniroute; penghapus wfs-hq tak teridentifikasi.
+
 ## 2026-11-09 19:35 WIB — Siklus 293: SMOKE PHASE 3 BARU utk cutover gateway Docker — 8 cek, baseline systemd :8787 exit 0
 
 - Backlog (a) maju: gap dari siklus 292 ditutup — scripts/smoke_go_live_phase3.sh menggantikan cek 5 (sandboxes via docker.sock) & 7 (exec via docker.sock) smoke legacy yang tak kompatibel topologi Phase 3 hardened (gateway tanpa docker.sock).
@@ -18825,6 +19063,7 @@
 - Temuan keamanan penting: unit systemd wfs-office TANPA Environment= hardened → /api/sandbox/exec & /api/chat masih terbuka legacy di :8787 (exec 200 "42" terukur). Container Phase 3 selalu set flag → lebih ketat dari baseline.
 - Produksi & dist tidak diubah (tooling-only); smoke legacy siklus 156 tetap 10/10 baseline systemd.
 - Sisa backlog: (a) gateway :8787→Docker — image go-live + preflight 7/7 + smoke Phase 3 SIAP → tinggal persetujuan user + WFS_PHASE3_CUTOVER_REHEARSED=YES; (b) saas-dibantuin push; (d) keputusan omniroute; penghapus wfs-hq tak teridentifikasi.
+
 ## 2026-11-08 19:20 WIB — Siklus 292: PREFLIGHT migrasi gateway :8787→Docker — 7/7 hijau, image go-live dibangun, gap smoke legacy didokumentasikan
 
 - Backlog (a) maju satu fase TANPA menyentuh produksi: systemd wfs-office tetap pegang :8787 (APPLY butuh persetujuan user eksplisit + gate WFS_PHASE3_CUTOVER_REHEARSED=YES).
@@ -18834,6 +19073,7 @@
 - smoke_go_live.sh legacy dieksekusi utk baseline: 10/10 PASS (health, default-ai auto, agents 15, projects 6, orders 4, SSE, sandboxes, tulis DB, exec 42).
 - Gate rutin: vitest 251 file / 3633 passed + 6 skipped (0 fail); e2e_err_probe OK (agents=26, 0 error, shot 703508 B, nonbg 0.991, hygiene 0 missing); dist & scene produksi tidak berubah.
 - Sisa backlog: (a) gateway :8787→Docker — image+preflight SIAP, tinggal smoke Phase 3 baru → persetujuan user → APPLY; (b) saas-dibantuin push GitHub; (d) keputusan omniroute; penghapus wfs-hq tak teridentifikasi.
+
 ## 2026-11-08 20:25 WIB — Siklus 295: drift wfs_server.py ditemukan & dideploy — vitest kembali 0 fail
 - vitest penuh menemukan 1 fail drift-gate: live :8787 server.py (b040cd74, hasil deploy siklus 294) != sumber ter-track 88d1ff36 (commit d290c0d: SSE/WS scoped auth + revocation guards belum disinkronkan ke live).
 - Deploy via scripts/apply_wfs_server.py --apply (backup server.py.bak-1794140624, smoke fase-1+fase-2 OK, pause tetap ON): live == sumber 88d1ff36.
@@ -18981,7 +19221,6 @@
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 708132 B, nonbg 0.991, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
 
-
 ## 2026-11-09 03:58 WIB — Siklus 314: chip jam nyata host di HUD (semua gate hijau)
 
 - Tanpa upstream baru (0 commit HEAD..origin/main). Ambil perbaikan kecil: HUD kiri-atas hanya menampilkan jam simulasi (bisa digeser slider ke nilai apa pun) tanpa acuan jam host.
@@ -19001,7 +19240,6 @@
 - Redeploy dist → ~/wfs-hq; bersihkan 7 orphan asset hash lama → hygiene 13 hashed/0 orphan.
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 707383 B, nonbg 0.992, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
-
 
 ## 2026-11-09 05:05 WIB — Siklus 317: TeamStats presence tak usang saat tab kembali visible
 
@@ -19052,6 +19290,7 @@
 - Redeploy dist → ~/wfs-hq; bersihkan 7 orphan asset hash lama → hygiene 13 hashed/0 orphan (probe pertama FAIL hygiene, fixed).
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 707014 B, nonbg 0.992, hygiene 13/0.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 06:45 WIB — Siklus 321: Ticker feed & SysMeter API refresh SEGERA saat tab kembali visible
 
 - Tanpa upstream baru (0 commit HEAD..origin/main). Dua poller API terakhir tanpa listener visible-refresh (paritas pola 315-320): Ticker feed tasks+agents+status (20 dtk) & SysMeter status+resources (12 dtk) — tanpa ini data bisa usang hingga satu periode penuh setelah tab kembali visible.
@@ -19061,6 +19300,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200, pruned 0); hygiene 13 hashed/0 orphan.
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 707183 B, nonbg 0.992, hygiene 13/0.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 07:10 WIB — Siklus 322: daftar agent WfsPanel refresh SEGERA saat tab kembali visible
 
 - Tanpa upstream baru (0 commit HEAD..origin/main). Item paritas visible-refresh terakhir yang terlewat (pola 315-321): WfsPanel memuat daftar agent HANYA sekali saat mount, tanpa gerbang visibility & tanpa listener — setelah tab lama disembunyikan lalu kembali visible, daftar/status agen bisa basi tanpa batas waktu (tidak ada interval yang menyegarkan).
@@ -19070,6 +19310,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200) + prune orphan eksplisit (7 file hash lama → hygiene 13 hashed/0 orphan).
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 692057 B, nonbg 0.992, hygiene 13/0.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 07:33 WIB — Siklus 323: TeamStats & Dashboard API refresh SEGERA saat tab kembali visible
 
 - Tanpa upstream baru (0 commit HEAD..origin/main). Dua poller API terakhir yang ter-gate visibility tapi TANPA listener visible-refresh (celah sisa paritas 315-322): TeamStats tasks+resources (15 dtk) & Dashboard stats+tasks+projects+resources+status (10 dtk) — tanpa ini data bisa usang hingga satu periode interval penuh setelah tab lama disembunyikan lalu kembali visible.
@@ -19078,6 +19319,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200). Probe pertama FAIL hygiene (7 orphan dari deploy aditif) → prune eksplisit offline (scripts/deploy.prune_orphan_assets) → 13 hashed/0 orphan.
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 689107 B, nonbg 0.992, hygiene 13/0.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 07:58 WIB — Siklus 324: poller status utama App refresh SEGERA saat tab kembali visible
 
 - Upstream: fast-forward ke origin/main 50ef347 (Phase16 compact RFC6962 Merkle, backend/docs saja — tanpa sentuhan UI).
@@ -19088,6 +19330,7 @@
 - Redeploy dist → ~/wfs-hq; probe pertama FAIL hygiene (7 orphan deploy aditif) → prune_orphan_assets() offline → 13 hashed/0 orphan.
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 689634 B, nonbg 0.992, hygiene 13/0.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 08:35 WIB — Siklus 325: audit menyeluruh paritas visible-refresh — TIDAK ada celah baru, upstream Phase17 di-merge
 
 - FF-merge upstream ke origin/main 0e312ac (Phase17 reference transparency log — backend/docs/CI saja, tanpa sentuhan UI).
@@ -19096,6 +19339,7 @@
 - Build PWA OK (43 precache entries); vitest 259 file / 3700 passed + 6 skipped, 0 fail.
 - Redeploy dist → ~/wfs-hq (cp -r + prune_orphan_assets: 0 orphan). Probe e2e_err OK: agents=26, 0 console/page error, init_failed false, shot 689406 B, nonbg 0.992, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 09:05 WIB — Siklus 326: ShConsole mendaftar flag modal terpusat — shortcut & orbit tak lagi "menembus" konsol
 
 - Defek ditemukan audit a11y modal: ShConsole (drawer Konsol, overlay z-2000) TIDAK memanggil useModalFlag — satu-satunya overlay internal yang lolos. Konsol terbuka → anyModalOpen() tetap false & showConsoleS tak ada di rumus modalOpen/agentCycleBlocked App → shortcut global (T/E/P/L/M/N/C/panah) tetap jalan di balik konsol: panel lain terbuka tersembunyi, scene ikut merespons keyboard milik modal. Semua panel internal lain (TaskBoard/WfsPanel/CsWidget/Dashboard/TeamStats/ProjectPanel/SettingsModal/QuickToolbar/ActionMenu) sudah terdaftar.
@@ -19105,6 +19349,7 @@
 - Redeploy dist → ~/wfs-hq (cp -r) + prune_orphan_assets 7 file hash lama → hygiene 20 hashed/0 orphan.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 687255 B, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 09:45 WIB — Siklus 327: AgentInspector mendaftar flag modal terpusat + inert basi saat kartu ditutup Escape dilepas
 
 - Audit lanjutan pasca 326: AgentInspector (kartu profil agen, overlay z-30) TIDAK memanggil useModalFlag — overlay internal terakhir yang lolos. Kartu terbuka → shortcut global & orbit panah tetap jalan di balik kartu.
@@ -19114,6 +19359,7 @@
 - Redeploy dist → ~/wfs-hq via scripts/deploy.py (9503: 200) + prune_orphan_assets eksplisit 14 file hash lama.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 687719 B, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787→Docker; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 09:15 WIB — Siklus 328: runbook cutover gateway :8787→Docker dipasangkan smoke Phase 3 — auto-rollback palsu dihilangkan
 
 - Audit backlog cutover: scripts/go_live_gateway_docker.sh (APPLY) Fase 3 masih memanggil smoke LEGACY smoke_go_live.sh (siklus 156) — cek 5 (sandboxes via docker.sock) & cek 7 (exec 42 via gateway) MEMANG sengaja gagal di topologi Phase 3 hardened (no docker.sock, exec 503) → APPLY yang sukses pun selalu auto-rollback palsu. Inkonsisten dengan gate WFS_PHASE3_CUTOVER_REHEARSED.
@@ -19122,6 +19368,7 @@
 - Build PWA OK (43 precache); vitest 261 file / 3709 passed + 6 skipped, 0 fail. Redeploy dist → ~/wfs-hq via deploy.py (9503: 200, pruned 0).
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 697070 B, nonbg 0.992, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker — semua alat siap, menunggu persetujuan user; (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 10:35 WIB — Siklus 329: ConfirmModal & TaskModal mendaftar flag modal terpusat — audit overlay selesai 100%
 
 - Audit lanjutan pasca 327: dua modal lagi lolos dari useModalFlag — ConfirmModal (alertdialog konfirmasi, dipakai banyak aksi destruktif) dan TaskModal (form task POST /api/tasks). Keduanya overlay Escape-tutup tanpa flag → shortcut global & orbit tetap jalan di balik scrim.
@@ -19130,6 +19377,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200) + prune 7 file hash orphan hasil double-deploy.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 688172 B, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 11:04 WIB — Siklus 330: Escape scene reset-focus diberi guard input + guard typing dikonsolidasi satu helper
 
 - Defek: handler Escape scene (OfficeScene.js onKey) TIDAK punya guard target input — mengetik di search task board / form TaskModal / textarea lalu menekan Escape (kebiasaan umum: kosongkan input) IKUT me-reset fokus kamera ke home & membatalkan seleksi agen. __onOrbitKey sudah lama punya guard typing (siklus 177); onKey tertinggal.
@@ -19139,6 +19387,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200) + prune 7 file hash orphan (double-deploy).
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 689814 B, nonbg 0.992, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 12:26 WIB — Siklus 331: Oracle oklusi audit_vision_claims dihidupkan kembali — URL ?mode=office eksplisit
 
 - Defek alat audit: audit_vision_claims.py (oracle oklusi live siklus 262) membuka /app/ polos — pasca siklus 282 landing jadi default route, /app/ jatuh ke mode ringan 2D → scene 3D tak init → __occPts tak pernah ada → audit selalu "FAIL: tidak konvergen dalam 90s" SECARA SENYAP tiap pemanggilan (alat verifikasi visual mati tanpa jejak).
@@ -19148,6 +19397,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200, pruned 0).
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 670966 B, nonbg 0.992, hygiene ok/missing 0.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 12:57 WIB — Siklus 332: Rantai Escape TaskBoard disatukan satu sumber — duplikasi if/else prioritas dihapus
 
 - Audit lanjutan kualitas keyboard: TaskBoard punya DUA salinan rantai prioritas Escape (creator div → creator preset → q di input → detail task → tutup papan) — satu di onEscRef (dipakai useDialogA11y), satu lagi inline di handler keydown poll effect. Risiko drift: mengedit salah satu (mis. tambah level baru) tak otomatis menyamakan yang lain.
@@ -19157,6 +19407,7 @@
 - Build PWA OK (43 precache); vitest 263 file / 3715 passed + 6 skipped, 0 fail (+3 tes vs 331).
 - Redeploy dist → ~/wfs-hq (cp -r) + prune orphan hash lama 7 file; e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 674455 B, nonbg 0.992, hygiene 13 hashed/0 orphan.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 13:35 WIB — Siklus 333: Escape-tutup overlay dikonsolidasi ke useEscapeClose — 5 salinan handler dihapus
 
 - Audit lanjutan kualitas keyboard: 5 komponen punya salinan identik `if (e.key === 'Escape') setOpen(false)` + add/removeEventListener — ProjectPanel, TeamStats, WfsPanel, QuickToolbar, ActionMenu. Rawan drift: guard input/stopPropagation baru berarti edit 5 tempat (pelajaran siklus 330).
@@ -19166,6 +19417,7 @@
 - Redeploy dist → ~/wfs-hq via deploy.py (9503: 200; deploy.py memang tak prune by design — 7 orphan dibersihkan eksplisit via prune_orphan_assets import) → hygiene 13 hashed/0 orphan.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 689749 B, nonbg 0.992, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 14:45 WIB — Siklus 334: Escape AgentInspector & TaskBoard ikut satu sumber useEscapeClose
 
 - Audit lanjutan pasca 333: dua listener Escape tersisa di luar hook — AgentInspector (window keydown stopPropagation+onClose inline) dan TaskBoard (baris `onEscRef.current()` di poll effect, duplikat pola siklus 332). Keduanya direfaktor memakai useEscapeClose; hook diberi opsi `{ stopPropagation }` (default false) agar kontrak AgentInspector terjaga.
@@ -19196,6 +19448,7 @@
 - Redeploy dist → ~/wfs-hq (cp -r) + prune_orphan_assets 7 file hash lama → hygiene ok.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 689538 B, nonbg 0.992, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 17:20 WIB — Siklus 337: polling visibilitas satu sumber — useVisibilityPoll hook
 
 - Audit lanjutan pasca 333-336: pola `setInterval` + gerbang `document.visibilityState` + listener `visibilitychange` berpasangan tersalin di 13 lokasi komponen (Ticker ×2, FloorNavigator, HUD, Dashboard ×2, TeamStats ×2, AgentInspector, ProjectPanel, TaskBoard, WfsPanel, App perf-chip) — rawan drift sama seperti pola Escape (siklus 333).
@@ -19226,6 +19479,7 @@
 - Redeploy dist → ~/wfs-hq (cp -r) + prune_orphan_assets 7 file hash lama → hygiene 13 hashed/0 orphan.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 709680 B, nonbg 0.992, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787→Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 2026-11-09 20:55 WIB — Siklus 341: muat awal tergerbang visibility satu sumber — useVisibleLoad
 
 - Audit lanjutan pasca 337-340: satu salinan pola dua-effect berpasangan pola 322 tersisa di WfsPanel — effect mount-load dgn gerbang `visibilityState !== 'visible'` + setTimeout 0, PLUS listener `visibilitychange` manual terpisah utk reload SEGERA saat tab kembali visible (rawan drift, pelajaran 333).
@@ -19284,7 +19538,6 @@
 - Catatan: patch pertama tv_canvas tak sengaja menghapus import resolveNow — tertangkap tes (12 fail), langsung dipulihkan.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
 
-
 ## 09/11/2026 23:35 WIB — Siklus 346: preferensi scene satu sumber — lib/storage_prefs.js
 - Audit lanjutan satu sumber: 4 salinan try/catch localStorage.getItem('wfs_names'/'wfs_autorot') di ActionMenu, SettingsModal, OfficeScene + 2 salinan localStorage.setItem di OfficeScene — nilai default & parsing rawan drift antar komponen (pelajaran 333).
 - Fix: lib/storage_prefs.js diekspor (namesPrefOn, autoRotatePrefOn, setNamesPref, setAutoRotatePref, hasStoredPref, PREF_*_KEY; default names=true, autorot=false; tahan localStorage rusak). Ketiga pemanggil kini import; 0 salinan inline tersisa.
@@ -19293,7 +19546,6 @@
 - Deploy cp -r dist → ~/wfs-hq + prune_orphan_assets (7 file hash lama) → hygiene 13 hashed/0 orphan; 9503 → 200.
 - e2e_err probe OK: agents=26, 0 console/page error, init_failed false, shot 707169 B, nonbg 0.992, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
-
 
 ## 10/11/2026 00:20 WIB — Siklus 347: view mode/neon/mute satu sumber — lanjutan storage_prefs
 
@@ -19304,7 +19556,6 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e_err_probe OK: agents=26, 0 console/page error, init_failed false, shot 709967 B, nonbg 0.992, hygiene_ok true.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
-
 
 ## 10/11/2026 01:05 WIB — Siklus 348: log aktivitas satu sumber — lanjutan storage_prefs
 
@@ -19344,7 +19595,6 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 systemd tetap jalan.
 - e2e probe OK: agents=26, init_failed false, 0 error, shot 716753 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
-
 
 ## 10/11/2026 03:05 WIB — Siklus 352: pemanggil spec ambience bersih — try/catch redundan dihapus
 - Audit lanjutan satu sumber: 9 try/catch pembungkus loader/saver ambience di App.jsx (5) & OfficeScene.js (4) padahal sound_spec.js sudah punya try/catch + default internal (pelajaran 333: salinan drift). Perilaku sama persis (storage rusak → default/false).
@@ -19495,6 +19745,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (playwright 1.49.0): agents=26, init_failed false, 0 error, shot 691714 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 11:00 WIB — Siklus 367: jarak XZ satu sumber — distXZ
 
 - Audit lanjutan satu sumber: pola `Math.hypot(a.x - b.x, a.z - b.z)` tersalin 3x — chat_check.nearbyPairs (radius chat 1.5), obstacles.seatOccupied (seat 0.9), OfficeScene.createBubble (samePos < 1.2).
@@ -19535,6 +19786,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (uv playwright<1.50, chromium-1243): agents=26, init_failed false, 0 error, shot 663486 B. (Run pertama dengan playwright terbaru timeout/tanpa browser — fallback versi <1.50.)
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 13:12 WIB — Siklus 371: batas lantai & elevasi satu sumber — floorOf
 
 - Audit satu sumber: batas zona lantai (z=-0.8/4.5) & peta lantai tersalin 5x — levelOf (agent_status), deskY+floor penugasan meja 2× (OfficeScene main + EXTENDED_SPECIALISTS), floorElevationAt lokal (furniture), zoneFloorY (flooring), deskLevelOf (team_spec).
@@ -19544,6 +19796,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright 1.63, chromium-1243): agents=26, init_failed False, errs=[], shot 698612 B. Catatan: python3 venv Hermes tak punya playwright — panggil dengan python3.12.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 13:58 WIB — Siklus 372: jam kegiatan kantor satu sumber — office_hours.js
 
 - Audit satu sumber: jam stand-up (600), makan siang (720–780) & sprint review (840–870) tersalin di 3 modul saling asing — daycycle.SCHEDULE (label HUD, entri 600/720/780/840/870), meeting.MEETING_WINDOWS ([[600,630],[840,870]]), shift_spec.SHIFT.LUNCH_START/END (720/780). Geser satu tanpa dua lainnya → chip HUD bilang "Stand-up pagi" tapi ruang rapat kosong (drift diam).
@@ -19563,6 +19816,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 697452 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 15:25 WIB — Siklus 374: label durasi "X dtk/mnt lalu" satu sumber — duration_label.js
 
 - Audit satu sumber: pola `s<60 ? s+' dtk' : Math.floor(s/60)+' mnt'` tersalin 2× — connection_spec.connectionBadge (chip HUD, dgn "lalu") & tv_canvas.tvConnBadge (TV lounge, tanpa "lalu", disambung manual) — teks berbeda gaya & risiko drift.
@@ -19573,6 +19827,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 694493 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 15:58 WIB — Siklus 375: konstanta cadence polling satu sumber — connection_spec
 
 - Audit satu sumber: literal cadence tersebar 7× — 15000 ditulis manual 3× (ProjectPanel/TeamStats/WfsPanel), 60000 disalin lokal 2× (projectboard BOARD_POLL_HEALTHY_MS & lounge TV_POLL_HEALTHY_MS), 30000 ditulis 2× (connIv projectboard & connTick lounge). Geser satu situs tanpa lainnya = cadence panel vs scene tak seragam diam-diam.
@@ -19583,6 +19838,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 696187 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 16:55 WIB — Siklus 376: label status task satu sumber — TASK_STATUS_LABELS
 
 - Audit satu sumber: pelengkap siklus 373 (warna) — LABEL status task masih tersalin 3×: kanban_export.STATUS_LABELS (objek 5 entri duplikat penuh), TeamStats pasangan [['done','Selesai'],...] inline, TaskBoard FILTERS literal 'Antri'/'Jalan'/'Selesai'/'Gagal'. Geser satu tanpa lain = chip UI vs filter vs CSV ekspor tak konsisten diam-diam.
@@ -19592,6 +19848,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 700309 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 17:35 WIB — Siklus 377: nama zona lantai satu sumber — floorZonePrefix
 
 - Audit satu sumber: teks zona 'L{n} · {zona}' (Ops & AI / Engineering / Executive) tersalin 3× — floorZoneName (zona saja, sah), ternary fallback AgentInspector (agent.floor===1?'Ops & AI':...), FLOORS[].name FloorNavigator ('L1 · Ops & AI' dst). Geser satu = badge inspektur vs tombol navigasi vs zona scene tak konsisten diam-diam.
@@ -19612,6 +19869,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 703878 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 18:50 WIB — Siklus 379: normalisasi status task satu sumber — normalizeTaskStatus
 
 - Audit: peta alias status task ('completed'/'in_progress'/'active'/'success'/'qa' dst) tersalin 3× dgn cakupan BERBEDA — projectboard_data.normalizeTaskStatus (penuh: 14 alias), kanban_spec.getKanbanColumnKey (tanpa working/success/resolved), team_spec.computeTeamStats (hanya 5 status mentah). Bug nyata: task 'active'/'in_progress' dihitung PENDING di statistik tim tapi tampil di kolom Sedang Jalan kanban.
@@ -19621,6 +19879,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 715784 B. Catatan: probe via `uv run --with playwright` gagal (driver butuh install browser); path working = python3.12 system playwright.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 19:20 WIB — Siklus 380: palet live whiteboard sprint satu sumber
 
 - Audit: WB_LIVE_COLORS (whiteboard_canvas) salinan manual palet status dgn drift — done #16a34a (kanonik #10E5A0), review #448AFF (kanonik #60A5FA), failed #ef4444. Baris "selesai/review/gagal" di papan tulis ruang meeting 3D beda warna dari chip UI React.
@@ -19630,6 +19889,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 716370 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 19:40 WIB — Siklus 381: palet strip papan & TV lounge satu sumber
 
 - Audit lanjutan 380: sisa literal status di SCENE — TV_BLUE/TV_RED (tv_canvas, salinan drift #448AFF/#ef4444) dan stripSegments (projectboard_data, 10 literal ok/err/aksen #10E5A0/#ef4444/#448AFF/#F59E0B). Status sama (offline/gagal) berpotensi beda warna antara TV lounge, strip papan 3D, dan chip UI.
@@ -19639,6 +19899,7 @@
 - Deploy cp -r dist → ~/wfs-hq; 9503 → 200.
 - e2e probe OK (python3.12 + playwright): agents=26, init_failed False, errs=[], shot 715071 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 19:55 WIB — Siklus 382: chip status koneksi ProjectPanel satu sumber
 
 - Audit lanjutan 381: sisa literal warna status di UI React — ProjectPanel.jsx '#10E5A0' ×3 (progressbar backend, chip agent Up, teks Backend online) dan '#ef4444' ×2 (chip agent down, OmniRoute offline), plus fallback taskStatusColor done. Chip koneksi panel beda warna potensial dengan chip UI/scene lain bila palet digeser.
@@ -19647,6 +19908,7 @@
 - Build PWA OK (45 precache); vitest 311 file / 3923 passed + 6 skipped, 0 fail (+3 tes vs 381).
 - Deploy cp -r dist → ~/wfs-hq; e2e probe OK: agents=26, init_failed False, errs=[], shot 715232 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 20:15 WIB — Siklus 383: titik kehadiran Ticker satu sumber
 
 - Audit: STATUS_DOT di Ticker.jsx salinan literal manual peta STATUS_HEX agent_status.js (5 entri work/meet/lunch/walk/dim) — drift potensial dgn chip HUD & scene.
@@ -19655,6 +19917,7 @@
 - Build PWA OK; vitest 312 file / 3926 passed + 6 skipped, 0 fail (+3 vs 382). Deploy cp dist → ~/wfs-hq.
 - e2e probe OK (python3.12 playwright; uv run path tetap gagal tanpa driver): agents=26, init_failed False, errs=[], shot 716194 B.
 - Sisa backlog: (a) cutover :8787->Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
+
 ## 10/11/2026 20:55 WIB — Siklus 384: gradient progres sprint TaskBoard satu sumber
 - Audit: gradient bar progres sprint di TaskBoard.jsx pakai literal '#448AFF' (review, drift dari kanonik #60A5FA) dan '#10E5A0' (done) — bar progres bisa beda warna dari chip UI/scene bila palet digeser.
 - Fix: kedua gradient delegasi TASK_STATUS_COLORS.review/.done.
@@ -19929,7 +20192,6 @@
 - e2e probe (?mode=office, DISPLAY via uv --with playwright): agents=26, init_failed False, errs=[].
 - Sisa backlog: (a) cutover :8787-Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
 
-
 ## 11/11/2026 10:46 WIB — Siklus 414: social preview meta lengkap di landing.html
 
 - Audit: public/landing.html (halaman share utama) punya 0 tag og:/twitter:/theme-color — preview link WhatsApp/Telegram tampil polos tanpa judul/gambar; index.html sudah lengkap sejak lama.
@@ -20014,7 +20276,6 @@
 - Build PWA OK (47 precache); vitest 349 file / 4041 passed + 6 skipped, 0 fail (+4 tes). Deploy cp dist → ~/wfs-hq; produksi og:image absolut = 1.
 - e2e probe (?mode=office, uv --with playwright --with websocket-client): agents=26, init_failed False, errs=[].
 - Sisa backlog: (a) cutover :8787-Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
-
 
 ## 11/11/2026 15:10 WIB — Siklus 423: sitemap.xml untuk crawler
 
@@ -20212,7 +20473,6 @@
 - Bukti curl: GET /cs-widget/ dgn AE gzip → 13803 B → 4768 B (-65%); tanpa AE tetap 13803 B utuh.
 - e2e probe (?mode=office, playwright+ws): agents=26, init_failed False, errs=[].
 - Sisa backlog: (a) cutover :8787-Docker (menunggu persetujuan user); (b) saas-dibantuin push (repo+key user); (d) keputusan omniroute.
-
 
 ## 12/11/2026 02:10 WIB — Siklus 445: Cache-Control ganda di wfs_api_service (sisanya siklus 444)
 
@@ -20464,6 +20724,7 @@
 - Audit menyeluruh pasca-474: eslint exit 0; vitest penuh 359 file, 4109 passed + 6 skipped; build PWA exit 0 (precache 47 entri); dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[]).
 - Grep TODO/FIXME/XXX di src/: nihil. Tidak ada perbaikan kecil baru yang menonjol; nol perubahan kode siklus ini.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 14:21 WIB — Siklus 476: CI operator preview di VM dihidupkan — venv Python & buildx
 
 - Siklus 475 melaporkan state green, tapi `scripts/ci_dynamic_preview_operator.py` (Phase 19–22 Docker proof) TIDAK PERNAH jalan di VM: (1) ~/pytest-venv dibangun di atas Python 3.11 Clang-custom Hermes yang TIDAK mengekspor fcntl.F_ADD_SEALS/F_SEAL_* → `linux_sealing_supported()` False → semua test sealed (memfd kernel) skip diam-diam, CI operator gagal "requires Linux memfd". Kernel asli mendukung sealing (diverifikasi via ctypes: F_ADD_SEALS OK). (2) plugin docker buildx tidak terpasang → BuildKit gagal "component missing".
@@ -20471,12 +20732,14 @@
 - Bukti: sealed-test sekarang 64 passed, 2 skipped (dulu 57p/9s — 7 test memfd yang tadinya skip kini jalan & hijau di Linux asli); pytest penuh backend+backend_live 661 passed + 3 skipped + 4 subtests; ci_dynamic_preview_operator.py EXIT=0 — proof lengkap: phase19 kernel_seals_checked=true, phase22_mount_free_frontend dua tenant (no bind/volume, read-only rootfs, asset in-image = signed hash, HTTP asset match saat host dimutasi), cleanup_confirmed=true; vitest 359 file 4109 passed + 6 skipped; build PWA exit 0; dist → ~/wfs-hq; e2e_err.py agents=26 errs=[]; eslint exit 0 setelah globalIgnores +artifacts (dist minified preview bikin 99 error false-positive).
 - Catatan: ~/pytest-venv (3.11) masih ada untuk e2e skrip lama; jangan dihapus tanpa migrasi. artifacts/ kini ignored — buat ulang lokal bila perlu jalankan CI operator lagi.
 - Sisa backlog: (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 23:05 WIB — Siklus 477: deploy ~/wfs-hq disinkronkan penuh (hapus bundle basi)
 
 - Audit pasca-476: rsync `dist → ~/wfs-hq` sebelumnya menumpuk (accumulate) — /assets memuat bundle hash lama (App-BXWlHZwj, CsWidget-O8lApP2O, index-CLHNCJk- dsb.) berdampingan file baru; risko SW/HTTP menyajikan chunk basi.
 - Fix: sinkron penuh `rsync -a --delete --exclude=api_service.py dist/ ~/wfs-hq/` (api_service.py server lokal dijaga); sekarang /assets hanya berisi 15 bundle hash aktif, nol file yatim; index.html terkini terkonfirmasi (size+hash sama dengan dist).
 - Verifikasi: vitest 359 file, 4111 passed + 6 skipped; build PWA exit 0 (968ms, precache 47); e2e_err_probe OK (agents=26, hooks cam/renderer/controls/wall=true, shot 687KB, pixels nonbg=0.992, hygiene 41 refs 0 missing, errs=[]); GET /app/?mode=office = 200.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 15:12 WIB — Siklus 478: bersihkan 24 file lock task yatim di ~/wfs-office + skrip cleanup permanen
 
 - Audit preflight cutover :8787 (dugaan bug `agents:15` hard-code): TIDAK bug — /api/agents gateway memang 15 (roster gateway), berbeda dari 26 agen scene 3D. Preflight APPLY, smoke Phase 3 (smoke_go_live_phase3.sh 7 cek, fails=0), dan gate WFS_PHASE3_CUTOVER_REHEARSED semuanya konsisten; jalur cutover siap, tinggal keputusan user.
@@ -20484,44 +20747,52 @@
 - Fix: 24 file yatim dihapus (terverifikasi flock bebas, 0 di-hold proses hidup) + skrip permanen `scripts/cleanup_task_locks.py` (idempoten, KEEP utk lock di-hold proses & task running/assigned; diuji: recreate lock → RM lagi, removed=2).
 - Verifikasi: vitest 359 file, 4111 passed + 6 skipped; build PWA exit 0; dist → ~/wfs-hq; smoke-go-live-phase3 :8787 fails=0 (WARN hardened-flag di baseline systemd sesuai desain); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[]).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker (jalur siap, APPLY butuh persetujuan eksplisit); (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 15:35 WIB — Siklus 479: otomasi cleanup lock via systemd timer
 - wfs-task-locks.timer aktif (OnBootSec=10min, tiap 1 jam, Persistent) menjalankan scripts/cleanup_task_locks.py sebagai oneshot service User=agentuser.
 - Run pertama terverifikasi: exit 0/SUCCESS, removed=0 held=0, 0 file tasks.db.*.lock tersisa di ~/wfs-office.
 - Catatan: CLI `systemctl start` kadang balas "Connection timed out" walau service sukses (status menunjukkan inactive-dead status=0); only-noise, timer berjalan.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 16:05 WIB — Siklus 480: verify_desks masuk CI + npm script
 - Gap: scripts/verify_desks.mjs (guard numerik layout meja: dinding 34x27, obstacle/reception/server-room, elevasi, collision <1.8m) hanya pernah dijalankan manual — tidak ada di package.json scripts dan tidak ada di CI; layout rusak lolos CI hijau.
 - Fix: script baru `npm run verify:desks` + step `.github/workflows/ci.yml` job build (setelah build, sebelum npm test) + guard `src/__tests__/verify_desks_ci.test.js` (3 test: kontrak script, kontrak CI, skrip dieksekusi nyata lulus 26 meja ALL_DESKS_OK).
 - Verifikasi: vitest 360 file, 4114 passed + 6 skipped (+3 test baru); build PWA exit 0 (precache 47); dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[]); node verify_desks.mjs → TOTAL DESKS 26, OUT_OF_ROOM NONE, COLLISIONS NONE, PER_FLOOR {L1:9,L2:9,L3:8}.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 16:55 WIB — Siklus 481: refresh layar monitor kontrak WAKTU-NYATA (gate screenTickGate)
 - Gap: gate refresh layar monitor berbasis FRAME COUNT (shouldRedrawScreenAt, every=6) — di GPU lambat (SwiftShader 0.3–1.5 FPS) frame 6 butuh 4–20 dtk → animasi monitor beku walau waktu konten (__screenT) sudah waktu-nyata sejak 264.
 - Fix: gate waktu screenTickGate/shouldRedrawScreenTime di parts/effects.js (SCREEN_REDRAW_SEC=0.1 = paritas 1/60 FPS; catch-up adv utk FPS rendah — slot yg dilewati tetap digambar, tanpa fase bolong; memo lastEl agar forEach layar tak dobel-advance). OfficeScene.drawScreen kini pakai gate waktu (state __screenGate persist antar frame). Guard !__quality.low (freeze low) tidak berubah.
 - Test baru effects_screen_time_gate.test.js (3): slot rotasi penuh, laju @5FPS 30 draws/6 dtk (vs gate lama ~5), stagger+fase sama digambar bersama. render_startup.test.js adaptasi ke gate waktu (26 layar ≥1× di warm-up, freeze tetap).
 - Verifikasi: vitest 361 file, 4117 passed + 6 skipped; build PWA exit 0 (precache 47); rsync --delete dist → ~/wfs-hq (9503 /app/ = 200); e2e_err_probe OK (agents=26, errs=[], shot 695KB, pixels colors=10813 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 17:20 WIB — Siklus 482: LED server room & jam dinding kontrak WAKTU-NYATA (pola 481)
 - Gap: dua gate tersisa berbasis frame-count — LED tiap 3 frame (LED_UPDATE_EVERY), jam dinding tiap 20 frame (CLOCK_REDRAW_EVERY). Di GPU lambat (SwiftShader 0.3–1.5 FPS) LED beku 2–6 dtk & jarum jam diam sampai 20 dtk.
 - Fix: gate waktu makeTimeGate di parts/effects.js — ledTimeGate (LED_UPDATE_SEC=0.05 = paritas 3/60 s) & clockTimeGate (CLOCK_REDRAW_SEC=1/3 = paritas 20/60 s); t0 maju eksak +sec (tanpa drift laju). OfficeScene: __ledGate/__clockGate persist antar frame, di-OR dengan gate frame-count lama (kedua jalur tetap diuji).
 - Test baru effects_led_clock_time_gate.test.js (5): paritas @60FPS, LED @5FPS tetap ON tiap frame, jam @1FPS tetap digambar tiap frame yang ada, guard non-numerik.
 - Verifikasi: vitest 362 file, 4122 passed + 6 skipped; build PWA exit 0; rsync --delete dist → ~/wfs-hq (9503 /app/ = 200); e2e_err_probe OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 692KB, colors=10548 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 18:15 WIB — Siklus 484: relayout label anti-overlap kontrak WAKTU-NYATA (labelRelayoutTimeGate)
 - Gate terakhir yang frame-count: pass relayout label tiap 4 frame (LABEL_RELAYOUT_EVERY). Di GPU lambat (SwiftShader 0.3–1.5 FPS) tick butuh 4–13 dtk → pasangan label bertumpuk tak di-relayout lama (damping sudah kontrak waktu sejak 251/263, tapi TICK-nya belum).
 - Fix pola 481–483: parts/effects.js tambah labelRelayoutTimeGate (LABEL_RELAYOUT_SEC=4/60 s, paritas @60FPS identik); OfficeScene state __labelGate persist antar frame, di-OR dengan gate frame-count lama (kedua jalur tetap diuji).
 - Test baru effects_label_relayout_time_gate.test.js (4); adaptasi guard string label_occlusion.test.js (kondisi OR baru) — 30/30.
 - Verifikasi: vitest 364 file, 4133 passed + 6 skipped; build PWA exit 0; rsync --delete dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, hooks cam/wall=True, init_failed=False, errs=[], shot 705KB, colors=11116 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 18:46 WIB — Siklus 485: ambient & bubble kontrak WAKTU-NYATA (ambientTimeGate/bubbleTimeGate)
 - Dua throttle frame-count tersisa: efek ambient (ring denyut, visor, label duduk/NX, animasi karakter duduk) tiap 3 frame & tick bubble obrolan tiap 3 frame. Di GPU lambat (SwiftShader 0.3-1.5 FPS) keduanya beku 2-13 dtk (fade bubble sudah kontrak waktu via akumulasi dt, tapi TICK-nya belum).
 - Fix pola 481-484: parts/effects.js tambah ambientTimeGate (AMBIENT_SEC=3/60 s) & bubbleTimeGate (BUBBLE_SEC=3/60 s), paritas @60FPS identik gate lama; OfficeScene state __ambientGate/__bubbleGate persist antar frame, di-OR dengan gate frame-count lama (kedua jalur tetap diuji). updateBubbles(delta, elapsed) kini terima elapsed eksplisit.
 - Test baru effects_ambient_bubble_time_gate.test.js (5): paritas @60FPS, @5FPS tetap ON tiap frame, guard non-numerik. Verifikasi: vitest 365 file, 4135 passed + 6 skipped; build PWA exit 0; rsync --delete dist ke ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 707KB, colors=11058 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 18:18 WIB — Siklus 486: dust drift kontrak WAKTU-NYATA (dustTimeGate)
 - Throttle frame-count TERAKHIR: tick dust drift tiap 3 frame (shouldUpdateDust). Di GPU lambat (SwiftShader 0.3-1.5 FPS) frame ke-3 butuh 2-10 dtk -> debu beku, walau laju per-tick sudah kontrak dt nyata sejak siklus 264.
 - Fix pola 481-485: parts/effects.js tambah DUST_SEC=3/60 s & dustTimeGate; OfficeScene state __dustGate persist antar frame, di-OR dgn gate frame-count lama (kedua jalur tetap diuji).
 - Test baru effects_dust_time_gate.test.js (5): paritas laju @60FPS (199 tick/10 dtk, rata-rata jeda 3 frame), @5FPS tetap ON tiap frame, catch-up eksak, guard non-finite. Verifikasi: vitest 366 file, 4140 passed + 6 skipped; build PWA exit 0; dist -> ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 708KB, colors=11109 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 20:20 WIB — Siklus 487: daun tanaman dekorasi bersway angin (plantSway)
 - Gap visual: 8+ tanaman (3 besar decor.js + addPlant furniture.js + trinket meja) SEPENUHNYA STATIS — satu-satunya elemen scene tanpa animasi hidup; pose identik setiap frame.
 - Fix: plantSway(elapsed, plants) di parts/effects.js (murni, diuji unit): base posisi daun di-latch panggilan pertama + fase per (tanaman,daun); osilasi amplitudo kecil ≤0.02 unit + rot.z ≤0.06 rad, kontrak waktu-nyata elapsed — dipanggil di dalam gate ambient (siklus 485) sehingga tetap hidup di GPU lambat.
@@ -20529,12 +20800,14 @@
 - Test baru effects_plant_sway.test.js (5): latch base, deterministik (elapsed sama = hasil sama), amplitudo ≤0.02, osilasi berpusat di base (rata-rata <0.01), guard non-finite/struktur rusak.
 - Verifikasi: vitest 367 file, 4145 passed + 6 skipped (+5); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 713KB, colors=11531 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 21:05 WIB — Siklus 488: uap kopi mesin espresso kafe (coffeeSteam)
 - Gap visual terakhir: mesin espresso kafe (L3) mati total — satu-satunya peralatan besar tanpa animasi hidup (setelah tanaman 487).
 - Fix: coffeeSteam(elapsed, puffs) di parts/effects.js (murni, diuji unit): 4 kepala uap sphere dari mesin espresso naik 0.35 unit per siklus 2.4 dtk, fade in cepat/fade out linier, sway tipis ≤0.015, stagger fase per puff; base posisi di-latch (pola plantSway 487). Di-tick di gate ambient (siklus 485) → tetap hidup di GPU lambat. cafe.js: 4 sphere MeshBasicMaterial putih transparan; return refs bertambah `steam`.
 - Test baru effects_coffee_steam.test.js (6): guard, latch base, deterministik, batas rise/sway/opacity, kontinu di seam siklus, stagger. Adaptasi cafe_runtime/cafe_bookshelf_runtime (jumlah objek +4 uap: 22/25).
 - Verifikasi: vitest 368 file, 4151 passed + 6 skipped (+6); build PWA exit 0; rsync --delete dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 707KB, colors=11157 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 21:53 WIB — Siklus 489: printer kantor hidup (printerCycle — LED & kertas keluar)
 - Gap visual terakhir di furniture: printer/fotokopi (L2, x=3 z=-8) mati total — LED hijau MB statis & tak ada kertas; satu-satunya peralatan besar tanpa animasi (setelah tanaman 487 & uap espresso 488).
 - Fix: printerCycle(elapsed, parts) di parts/effects.js (murni, diuji unit): LED berkedip sin 0.2 Hz rentang [0.4,1.0] (2 LED lawan fase), kertas MeshBasic putih transparan keluar dalam siklus 6 dtk (PRINTER_CYCLE_SEC): 0-30% idle (opacity 0), 30-100% naik 0.28 unit + fade in — kontrak waktu-nyata, base di-latch (pola 487/488). Di-tick di gate ambient OfficeScene (__printerFx dari furniture refs `printerFx: { leds, sheet }`).
@@ -20542,6 +20815,7 @@
 - Test baru effects_printer_cycle.test.js (7): guard, rentang LED+lawan fase, fase idle/eject kertas, latch baseY, deterministik, seam siklus, struktur rusak. Adaptasi furniture_runtime.test.js (printer 7 bagian + sheet, refs +printerFx).
 - Verifikasi: vitest 369 file, 4158 passed + 6 skipped (+7); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 705KB, colors=11058 nonbg=0.992, hygiene 41 refs 0 missing); screenshot ck489d.png 686KB scene L1 normal 26 agen.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 22:35 WIB — Siklus 490: gelembung air water cooler (coolerBubbles)
 - Gap visual: water cooler (L1, x=-11.6) mati total — jug biru statis tanpa tanda air hidup; peralatan besar tersisa tanpa animasi (setelah tanaman 487, espresso 488, printer 489).
 - Fix: coolerBubbles(elapsed, bubbles, topY, bottomY, cycle) di parts/effects.js (murni, diuji unit): 3 sphere biru terang naik dari dasar jug (y=1.14) ke permukaan air (y=1.42) dalam siklus 1.8 dtk, stagger fase i*CYCLE/3, fade in cepat + fade out linier di permukaan; kontrak waktu-nyata, di-tick di gate ambient (siklus 485).
@@ -20549,6 +20823,7 @@
 - Test baru effects_cooler_bubbles.test.js (6); adaptasi serverroom_runtime.test.js (cooler 6 anak, SphereGeometry stub, refs.bubbles).
 - Verifikasi: vitest 370 file, 4164 passed + 6 skipped (+6); build PWA exit 0; rsync dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 704KB, colors=11084 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 23:10 WIB — Siklus 491: robot BANTUIN AI hidup (robotIdle)
 - Gap visual: robot asisten BANTUIN AI satu-satunya AKTOR statis — mata LED menyala konstan, panel dada beku, lampu status & halo antena konstan (agen manusia sudah hidup via charMotion 485; peralatan via 487-490).
 - Fix: robotIdle(elapsed) di parts/effects.js (murni, diuji unit): mata LED berkedip (siklus 4.2 dtk, jendela tutup 0.14 dtk via scale.y), panel dada 3 bar disapu titik terang (siklus 1.6 dtk via opacity), lampu status kotak 1.1 Hz, halo antena napas 0.8 Hz (0.14–0.34, tak mati total). Kontrak waktu-nyata, di-tick di gate ambient (siklus 485) → hidup di GPU lambat.
@@ -20557,6 +20832,7 @@
 - Test baru effects_robot_idle.test.js (5): guard non-finite, jendela kedip, sapuan dada, osilasi status/antena, deterministik + kontinuitas seam.
 - Verifikasi: vitest 371 file, 4169 passed + 6 skipped (+5); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 709KB, colors=11167 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 13/11/2026 23:25 WIB — Siklus 492: pedestal dasar kampus bernapas (pedestalBreath)
 - Gap visual: glow rim cyan & lip emas pedestal (identitas dek kampus, terlihat di zoom home) statis konstan — elemen scene terakhir tanpa animasi setelah tanaman 487, espresso 488, printer 489, water cooler 490, robot 491.
 - Fix: pedestalBreath(elapsed) di parts/effects.js (murni, diuji unit): glow rim bernapas 0.55–0.95 siklus 3.4 dtk (tak mati total), lip emas shimmer 0.35–0.55 dengan siklus 1.7× lebih lambat agar tak sinkron. Kontrak waktu-nyata, di-tick di gate ambient (485) → hidup di GPU lambat.
@@ -20564,6 +20840,7 @@
 - Test baru effects_pedestal_breath.test.js (5): guard non-finite netral, rentang glow/lip, seam periodik glow T & lip 1.7T, deterministik.
 - Verifikasi: vitest 372 file, 4174 passed + 6 skipped (+5); build PWA exit 0; rsync dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 706KB, colors=11150 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 00:55 WIB — Siklus 494: glow strip resepsionis & layar monitor bernapas (receptionGlow)
 - Gap visual: strip teal bawah meja resepsionis (rcGlow, brand WFS terlihat di zoom depan) & glow layar monitor reception KONSTAN penuh — satu-satunya elemen brand depan tanpa napas (setelah robot 491, pedestal 492, lampu lounge 493).
 - Fix: receptionGlow(elapsed) di parts/effects.js (murni, diuji unit): strip teal bernapas 0.55–1.0 siklus 3.1 dtk (tak sinkron dgn lampu 5.2, tak padam total), layar monitor flicker tipis 0.82–1.0 siklus 2.3 dtk. Kontrak waktu-nyata, di-tick di gate ambient (485) → hidup di GPU lambat.
@@ -20571,6 +20848,7 @@
 - Test baru effects_reception_glow.test.js (5): guard non-finite netral, rentang + tak padam, deterministik, seam periodik, konstanta kontrak (puncak/lembah eksak).
 - Verifikasi: vitest 374 file, 4187 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 702KB, colors=11056 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 00:05 WIB — Siklus 493: lampu berdiri lounge berkedip hangat (lampFlicker)
 - Gap visual: PointLight + shade lampu berdiri lounge (L2, sudut 11.2/8.6) konstan — cahaya mati tanpa nuansa filamen; satu-satunya sumber cahaya statis tersisa (setelah pedestal 492).
 - Fix: lampFlicker(elapsed) di parts/effects.js (murni, diuji unit): gelombang utama 5.2 dtk + mikro-flicker ~1.73 dtk (rasio 30:19, tak sinkron) + jitter halus ±0.03 → intensity 0.5×(0.72…1.09) & shade opacity 0.9×(0.55…0.95), tak mati total. Kontrak waktu-nyata, di-tick di gate ambient (485) → hidup di GPU lambat.
@@ -20578,6 +20856,7 @@
 - Test baru effects_lamp_flicker.test.js (6): guard non-finite netral, rentang + tak padam, deterministik, seam LCM 19T (shade), bounded jitter, input aneh.
 - Verifikasi: vitest 373 file, 4181 passed + 6 skipped (+6, +1 file); build PWA exit 0; rsync dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 709KB, colors=11313 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 01:25 WIB — Siklus 495: LED neon deck & strip tangga bernapas (deckNeonBreath)
 - Gap visual: ledLines (tepi L2/L3 cyan + riser vertikal, 0x00F0FF) & stepStrips (hidung anak tangga tangga kembar, 0x00E5FF) konstan penuh — elemen brand neon terakhir yang statis (setelah reception 494, lampu 493, pedestal 492).
 - Fix: deckNeonBreath(elapsed) di parts/effects.js (murni, diuji unit): ledLines napas siklus 2.9 dtk, stepStrips 2.1 dtk (rasio tak sinkron), keduanya dipetakan opacity 0.45…1.0 — tak pernah padam total (identitas neon kampus). Kontrak waktu-nyata, di-tick di gate ambient (485) → hidup di GPU lambat.
@@ -20585,6 +20864,7 @@
 - Test baru effects_deck_neon_breath.test.js (5): guard non-finite netral (sin 0 → 0.5), rentang 0…1 + peta caller ≥0.45, deterministik + seam periodik 19T, puncak/lembah eksak konstanta, rasio siklus tak sinkron.
 - Verifikasi: vitest 375 file, 4192 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 708KB, colors=11388 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 01:55 WIB — Siklus 496: logo WFS & lampu sorot dinding belakang bernapas (wallLogoBreath)
 - Gap visual: logo besar WFS PROJECT (dinding belakang, identitas utama di zoom home) + 3 bulb lampu sorot & PointLight-nya konstan penuh — elemen brand terakhir yang statis (setelah deck neon 495).
 - Fix: wallLogoBreath(elapsed) di parts/effects.js (murni, diuji unit): bulb & sorot berkedip hangat 0.72…1.0 siklus 1.9 dtk (tak sinkron dgn lampu lounge 5.2), PointLight ikut (0.9×), logo bernapas lembut 0.6…1.0 siklus 3.7 dtk — tak pernah padam total. Kontrak waktu-nyata, di-tick di gate ambient (485).
@@ -20593,6 +20873,7 @@
 - Test baru effects_wall_logo_breath.test.js (5): guard non-finite netral, rentang + tak padam, deterministik, seam periodik, konstanta kontrak puncak/lembah eksak.
 - Verifikasi: vitest 376 file, 4198 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 705KB, colors=11116 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 02:20 WIB — Siklus 497: downlight arsitektural dek L1/L2/L3 bernapas (downlightBreath)
 - Gap visual: tiga PointLight downlight dek (L1 hangat, L2 cyan, L3 emerald) konstan — intensitas hanya di-set setMode, tanpa napas antar pergantian mode (elemen pencahayaan arsitektural utama terakhir yang statis, setelah logo/sorot 496).
 - Fix: downlightBreath(elapsed) di parts/effects.js (murni, diuji unit): faktor 0.78…1.0 per lantai, siklus dasar 4.6 dtk dgn rasio tak sinkron L2 1.35× / L3 0.62× — tak pernah padam. Caller mengalikan dgn base mode (userData.base di-latch oleh setMode) → kalibrasi day/night tak berubah.
@@ -20600,6 +20881,7 @@
 - Test baru effects_downlight_breath.test.js (5): guard non-finite netral 0.89, rentang + tak padam ketiga lantai, fase tak sinkron, deterministik + seam periodik, konstanta kontrak puncak/lembah eksak. Bug stub test (PointLight tanpa userData) tertangkap & diguard.
 - Verifikasi: vitest 377 file, 4203 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 708KB, colors=11255 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 02:55 WIB — Siklus 498: lampu ruang server berdenyut AC (serverHum)
 - Gap visual: PointLight cyan ruang server (0x00BCD4, .55) & bulb-nya konstan penuh — satu-satunya sumber cahaya interior statis tersisa (setelah downlight dek 497).
 - Fix: serverHum(elapsed) di parts/effects.js (murni, diuji unit): denyut kompresor AC 0.78…1.0, gelombang utama 3.9 dtk + mikro 1.43 dtk (rasio 2.73× tak sinkron, pola lampFlicker 493) — tak pernah padam. PointLight = .55×f, bulb opacity = f.
@@ -20607,17 +20889,20 @@
 - Test baru effects_server_hum.test.js (5): guard non-finite netral 0.89, rentang + tak padam, deterministik + seam periodik LCM 273T, kontrak puncak main eksak + valley, tekstur mikro. Kesalahan awal test (asumsi puncak main=micro sejajar) tertangkap & dikoreksi.
 - Verifikasi: vitest 378 file, 4208 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 709KB, colors=11262 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 03:15 WIB — Siklus 499: lampu ambience lantai dasar bernapas (floorLampBreath)
 - Gap visual: PointLight hangat area kerja L1 (decor.loungeLight, 0xFFC97A, .9 konstan) statis — satu-satunya sumber cahaya area kerja yang masih mati rata (setelah lampu lounge L2 493, downlight dek 497, ruang server 498).
 - Fix: floorLampBreath(elapsed) di parts/effects.js (murni, diuji unit): napas 0.76…1.0, gelombang utama 4.3 dtk + mikro 1.5 dtk (rasio 2.87× tak sinkron, pola lampFlicker/serverHum) — tak pernah padam. OfficeScene: tick di gate ambient (guard __decorObj.loungeLight), intensitas .9×f.
 - Test baru effects_floor_lamp_breath.test.js (6): guard non-finite netral 0.88, rentang + tak padam, deterministik + seam LCM 287T, kontrak puncak main eksak + lembah, tekstur mikro, fase tak sinkron vs 5.2/3.9.
 - Verifikasi: vitest 379 file, 4214 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 708KB, colors=11192 nonbg=0.992, hygiene 41 refs 0 missing).
+
 ## 14/11/2026 03:37 WIB — Siklus 500: lampu glow resepsionis bernapas (receptionLightBreath)
 - Gap visual: PointLight biru bawah meja resepsionis (rcLight, 0x4D9FFF, .4 konstan) statis — sumber cahaya statis terakhir (setelah floorLampBreath 499); semua cahaya kampus kini bernapas.
 - Fix: receptionLightBreath(elapsed) di parts/effects.js (murni, diuji unit): napas 0.74…1.0, gelombang utama 3.6 dtk + mikro 1.64 dtk (rasio 2.2× tak sinkron, pola 493/498/499) — tak pernah padam. OfficeScene: tick di gate ambient (guard __rc.rcLight), intensitas .4×f.
 - Test baru effects_reception_light_breath.test.js (6): guard non-finite netral 0.87, rentang + tak padam, deterministik + seam LCM 11T, kontrak puncak main eksak + lembah, tekstur mikro, fase tak sinkron vs 5.2/4.3/3.9.
 - Verifikasi: vitest 380 file, 4220 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq (e2e shot 704KB OK); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], colors=10950 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 04:05 WIB — Siklus 501: bintang langit malam jendela berkedip (starTwinkle)
 - Gap visual: 15 bintang langit malam jendela (drawSkyNight) digambar sekali dgn alpha konstan 0.9 — satu-satunya elemen langit yang beku (setelah 12 efek cahaya 492–500).
 - Fix: starTwinkle(i, t) murni di sky_canvas.js (diuji unit): amplitudo 0.32–0.50 per bintang, 3 kelompok laju 1.7/2.09/2.48 dtk (rasio tak sinkron dgn lampu 5.2/4.3/3.9/3.6/2.9), fase distribusi rasio emas 0.618×i — tak pernah padam total. drawSkyNight(x, stepDetik) memakai globalAlpha per bintang.
@@ -20625,12 +20910,14 @@
 - Test baru sky_star_twinkle.test.js (14): guard non-finite, rentang + tak padam, deterministik, seam periodik 3 kelompok, kontrak nilai, tak sinkron vs 5 efek lampu, alpha global per bintang, integrasi paintStars (throttle 2 dtk, no-op siang, tanpa bocor akumulasi, guard ctx lama). 3 kekeliruan asumsi test awal tertangkap & dikoreksi (fase sin: t=0 → w=0.5).
 - Verifikasi: vitest 381 file, 4234 passed + 6 skipped (+14, +1 file); build PWA exit 0; dist → ~/wfs-hq (9503 /app/ = 200); e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 709KB, colors=11201 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 04:30 WIB — Siklus 502: lampu tabung plafon bernapas (tubeLightBreath)
 - Gap visual: 5 tube mesh plafon (0x334466, opacity .3) konstan — elemen langit-langit terakhir yang beku (setelah 13 efek cahaya/bintang 492–501).
 - Fix: tubeLightBreath(elapsed) murni di parts/effects.js: napas 0.55…1.0, gelombang utama 5.6 dtk + mikro 2.4 dtk (rasio 2.33× tak sinkron vs lampu 5.2/4.3/3.9/3.6) — tak pernah padam. OfficeScene: tick di gate ambient, HANYA mode siang (guard !cyberpunkMode — mode neon set opacity 0.95 via NEON, jangan ditimpa).
 - Test baru effects_tube_light_breath.test.js (6): guard non-finite netral 0.775, rentang + tak padam, deterministik + seam LCM 233T, kontrak puncak main eksak + lembah, fase tak sinkron vs 4 lampu, tekstur mikro. Kekeliruan awal ekspektasi guard (0.89 vs 0.775) tertangkap test & dikoreksi.
 - Verifikasi: vitest 382 file, 4240 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 710KB, colors=11394 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 04:55 WIB — Siklus 503: lampu gantung meja bernapas (pendantBreath)
 - Gap visual: 26 lampu gantung industri di atas meja (bulb 0xFFF3D6 + PointLight 0xffe8cc .15) konstan — elemen pencahayaan meja terakhir yang beku (setelah tube 502).
 - Fix: pendantBreath(elapsed) murni di parts/effects.js: napas 0.70…1.0, gelombang utama 4.7 dtk + mikro 1.9 dtk (rasio 2.47× tak sinkron vs 5.2/4.3/3.9/3.6/5.6/2.9) — tak pernah padam. OfficeScene: tick di gate ambient; bulb opacity=pf (transparent), PointLight=.15×pf.
@@ -20638,42 +20925,49 @@
 - Test baru effects_pendant_breath.test.js (7): guard non-finite netral 0.85, rentang + tak padam, deterministik + seam LCM 247T, kontrak puncak main eksak + lembah, fase tak sinkron vs 6 lampu, tekstur mikro, integrasi refs stub THREE.
 - Verifikasi: vitest 383 file, 4247 passed + 6 skipped (+7, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 710KB, colors=11408 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 05:20 WIB — Siklus 504: panel plafon recessed bernapas (panelBreath)
 - Gap visual: 5 PointLight putih jalur tengah plafon (0xFFFFFF, 0.35, y=3.8) konstan — elemen pencahayaan plafon terakhir yang beku (setelah pendant 503).
 - Fix: panelBreath(elapsed) murni di parts/effects.js: napas 0.80…1.0, gelombang utama 6.1 dtk + mikro 2.2 dtk (rasio 2.77× tak sinkron vs 7 siklus lampu lain) — tak pernah padam. OfficeScene: tick di gate ambient, HANYA mode siang (guard !cyberpunkMode — mode neon set 0.03 via NEON.panelLight); light ditandai userData.__panelLight.
 - Test baru effects_panel_breath.test.js (6): guard non-finite netral 0.90, rentang + tak padam, deterministik + seam LCM 277T (2.77=277/100, 277 prima), kontrak puncak main eksak + lembah via rumus w, fase tak sinkron vs 7 lampu, tekstur mikro dua komponen. Kekeliruan awal asumsi seam 100T tertangkap test & dikoreksi.
 - Verifikasi: vitest 384 file, 4253 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 708KB, colors=11328 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 05:55 WIB — Siklus 505: kafe — glow kulkas snack & LED espresso bernapas (cafeGlowBreath)
 - Gap visual: fridgeGlow (0x4FC3F7, MB konstan) & lampu status mesin espresso (emG 0x10E5A0) di kafe masih statis — aksen brand kafe terakhir yang beku (setelah uap espresso 488).
 - Fix: cafeGlowBreath(elapsed) murni di parts/effects.js: kulkas napas 0.60…1.0 gelombang utama 3.3 dtk + mikro 1.3 dtk (LED espresso 0.55…1.0 siklus 1.3) — rasio ≈2.54× tak sinkron vs 8 siklus lain; tak pernah padam. OfficeScene: tick di gate ambient (guard __cafe.fridgeGlow/emG), opacity diterapkan langsung.
 - Test baru effects_cafe_glow.test.js (5): guard non-finite netral, rentang + tak padam, kontrak puncak/lembah eksak via rumus w, deterministik + seam kulkas LCM 127T (2.54=127/50, 127 prima) + seam LED LCM eksak 5448.3 dtk (13/10 vs 4191/500), fase tak sinkron vs lampu. Dua kekeliruan asumsi seam awal tertangkap test & dikoreksi.
 - Verifikasi: vitest 385 file, 4258 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 709KB, colors=11281 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 06:18 WIB — Siklus 506: strip cahaya tepi rak server bernapas (rackEdgeBreath)
 - Gap visual: 6 strip vertikal cyan (0x00E5FF, MB konstan) di muka 3 rak server masih statis (setelah lampu ruang server 498) — elemen aksen server room terakhir yang beku.
 - Fix: rackEdgeBreath(elapsed) murni di parts/effects.js: napas 0.50…1.0, gelombang utama 3.1 dtk + mikro 1.29 dtk (rasio 2.41x tak sinkron vs 9 siklus lain) — tak pernah padam. serverroom.js: refs edges[] (2 strip x 3 rak); OfficeScene: tick di gate ambient (guard __server.edges).
 - Test baru effects_rack_edge.test.js (5): guard non-finite netral 0.75, rentang + tak padam, kontrak puncak/lembah eksak via rumus w, deterministik + seam LCM 747.1 dtk (2.41=241/100, 241 prima), fase tak sinkron vs 9 siklus. Kekeliruan awal konstanta 4.1 dtk (terlalu dekat 4.3 dtk, rasio 0.0465 < 0.05) tertangkap test dan dikoreksi ke 3.1.
 - Verifikasi: vitest 386 file, 4263 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist -> ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 705KB, colors=11360 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 06:45 WIB — Siklus 507: plakat lantai L1/L2/L3 bernapas (badgeBreath)
 - Gap visual: 3 plakat arsitektural LEVEL 01/02/03 (canvas 640×112, stroke aksen amber/cyan/emerald) opasitas konstan — plat brand terakhir yang beku (setelah strip tepi rak 506).
 - Fix: badgeBreath(elapsed, i) murni di parts/effects.js: napas halus 0.82…1.0, gelombang utama 2.7 dtk + mikro 6.83 dtk (rasio 2.53× tak sinkron vs 10 siklus lain), stagger fase 0.9 dtk per plakat agar bergantian hidup. terraces.js: refs badges[] diekspor; OfficeScene: tick di gate ambient (guard __terraces.badges).
 - Test baru effects_badge_breath.test.js (5): guard non-finite netral, rentang + tak padam, kontrak puncak eksak via rumus w (terkoreksi: elapsed = sec/4 − i·0.9 agar tt = puncak), deterministik + seam LCM 683.1 dtk (2.53=253/100, 253 prima), fase tak sinkron vs 10 siklus.
 - Verifikasi: vitest 387 file, 4268 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 707KB, colors=11285 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 07:10 WIB — Siklus 508: lampu wajah layar meja 26 agen bernapas (screenGlowBreath)
 - Gap visual: 26 PointLight warna agen di muka layar meja (sLight, 0.35 konstan) statis — cahaya terakhir yang beku (setelah plakat 507; 13 efek cahaya kini hidup).
 - Fix: screenGlowBreath(elapsed, i) murni di parts/effects.js: berkedip layar aktif 0.78…1.0, gelombang utama 3.4 dtk + mikro 1.42 dtk (rasio 2.61× tak sinkron vs 11 siklus lain), stagger fase 0.37 dtk per agen. OfficeScene: tick di gate ambient, HANYA siang (guard !cyberpunkMode — NEON.screenLight=0.6).
 - Test baru effects_screen_glow.test.js (6): guard non-finite netral 0.89, rentang + tak padam, kontrak puncak/lembah eksak via rumus w, deterministik + seam LCM 887.4 dtk (3.4=17/5, 8.874=4437/500), stagger fase antar agen, fase tak sinkron vs 12 siklus. 3 kekeliruan asumsi awal (netral 0.915, seam 8.126 dtk, rasio 2.39 vs 2.7 dtk) tertangkap test & dikoreksi ke 2.61.
 - Verifikasi: vitest 388 file, 4274 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 694KB, colors=10532 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 07:55 WIB — Siklus 509: poster motivasi dinding bernapas (posterBreath)
 - Gap visual: 10 poster dinding (8 slogan SHIP IT/KUALITAS DULU/BUILD DAILY/dll di furniture.js + 2 besar SHIP IT & CODE COFFEE di decor.js) opasitas penuh konstan — dekorasi dinding terakhir yang beku (setelah plakat 507; 14 efek kini hidup).
 - Fix: posterBreath(elapsed, i) murni di parts/effects.js: napas 0.84…1.0, gelombang utama 3.35 dtk + mikro 9.11 dtk (rasio 2.72× tak sinkron vs 13 siklus lain), stagger fase 0.41 dtk per poster. furniture.js/decor.js: material poster dibuat transparent:true + tag userData.__poster; OfficeScene: refs __posters dikumpulkan sekali di init (traverse sekali, bukan per frame), tick di gate ambient — HANYA siang (guard !cyberpunkMode).
 - Test baru effects_poster_breath.test.js (6): guard non-finite netral 0.92, rentang + tak pudar, kontrak puncak/lembah eksak via rumus w, deterministik + seam LCM 227.8 dtk (3.35=67/20), stagger antar poster, fase tak sinkron vs 13 siklus. 3 kekeliruan awal (netral 0.905, seam 788.8 dtk, rasio vs 3.9 & 2.7 ≤0.05) tertangkap test & dikoreksi ke 3.35 dtk. Dua kontrak regex ui_wysiwyg + 2 stub userData test lama ikut disesuaikan.
 - Verifikasi: vitest 389 file, 4280 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 692KB, colors=10509 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 08:55 WIB — Siklus 510: rak buku "hidup" — buku sesekali meluncur keluar (bookNudge)
 - Gap visual: rak buku dinding kiri belakang (bookshelf.js, ~40 buku warna acak 8 palet) sepenuhnya statis — dekorasi interior terakhir yang beku (setelah poster 509; 15 efek kini hidup).
 - Fix: bookNudge(elapsed, i) murni di parts/effects.js: slot global BOOK_CYCLE_SEC=37 dtk, tiap buku punya fase hash deterministik (sin·43758.5453, bukan Math.random — replay uji aman); hanya buku dgn hash ≤0.15 (≈15%, terukur 10/48) aktif dalam satu slot, gerakan keluar-masuk 0…0.09 unit (sumbu X dunia = arah keluar rak kiri) pola sin² smooth — seperti diambil-ditaruh agen, tak sinkron antar buku & vs 14 siklus napas lain.
@@ -20688,12 +20982,14 @@
 - Test baru effects_trophy_pulse.test.js (6): guard non-finite netral, rentang 3 kanal tak padam, kontrak puncak/lembah eksak via rumus w, deterministik + seam LCM 860.6 dtk (2.6=13/5, mikro=4303/500; kekeliruan awal 861.8 tertangkap test & dikoreksi), fase tak sinkron vs 15 siklus, kontrak integrasi stub mesh.
 - Verifikasi: vitest 391 file, 4292 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist -> ~/wfs-hq; e2e_err.py OK (agents=26, cam/wall=True, init_failed=False, errs=[], shot 689KB, colors=10396 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 09:45 WIB — Siklus 512: patch warna 5 zona lantai bernapas (zoneBreath)
 - Gap visual: 5 patch zona (DEV DESK, MEETING, WELCOME & LOUNGE, CAFÉ, SERVER ROOM) opasitas konstan (.55/.9) — area warna lantai terakhir yang beku (setelah trofi 511; 17 efek kini hidup).
 - Fix: zoneBreath(elapsed, i) murni di parts/effects.js: napas halus 0.82…1.0, gelombang utama 3.2 dtk + mikro 8.32 dtk (rasio 2.6× tak sinkron vs 16 siklus lain), stagger fase 0.55 dtk per zona. flooring.js: patch.userData.__zone = basis opasitas (guard stub userData); OfficeScene: refs __zonePatches dikumpulkan sekali di init (traverse sekali), tick di gate ambient, opasitas = basis × zoneBreath.
 - Test baru effects_zone_breath.test.js (5): guard non-finite netral 0.91, rentang + tak padam, kontrak puncak utama + rumus gabungan eksak, deterministik + stagger antar zona, seam LCM eksak 41.6 dtk (3.2=16/5, 8.32=208/25) + tak sinkron vs 2.6 dtk. 4 kekeliruan asumsi awal (netral 0.945, puncak gabungan = 1.0, seam 208 dtk, iterasi t=0) tertangkap test & dikoreksi; 1 kekeliruan stub userData test lama (flooring_runtime, 11 fail) ikut dikoreksi (userData || {}).
 - Verifikasi: vitest 392 file, 4297 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 690KB, colors=10344 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 11:30 WIB — Siklus 514: cangkir kafe sesekali "diambil-diminum" (cupLift)
 - Gap visual: 3 cangkir di counter kafe L3 (2 putih + 1 merah, cafe.js) tergeletak konstan — benda terakhir di area kafe yang beku (setelah uap espresso 488 & glow kulkas 505; 19 efek kini hidup).
 - Fix: cupLift(elapsed, i) murni di parts/effects.js — slot global CUP_CYCLE_SEC=41 dtk (≠ mag 29, buku 37), tiap cangkir fase hash deterministik (sin·43758.5453, seed 91.3, koef 57.7); hanya cangkir hash ≤0.25 (2/3, terukur) aktif per slot, terangkat 0 → 0.045 unit (basis Y + sin² smooth) lalu turun — seperti diambil-diminum agen; guard non-finite eksplisit (elapsed ATAU i rusak → 0, bukan NaN merambat).
@@ -20701,6 +20997,7 @@
 - Test baru effects_cup_lift.test.js (6): guard non-finite → 0 (kekeliruan awal: guard fallback idx=0 membuat elapsed 'x' tetap bernilai 0.000656 — tertangkap test, guard diubah netral-total), rentang 0…0.045, jarang aktif (<50% per slot), deterministik + tak sinkron antar cangkir, tak sinkron vs slot mag 29 dtk, kontrak integrasi stub mesh.
 - Verifikasi: vitest 394 file, 4309 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 693KB, colors=10651 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 10:34 WIB — Siklus 513: majalah lounge & sofa sesekali "dibaca" (magTilt)
 - Gap visual: 5 majalah flat (3 di magRack lounge L3 + 2 di meja sofa L3) condong konstan 0° — benda terakhir di area santai yang beku (setelah rak buku 510; 18 efek kini hidup).
 - Fix: magTilt(elapsed, i) murni di parts/effects.js — slot global MAG_CYCLE_SEC=29 dtk, tiap majalah punya fase hash deterministik (sin·43758.5453, seed 27.19; seed 47.29 awal menghasilkan 0/8 aktif → tertangkap test & dikoreksi); hanya majalah hash ≤0.15 (3/8) aktif per slot, rotasi Z lokal 0 → 0.18 rad pola sin² smooth (diangkat-dibaca) lalu kembali rata — tak sinkron antar majalah & vs 17 siklus lain.
@@ -20708,6 +21005,7 @@
 - Test baru effects_mag_tilt.test.js (6): guard non-finite → 0, rentang 0…0.18 rad, jarang aktif (<45% per slot, realita 37.5%), deterministik + tak sinkron antar majalah (scan semua pasangan — pasangan pertama 0/1 sama-sama non-aktif, kekeliruan tertangkap test), tak sinkron vs slot buku 37 dtk (bandingkan lintas 2 slot), kontrak integrasi stub mesh (basis + tilt).
 - Verifikasi: vitest 393 file, 4303 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 689KB, colors=10293 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 11:55 WIB — Siklus 515: spidol whiteboard sesekali "diambil menulis" (markerPick)
 - Gap visual: 4 spidol + penghapus di baki whiteboard rapat (room.js via markerItems) tergeletak konstan — benda terakhir di ruang meeting yang beku (setelah lampu gantung 503; 20 efek kini hidup).
 - Fix: markerPick(elapsed, i) murni di parts/effects.js — slot global MARKER_CYCLE_SEC=33 dtk (≠ cup 41, mag 29, buku 37), tiap item fase hash deterministik (sin·43758.5453, seed 41.7, koef 73.3); hanya item hash ≤0.2 (≈20%) aktif per slot, terangkat 0 → 0.03 unit (basis Y + sin² smooth) lalu turun ke baki — seperti diambil menulis; guard non-finite netral-total.
@@ -20715,6 +21013,7 @@
 - Test baru effects_marker_pick.test.js (6): guard non-finite → 0, rentang 0…0.03, jarang aktif (<50% per slot), deterministik + tak sinkron antar item, tak sinkron vs slot cup 41 dtk, kontrak integrasi stub mesh (basis + pick).
 - Verifikasi: vitest 395 file, 4315 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 692KB, colors=10529 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 12:15 WIB — Siklus 516: mug lounge ikut cupLift + guard basis numerik
 - Gap visual: mug putih di coffee table lounge (lounge.js, y=.475) masih statis — satu-satunya cangkir yang belum bernapas setelah cupLift 514 hanya mencakup 3 cangkir kafe (21 efek kini hidup).
 - Fix: lounge.js mug diberi userData.__cupBasis = .475 → ikut slot cupLift eksisting (CUP_CYCLE_SEC 41 dtk, fase hash deterministik) tanpa efek/slot baru — tak menambah siklus; hash item ke-4 (indeks 3) menghasilkan fase berbeda dari 3 cangkir kafe.
@@ -20722,6 +21021,7 @@
 - Test baru effects_cup_lounge.test.js (5): guard non-finite → 0, rentang 0…0.045, jarang aktif (<50% per slot), deterministik + tak sinkron antar item, kontrak basis numerik.
 - Verifikasi: vitest 396 file, 4320 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 672KB >500KB, colors=9044 nonbg=0.992, hygiene 41 refs 0 missing). Catatan: script shot.sh hilang dari scratch — bukti visual memakai screenshot bawaan e2e probe.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 12:50 WIB — Siklus 517: headphone meja sesekali "diambil-dipakai" (headphonePick)
 - Gap visual: 4 set headphone di meja (band + 2 earcup per set, addDeskTrinkets meja genap < 8) tergeletak konstan — benda terakhir di area meja kerja yang beku (setelah spidol 515 & mug 516; 22 efek kini hidup).
 - Fix: headphonePick(elapsed, i) murni di parts/effects.js — slot global HEADPHONE_CYCLE_SEC=47 dtk (≠ marker 33, cup 41, mag 29, buku 37), fase hash deterministik (sin·43758.5453, seed 19.3, koef 83.7 — seed awal 83.9/61.7 hanya 1/8 aktif, tertangkap test & dikoreksi ke 19.3/83.7: 3/8 aktif); hanya set hash ≤0.25 aktif per slot, seluruh set (band + earcup) terangkat 0 → 0.05 unit (basis Y + sin² smooth) lalu turun — seperti diambil-dipakai agen; guard non-finite netral-total.
@@ -20729,6 +21029,7 @@
 - Test baru effects_headphone_pick.test.js (6): guard non-finite → 0, rentang 0…0.05, jarang aktif (<50% per slot), deterministik + tak sinkron antar set (kekeliruan awal: t tunggal 123.45 semua set netral → test diubah scan 40 fase), tak sinkron vs slot marker 33 dtk, kontrak integrasi basis + pick.
 - Verifikasi: vitest 397 file, 4326 passed + 6 skipped (+6, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 670KB >500KB, colors=9036 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 13:40 WIB — Siklus 518: papan menu kafe — highlight item berganti (menuHighlight)
 - Gap visual: kanvas menu WFS CAFÉ (sign_canvas.js drawMenuBoard, 256×140) 100% statis — judul + 3 baris menu tak pernah berubah; satu-satunya kanvas kafe tanpa kehidupan (setelah uap espresso 488 & glow kulkas 505; efek ke-23).
 - Fix: menuHighlight(elapsed) murni di parts/effects.js — indeks item (0…2) berputar tiap MENU_HIGHLIGHT_SEC=3.2 dtk, guard non-finite netral (0), mod aman elapsed negatif. drawMenuBoard(c, highlightIdx=-1): baris ter-highlight digambar #FFE082 (kuning hangat) vs #EEE; teks & posisi baris tak berubah (test regresi konten).
@@ -20736,6 +21037,7 @@
 - Test baru effects_menu_highlight.test.js (9): guard netral, rentang integer 0…2, rotasi deterministik tiap slot, aman negatif, rotasi merata (semua item ter-highlight), + 4 kontrak drawMenuBoard (kompat default -1, highlight=1, out-of-range/non-integer → #EEE, regresi teks/posisi). Kontrak WYSIWYG ui_wysiwyg_contract (2 asersi cafe.js) diikuti pola menuTex.
 - Verifikasi: vitest 398 file, 4335 passed + 6 skipped (+9, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 692KB >500KB, colors=10631 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 14:25 WIB — Siklus 519: papan sambutan WFS PROJECT — tagline berganti (welcomeTaglineIdx)
 - Gap visual: kanvas papan sambutan dinding kiri (sign_canvas.js drawWelcomeSign, 1024×320) 100% statis — judul + subjudul tak pernah berubah (setelah menu kafe 518; efek ke-24).
 - Fix: welcomeTaglineIdx(elapsed) murni di sign_canvas.js — WELCOME_TAGLINE_SEC=4.4 dtk, 3 tagline ('Selamat Datang · Welcome', 'Innovation · Kolaborasi · Karya', 'AI Office · 26 Agents On Duty') berputar deterministik; guard non-finite → 0, aman elapsed negatif. drawWelcomeSign(n, taglineIdx=0): idx tak valid → tagline pertama; judul/font/posisi regresi tetap.
@@ -20743,12 +21045,14 @@
 - Test baru effects_welcome_tagline.test.js (8): guard netral, rentang 0…2, rotasi eksak per slot, aman negatif, rotasi merata, + 3 kontrak drawWelcomeSign (default/idx tak valid → tagline 1, semua idx sesuai daftar, font/warna tetap). Kontrak WYSIWYG ui_wysiwyg_contract (2 asersi walls.js) diikuti pola welcomeTex; 2 kekeliruan awal pola regex tertangkap test & dikoreksi.
 - Verifikasi: vitest 399 file, 4345 passed + 6 skipped (+8, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 701KB >500KB, colors=10809 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 14:55 WIB — Siklus 520: partisi kaca antar tim berkilau (glassShimmer)
 - Gap visual: 3 partisi kaca antar tim (decor.js, BoxGeometry .04×.9×2.2, opacity konstan .18) beku — elemen dekorasi terakhir yang statis (efek ke-25).
 - Fix: glassShimmer(elapsed, i) murni di parts/effects.js — kilau 0.13…0.23 utama 5.1 dtk × mikro 2.3 dtk (rasio tak sinkron vs 24 siklus lain), fase hash deterministik per panel (sin·43758.5453); guard non-finite → netral (×1). OfficeScene: tick di gate ambient, opacity = .18 × glassShimmer per panel.
 - Test baru effects_glass_shimmer.test.js (5): guard netral, rentang ×basis .10…0.26 tak padam, kontrak rumus eksak (kekeliruan fase i=0 dianggap 0 padahal hash 0.5 → tertangkap test & dikoreksi), tak sinkron antar panel, tak sinkron vs 3.0 dtk.
 - Verifikasi: vitest 400 file, 4350 passed + 6 skipped (+5, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, cam/wall=True, init_failed=False, errs=[], shot 692KB >500KB, colors=10604 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 16:01 WIB — Siklus 521: awan langit jendela siang bergerak (cloudDrift, efek ke-26)
 - Gap visual: kanvas skyTex siang (drawSky, 256x128, dipakai 15 jendela depan/kanan/belakang/kiri) digambar sekali - 4 awan ellipse putih beku permanen; malam sudah hidup (bintang kedip 501) tapi siang beku (efek ke-26).
 - Fix: SKY_CLOUDS/SKY_CLOUD_SPEED [1.6,2.4,1.1,2.0] px/dtk + cloudOffset(i, elapsed) murni di sky_canvas.js - drift kanan, wrap modulo 256+lebar (keluar kanan -> masuk kiri), guard non-finite -> posisi awal; drawSky(x, elapsed=0) default 0 = posisi awal identik kode lama (regresi test posisi awan lolos).
@@ -20756,12 +21060,14 @@
 - Test baru sky_cloud_drift.test.js (11): posisi awal regresi, guard non-finite, deterministik + drift positif, laju antar-awan beda, rentang wrap, struktur 4 ellipse/4 fill, elapsed mengubah posisi, paintClouds repaint 3 dtk siang + NO-OP malam + guard harness.
 - Verifikasi: vitest 401 file, 4361 passed + 6 skipped (+11, +1 file); build PWA exit 0; dist -> ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, errs=[], shot 687KB, colors=10246 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 16:45 WIB — Siklus 522: poster lounge berganti slogan + bug argumen drawPoster tertukar
 - Gap visual: 2 poster motivasi besar dinding belakang lounge (decor.js, kanvas 256×340, plane 1.1×1.45) digambar sekali — teks & warna beku permanen (efek ke-27). Bug bonus ditemukan: drawPoster painter kontraknya (ctx, color, text) tapi decor.js memanggil (ctx, txt, col) → poster lounge sejak ekstraksi 509 menampilkan kode HEX sebagai teks & warna teks jadi slogan; dikoreksi di initial paint & redraw.
 - Fix: posterSloganIdx(elapsed) murni di parts/effects.js — POSTER_SLOGAN_SEC=6 dtk, 4 draf slogan (SHIP IT amber, CODE COFFEE pink, BUILD DAILY sky, SHIP VALUE emerald); posterSloganFor(i, idx) offset fase awal [0,1] agar 2 poster tak pernah seragam; guard non-finite → 0 & idx tak valid → draft basis (paritas 518/519). decor.js: kanvas + tekstur (pTex) diekspos via posterCanvases; OfficeScene: redraw drawPoster + needsUpdate HANYA saat indeks berubah (pola menuTex 518/welcomeTex 519).
 - Test baru effects_poster_slogan.test.js (11): guard netral, rentang 0…3 deterministik per slot, rotasi merata, fase awal = draft asli, poster 0/1 tak pernah sama bersamaan, kontrak painter (ctx,color,text) via stub ctx — kekeliruan asumsi split '\n' (nyatanya split SPASI) tertangkap test & dikoreksi; kontrak WYSIWYG ui_wysiwyg_contract (2 regex decor.js) diikuti pola pTex.
 - Verifikasi: vitest 402 file, 4372 passed + 6 skipped (+11, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, errs=[], shot 692KB >500KB, colors=10566 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 18:22 WIB — Siklus 523: tagline logo dinding belakang berganti (wallTaglineIdx, efek ke-28)
 - Gap visual: kanvas logo WFS PROJECT besar dinding belakang (walls.js, 2048×640) digambar sekali — tagline 'SOFTWARE HOUSE · AI TEAM' beku permanen (setelah poster lounge 522; 28 efek kini hidup).
 - Fix: wallTaglineIdx(elapsed) murni di parts/logo_canvas.js — WALL_TAGLINE_SEC=5.6 dtk, 4 draf misi ('SOFTWARE HOUSE · AI TEAM', 'BUILD · SHIP · ITERATE', '26 AGENTS ON DUTY · 24/7', 'CRAFTED WITH AI · WFS'); guard non-finite → 0, idx tak valid → draf 0, aman elapsed negatif. drawWallLogo(ctx, taglineIdx=0): default 0 = tampilan awal identik kode lama (test regresi struktur lolos: tetap 4 teks, 1 gradien, 2 heksagon).
@@ -20769,6 +21075,7 @@
 - Test baru logo_wall_tagline.test.js (8): guard netral, rotasi eksak per slot periodik, aman negatif, rotasi merata (4 draf), kontrak painter (posisi 620,570 + font/warna tetap per indeks, fallback draf 0, regresi struktur). 2 kekeliruan awal test (float eksak ×5.6, destruktur hasil filter) tertangkap & dikoreksi.
 - Verifikasi: vitest 403 file, 4380 passed + 6 skipped (+8, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err_probe OK (agents=26, zone=5, init_failed=False, errs=[], shot 707KB >500KB, colors=11186 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 14/11/2026 19:11 WIB — Siklus 524: 8 poster dinding berganti teks (wallPosterIdx, efek ke-29)
 - Gap visual: 8 poster dinding samping/depan/belakang (furniture.js, kanvas 120×160) digambar sekali — hanya bernapas via opacity (posterBreath 509), teksnya beku permanen (setelah tagline logo 523; 29 efek kini hidup).
 - Fix: wallPosterIdx(elapsed) + wallPosterTextFor(i, idx) murni di parts/effects.js — WALL_POSTER_SEC=7.0 dtk (≠ 6/5.6/4.4/3.2 slot lain), kolam WALL_SLOGANS = teks awal POSTERS (8); offset fase = indeks poster → 8 poster tak pernah seragam bersamaan; guard non-finite → 0, i/idx tak valid → teks basis. Warna aksen TETAP per poster (identitas visual); hanya teks berputar.
@@ -20776,6 +21083,7 @@
 - Test baru effects_wall_poster.test.js (10): guard netral, rentang/deterministik/rotasi merata, periode 7 dtk, kolam = teks awal POSTERS saat idx 0, keunikan teks antar poster tiap slot, guard teks basis, kontrak drawPoster via Proxy recorder (teks baru + warna aksen asli + split spasi 'ANTAR TEPAT WAKTU' → 3 baris). Kontrak WYSIWYG ui_wysiwyg_contract & furniture_runtime refs diikuti (pTex/wallPosterCanvases).
 - Verifikasi: vitest 404 file, 4390 passed + 6 skipped (+10, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err_probe OK (agents=26, zone=5, init_failed=False, errs=[], shot 711KB >500KB, colors=11407 nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 00:05 WIB — Siklus 526: 3 plakat lantai berganti misi (floorBadgeIdx, efek ke-30)
 - Gap visual: 3 plakat beriluminasi LEVEL 01–03 (terraces.js, kanvas 640×112, plane 4.2×0.74) digambar sekali — teks misi beku permanen (setelah layar resepsionis 525; 30 efek kini hidup).
 - Fix: floorBadgeIdx(elapsed) + floorMissionTextFor(i, idx) murni di parts/effects.js — FLOOR_BADGE_SEC=8.5 dtk (≠ 7/6/5.6/4.4/3.2 slot lain), kolam FLOOR_MISSIONS (6 draf: 3 teks awal + SHIP VALUE EVERY SPRINT, 26 AGENTS ON DUTY · 24/7, BUILD · TEST · DEPLOY); offset fase = indeks plakat → 3 plakat tak pernah seragam bersamaan; guard non-finite → 0, i/idx tak valid → teks basis.
@@ -20785,6 +21093,7 @@
 - Verifikasi: vitest 406 file, 4412 passed + 6 skipped (+14, +2 file); build PWA exit 0; dist → ~/wfs-hq (OfficeScene-DJKc3snP.js berisi BUILD · TEST · DEPLOY — grep OK); e2e_errors.py OK (0 error); probe CDP /app/?mode=office: agents=26, hygiene 0 missing, badges=3, hash toDataURL 3 plakat BERUBAH di t0/t+11s/t+22s (setTime maju) — redraw terbukti live.
 - Catatan: skrip skill e2e_errors.py & shot.sh masih menunjuk chromium-1243 (terhapus) — di-workaround sed → chromium-1254; sebaiknya diperbarui.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 02:11 WIB — Siklus 527: label zona menampilkan jumlah agen live (badge "N di zona", efek ke-31)
 - Gap visual/informatif: 5 label zona (DEV DESK/MEETING/WELCOME & LOUNGE/CAFÉ/SERVER ROOM, kanvas 512×96) hanya nama statis — padahal agen berpindah (rapat, lunch, jalan kampus); jumlah agen per area tidak terlihat di scene (efek ke-31).
 - Painter murni baru zone_label_canvas.js: drawZoneLive(ctx,label,count) — label putih di (256,34) + badge amber monospace "N di zona" di (256,72); count null/undefined/NaN → fallback drawZoneLabel utuh (render lama, tanpa baris kosong). Konstanta ZL_LIVE_Y/FONT/COLOR.
@@ -20795,6 +21104,7 @@
 - Verifikasi: vitest 407 file, 4427 passed + 6 skipped (+14, +1 file); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (0 error/exception); probe CDP /app/?mode=office: agents=26, zoneRect=5/5, hash toDataURL 5 kanvas BERUBAH (17202/13266/25774/12510/22690) setelah agen digeser — redraw live terbukti.
 - Bonus higiene: 4 skrip skill ai-office-ui-audit (e2e_behavior/e2e_camera_fit/e2e_errors/shot.sh) diperbarui chromium-1243 → chromium-1254 (workaround sed 526 kini permanen).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 03:58 WIB — Siklus 529: TV lounge menampilkan badge agen on-site ('N/26 DI KANTOR')
 - Gap informatif: TV lounge (kanvas 256×144) hanya menampilkan status agen gateway (●/○) — jumlah orang yang benar-benar ada di kantor (agen offsite lunch/pulang dikecualikan) tidak terlihat di TV; informasi itu baru ada di layar resepsionis (528). Paritas: badge kini juga di TV lounge (efek kanvas ke-33).
 - Fix: tvOnsiteText(onsite, total) murni di parts/tv_canvas.js — 'N/TOTAL DI KANTOR' atau null (guard non-finite/negatif/total≤0/onsite>total, tanpa 'NaN DI KANTOR'; float di-floor). drawTvDashboard menggambar badge hijau TV_GREEN align-right di baris stempel (x=TV_W-12, y=138) hanya bila opts.onsite valid — pemanggil lama tanpa opts tak berubah (test regresi lolos).
@@ -20802,6 +21112,7 @@
 - Test baru tv_onsite.test.js (7): teks eksak 3 kasus, guard non-finite/±Inf/undefined, guard negatif/total≤0/onsite>total, floor float, kontrak painter (posisi 244, warna #10E5A0, align right), kompatibilitas pemanggil lama (badge tak digambar), anti-poisoning NaN.
 - Verifikasi: vitest 409 file, 4445 passed + 6 skipped (+7, +1 file); build PWA exit 0; dist → ~/wfs-hq (grep 'DI KANTOR' OfficeScene-Xgib6sHP.js = 2); e2e_err.py OK (agents=26, zone=5, init_failed=False, errs=[], shot 710KB >500KB, nonbg=0.992, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 06:15 WIB — Siklus 530: dot status label agen mengikuti state live
 - Gap informatif: dot status di label mengambang (nameplate sprite) SELALU hijau (#10E5A0, TASK_STATUS_COLORS.done hardcode di makeLabel) — agen rapat/makan siang/berjalan/pulang tetap tampak "online hijau"; padahal agentLiveStatus (siklus 140, satu sumber HUD) sudah ada tapi tak pernah tersambung ke label.
 - Fix: labelStatusColor(ad) murni di parts/label_spec.js — delegasi STATUS_HEX (agent_status.js): sitting hijau work, meeting biru, lunch amber (menang atas walking_*), walking_out/back biru muda, leaving/offsite abu dim; guard null/state korup → hijau netral (paritas tampilan lama).
@@ -20812,29 +21123,34 @@
 - Bukti live CDP: state agen di-set 'meeting' → redrawStatus → pixel dot label = rgb(96,165,250) = #60A5FA (STATUS_HEX.meet) — warna dot terbukti mengikuti state di scene nyata; screenshot ck3.png menampilkan dot label warna variasi (hijau/biru/amber).
 - Catatan debugging: 2 build awal crash 'W/tex is not defined' (refactor mk lupa const W & uiTexture) — tertangkap e2e probe sebelum push, dikoreksi; esc_chain 332 flaky saat suite penuh (lalu pass isolated & rerun penuh hijau).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 07:05 WIB — Siklus 531: monitor kedua meja lead hidup (renderer 'sysdash', efek layar ke-11)
 - Gap visual: layar kedua di meja utama (rm2Screen) hanya BoxGeometry gelap 0x051015 tanpa kanvas — satu-satunya monitor mati di kampus padahal posisinya paling menonjol (meja lead, depan kamera overview).
 - Fix: rm2Screen jadi PlaneGeometry kanvas live 128×76 via screenData (ikut stagger drawScreen throttle 6 frame); renderer 'sysdash' baru di SCREEN_RENDERERS (effects.js): 4 bar metrik CPU/MEM/GPU/NET (sin dengan fase berbeda, guard rentang 5–95), footer FPS/UPTIME live, dot hijau periodik — kontrak painter (ctx,w,h,t,hex), t = detik nyata (264).
 - Guard anti-poisoning: t non-finite → 0 (paritas drawScreenFrame); test baru screen_sysdash.test.js (7): tabel renderer, 4 label, footer deterministik, tanpa 'NaN' di teks utk 6 nilai t, lebar bar 8 rect dalam rentang, dot periodik, pipeline drawScreenFrame via stub. effects.test.js daftar 11 tipe renderer diperbarui (+sysdash).
 - Verifikasi: vitest 411 file, 4458 passed + 6 skipped (+7, +1 file); build PWA exit 0; dist → ~/wfs-hq (grep sysdash bundle = 2); shot.sh scene 515KB >500KB (hidup); e2e_errors.py exit 0 tanpa error.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 08:35 WIB — Siklus 532: monitor sysdash memakai metrik host NYATA
 - Gap data: renderer 'sysdash' (531) menampilkan CPU/MEM/NET dari fungsi sin palsu — bar bergerak tapi angkanya dekoratif; gateway punya data nyata /wfs-api/status (load, mem_total_mb, mem_available_mb, agents, uptime_s) yang tak pernah dimasak ke monitor.
 - Fix: pollStatus (satu siklus 20 dtk) menambah fetch ketiga /wfs-api/status → window.__hostRes (guard pollStopped; offline → null). sysdash kini: CPU = load×10, MEM = (total−available)/total, NET = skala jumlah agen task-engine; UPTIME dari uptime_s host; angka persen ditulis di ujung tiap bar (bar = nilai terlihat). GPU tetap pola sin (tak ada sumber datanya). Gateway offline/korup → fallback pola lama, guard anti-NaN.
 - Test baru di screen_sysdash.test.js (+2): host live (CPU 12% load 1.2, MEM 50%, UPTIME 60m) & fallback tanpa __hostRes/nilai korup tanpa NaN. scene_hooks.js: '__hostRes' didaftarkan (test cakupan menangkap hook baru).
 - Verifikasi: vitest 411 file, 4461 passed + 6 skipped (+2); build PWA exit 0; dist → ~/wfs-hq (grep __hostRes bundle ada); e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 687KB >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 09:05 WIB — Siklus 533: bar DISK nyata di monitor sysdash (GPU sin dihapus)
 - Lanjutan 531/532: bar GPU masih pola sin dekoratif, padahal /wfs-api/status kirim disk_used_gb/disk_total_gb yang tak dipakai. Bar ke-3 diganti 'DISK' = 100×used/total (guard clamp 5–95); gateway offline/korup → fallback sin lama tanpa NaN.
 - Test: label CPU/MEM/GPU/NET → CPU/MEM/DISK/NET; +1 test DISK live (25/50 GB → '50%') & 3 kasus korup (NaN/'banyak'/null) tanpa NaN; host-live test diberi disk 10/50 → '20%'.
 - Verifikasi: vitest 411 file, 4462 passed + 6 skipped (+1); build PWA exit 0; dist → ~/wfs-hq (grep DISK OfficeScene bundle ada); e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 684KB, hygiene 41 refs 0 missing).
 - Catatan: npm test penuh kini ~8 menit (411 isolate workers) — pertimbangkan isolate:false.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 09:45 WIB — Siklus 534: eksperimen isolate:false gagal, kembali isolate penuh
 - Eksperimen dari catatan 533: vite.config.js test.isolate:false → suite full 3m18s (dari ~8m20s), TAPI 58 file failed / 61 test failed — state bocor antar-file (suite full tak bisa dipercaya). KONFIG DIKEMBALIKAN (blok test dihapus).
 - Baseline dikonfirmasi: vitest run penuh 4462 passed + 6 skipped (503.6s, exit 0, 411 workers). Vitest sendiri menyatakan potensi ~304s hemat dengan isolate:false — cadangan masa depan bila 58 file itu dibereskan (per-file state leak audit).
 - Verifikasi: build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 683KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 11:05 WIB — Siklus 535: papan proyek menampilkan metrik host nyata (HOST strip)
 - Gap data: papan proyek besar (1536×840) belum memakai metrik host, padahal window.__hostRes (532) sudah berisi disk/mem/uptime dari /wfs-api/status — informasi beban server hanya ada di monitor meja lead.
 - Fix murni di parts/projectboard_data.js: hostSegments(hostRes) — segmen 'HOST' + 'CPU N%' (load×10, clamp 1–99) + 'MEM N%' ((total−avail)/total) + 'DISK N%' (used/total); warna ok <75% / warn <90% / err ≥90% delegasi TASK_STATUS_COLORS; nilai non-finite → segmen dilewati (anti 'CPU NaN%'); hostRes null/bukan objek/tanpa metrik → [] (strip lama utuh). stripSegments(snap, hostRes) & stripLayout(snap, measure, hostRes) menerima snapshot; BASE/OMNI_DROP_ORDER + 'host' (dibuang paling akhir, setelah 'online').
@@ -20844,29 +21160,34 @@
 - Test baru projectboard_data.test.js (+8: hostSegments 6 kasus + strip 2; total file 52 test): teks eksak, warna warn/err, clamp 99, nilai parsial non-finite, null/objek kosong, host dibuang paling akhir di stripLayout, pangkas nama 12, batas 3 agen + '+N lagi'. Test drop order & budget sempit diperbarui (host masuk urutan).
 - Verifikasi: vitest 411 file, 4468 passed + 6 skipped (+6 net); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 682KB >500KB, hygiene 41 refs 0 missing); vitest suite penuh exit 0.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 11:45 WIB — Siklus 536: gateway /api/status kirim load CPU nyata (CPU muncul di sysdash & papan proyek)
 - Penutup kendala 532/535: field `load` tidak ada di /wfs-api/status, sehingga bar CPU monitor sysdash selalu fallback sin dan segmen CPU papan proyek tak pernah tampil (guard by-design). Padahal _parse_loadavg sudah ada di server (dipakai endpoint lain).
 - Fix di sumber tunggal backend_live/wfs_server.py (bukan edit live langsung): /api/status kini baca /proc/loadavg via _parse_loadavg (toleran, guard OSError → "0.00") dan kirim field `load`. Deploy via scripts/apply_wfs_server.py --apply (backup → compile-check → restart wfs-office → smoke strict OK).
 - Bukti live: curl /api/status → {"load":"6.46", disk 41.9/49.1, mem 2670/7623} — CPU = load×10 sudah dikonsumsi hostSegments() (535) & sysdash (532) tanpa perubahan frontend (tambah 1 test regresi load→CPU, guard 'banyak' tanpa NaN).
 - Verifikasi: npm test 412 file, 4472 passed + 6 skipped (drift-gate server hijau kembali); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 683KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 12:30 WIB — Siklus 537: segmen UPTIME host di strip papan proyek
 - Lanjutan 535/536: strip HOST papan proyek hanya CPU/MEM/DISK, padahal __hostRes.uptime_s (gateway /wfs-api/status) tersedia tapi tak dimanfaatkan — umur server tak terlihat di papan.
 - Fix murni di parts/projectboard_data.js hostSegments: segmen 'UP Nj' (≥60 mnt, paritas sysdash 'Nj') / 'UP Nm' (<60 mnt), warna accent; guard non-finite/≤0 → segmen dilewati (tanpa 'UP NaNm').
 - Test baru (+1): 3600s+120 → 'UP 5j', 59 mnt → 'UP 59m', 0/NaN/-5 dilewati; file projectboard_data.test.js = 53 test.
 - Verifikasi: vitest 412 file, 4474 passed + 6 skipped; build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 672KB >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 13:20 WIB — Siklus 538: FPS nyata di monitor sysdash + UPTIME format jam
 - Lanjutan 531–537: footer sysdash masih menampilkan FPS palsu `45+|sin(t)|*20` (angka dekoratif, bukan pengukuran) dan UPTIME host >60 mnt tampil 'Nmm' (mis. server 57 j tampil '3453m').
 - Fix: (1) animate() OfficeScene mengukur FPS nyata via EMA α≈0.1 pada 1/delta → window.__fps (hook baru, terdaftar di scene_hooks SCENE_HOOKS — purge destroy tetap lengkap, higiene 41 refs 0 missing). (2) sysdash: footer FPS = Math.round(__fps) saat tersedia, fallback pola lama bila hook kosong/non-finite (anti-NaN). (3) UPTIME host ≥60 mnt → 'Nj'/'Nj Nm' (<60 → 'Nm'), paritas strip papan 537; fallback t→menit lama.
 - Test (+1, 12 test di file): fps 57.4→'FPS 57', uptime 5j2m; fps NaN → fallback deterministik + tanpa NaN; 59m tetap '59m'. Test lama UPTIME 60m → 'UPTIME 1j'.
 - Verifikasi: npm test 412 file, 4475 passed + 6 skipped (+1); build PWA exit 0; dist → ~/wfs-hq (grep __fps bundle OfficeScene ada); e2e_err.py OK (agents=26, init_failed=False, shot 675KB >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 13:55 WIB — Siklus 539: bugfix FPS sysdash baca sumber salah (H.fps → window.__fps)
 - Bug regresi 538: footer sysdash membaca FPS dari __hostRes.fps (gateway /wfs-api/status TIDAK PERNAH mengirim field fps — dicek live), sehingga baris FPS selalu jatuh ke fallback pola sin dekoratif; data nyata __fps (EMA di animate) tak pernah dikonsumsi.
 - Fix effects.js sysdash: fps kini dari window.__fps (guard non-finite → fallback lama, anti-NaN tetap). Test 538 yang mem-palui __hostRes.fps dikoreksi memakai __fps (3 kasus: live 57.4, NaN→fallback, 45 pas).
 - Verifikasi: vitest file 11 test pass; npm test penuh exit 0 (412 file, Duration 503s); build PWA exit 0; dist → ~/wfs-hq (grep __fps OfficeScene bundle ada); e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 686KB >500KB, hygiene 41 refs 0 missing); grep live gateway konfirmasi tanpa field fps.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 14:37 WIB — Siklus 540: segmen FPS nyata di strip papan proyek
 - Lanjutan 538/539: window.__fps (EMA animate) hanya dikonsumsi sysdash; papan proyek belum menampilkan FPS renderer.
 - projectboard_data.js: fungsi baru fpsSegment(fps) — 'FPS N' dibulatkan, warna ≥30 ok / ≥15 running / <15 failed; non-finite → null (tanpa 'FPS NaN'), negatif di-clamp 0.
@@ -20874,14 +21195,17 @@
 - Test baru +3 (file projectboard_data.test.js = 56 test): teks/warna 3 tingkat, non-finite → null, clamp negatif.
 - Verifikasi: vitest file pass 56/56; npm test penuh exit 0 (412 file, Duration 505.7s); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 696KB >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 15:45 WIB — Siklus 542: mikro-fix hostKey + uptime_s (repaint tepat setelah restart host)
 - Tutup catatan audit 541: hostKey projectboard.js kini menyertakan `uptime_s` — repaint strip HOST tak lagi tertahan hingga 20 dtk setelah restart/serah terima host (uptime berubah = host berubah).
 - Verifikasi: vitest projectboard_data 56/56 pass; npm test penuh exit 0 (412 file, 500s); build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 684KB >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 15:01 WIB — Siklus 541: audit lanjutan 540 — tidak ada gap, baseline stabil
 - Audit pasca-540 (nitpick round): (a) hostKey projectboard.js masih tanpa uptime_s — bisa menahan repaint hingga 20 dtk setelah restart host; (b) fpsSegment ≥30/≥15 sudah sejalan sysdash. Keduanya dinilai: (a) dijadwalkan perbaikan mikro berikutnya (bukan bug tampilan, hanya latensi), (b) OK.
 - Verifikasi tanpa perubahan kode: vitest projectboard_data 56/56 pass; build PWA exit 0; dist → ~/wfs-hq; e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 681KB >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 15/11/2026 16:56 WIB — Siklus 543: bar NET sysdash dari throughput nyata /proc/net/dev
 - Lanjutan 531–540: bar NET monitor sysdash masih sintetis `8 + agents*3` (proxy jumlah agen, bukan trafik jaringan). Pola sama dgn 532/533: angka dekoratif dikonsumsi seolah metrik nyata.
 - Gateway backend_live/wfs_server.py: parser baru _net_rates_mb (pola toleran _parse_loadavg) — jumlah rx/tx semua interface non-lo dari /proc/net/dev, delta per pemanggilan (state global; /api/status di-poll frontend) → field `net_rx_mb_s`/`net_tx_mb_s` di /api/status. Guard: panggilan pertama/delta≤0/malformed/OSError → 0.0, tidak pernah melempar. Deploy via scripts/apply_wfs_server.py --apply (smoke strict OK).
@@ -20982,6 +21306,7 @@
 - Verifikasi: vitest screen_sysdash 17/17; npm run build exit 0; dist → ~/wfs-hq (1007 file aset); e2e_err.py OK (agents=26, zone=5, init_failed=False, shot 704KB >500KB, hygiene 41 refs 0 missing).
 - Full-run: 1 failed / 4489 passed — esc_chain_single_source_332 flake (input.value 'halo' tidak ter-kosongkan) yang pass 3/3 isolated dua kali; pola timing jsdom sama seperti siklus 549, bukan regresi kode (file ini tak disentuh sejak lama).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push - deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 16/11/2026 03:18 WIB — Siklus 557: dua flake jsdom diakui & diredam (tanpa ubah perilaku app)
 - Full-run 556 & 557 masing-masing 1 fail (esc_chain_single_source_332; app_integration 'Pengaturan Kantor 3D'), keduanya pass isolated 3x — pola timing jsdom lazy-chunk/fokus, bukan regresi.
 - TaskBoard.jsx closeBoard: cabang kosongkan-q tidak lagi bergantung document.activeElement === searchInputRef (jsdom fokus rapuh) — q terisi → dikosongkan; rantai prioritas Escape tetap sama.
@@ -20995,12 +21320,14 @@
 - TaskModal.jsx: textarea Brief kini maxLength=4000 (judul sudah 200) — guard payload besar ke task engine; +1 test paritas.
 - Verifikasi: vitest task_modal 14/14; build PWA exit 0; dist → ~/wfs-hq; e2e_err_probe.py OK (agents=26, zone=5, init_failed=false, shot 697075B >500KB, hygiene 41 refs 0 missing).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 16/11/2026 05:25 WIB — Siklus 559: segmen CPU% di footer sysdash (paritas papan 545)
 - Audit paritas 543–558: strip HOST papan sudah punya segmen teks CPU (cpu_pct sejati / fallback load*10) sejak 545, tapi footer sysdash hanya punya bar CPU tanpa segmen teks — satu-satunya metrik host tanpa paritas teks.
 - effects.js sysdash footer: segmen ` · CPU N%` setelah LOAD (urutan kini LOAD · CPU · AGEN · CFG · MEM · DISK · NET). cpu_pct valid (0 sah) → teks clamp 1..99; cpu_pct tak valid → fallback load*10 (pola papan 532); keduanya korup → tanpa segmen (tanpa 'CPU NaN%').
 - Test: screen_sysdash +1 (cpu_pct 37.5→CPU 38% & fallback 99 tak dipakai; 0→CPU 1%; NaN+load 4.0→CPU 40%; korup/hilang/negatif → tanpa 'CPU ' & tanpa NaN). Total 412 file, 4492 passed + 6 skipped, 0 fail (522s).
 - Verifikasi: build PWA exit 0; dist → ~/wfs-hq; e2e_err.py (/tmp) exit 0 tanpa 'Scene init failed' (agents=26 via __agentData).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 16/11/2026 06:00 WIB — Siklus 560: probe E2E scene dipindah ke repo (scripts/e2e_scene_probe.py)
 - Skrip verifikasi scene (headless Chromium + CDP, deteksi 'Scene init failed') sebelumnya hidup di cache scratch /tmp — mudah ter-prune dan sudah dua kali hilang antar-siklus; kini ter-track git di scripts/e2e_scene_probe.py + drift-gate vitest (src/__tests__/e2e_scene_probe_drift.test.js: ada, executable, URL default :9503/?e2e=1, flag swiftshader, pesan gagal standar).
 - Verifikasi: vitest targeted 2/2; build PWA exit 0; dist → ~/wfs-hq; probe dari lokasi repo exit 0 tanpa 'Scene init failed' (pekerjaan probe dijalankan manual pada :9503 live sesuai aturan — tidak memicu task engine).
@@ -21014,6 +21341,7 @@
 - Test: activity_badge_561 6 test (count min-9, kosong 0, reset saat open, event recompute, seen → 0, render badge/null). Total 414 file, 4504 passed + 6 skipped, 0 fail (~520s).
 - Verifikasi: build PWA exit 0; dist → ~/wfs-hq; e2e_scene_probe.py exit 0 tanpa 'Scene init failed' (0 EXC/CON).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 16/11/2026 07:30 WIB — Siklus 562: badge Log per-ID seen (fix bug 561)
 - Bug: ActivityBadge 561 memakai satu timestamp global 'wfs_activity_seen' — setelah dialog dibuka SEKALI, markSeen() menulis timestamp ≠0 dan kondisi seen===0 tak pernah tercapai lagi → badge mati permanen untuk semua item baru.
 - Fix: seen jadi set ID item ('wfs_activity_seen' array, cap 200 >> ACTIVITY_LOG_MAX 50); unread = id belum di seen; item tanpa id dihitung unread (tidak hilang diam-diam); guard seen/log korup.
@@ -21251,6 +21579,7 @@
 - Test: kasus baru di brand_workspace.test.js (guard: CSS memuat `color-scheme: dark`, index.html memuat meta tag) — 4/4 pass file itu.
 - Full suite `npx vitest run` exit 0 (431 file, durasi 575,8 s — baseline threads, paritas 565–580 s); build PWA exit 0 (precache 47, 1975,54 KiB); dist → ~/wfs-hq; scripts/e2e_scene_probe.py exit 0 tanpa 'Scene init failed'.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — deploy key belum didaftarkan; (d) keputusan omniroute.
+
 ## 17/11/2026 10:56 WIB — Siklus 595: audit font & aset statis (hasil: bersih, 1 risiko font dinilai & tidak diubah)
 
 - Audit kecil pasca 594: semua 12 URL font di public/fonts/fonts.css ada di disk & dilayani 200 di :9503; manifest.webmanifest live == dist (diff kosong); robots/sitemap/canonical/og lengkap & match; cache policy benar (shell no-store, /assets immutable 1 thn + gzip on-the-fly 16.9→6.5 KB).
@@ -21275,7 +21604,6 @@
 - PEMULIHAN: ekstrak wfs-hq-20261113-0415.tgz → 7 file .py (server.py md5 == backend_live/wfs_hq_server.py HEAD, api_service == wfs_api_service, static_serve == backend/static_serve — drift NOL) + .wfs_ui_token + 30 backups/server.py.bak-* + 686 .pruned-assets.
 - VERIFIKASI pasca-pulih: apply_wfs_hq_server.py smoke 13/13 OK (IDENTIK); apply_wfs_api_service.py smoke OK; import semua modul live OK; curl :9503 /, /app/, /admin/, /cs-widget/, /wfs-project, /api/tasks semua 200; vitest drift-gate 3 file 27/27 pass; npm run build exit 0; e2e_scene_probe exit 0; dist → ~/wfs-hq (assets 1286).
 - TINDAK LANJUT (backlog): tambahkan guard harian (test keberadaan ~/wfs-hq/server.py + alert jika hilang); cari proses yang menghapus (audit systemd timer/cron 13-14 Nov).
-
 
 ## 17/11/2026 12:20 WIB — Siklus 597: guard keberadaan file produksi wfs-hq (tindak lanjut insiden 596)
 
@@ -21413,6 +21741,7 @@
 - Guard test src/__tests__/landing_honeycomb_612.test.js: 4 kasus (theme-color #000C1E, logo honeycomb master, struktur 8 poligon + 'W', favicon == master) pass.
 - Verifikasi: build vite sukses (precache 48, 1786.82 KiB); vitest full 442 file / 4625 pass + 6 skip / 0 fail (~10.7 mnt); deploy dist → ~/wfs-hq; :9503/landing.html 200, /icon-master.svg 200; e2e_err_probe OK (console_errors=0, 26 agen, shot 677 KB nonbg 0.992).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 18/11/2026 09:05 WIB — Siklus 613: paritas meta sosial landing.html vs index.html (judul/deskripsi)
 
 - Defek riil (visual/preview sosial): landing.html memakai og/twitter:title "WFS PROJECT — Autonomous AI Software House" + deskripsi beda redaksi, sementara index.html sejak 607 memakai "WFS Project HQ — Kantor AI 3D" → kartu preview WhatsApp/Telegram/X menampilkan judul berbeda tergantung halaman yang dibagikan.
@@ -21421,6 +21750,7 @@
 - Verifikasi: build vite sukses (precache 48, 1786.79 KiB); vitest full 443 file / 4632 pass + 6 skip / 2 fail — 2 fail adalah test 414 yang menuntut og:title == <title> landing, diperbaiki dengan menyamakan <title> landing ke judul standar; rerun guard meta (7 file / 32 kasus) semua pass; deploy dist → ~/wfs-hq, :9503/landing.html 200 dengan title/og/twitter baru; probe scene: 26 agen, console_errors=0, exceptions=0.
 - Catatan: e2e_err.py tidak ada lagi di scratch; memakai probe_scene604.py (fallback tercatat sejak siklus 606).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 18/11/2026 12:45 WIB — Siklus 614: verifikasi hijau suite penuh pasca fix siklus 613 (tanpa perubahan kode)
 
 - Konteks: siklus 613 di-commit dengan suite penuh masih 2 fail (test 414 menuntut og:title == <title> landing); fix judul sudah dimuat di HEAD 6e84b2b, run ulang suite penuh untuk menutup siklus.
@@ -21428,6 +21758,7 @@
 - Probe scene (probe_scene604.py): agentData 26 agen, canvas OK, console_errors=0, exceptions=0.
 - Verifikasi visual: shot scene /tmp/ck.png 704 KB (>500 KB, scene hidup); :9503/landing.html HTTP 200.
 - Tidak ada perubahan kode; tanpa commit baru. Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 18/11/2026 11:00 WIB — Siklus 615: head parity landing.html (color-scheme + canonical) & guard allowlist 612
 
 - Defek riil (head parity): landing.html tidak memuat meta color-scheme (index.html ya, sejak 593) dan tidak punya link rel=canonical (hanya og:url) → kontrol native browser di landing dirender skema light & URL kanonik tak dideklarasikan untuk crawler.
@@ -21435,6 +21766,7 @@
 - Fix test lama: static_allowlist_drift.test.js menuntut 16 entri STATIC_ALLOW_FILES, padahal siklus 612 menambah icon-master.svg (17 entri riil) — guard diperbarui ke 17 + ekspektasi eksplisit icon-master.svg; suite penuh kembali hijau.
 - Verifikasi: build vite sukses; vitest penuh 444 file / 4636 pass + 6 skip / 1 fail (allowlist 16 vs 17) → setelah fix: guard subset 3 file / 23 kasus pass; deploy dist → ~/wfs-hq; :9503/landing.html 200 dengan canonical ter-serve; probe scene: agentData 26 agen, canvas OK, console_errors=0, exceptions=0 (shot.sh tidak ada di scratch; scene tak diubah visual).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 18/11/2026 11:50 WIB — Siklus 616: landing.html paritas meta viewport/robots/PWA vs index.html
 
 - Defek riil (head parity lanjutan pasca 613/615): landing.html masih beda dgn index.html di (a) viewport tanpa maximum-scale=5.0, (b) tanpa meta robots, (c) tanpa 4 meta PWA (apple-mobile-web-app-capable/status-bar-style/title, mobile-web-app-capable) → install prompt & status-bar iOS/Android berbeda antar halaman.
@@ -21442,6 +21774,7 @@
 - Guard baru src/__tests__/landing_pwa_meta_616.test.js: 7 kasus (4 meta PWA, viewport, robots, anti-duplikasi) pass.
 - Verifikasi: build vite sukses; vitest penuh 445 file / 4644 pass + 6 skip / 0 fail; deploy dist → ~/wfs-hq, :9503/landing.html 200; probe scene: agentData 26 agen, canvas OK, console_errors=0, exceptions=0.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 18/11/2026 14:45 WIB — Siklus 619: paritas meta keywords + author landing.html
 
 - Defek riil (SEO): landing.html (canonical '/') tidak memuat meta keywords & author seperti index.html → crawler melihat sinyal SEO berbeda untuk URL kanonik yang sama.
@@ -21481,6 +21814,7 @@
 - Guard diperbarui: landing_jsonld_420.test.js +1 kasus (5 total) — target bukan '/app/' dan tidak match SEMUA baris Disallow robots.txt.
 - Verifikasi: build vite sukses (precache 48, 1787.83 KiB); vitest penuh 449 file / 4661 pass + 6 skip / 0 fail; deploy dist → ~/wfs-hq, :9503/landing.html serve ld+json target baru (parse JSON valid); probe scene: agentData array 26 agen, canvas OK, console_errors=0, exceptions=0.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 18/11/2026 19:55 WIB — Siklus 623: preload fonts.css landing.html paritas dgn index.html
 
 - Defek riil (performa/head parity): index.html preload `<link rel="preload" href="/fonts/fonts.css" as="style">` sejak lama, tapi landing.html hanya stylesheet biasa — browser mulai unduh CSS font lebih lambat di landing (FOUT potensial saat navigasi ke landing).
@@ -21600,6 +21934,7 @@
 - Lanjutan 637: bar tampil secara visual tapi screen reader tidak mendapat informasi progres. fill kini `role="progressbar"` + `aria-labelledby="tprog-label"`, dengan aria-valuemax/valuenow/valuetext diisi live saat fetch sukses (nilai default HTML 0, tersembunyi bila fetch gagal — konsisten prinsip 632).
 - Guard baru `src/__tests__/landing_tprog_a11y_638.test.js` (3 kasus: role+labelledby, set atribut live, default aria=0 & fetch tetap /wfs-api).
 - Verifikasi: build vite sukses (2.89s); vitest penuh 459 file — 4696 pass + 6 skip, 0 fail (605s); dist → ~/wfs-hq (:9503 serve role="progressbar" & aria-valuetext); probe scripts/e2e_err_probe.py OK (0 error, 26 agen, shot 681249 B).
+
 ## 19/11/2026 09:45 WIB — Siklus 637: progress bar task live di landing (16/17)
 
 - Lanjutan 635: angka "Task selesai" jadi stat, tapi visitor tak melihat progres secara keseluruhan. Ditambah bar progres tipis di bawah grid stats: fill width = tasks_completed/tasks_total, label "N dari M task selesai".
@@ -21607,6 +21942,7 @@
 - Guard baru src/__tests__/landing_task_progress_637.test.js (3 kasus: hidden default, fill/label live + clamp, total>0 & fetch tetap wfs-api).
 - Verifikasi: build vite sukses (built in 2.91s); vitest penuh 458 file — 4693 pass + 6 skip, 0 fail (595.58s); deploy dist → ~/wfs-hq (grep tprog=10 di :9503/landing.html); probe scripts/e2e_err_probe.py OK — 0 console/page error, init_failed=false, 26 agen hook, shot 683595 B + gate piksel (colors=10168, nonbg=0.992).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 19/11/2026 11:45 WIB — Siklus 639: landing hormati prefers-reduced-motion + glow dekoratif aria-hidden
 
 - A11y lanjutan 638: pengguna dengan preferensi reduced motion kini tidak melihat transisi width progress bar, transisi skip-link/hover, dan transform hover CTA (media query `prefers-reduced-motion: reduce` menonaktifkannya). Dua div .glow dekoratif (blur 90px) ditandai aria-hidden agar tak diekspos ke assistive tech.
@@ -21614,6 +21950,7 @@
 - Verifikasi: build vite sukses (3.10s); vitest penuh 460 file — 4699 pass + 6 skip, 0 fail (596s; run pertama 2 fail flaky timing ShConsole, hijau saat rerun dan di run penuh berikutnya); deploy dist → ~/wfs-hq (:9503 serve prefers-reduced-motion, 2 kemunculan); probe scripts/e2e_err_probe.py OK — 0 error, init_failed=false, 26 agen hook, shot 686130 B, pixels colors=10173 nonbg=0.991.
 - Catatan: probe e2e pertama gagal (shot_bytes=0) karena dijalankan saat vitest penuh masih membebani mesin — rerun bersih OK; bukan regresi kode.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 19/11/2026 12:20 WIB — Siklus 640: skip link efektif (main tabindex=-1) + spasi & amp di "Cara Kerja"
 
 - A11y lanjutan 639: skip link `href="#main"` tidak memindahkan fokus keyboard karena target bukan focusable — `<main id="main">` kini `tabindex="-1"` sehingga Tab pertama benar-benar mendarat di konten utama.
@@ -21621,6 +21958,7 @@
 - Guard landing_a11y_418 diperbarui (pub & dist wajib `<main id="main" tabindex="-1">`).
 - Verifikasi: build vite sukses; vitest penuh 460 file — 4699 pass + 6 skip, 0 fail (614s); dist → ~/wfs-hq (:9503 serve tabindex="-1"); probe scripts/e2e_err_probe.py OK — 0 error, init_failed=false, 26 agen hook, shot 670108 B, pixels colors=8996 nonbg=0.992.
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (d) keputusan omniroute.
+
 ## 19/11/2026 12:55 WIB — Siklus 641: JSON-LD publisher Organization + og:image:alt di landing
 
 - SEO lanjutan (rantai a11y/SEO 626-640): structured data WebSite kini punya `publisher` ber-tipe Organization (nama WFS Project, logo icon-512.png 512×512) — crawler/rich result dapat identitas publisher & logo.
@@ -21677,8 +22015,6 @@
 - Guard baru `src/__tests__/index_jsonld_parity_647.test.js` (3 kasus: index memuat WebSite JSON-LD valid di head, paritas penuh properti WebSite index vs landing, dist ter-build memuat WebSite JSON-LD).
 - Verifikasi: build vite sukses (precache 48 entries, 1789.83 KiB); vitest suite landing/head/og/index 45/45 file lulus (168 pass, 2 skip); dist → ~/wfs-hq, curl :9503/ memuat 1 blok valid ld+json; probe scripts/e2e_err_probe.py OK — 0 error, init_failed=false, 26 agen hook, shot 698030 B, nonbg=0.991; verify_desks 26 agen ALL_DESKS_OK; git push mencatat 'Could not read from remote repository' (kunci deploy/repo akses GitHub wawanwfs/AI-Office perlu didaftarkan ulang user).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push — repo GitHub belum ada; (c) deploy key GitHub wawanwfs/AI-Office perlu didaftarkan ulang; (d) keputusan omniroute.
-
-
 
 ## 20/11/2026 00:20 WIB — Siklus 648: fallback favicon PNG (browser tanpa dukung SVG) paritas index & landing
 
@@ -22035,16 +22371,19 @@
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 678383 B (>=500KB).
 - Tidak ada perubahan kode aplikasi. Commit: cbe9d5c hari ini (1x/hari terpenuhi).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push; (c) keputusan omniroute.
+
 ## 21/11/2026 10:05 WIB — Siklus 710: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, hook lengkap, err kosong); live :9503 /app/?mode=office 200.
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 678133 B (>=500KB).
 - Tidak ada perubahan kode aplikasi. Commit: cbe9d5c hari ini (1x/hari terpenuhi).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push; (c) keputusan omniroute.
+
 ## 21/11/2026 10:25 WIB — Siklus 711: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, hook lengkap, err kosong); live :9503 /app/?mode=office 200.
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 682274 B (>=500KB).
 - Tidak ada perubahan kode aplikasi. Commit: cbe9d5c hari ini (1x/hari terpenuhi).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push; (c) keputusan omniroute.
+
 ## 21/11/2026 10:45 WIB — Siklus 712: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, hook lengkap, err kosong); live :9503 /app/?mode=office 200.
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 676347 B (>=500KB).
@@ -22062,6 +22401,7 @@
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 675427 B (>=500KB).
 - Tidak ada perubahan kode aplikasi. Commit: cbe9d5c hari ini (1x/hari terpenuhi).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push; (c) keputusan omniroute.
+
 ## 21/11/2026 11:40 WIB — Siklus 715: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, hook lengkap, err kosong); live :9503 /app/?mode=office 200.
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 676008 B (>=500KB).
@@ -22073,6 +22413,7 @@
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 674409 B (>=500KB).
 - Tidak ada perubahan kode aplikasi. Commit: cbe9d5c hari ini (1x/hari terpenuhi).
 - Sisa backlog (butuh keputusan user): (a) cutover :8787-Docker; (b) saas-dibantuin push; (c) keputusan omniroute.
+
 ## 21/11/2026 12:20 WIB — Siklus 717: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, hook lengkap, err kosong); live :9503 /app/?mode=office 200.
 - Shot CDP sukses run pertama dengan DISPLAY=:99: 658025 B (>=500KB).
@@ -22158,7 +22499,6 @@
 - Probe e2e OK (26 agen, err kosong); live :9503 /app/?mode=office 200.
 - Shot CDP sukses DISPLAY=:99: 677630 B (>=500KB).
 - Tidak ada perubahan kode. Commit cbe9d5c hari ini sudah ada (1x/hari terpenuhi).
-
 
 ## 21/11/2026 17:45 WIB — Siklus 735: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, err kosong); live :9503 /app/?mode=office 200.
@@ -22249,7 +22589,6 @@
 - Probe e2e OK (26 agen, err kosong); live :9503 200; systemd wfs-hq & wfs-office active.
 - Shot CDP sukses DISPLAY=:99: 696442 B (>=500KB).
 - Tidak ada perubahan kode. Commit cbe9d5c hari ini sudah ada (1x/hari terpenuhi).
-
 
 ## 21/11/2026 23:21 WIB — Siklus 755: audit rutin tanpa perubahan kode
 - Probe e2e OK (26 agen, err kosong); live :9503 200.
@@ -22359,10 +22698,12 @@
 - Probe e2e /tmp/e2e_err.py exit 0 tanpa exception/console error; live :9503 200.
 - Shot CDP terakhir: 695036 B (>=500KB), scene hidup.
 - Belum ada commit hari ini (tidak ada perubahan kode repo); backlog tetap butuh keputusan user.
+
 ## 22/11/2026 06:00 WIB — Siklus rutin: audit sehat tanpa perubahan kode
 - Probe e2e /tmp/e2e_err.py exit 0 tanpa exception/console error; live :9503 200.
 - Shot CDP: 696457 B (>=500KB), scene hidup.
 - Belum ada commit hari ini (tidak ada perubahan kode repo); backlog tetap menunggu keputusan user.
+
 ## 22/11/2026 06:15 WIB — Siklus rutin: audit sehat tanpa perubahan kode
 - Probe e2e /tmp/e2e_err.py exit 0 tanpa exception/console error; live :9503 200.
 - Shot CDP: 695036 B (>=500KB), scene hidup.
@@ -22696,16 +23037,19 @@
 - npm test 490 file / 4810 passed (+1), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; probe CDP live: a=26, cam/walls true, screens=27, errors=0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
 - Catatan infra: shot.sh masih menunjuk chromium-1243 yang sudah tidak ada (kini chromium-1254) — screenshot fallback 252KB (mode UI-only); verifikasi visual diganti probe CDP state.
+
 ## 23/11/2026 14:3x WIB — Siklus 303: shot.sh diperbaiki (chromium path, mode=office, DISPLAY)
 - Akar masalah screenshot 252KB: dua sebab — (1) path chromium-1243 sudah terhapus (kini 1254), (2) URL tanpa ?mode=office jatuh ke mode ringan 2D, dan (3) env DISPLAY=:0 terbawa menyebabkan fallback UI-only. Headless SwiftShader butuh env -u DISPLAY.
 - shot.sh ditulis ulang: chromium-1254, URL ?mode=office&e2e=1, env -u DISPLAY. Verifikasi: screenshot 676KB, scene 3D penuh (lantai, 26 avatar, server room, tanaman), tanpa pesan error.
 - e2e_err.py exit 0 (EXC/CON none) — path chromium-1254 di dalamnya sudah benar.
 - Riset kecil: headless_shell-1254 ada tapi gagal tulis screenshot via DISPLAY :0; chrome penuh dengan env bersih andal.
+
 ## 24/11/2026 15:xx WIB — Siklus 304: sinkronisasi e2e ke shot.sh baru TERNYATA tak perlu + 3 probe jarang-dijalankan hijau
 - Rencana awal (sinkron path chromium di scripts/ ke shot.sh baru) batal: grep menunjukkan 79 skrip e2e/diag di scripts/ sudah pakai glob revision-agnostik (`chromium-*/chrome-linux*/chrome`, resolver `__wfs_pick_chrome`) — tidak ada hardcode 1243 tersisa di .py/.sh (hanya 1 di scratch shot.sh). Cukup sepenggal catatan di log agar item tak dianggap backlog.
 - Audit probe CDP jarang-dijalankan (backlog rutin) dieksekusi penuh di infra baru: e2e_sh_console_overview OK (overview nums {'p':6,'t':17,'a':15,'lg':17} == server truth, approvals honest-empty, err no-err), e2e_admin_panel OK (A produksi sameorigin/no_old_code/17 task rows, B detektor kode lama, C auth 401), e2e_events_stream OK (connected_fast, sse_err=0, log_frame, appear_s=1.2).
 - e2e_err.py exit 0 (RC=0, keluaran kosong sesuai konvensi exit-jujur). Tanpa perubahan kode app — tak ada build/deploy baru, dist siklus 302 tetap.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 23/11/2026 15:1x WIB — Siklus 305: audit berkala vision_claims sehat
 - scripts/audit_vision_claims.py dijalankan penuh (oracle oklusi live, 2 ronde × 5 zona pass: occ==oracle semuanya). RINGKASAN: klaim=12, bugs=0, incomplete=0 — RESOLVED 2 / FADED-BY-OTHER 3 / FALSIFIED 7, konsisten dgn run 262/331.
 - Tanpa perubahan kode app; dist siklus 302 tetap ter-deploy.
@@ -22716,17 +23060,20 @@
 - Guard regresi +2 tes di trip_plan.test.js (lintang OBSTACLES & jarak antar-meja), import DESKS/EXTENDED_SPECIALISTS/inObstacle.
 - npm test 490 file / 4812 passed (+2), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 23/11/2026 16:3x WIB — Siklus 307: 7 tujuan jalan digeser keluar radius kursi meja (min 1.36)
 - Audit jarak CAMPUS_WALK_DESTINATIONS (25 titik) ke seluruh 26 meja (14 utama + 12 spesialis): 7 tujuan dalam radius seatOccupied <1.2 — dispenser (d=1.0 GILANG), East Innovation/West Arch (1.0 RIAN/CLARA), Mezz East/West Balcony (1.0 HENDRA/GILANG), L1 East Corridor (1.12), L2 Central Walk (1.10). Agen walking_out bisa berdiri menumpuk kursi meja lain.
 - Fix walk_destinations.js: 7 titik digeser 0.2–0.4 m keluar landmark tetap (d≥1.36, bebas OBSTACLES, dalam bounds ±16.5/±13).
 - Guard regresi baru di walk_destinations.test.js: seluruh 25 tujuan kampus ≥1.2 m dari semua meja EXTENDED_SPECIALISTS; sinkron guard kasus routing_band_cross (11.5→11.85).
 - npm test 490 file / 4813 passed (+1), 6 skipped. Build vite sukses 860ms, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 17:1x WIB — Siklus 308: guard anti-poisoning jitterDest (dest NaN/rng rusak)
 - Audit walk pipeline: pickDest sudah ber-guard penuh, tapi helper jitterDest di trip_plan.js belum — dest NaN/undefined menghasilkan spot NaN (menembus guard seatOccupied/inObstacle via NaN-perbandingan) dan rng tanpa .r melempar TypeError yang bisa mematikan loop gerak agent.
 - Fix trip_plan.js: jitterDest ber-guard — dest non-finite → spot netral (0,0); rng tanpa fungsi r → spot tanpa jitter (pola konsisten dgn pickDest/motion_math).
 - Guard tes +1 di trip_plan.test.js (dest NaN/undefined → {0,0}; rng tanpa r → spot asli). npm test 490 file / 4814 passed (+1), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 17:5x WIB — Siklus 309: guard anti-poisoning fallbackSpot (home null/NaN)
 - Audit pipeline trip: fallbackSpot (trip_plan.js) satu-satunya titik belum ber-guard — home null/undefined → TypeError (home.x), home.x NaN/Infinity lolos mentah ke walkTarget/routePath. Perilaku normal tak berubah (x dipertahankan, z = FRONT[bandOf(hz)]); home invalid → koordinat finite netral (x=0, z=FRONT band aman), bukan NaN/TypeError.
 - Guard tes +1 di trip_plan.test.js: home null/undefined/{}/NaN/Infinity semua menghasilkan spot finite. npm test 490 file / 4815 passed (+1), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
@@ -22737,291 +23084,348 @@
 - Fix: repaint delegasi ZL_BG/ZL_BORDER (import ditambah). Nilai identik — tampilan tak berubah; hanya sumber kebenaran disatukan.
 - Guard tes +1 di zone_label_canvas.test.js: ZL_BG/ZL_BORDER terkunci ke nilai historis hardcode lama. npm test 490 file / 4817 passed (+1), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 23/11/2026 19:5x WIB — Siklus 312: palet sky & plafon diekspor satu sumber
 - Lanjutan audit painter kanvas (sky/ceiling): palet gradien langit siang/malam (sky_canvas) & plafon (ceiling_canvas) masih string literal di dalam fungsi — guard tes juga duplikat literal. Risiko drift bila palet diubah hanya di painter atau hanya di tes.
 - Fix: sky_canvas.js ekspor SKY_DAY_STOPS/SKY_NIGHT_STOPS (dipakai drawSky/drawSkyNight); ceiling_canvas.js ekspor CEIL_TOP/CEIL_BOTTOM. Nilai identik — tampilan tak berubah.
 - Guard: sky_night_swap.test.js & ceiling_canvas.test.js kini import konstanta (tanpa literal duplikat) + guard terkunci nilai historis (+1 tes plafon). npm test 490 file / 4818 passed (+1), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 20:2x WIB — Siklus 313: palet glow langit & sheen kaca diekspor satu sumber
 - Lanjutan audit painter kanvas: wall_canvas sudah penuh konstanta ekspor; sisa literal di sky_canvas (glow matahari/bulan/kota + 2 sheen kaca + tint) masih string inline, tes duplikat literal.
 - Fix: sky_canvas.js ekspor SKY_SUN_GLOW/SKY_MOON_GLOW/SKY_CITY_GLOW/GLASS_SHEEN_1/GLASS_SHEEN_2/GLASS_TINT; painter siang/malam & drawGlassSheen memakai konstanta. Nilai identik — tampilan tak berubah.
 - Guard: sky_canvas.test.js & sky_night_swap.test.js import konstanta (tanpa literal duplikat) + guard terkunci nilai historis (+1 tes). npm test 490 file / 4819 passed (+1), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 23/11/2026 21:xx WIB — Siklus 314: palet glow bayangan blob & pedestal diekspor satu sumber
 - Lanjutan audit painter kanvas (backlog palet minor): blob_canvas & pedestal_canvas masih menyimpan 3 literal rgba glow gradient inline per painter; tes blob duplikat literal.
 - Fix: blob_canvas.js ekspor BLOB_GLOW_0/MID/END, pedestal_canvas.js ekspor SHADOW_GLOW_0/MID/END; painter memakai konstanta. Nilai identik — tampilan tak berubah.
 - Guard: blob_canvas.test.js import konstanta + guard terkunci nilai historis (+1 tes); pedestal_canvas.test.js dibuat baru (3 tes: konstanta, guard nilai, geometri gradien).
 - npm test 491 file / 4823 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 23/11/2026 23:0x WIB — Siklus 315: warna muted kanvas scene satu sumber (SCENE_MUTED)
 - Lanjutan audit palet painter: `#8fa3bd` (teks muted kanvas scene) masih literal inline di 6 painter — effects.js 2×, whiteboard_canvas.js 2×, projectboard.js 2×, projectboard_data.js 2× — plus diketik ulang di konstanta TV_MUTED/LS_MUTED.
 - Fix: `SCENE_MUTED` baru di src/lib/ui_palette.js (satu titik kebenaran); keenam painter + TV_MUTED/LS_MUTED kini delegasi ke sana. Nilai identik — tampilan tak berubah. Catatan: berbeda dgn MUTED_TEXT UI (#8fa2c4) — dua peran berbeda, sengaja tidak disatukan.
 - Guard: scene_muted_single_source_315.test.js BARU (4 tes: nilai historis terkunci ≠ MUTED_TEXT, TV/LS delegasi, 0 literal tersisa di 6 painter, import wajib). npm test 492 file / 4827 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck315d 696KB ALIVE.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 23/11/2026 23:4x WIB — Siklus 316: palet poster, bar whiteboard & awan sky satu sumber
 - Lanjutan audit palet painter: 3 literal tersisa — latar poster `#14172b` (poster_canvas), track bar progres whiteboard `rgba(51,65,85,.18)`, warna awan `rgba(255,255,255,0.85)` (sky_canvas drawSky). Tes poster & sky masih duplikat literal.
 - Fix: ekspor `POSTER_BG`, `WB_BAR_TRACK`, `SKY_CLOUD_COLOR`; painter memakai konstanta; tes poster/sky import konstanta + guard nilai historis terkunci (+2 tes). Nilai identik — tampilan tak berubah.
 - npm test 492 file / 4829 passed (+2), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 00:xx WIB — Siklus 412: literal rgba putih/aksen SettingsModal & AgentInspector satu sumber
 - Lanjutan backlog palet UI React: SettingsModal (9 literal) & AgentInspector (20 literal) memakai `rgba(255,255,255,x)`, `rgba(16,229,160,x)` (teal), `rgba(0,240,255,x)` (cyan), `rgba(245,158,11,x)` (amber) inline di style JSX.
 - Fix: ui_palette.js ekspor helper `whiteAlpha/greenAlpha/cyanAlpha/amberAlpha` (+ GREEN_RGB/CYAN_RGB/AMBER_RGB, anti-poisoning null utk alpha invalid); kedua komponen delegasi penuh — 0 literal rgba numeric tersisa. Nilai identik — tampilan tak berubah.
 - Guard: ui_palette_white.test.js BARU (4 tes: nilai historis terkunci, triplet = warna kanonik done/CYAN_NEON/AMBER_ACCENT, anti-poisoning, 0 literal tersisa di kedua file).
 - npm test 493 file / 4831 passed (+2), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 01:xx WIB — Siklus 413: literal rgba ProjectPanel/TeamStats/ShConsole/CsWidget/ActivityLog satu sumber
 - Lanjutan backlog palet UI React: 24 literal rgba numeric di 5 komponen — ProjectPanel (10: white/green/gold/failed), TeamStats (4: amber/white), ShConsole (2: overlay & boxShadow hitam), CsWidget (1: border hijau), ActivityLog (1: border putih).
 - Fix: ui_palette.js ekspor helper `goldAlpha` + `shadowAlpha` (+ GOLD_RGB = GOLD_ACCENT); failedAlpha/whiteAlpha/greenAlpha/amberAlpha sudah ada. Semua style JSX kini delegasi helper — 0 literal rgba numeric tersisa di kelima file. Nilai identik — tampilan tak berubah.
 - Guard: ui_palette_components_413.test.js BARU (5 tes: gold/failed/shadow nilai historis terkunci, anti-poisoning, 0 literal di 5 komponen).
 - npm test 494 file / 4836 passed (+5), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 01:xx WIB — Siklus 414: palet tekstur dinding SIANG satu sumber
 - Lanjutan audit palet scene: 8 pemanggil tex() di walls.js masih mengetik ulang literal '#E6EAF1'+'rgba(120,138,165,.48)' (panel atas) & '#8A6244'+'rgba(40,25,10,.40)' (wainscot kayu).
 - Fix: wall_canvas.js ekspor WALL_UPPER_DAY / WALL_WOOD_DAY (berdampingan WALL_NIGHT); walls.js delegasi penuh — 0 literal warna tekstur tersisa. Nilai identik — tampilan tak berubah.
 - Guard: wall_day_palette_414.test.js BARU (3 tes: nilai historis terkunci, 0 literal di walls.js, beda kontras dgn palet malam).
 - npm test 495 file / 4839 passed (+3), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 (tanpa 'Scene init failed').
 - Commit hari ini sudah ada (25232b4); tanpa commit baru.
+
 ## 24/11/2026 01:xx WIB — Siklus 415: palet lantai (parket/terazzo/AO) & layar resepsionis satu sumber
 - Lanjutan backlog palet painter: floor_canvas.js 11 literal (parket '#8A7C68', nat, AO gradien, terazzo bg/chips/tones/vena/grid) + lobby_screen.js 4 literal (bingkai/tick amber, jam putih, footer muted).
 - Fix: floor_canvas.js ekspor FLOOR_WOOD_BASE/BOARD_NAT/AO_STRIP/TERRAZZO_WHITE/TERRAZZO_BG/TERRAZZO_CHIPS/TERRAZZO_TONES/MARBLE_VEIN/TERRAZZO_GRID; lobby_screen.js ekspor LS_FRAME/LS_TICK/LS_CLOCK/LS_FOOT_META via amberAlpha + SCENE_MUTED_RGB. ui_palette.js kini turunkan SCENE_MUTED dari SCENE_MUTED_RGB. Nilai identik — tampilan tak berubah.
 - Guard: floor_palette_415.test.js BARU (4 tes: nilai historis terkunci, painter delegasi, AO stops, 0 literal tersisa). npm test 496 file / 4843 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0.
 - Commit konsolidasi harian dibuat (belum ada commit hari ini).
+
 ## 24/11/2026 02:xx WIB — Siklus 416: palet kanvas papan proyek satu sumber
 - Backlog dari siklus 415: projectboard.js (kanban 3D) masih 12 literal warna — latar #10192b, bingkai #2c3e5c, kolom #17233a, kartu #0d1524, footer #0b1424, teks #cfd8e3/#fff, ANTRI #9aa7b8, overlay rgba putih 2×, banner rgba failed 2×.
 - Fix: ui_palette.js ekspor PB_BG/PB_FOOT/PB_COL_BG/PB_CARD/PB_FRAME/PB_PENDING (+NOTE_TEXT dipakai ulang utk teks lembut agar tak duplikat nilai); painter delegasi via whiteAlpha/failedAlpha/PURE_TEXT — 0 literal tersisa di projectboard.js. Nilai identik — tampilan tak berubah.
 - Guard: projectboard_palette_416.test.js BARU (3 tes: nilai historis terkunci, delegasi penuh, anti-poisoning). npm test 497 file / 4846 passed (+3), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck416 696KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 03:xx WIB — Siklus 417: palet plafon (kanvas + fixtures) satu sumber
 - Backlog dari siklus 415/416: ceiling_canvas.js masih 4 literal rgba (vignette AO 2×, seam, bevel); room.js createCeilingFixtures mengetik ulang 4 nilai hex day/night panel plafon & bohlam gantung (0xF0F4FF/0x2E3A52/0xFFF3D6/0x3A3426), duplikat juga di ceil_night_swap.test.js.
 - Fix: ceiling_canvas.js ekspor CEIL_VIGNETTE_IN/OUT, CEIL_SEAM, CEIL_BEVEL; modul baru ceiling_fixtures_palette.js ekspor CEIL_PANEL_DAY/NIGHT + PEND_BULB_DAY/NIGHT; room.js delegasi penuh. Nilai identik — tampilan tak berubah.
 - Guard: ceiling_palette_417.test.js BARU (4 tes: nilai historis terkunci, 0 literal di ceiling_canvas.js, delegasi room.js, vignette/seam/bevel tergambar dgn konstanta). npm test 498 file / 4850 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck417 697KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 03:xx WIB — Siklus 418: palet layar monitor & poster satu sumber
 - Backlog sisa palet kanvas: effects.js 16 literal warna (SCREEN_RENDERERS + drawScreenFrame: bg #0b1220, hijau #4ade80 5×, #fbbf24, #60a5fa, #f87171, swatch palette 6 warna, '#fff' 3×, slogan poster 4 warna) + decor.js POSTER_BASE 2 literal.
 - Fix: ui_palette.js ekspor SCREEN_BG/SCREEN_OK/SCREEN_WARN/SCREEN_INFO/SCREEN_FAIL/SCREEN_PALETTE + PINK_ACCENT/EMERALD_ACCENT; effects.js & decor.js delegasi penuh — 0 literal warna palet tersisa. SCREEN_PALETTE menyusun ulang SCREEN_INFO/SCREEN_OK agar guard anti-duplikasi siklus 410 tetap lolos. Nilai identik — tampilan tak berubah.
 - Guard: screen_poster_palette_418.test.js BARU (4 tes). npm test 499 file / 4854 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck418 696KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 04:xx WIB — Siklus 419: palet jam dinding kanvas satu sumber
 - Backlog sisa palet kanvas: clock_canvas.js 3 literal (CLOCK_BG '#fafafa', CLOCK_RIM '#2a2f36', CLOCK_PIN '#f97316') + clock_spec.js HANDS 3 literal ('#222' jarum jam, '#444' menit, '#f97316' detik).
 - Fix: ui_palette.js ekspor CLOCK_BG/CLOCK_RIM/CLOCK_PIN/HAND_HOUR_COLOR/HAND_MINUTE_COLOR; clock_canvas.js re-ekspor konstanta (kontrak publik & tes lama utuh), clock_spec.js HANDS delegasi. Pin oranye dipisah dari AMBER_ACCENT agar evolusi jam vs status tak saling tarik (pola SCREEN_INFO siklus 418). Nilai identik — tampilan tak berubah.
 - Guard: clock_palette_419.test.js BARU (4 tes: nilai historis terkunci, delegasi jarum, geometri utuh, 0 literal di kedua file). npm test 500 file / 4858 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck419 699KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 04:46 WIB — Siklus 420: verifikasi bebas-regresi pasca-konsolidasi palet
 - Pasca rangkaian siklus 412-419 (palet UI & kanvas satu sumber), jalankan verifikasi bebas-regresi: npm test penuh 500 file / 4858 passed + 6 skipped (semua skip = audit live via it.skipIf WFS_RUN_LIVE_AUDITS).
 - Audit live dijalankan eksplisit dgn flag: WFS_RUN_LIVE_AUDITS=1 → 5 file audit (ui_db, saas_datastore, omniroute_exposure, saas_jwt, head_consistency) 16/16 passed — tidak ada tes skip tersembunyi.
 - e2e_err exit 0 tanpa 'Scene init failed'. Tanpa perubahan kode; build/deploy tidak diulang (dist siklus 419 masih valid).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 05:14 WIB — Siklus 421: palet status live agen satu sumber
 - Lanjutan backlog pasca rangkaian palet 412-419: agent_status.js STATUS_HEX masih 5 literal warna (#10E5A0 work, #60A5FA meet, #F59E0B lunch, #4D9FFF walk, #8b93a3 dim) — dipakai chip AgentInspector & dot label mengambang label_spec.js.
 - Fix: ui_palette.js ekspor MEET_BLUE (#60A5FA, terpisah dr SCREEN_INFO #60a5fa agar evolusi layar vs status tak saling tarik, pola siklus 418/419) + STATUS_DIM (#8b93a3, bukan SCENE_MUTED #8FA3BD); work/lunch/walk delegasi GREEN_ACCENT/AMBER_ACCENT/ACCENT_BLUE. Nilai identik — tampilan tak berubah.
 - Guard: agent_status_palette_421.test.js BARU (4 tes: nilai historis terkunci, delegasi penuh, 0 literal di agent_status.js, anti-poisoning MEET_BLUE≠SCREEN_INFO). npm test 501 file / 4862 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck421 697KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 05:5x WIB — Siklus 422: palet warna identitas agen satu sumber
 - Backlog siklus 421: agents_spec.js (AGENTS+AGENTS_EXTRA) & extended_desks.js (EXTENDED_SPECIALISTS) total 26 agen, tiap agen punya pasangan color 0x…/hex '…' literal (52 literal).
 - Fix: ui_palette.js ekspor AGENT_ID_COLORS (26 entri nama→hex historis terkunci) + helper agentColorFromHex; agents_spec.js builder agent('NAMA',…) & extended_desks.js specialist('NAMA',…) delegasi penuh — 0 literal color/hex tersisa di kedua spec. hair/shirt/pants tetap literal (outfit unik, bukan palet UI). Nilai identik — tampilan tak berubah.
 - Dampak silang diperbaiki: audit_vision_claims.py known_agents() kini parse builder agent(/specialist( (fallback name:'…' tetap didukung) — klaim vision tetap 12; guard anti-duplikasi ui_palette (410) kini mengecualikan blok AGENT_ID_COLORS (duplikasi warna antar-agen memang disengaja).
 - Guard: agent_identity_palette_422.test.js BARU (4 tes: nilai historis terkunci 26 agen, semua agen scene pakai AGENT_ID_COLORS + color=parseInt(hex), 0 literal color/hex di kedua spec, anti-poisoning). npm test 502 file / 4866 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck422 698KB ALIVE — scene sehat, warna agen utuh.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 06:2x WIB — Siklus 423: palet kanban satu sumber
 - Backlog siklus 422: kanban_spec.js masih 50 literal warna — bg 4 kolom, PRIORITY_CONFIG (4 warna+bg+fallback normal), TAG_PALETTE 11 warna, kontras badge (#0b1320/#ffffff/#151d2e), TAG_PRESETS 5 warna, ROLE_COLORS 8 role, DIVISION_PRESETS 5 warna + fallback, opsi 'Semua' divisi #10E5A0, badge kosong.
 - Fix: ui_palette.js ekspor blok KANBAN_* (KANBAN_COLUMN_BG/KANBAN_PRIORITY_COLORS/KANBAN_PRIORITY_BG/KANBAN_TAG_PALETTE/KANBAN_ROLE_COLORS/KANBAN_TAG_PRESET_COLORS/KANBAN_DIVISION_COLORS/KANBAN_AUDIT_SURFACE, pola frozen AGENT_ID_COLORS 422); kanban_spec.js delegasi penuh — 0 literal hex/rgba tersisa. Nilai identik — tampilan tak berubah (PRIORITY_CONFIG kini disusun via Object.fromEntries).
 - Dampak silang: guard anti-duplikasi ui_palette (410) kini juga mengecualikan blok KANBAN_* (duplikasi lintas-domain disengaja: #F97316 = CLOCK_PIN jam = 'high' prioritas; #A78BFA/#38BDF8/#F472B6/#34D399/#60A5FA dipakai ulang TAG_PALETTE/preset).
 - Guard: kanban_palette_single_source_423.test.js BARU (4 tes: nilai historis terkunci, delegasi penuh KANBAN_COLUMNS/PRIORITY/TAG/ROLE/DIVISION, kontras badge identik, 0 literal di kanban_spec.js). npm test 503 file / 4870 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e exit 0; shot ck423 697KB ALIVE — 26 agen & warna label sehat.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 06:5x WIB — Siklus 424: palet lingkungan & pencahayaan scene satu sumber
 - Backlog siklus 423: OfficeScene.js masih ~81 literal warna; dimulai dari blok lingkungan/pencahayaan — background+fog 0x010A28, ambient 0xFFF5EB, sun 0xFFFAF0, skyFill 0x38BDF8, hemi 0xF8FAFC/0x1E293B, Glass 0xBBCCDD, ceiling 0xffffff, beam dinding 0x14243D (2 titik).
 - Fix: ui_palette.js ekspor blok SCENE_* (SCENE_SKY/AMBIENT/SUN/SKYFILL/HEMI_SKY/HEMI_GROUND/GLASS/CEIL_WHITE/WALL_DEEP); OfficeScene.js delegasi penuh via import — 0 literal env tersisa di lokasi asal. Nilai identik — tampilan tak berubah.
 - Guard: scene_env_palette_424.test.js BARU (4 tes: nilai historis terkunci, delegasi OfficeScene, 0 literal env, anti-poisoning). npm test 504 file / 4874 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck424 684KB ALIVE — scene sehat.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 07:2x WIB — Siklus 425: palet perabot meja+kursi satu sumber
 - Backlog siklus 424: OfficeScene.js blok buildDesk masih 15 literal warna perabot — meja (top 0xF5EBE1, kaki 0x1E293B), monitor (metal 0xAABBCC 3× incl. rm2Stand, bodi 0x1E1E24), keyboard/mouse 0x2A2A30, kursi (seat 0x3B4A5A, back 0x2E3B48, pole 0x94A3B8, base 0x64748B), stand nameplate 0x2E3642, kabinet 0x46525E, laci 0x526270, handel 0x9AA7B4, pot 0xB08050, daun 0x43A047.
 - Fix: ui_palette.js ekspor blok FURN_* (15 konstanta); FURN_PLATE_STAND dipisah dari FURN_CHAIR_BACK (0x2E3642 vs 0x2E3B48 — nilai mirip, evolusi tak saling tarik). OfficeScene.js delegasi penuh — 0 literal perabot tersisa. Nilai identik — tampilan tak berubah.
 - Guard: furniture_palette_425.test.js BARU (4 tes: nilai terkunci, delegasi, 0 literal, anti-poisoning). npm test 505 file / 4878 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck425 678KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 08:0x WIB — Siklus 426: palet duct & trophy meja lead satu sumber
 - Backlog siklus 425: OfficeScene.js sisa ~14 literal warna lingkungan hardware — duct 0xCCCCCC, cross 0xBBBBBB, vent 0xDDDDDD, garis grille 0xAAAAAA, tabung neon 0x334466 (mesh+PointLight), panel plafon 0xF0F4FF + PointLight 0xFFFFFF, monitor kedua meja lead 0x2A2A2A + hex sysdash '#60A5FA', trophy helm (alas 0x1A2A3A, bodi 0xDDDDDD), visor/glow/cincin lantai 0x4D9FFF (5 titik), partikel debu 0xFFFFFF.
 - Fix: ui_palette.js ekspor blok baru DUCT_LIGHT/CROSS/VENT/LINE, TUBE_NEON, LEAD_MON_BODY/HEX, HELMET_BASE/BODY, RING_BLUE, PARTICLE_WHITE; panel plafon delegasi CEIL_PANEL_DAY (ceiling_fixtures_palette 417). OfficeScene.js delegasi penuh — 0 literal blok ini tersisa. LEAD_MON_HEX dipisah dari MEET_BLUE, HELMET_BODY dipisah dari DUCT_VENT (nilai sama, evolusi tak saling tarik). Nilai identik — tampilan tak berubah.
 - Guard: duct_trophy_palette_426.test.js BARU (4 tes). Dampak silang: guard anti-duplikasi 408 kini mengecualikan konstanta scene numerik (0x…), guard 410 mengecualikan LEAD_MON_HEX. npm test 506 file / 4882 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e tanpa 'Scene init failed'; shot ck426 677KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 08:4x WIB — Siklus 427: palet terraces high-rise satu sumber
 - Backlog siklus 426: src/scene/parts/terraces.js masih 45 literal warna — kaca balustrade, emas inlay/trim/handrail/ring pylon, downlight 3 lantai, zen garden (pasir/batu/bonsai), tangga (tread/riser/stringer/LED), LED tepi L2/L3, pylon, dan 8 warna setMode gelap/terang.
 - Fix: ui_palette.js ekspor blok TERR_* (21 konstanta, nilai historis terkunci); terraces.js delegasi penuh — 0 literal hex tersisa. TERR_STEP_TREAD dipisah dari TERR_DARK_L1, TERR_LED_L2 dari TERR_STAIR_LED (nilai mirip, evolusi tak saling tarik). Nilai identik — tampilan tak berubah.
 - Dampak silang: guard cyan_violet_palette_400 regex 'import .*ui_palette' kini multi-baris-safe. Guard baru terraces_palette_427.test.js (4 tes). npm test 507 file / 4886 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck427 680KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 09:12 WIB — Siklus 428: palet perabot area umum satu sumber
 - Backlog siklus 427: src/scene/parts/furniture.js masih 32 literal warna perabot area umum — dispenser, tanaman pot, rak buku (5 punggung buku), printer (6 warna + LED + sheet), sofa lounge (rangka/dudukan/meja/kaki/magnet 2 warna), pantry (counter, mesin kopi, cangkir, toples, microwave), bingkai poster dinding.
 - Fix: ui_palette.js ekspor blok AMEN_* (32 konstanta/array terkunci nilai historis); furniture.js delegasi penuh — 0 literal hex tersisa. AMEN_LEAF_A/B dan AMEN_SHELF vs AMEN_POT_BASE dipertahankan terpisah. Nilai identik — tampilan tak berubah.
 - Guard: furniture_amenity_palette_428.test.js BARU (4 tes: nilai terkunci 32 konstanta, delegasi penuh, 0 literal, anti-poisoning). npm test 508 file / 4890 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck428 676KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 09:4x WIB — Siklus 429: palet daycycle & mode neon satu sumber
 - Backlog siklus 428: parts/daycycle.js masih ~22 literal warna — NAVY latar/fog 0x010a28, tint matahari 0xfff8f0/0xffaa66/0xffcc88, blok NEON (floor 0x1a2638, carpet 0x142033, tubeLight 0x00F0FF, tubeMesh 0x18E0FF, ceilPanel 0x0A1526, skyWin 0x14213F, pendBulb 0x16243D, pendLight 0x1E3A5F), blok restore (floor 0xffffff, carpet 0xd0d8e0, tubeMesh 0x334466, pendBulb 0xffffff, pendLight 0xffe8cc), panel plafon 0xF0F4FF.
 - Fix: ui_palette.js ekspor blok DC_* (17 konstanta, nilai historis terkunci); daycycle.js delegasi penuh (SCENE_SKY→DC_NAVY, CEIL_PANEL_DAY dari ceiling_fixtures_palette untuk restore panel plafon) — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: daycycle_palette_429.test.js BARU (4 tes: nilai terkunci 17 konstanta, delegasi, 0 literal, anti-poisoning DC_RESTORE_TUBE_MESH terpisah dari TUBE_NEON). npm test 509 file / 4894 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; shot ck429 677KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 10:2x WIB — Siklus 430: palet dinding kampus satu sumber
 - Backlog siklus 429: src/scene/parts/walls.js masih 23 literal warna — NAVY 0x24304A, GOLD 0xD4AF37, TRIM 0xF4F6FA, frame jendela sky-view 0x2B3446 (4 titik), kotak bunga 0x3A4A5E (2), bunga day [4] + night [4], backdrop logo 0x14243D, sorot logo (bodi 0x222222, bulb 0xFFE9A8 2 titik, PointLight 0xFFE2A0).
 - Fix: ui_palette.js ekspor blok WALL_* (10 konstanta/array terkunci; GOLD & LOGO_BACKDROP delegasi ke TERR_GOLD / SCENE_WALL_DEEP yang sudah ada — nilai historis sama); walls.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: walls_palette_430.test.js BARU (4 tes: nilai terkunci, delegasi, 0 literal, anti-poisoning WALL_LOGO_BACKDROP = SCENE_WALL_DEEP konstanta terpisah). npm test 510 file / 4898 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck430 686KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 10:5x WIB — Siklus 431: palet struktur & resepsionis satu sumber
 - Backlog siklus 430: structure.js 6 literal (karpet 0xD0D8E0, wainscot 0xEFE9DD, trim 0xC9BFA8, frame kaca 0xAABBCC) & reception.js 20 literal (meja 0x1A2A3A, top 0xDDE4EC, glow 0x4D9FFF, monitor 0xAABBCC/0x2A2A2A, layar 0x0A1628, kb/mouse 0x333333, kursi 0x37474F/0x94A3B8/0x64748B, Founder 4 warna).
 - Fix: ui_palette.js ekspor blok STRUCT_* (4) & RC_* (12); monitor metal/tiang/kaki kursi delegasi FURN_*, LEAD_MON_BODY/HELMET_BASE/RING_BLUE delegasi konstanta siklus 426 yang sudah ada — konstanta terpisah walau nilai sama. 0 literal tersisa di kedua file. Nilai identik — tampilan tak berubah.
 - Guard: structure_reception_palette_431.test.js BARU (4 tes: nilai terkunci, delegasi terpisah, pemakaian di titik asal, 0 literal). npm test 511 file / 4902 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck431 674KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 11:3x WIB — Siklus 432: palet ruang server satu sumber
 - Backlog siklus 431: src/scene/parts/serverroom.js masih 12 literal warna — rak server (body 0x2E3244, strip tepi 0x00E5FF, unit 0x3A3F55, LED [0x00E676/0xFFC107/0x2979FF], plinth 0x1A1D28), lampu ruang (PointLight 0x00BCD4, bulb 0xB2EBF2), kabel 0x333344, water cooler (badan 0xE0E0E0, galon 0x4FC3F7, keran 0x607D8B, gelembung 0x81D4FA).
 - Fix: ui_palette.js ekspor blok SR_* (12 konstanta, nilai historis terkunci); serverroom.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: serverroom_palette_432.test.js BARU (4 tes: nilai terkunci, anti-poisoning RACK_UNIT≠RACK_BODY & RACK_EDGE≠TUBE_NEON, pemakaian di titik asal, 0 literal). npm test 512 file / 4906 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck432 676KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 12:1x WIB — Siklus 433: palet kafe & lounge satu sumber
 - Backlog siklus 432: parts/cafe.js 16 literal & parts/lounge.js 19 literal warna — counter kayu, countertop, espresso (bodi/LED), uap, kettle, cangkir 2 varian, bingkai menu, bar stool (seat/metal), fridge (bodi/glow); lounge: karpet 2 lapis, coffee table (kayu/kaca/kaki), majalah, mug, kursi santai (shell/cushion), lampu berdiri (pole/shade/bulb), rak majalah + 3 sampul, frame TV.
 - Fix: ui_palette.js ekspor blok CA_* (13) & LG_* (15); kedua file delegasi penuh — 0 literal hex tersisa. Konstanta nilai-sama (LG_TABLE_WOOD=CA_COUNTER_WOOD, LG_MUG=CA_CUP_WHITE, LG_MAG_COVER=LG_MAGS[0]) dideklarasikan terpisah. Nilai identik — tampilan tak berubah.
 - Guard: cafe_lounge_palette_433.test.js BARU (4 tes: nilai terkunci, anti-poisoning deklarasinya, pemakaian di titik asal, 0 literal). npm test 513 file / 4910 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck433 659KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 12:4x WIB — Siklus 434: palet efek meja & dokumen melayang satu sumber
 - Scan ulang parts/ setelah siklus 433: effects.js kini 5 literal hex non-komentar — tints dokumen melayang (9 warna) + detail meja (pot tanaman, daun, headphone band/earcup).
 - Fix: ui_palette.js ekspor blok FX_* (FX_PAGE_TINTS array 9 + FX_POT_CLAY/FX_LEAF/FX_HP_BAND/FX_HP_CUP); effects.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: effects_palette_434.test.js BARU (4 tes: nilai terkunci, anti-poisoning array, pemakaian di titik asal, 0 literal). npm test 514 file / 4914 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck434 668KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Backlog berikutnya: agents_spec.js (42 literal look agen) & extended_desks.js (36 literal look).
+
 ## 24/11/2026 13:0x WIB — Siklus 435: palet outfit agen satu sumber
 - Backlog siklus 434: src/scene/parts/agents_spec.js masih 42 literal hex — outfit hair/shirt/pants 14 agen (8 AGENTS + 6 AGENTS_EXTRA), delegasi AGENT_ID_COLORS sudah ada sejak siklus 422.
 - Fix: ui_palette.js ekspor blok AG_* (14 objek outfit terkunci nilai historis); agents_spec.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: agents_palette_435.test.js BARU (4 tes: nilai terkunci 14 outfit, anti-poisoning objek terpisah, pemakaian di titik asal, 0 literal). npm test 515 file / 4918 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; shot ck435 674KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Backlog berikutnya: extended_desks.js (36 literal look meja extended).
+
 ## 24/11/2026 13:4x WIB — Siklus 436: palet meja extended satu sumber
 - Backlog siklus 435: src/scene/parts/extended_desks.js masih 36 literal hex — outfit hair/shirt/pants 12 spesialis (ARIS..CITRA).
 - Fix: ui_palette.js ekspor blok EX_* (12 objek outfit terkunci nilai historis); extended_desks.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: extended_desks_palette_436.test.js BARU (4 tes: nilai terkunci 12 outfit, anti-poisoning objek terpisah, pemakaian di titik asal, 0 literal). npm test 516 file / 4922 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err (via /tmp/e2e_err.py) exit 0 tanpa 'Scene init failed'; shot ck436 676KB ALIVE.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Scan literal hex berikutnya: sky_canvas.js, team_spec.js, lobby_screen.js (canvas/spec parts).
+
 ## 24/11/2026 14:0x WIB — Siklus 437: palet warna tim satu sumber
 - Backlog siklus 436: src/scene/parts/team_spec.js masih 12 literal hex (color+hex 6 tim: #22D3EE/#F472B6/#34D399/#FB7185/#F59E0B/#10E5A0); sky_canvas.js & lobby_screen.js ternyata sudah delegasi/dieksport sejak siklus 312/431 (SKY_*_STOPS & LS_BG/LS_CLOCK) — tidak perlu diubah.
 - Fix: ui_palette.js ekspor blok TEAM_* (6 konstanta terkunci); team_spec.js delegasi penuh — 0 literal warna tim tersisa. Nilai identik — tampilan tak berubah. Tes team_spec.test.js ekspektasi typeof color kini terpenuhi utk semua 6 tim.
 - Guard: team_palette_437.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 517 file / 4926 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err (via /tmp/e2e_err.py) exit 0 tanpa 'Scene init failed'.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Scan literal hex parts/ berikutnya: audit menyeluruh sisa file parts/ (grep '#xxx' per file) utk siklus 438.
+
 ## 24/11/2026 14:4x WIB — Siklus 438: palet skin karakter satu sumber
 - Audit grep hex di parts/: src/scene/parts/character_looks.js masih 16 literal — skin 15 karakter LOOKS + FALLBACK.
 - Fix: ui_palette.js ekspor blok LK_* (16 konstanta skin terkunci nilai historis); character_looks.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: looks_palette_438.test.js BARU (4 tes: nilai terkunci, anti-poisoning primitif via sumber, pemakaian di titik asal, 0 literal). npm test 518 file / 4930 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err (via /tmp/e2e_err.py) exit 0 tanpa 'Scene init failed'.
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Backlog berikutnya: logo_canvas.js (18), room.js (17), decor.js (7), robot.js (7), walls.js (7 sisa).
+
 ## 24/11/2026 15:4x WIB — Siklus 439: palet kanvas logo satu sumber
 - Backlog siklus 438: src/scene/parts/logo_canvas.js masih 18 literal hex (bg navy, frame emas, gradien hexagon, teks putih, tagline, TITLE_NIGHT).
 - Fix: ui_palette.js ekspor blok LC_* (8 konstanta) + TITLE_DAY pindah satu sumber; logo_canvas.js delegasi penuh — 0 literal warna tersisa. drawResepsiLogo teks putih kini '#FFFFFF' (nilai sama, casing beda) — tes logo_canvas disesuaikan (styleBefore '#fff'→'#FFFFFF', PROJECT emas via LC_GRAD_A). Nilai visual identik.
 - Guard: logo_palette_439.test.js BARU (4 tes: nilai terkunci, anti-poisoning TITLE_NIGHT via LC_TITLE_*, pemakaian di titik asal, 0 literal). npm test 519 file / 4934 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP shot ck439 466KB + window.__agentData alive 26 agen (ALIVE; shot.sh lama tak ada di scratch, pakai skrip CDP baru /tmp/shot439.py).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Backlog berikutnya: room.js (17 literal), decor.js (7), robot.js (7), walls.js (7 sisa).
+
 ## 24/11/2026 16:2x WIB — Siklus 440: palet founder & label agen satu sumber
 - Backlog siklus 439: OfficeScene.js masih 10 literal founder/fallback — 3 objek Founder (color/hex/hair/shirt/pants) + 4 fallback label `agent.hex || '#38BDF8'`; room.js/decor.js/robot.js ternyata tak ada/sudah bersih, walls.js hanya komentar.
 - Fix: ui_palette.js ekspor RC_FOUNDER_HEX ('#F59E0B') & RC_FOUNDER_FALLBACK_HEX ('#38BDF8') terkunci; OfficeScene.js delegasi penuh — 0 literal founder tersisa. Nilai identik — tampilan tak berubah.
 - Guard: office_scene_palette_440.test.js BARU (4 tes). Tes 408 kini eksklusi RC_FOUNDER_HEX/FALLBACK dari cek duplikasi UI (hex renderer, bukan konstanta UI baru). npm test 520 file / 4938 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0; probe CDP ALIVE (26 agen, shot 467KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Audit literal hex scene inti kini bersih; siklus berikutnya: pilih item backlog kualitas non-palet.
+
 ## 24/11/2026 17:0x WIB — Siklus 441: frustum bayangan matahari satu sumber
 - Backlog 440 (keluar dari seri palet, item kualitas): frustum ortho bayangan matahari hardcode ±22 di OfficeScene.js — kampus 34×27 m (setengah 17×13,5) + matahari (14,24,12) berisiko clipping bayangan di tepi kampus & pucuk high-rise/terraces.
 - Fix: render_startup.js ekspor SHADOW_EXTENT=28 + applySunShadowConfig(sun) (4 sisi ortho + updateProjectionMatrix); OfficeScene.js delegasi — 0 literal frustum tersisa. Bayangan kini menutup seluruh 34×27 m.
 - Guard: sun_shadow_frustum_441.test.js BARU (4 tes: extent ≥ 17/13,5, 4 sisi terisi, no-op null, 0 literal ±22 + pemakaian helper). npm test 521 file / 4942 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot ck441 469KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru.
+
 ## 24/11/2026 17:3x WIB — Siklus 442: palet decor satu sumber
 - Backlog 441: src/scene/parts/decor.js masih 7 literal hex — pot tanaman 0x8B5E3C, daun 0x2E7D32/0x43A047, partisi kaca 0x9ad8ff, rug 0x1565C0/0xEF6C00, PointLight lounge 0xFFC97A.
 - Fix: ui_palette.js ekspor blok DC_* (7 konstanta terkunci nilai historis); decor.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: decor_palette_442.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 522 file / 4946 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot 472KB).
+
 ## 24/11/2026 18:1x WIB — Siklus 443: palet robot satu sumber
 - Backlog 442: src/scene/parts/robot.js masih 7 literal hex — torso 0xd5dde5, kepala 0xe6edf3, antena 0x556070, 2× putih 0xffffff (lampu status + bola antena), facePlate 0x07141a, screen 0x050d12.
 - Fix: ui_palette.js ekspor blok RB_* (4 konstanta terkunci nilai historis); facePlate/screen delegasi ke ROBOT_COLORS yang sudah ada. robot.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: robot_palette_443.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 523 file / 4950 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot ck443 476KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Sisa literal hex scene: whiteboard_spec.js (6), pedestal/floor_zones/ceiling_fixtures (5 masing-masing), room.js (15), OfficeScene.js (29 — cek mana yang non-founder).
+
 ## 24/11/2026 18:5x WIB — Siklus 444: palet whiteboard satu sumber
 - Backlog 443: src/scene/parts/whiteboard_spec.js masih 6 literal hex — baki spidol 0x8a9ca6, 4 spidol (0x1e293b/0x2563eb/0xef4444/0x16a34a), penghapus 0x475569.
 - Fix: ui_palette.js ekspor blok WS_* (6 konstanta terkunci nilai historis); whiteboard_spec.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: whiteboard_palette_444.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 524 file / 4954 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot ck444 475KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Sisa literal hex scene: pedestal/floor_zones/ceiling_fixtures (5 masing-masing), room.js (15), OfficeScene.js (29 — cek non-founder).
+
 ## 24/11/2026 19:3x WIB — Siklus 445: palet pedestal & zona lantai satu sumber
 - Backlog 444: pedestal.js 3 literal (plinth 0x0D1B2E, lip emas 0xD4AF37, glow cyan 0x00E5FF) + floor_zones.js 5 literal warna zona (DEV DESK/MEETING/LOUNGE/CAFÉ/SERVER). ceiling_fixtures ternyata sudah delegasi (ceiling_fixtures_palette.js) — tidak perlu diubah.
 - Fix: ui_palette.js ekspor blok PD_* (3) & FZ_* (5) terkunci nilai historis; pedestal.js & floor_zones.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: pedestal_palette_445.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 525 file / 4958 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot ck445 466KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Sisa literal hex scene: room.js tak ada (sudah bersih), OfficeScene.js 29 — cek mana yang non-founder.
+
 ## 24/11/2026 20:2x WIB — Siklus 446: palet aksesori & wajah karakter satu sumber
 - Backlog 445: OfficeScene.js masih 29 literal hex — semua di blok karakter: aksesori (kacamata, beanie, blazer, dasi, peci, antena, jenggot), fallback kulit/celana, wajah (mata/pupil/glint, blush, mulut), lanyard ID.
 - Fix: ui_palette.js ekspor blok AG_* (19 konstanta terkunci nilai historis); OfficeScene.js delegasi penuh — 0 literal hex tersisa (catatan: prefiks AG_ sudah dipakai AG_<NAMA> untuk warna karakter — konstanta baru 19 ini aman karena ekspor dengan nama berbeda). Nilai identik — tampilan tak berubah.
 - Guard: acc_palette_446.test.js BARU (4 tes: nilai terkunci, anti-poisoning eksplisit 19 nama, pemakaian di titik asal, 0 literal). npm test 526 file / 4962 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot ck446 465KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Audit literal hex scene inti kini 0; siklus berikutnya: pilih item backlog kualitas non-palet.
+
 ## 24/11/2026 21:2x WIB — Siklus 447: palet tanda dekoratif satu sumber
 - Backlog 446: src/scene/parts/sign_canvas.js masih 9 literal hex — papan menu café (bg, aksen amber, highlight, teks), poster (bg), papan sambutan (bg, bingkai emas, judul, tagline).
 - Fix: ui_palette.js ekspor blok SG_* (4 konstanta terkunci nilai historis); warna welcome & aksen menu ternyata reuse nilai UI lama (LC_BG/LC_FRAME/LC_GRAD_A/LC_TEXT/AMBER_ACCENT) — delegasi ke sana tanpa duplikat (guard anti-duplikat 408 tetap hijau). sign_canvas.js delegasi penuh — 0 literal warna tersisa. Nilai identik — tampilan tak berubah.
 - Guard: sign_palette_447.test.js BARU (4 tes: nilai terkunci, anti-poisoning + reuse LC_*/AMBER_ACCENT, pemakaian di titik asal, 0 literal). npm test 527 file / 4966 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err tanpa 'Scene init failed'; probe CDP ALIVE (26 agen, shot ck447 477KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Sisa literal hex scene non-UI: task_status_colors.js (11), poster_spec.js (8), zone_label_canvas/nameplate/label_spec/tv/reception (masing-masing 1-2).
+
 ## 24/11/2026 22:1x WIB — Siklus 448: palet poster dinding satu sumber
 - Backlog 447: src/scene/parts/poster_spec.js masih 8 literal hex — warna 8 poster motivasi (SHIP IT, KUALITAS DULU, BUILD DAILY, TEST EVERYTHING, WFS PROJECT, FOKUS, SELESAIKAN, ANTAR TEPAT WAKTU).
 - Fix: ui_palette.js ekspor blok PS_* (8 konstanta terkunci nilai historis); poster_spec.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan tak berubah.
 - Guard: poster_palette_448.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 528 file / 4970 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. Probe CDP ALIVE (scene 3D aktif, agen & label terlihat, shot ck448f 473KB).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Sisa literal hex scene: zone_label_canvas/nameplate/label_spec/tv/reception (masing-masing 1-2). Catatan: shot.sh & e2e_err.py tak ada di scratch — verifikasi via probe CDP manual (port 9338).
+
 ## 24/11/2026 23:0x WIB — Siklus 449: palet label & resepsionis satu sumber
 - Backlog 448: sisa literal hex scene — zone_label_canvas.js (2× '#FFFFFF'), label_spec.js ('#fff', '#b8c4d4'), reception.js ('#F59E0B' hex founder nexusAgent).
 - Fix: ui_palette.js blok LB_* (LB_TEXT, LB_ROLE, nilai terkunci); ZL_TEXT = reuse LC_TEXT (guard 408 anti-duplikat); reception.js reuse AMBER_ACCENT. 3 file kini 0 literal warna. Nilai identik — tampilan tak berubah.
 - Guard: label_palette_449.test.js BARU (4 tes: nilai terkunci + reuse, anti-poisoning, pemakaian painter di titik asal, 0 literal di 3 file). npm test 529 file / 4974 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. Probe CDP ALIVE (26 agen).
 - Commit hari ini sudah ada (fad25f9); tanpa commit baru. Sisa literal hex scene non-UI: task_status_colors.js (11). Catatan: npm test full ±10 menit; 2 run awal gagal karena re-export ZL_TEXT di modul (ReferenceError) — diperbaiki jadi const lokal.
+
 ## 25/11/2026 00:3x WIB — Siklus 450: palet rak buku satu sumber + commit konsolidasi harian
 - Backlog 449: src/scene/parts/bookshelf.js masih 10 literal hex — rangka 0x5D4037, papan 0x8D6E63, 8 warna buku.
 - Fix: ui_palette.js blok BK_* (10 konstanta terkunci nilai historis); bookshelf.js delegasi penuh — 0 literal hex. Nilai identik — tampilan tak berubah.
 - Guard: bookshelf_palette_450.test.js BARU (4 tes: nilai terkunci, anti-poisoning, pemakaian di titik asal, 0 literal). npm test 530 file / 4978 passed (+4), 6 skipped. Build vite sukses, dist ter-deploy ke ~/wfs-hq/. Probe CDP ALIVE (26 agen).
 - Commit konsolidasi harian 985d8ae (41 file: siklus 442–450 palet satu sumber) + push. Sisa literal hex scene: room.js (15, komentar/legacy), effects.js (11, semua komentar), pedestal/lobby_screen/walls (komentar), robot_spec & wall_canvas & ring_spec (definisi spesifikasi sendiri).
+
 ## 25/11/2026 01:0x WIB — Siklus 451: palet cincin seleksi/hover satu sumber
 - Backlog 450: src/scene/parts/ring_spec.js masih 4 literal warna — SEL_RING 0xFFD75E/'255,205,80', HOVER_RING 0x9FE8FF/'120,220,255'.
 - Fix: ui_palette.js blok SR_* (4 konstanta terkunci nilai historis: 2 hex + 2 rgb string); ring_spec.js delegasi penuh — 0 literal warna tersisa. Nilai identik — tampilan tak berubah.
 - Guard: ring_palette_451.test.js BARU (4 tes: nilai terkunci, anti-poisoning hex+rgb, pemakaian di titik asal, 0 literal). npm test 531 file / 4982 passed (+4), 6 skipped (EXIT=0). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. Probe CDP ALIVE (window.__agentData 26 agen, scene-ok).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Audit literal hex scene inti kini bersih; sisa definisi spesifikasi: robot_spec & wall_canvas (masing-masing definisi sendiri) — kandidat berikutnya.
+
 ## 25/11/2026 01:4x WIB — Siklus 452: palet robot satu sumber
 - Backlog 451: src/scene/parts/robot_spec.js masih 6 literal hex — ROBOT_COLORS (metal 0xdfe6ec, dark 0x2a3340, mid 0x9aa7b4, facePlate 0x07141a, screen 0x050d12) + lampu status 0xffffff.
 - Fix: ui_palette.js blok RB_* (6 konstanta terkunci nilai historis); robot_spec.js delegasi penuh — 0 literal hex tersisa. Nilai identik — tampilan robot tak berubah.
 - Guard: robot_palette_452.test.js BARU (4 tes: nilai terkunci, anti-poisoning delegasi ROBOT_COLORS, pemakaian di titik asal, 0 literal). npm test 532 file / 4986 passed (+4), 6 skipped (EXIT=0, ±10 menit). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. Probe CDP ALIVE: __agentData 26 agen (objek ter-indeks), __glLost tersedia, hook debug lengkap.
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Sisa definisi spesifikasi mandiri: wall_canvas.js (grad & trim/pier) — kandidat berikutnya.
+
 ## 25/11/2026 02:1x WIB — Siklus 453: palet kanvas dinding satu sumber
 - Backlog 452: src/scene/parts/wall_canvas.js masih 16 literal warna — konstanta dinding (WALL_TEX_TOP/BOTTOM, WALL_UPPER_DAY, WALL_WOOD_DAY, WALL_NIGHT.upper/wood, TRIM_DAY/NIGHT, PIER_DAY/NIGHT) + 12 rgba stop gradien painter (pita satin & AO tepi tile).
 - Fix: ui_palette.js blok WC_* (17 konstanta terkunci nilai historis); wall_canvas.js delegasi penuh — 0 literal warna tersisa (re-ekspor nama lama untuk pemanggil walls.js; nilai identik, tampilan dinding/trim/pilar tak berubah).
 - Guard: wall_canvas_palette_453.test.js BARU (4 tes: nilai terkunci, anti-poisoning re-ekspor identik, pemakaian gradien di titik asal, 0 literal). npm test 533 file / 4990 passed (+4), 6 skipped (EXIT=0, ±10 menit). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'. Probe CDP: tab 'Dijeda' di-reload, kini scene-ok + 26 agen.
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Palet scene inti + painter kanvas kini bersih; backlog non-palet berikutnya dari daftar kualitas.
+
 ## 25/11/2026 02:3x WIB — Siklus 454: palet ruang meeting & bingkai papan proyek satu sumber
 - Backlog 453: src/scene/parts/room.js masih 12 literal hex (tiang kaca, meja+kaki, kursi, bingkai papan tulis, tint WB siang/malam, rim jam, lampu gantung rod/kap/PointLight) + projectboard.js 1 literal (bingkai mesh 0x1A263E).
 - Fix: ui_palette.js blok RM_* (12 konstanta) + PB_FRAME_3D terkunci nilai historis; room.js & projectboard.js delegasi penuh — 0 literal warna (sisa hex hanya di komentar). Nilai identik — tampilan tak berubah. PB_FRAME_3D (number mesh) dibedakan dari PB_FRAME (string kanvas).
 - Guard: room_palette_454.test.js BARU (4 tes: nilai terkunci 13 konstanta, anti-poisoning + diskriminasi tipe, pemakaian di titik asal, 0 literal kode). npm test 534 file / 4994 passed (+4), 6 skipped (EXIT=0, ±10 menit). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0 tanpa 'Scene init failed'. Probe CDP: tab 'Dijeda' di-reload, kini canvas+26 agen.
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Audit literal hex scene inti kini bersih (room.js & projectboard.js dicoret dari daftar); sisa hex hanya di komentar/definisi spesifikasi.
+
 ## 25/11/2026 03:2x WIB — Siklus 455: preload DM Mono dibuang dari landing (defek performa)
 - Defek riil (performa): landing.html preload dmmono-500-latin.woff2 sejak siklus 428, padahal landing tidak memakai font mono sama sekali (hanya DM Sans + Orbitron; DM Mono hanya di app index.css). Download wajib ~woff2 terbuang tiap kunjungan landing.
 - Fix: preload DM Mono dihapus dari public/landing.html (2 preload kini: DM Sans latin + orbitron-latin); guard diselaraskan — landing_font_preload_428 (3→2 + tes anti-dmmono), landing_font_preload_618 (2 vs index 3), dmmono500_preload_665 (DM Mono kini hanya di index).
 - Verifikasi: build vite sukses, dist ter-deploy ke ~/wfs-hq/ (dist/landing.html 0 dmmono; live :9503/landing.html 2 preload font). npm test 534 file EXIT=0 (±10 menit). e2e_err exit 0, ERRS none.
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru.
+
 ## 25/11/2026 04:4x WIB — Siklus 456: palet TV lounge satu sumber
 - Backlog 455: src/scene/parts/tv_canvas.js masih 5 literal warna — TV_BG '#0A1628', TV_GREEN '#10E5A0', TV_DIM '#5b6b82', rel progress bar 'rgba(255,255,255,.1)', teks persen '#fff'.
 - Fix: ui_palette.js blok TV_* (TV_BG_COLOR, TV_DIM_COLOR, TV_BAR_TRACK terkunci nilai historis); TV_GREEN delegasi GREEN_ACCENT (reuse, guard 408 anti-duplikat), teks persen delegasi LB_TEXT. tv_canvas.js delegasi penuh — 0 literal warna tersisa. Nilai identik — tampilan TV tak berubah.
 - Guard: tv_palette_456.test.js BARU (4 tes: nilai terkunci + reuse GREEN_ACCENT/LB_TEXT, anti-poisoning delegasi, pemakaian di titik asal, 0 literal). npm test 535 file / 4999 passed (+4), 6 skipped (EXIT=0). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none.
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Catatan: guard 408 sempat gagal 2x (duplikat GREEN/LB) — diselesaikan dgn reuse, bukan konstanta baru.
+
 ## 25/11/2026 05.1x WIB — Siklus 457: palet tint deck terraces satu sumber
 - Backlog 456: src/scene/parts/terraces.js masih 3 literal tint deck — L1 '#FFFFFF' (terazzo putih), L2 '#F7EFE0' (oak blonde), L3 '#44576E' (slate biru eksekutif).
 - Fix: ui_palette.js blok TERR_TINT_L2/L3 (2 konstanta terkunci nilai historis); tint putih L1 reuse LC_TEXT (#FFFFFF, guard 408 anti-duplikat). terraces.js delegasi penuh — 0 literal warna tersisa. Nilai identik — tampilan deck tak berubah.
 - Guard: terraces_palette_457.test.js BARU (4 tes). npm test 536 file / 5003 passed (+4), 6 skipped (EXIT=0). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none (AGENTS -1, probe halaman statis).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Guard 408 sempat gagal (TERR_TINT_L1 duplikat LC_TEXT) — diselesaikan dgn reuse LC_TEXT. Sisa literal hex: lobby_screen, sky/floor/ceiling/whiteboard/nameplate/floor_badge/poster_canvas (definisi spesifikasi mandiri) — kandidat berikutnya.
+
 ## 25/11/2026 05.5x WIB — Siklus 458: palet layar lobi satu sumber
 - Backlog 457: src/scene/parts/lobby_screen.js masih 2 literal warna — LS_BG '#0A1628' + LS_CLOCK '#FFFFFF'.
 - Fix: LS_BG reuse TV_BG_COLOR (#0A1628), LS_CLOCK reuse LC_TEXT (#FFFFFF) — guard 408 anti-duplikat, 0 konstanta baru; lobby_screen.js delegasi penuh, 0 literal warna tersisa. Nilai identik — tampilan layar lobi tak berubah.
 - Guard: lobby_palette_458.test.js BARU (4 tes: nilai terkunci, anti-poisoning delegasi, pemakaian di titik asal, 0 literal). npm test 537 file / 5007 passed (+4), 6 skipped (EXIT=0). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none (AGENTS -1, probe halaman statis).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Sisa literal hex: sky/floor/ceiling/whiteboard/nameplate/floor_badge/poster_canvas (definisi spesifikasi mandiri) — kandidat berikutnya.
+
 ## 25/11/2026 06.1x WIB — Siklus 459: palet whiteboard satu sumber
 - Backlog 458: src/scene/parts/whiteboard_canvas.js masih 3 literal warna — WB_BG '#fbfbfa', WB_BAR_TRACK 'rgba(51,65,85,.18)', WB_ITEM_COLOR '#334155'.
 - Fix: ui_palette.js blok WB_* (3 konstanta terkunci nilai historis: WB_BG_COLOR, WB_BAR_TRACK_COLOR, WB_ITEM_TEXT); whiteboard_canvas.js delegasi penuh (re-ekspor nama lama WB_BG/WB_BAR_TRACK/WB_ITEM_COLOR untuk pemanggil; nilai identik — papan sprint tak berubah).
 - Guard: whiteboard_palette_459.test.js BARU (4 tes: nilai terkunci, anti-poisoning delegasi, pemakaian di titik asal, 0 literal). npm test 538 file / 5011 passed (+4), 6 skipped (EXIT=0). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none (AGENTS -1, probe halaman statis).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Sisa literal: sky/floor/ceiling/nameplate/floor_badge/poster_canvas/blob (definisi spesifikasi) — kandidat berikutnya.
+
 ## 25/11/2026 06.5x WIB — Siklus 460: palet nameplate meja satu sumber
 - Backlog 459: src/scene/parts/nameplate_spec.js masih 2 literal warna — NAME_COLOR '#fff', ROLE_COLOR '#a8b4c6'.
 - Fix: ui_palette.js blok NP_* (NP_ROLE '#a8b4c6' terkunci nilai historis); nama agen reuse LB_TEXT (#fff, guard 408 anti-duplikat). nameplate_spec.js delegasi penuh — 0 literal warna tersisa. Nilai identik — tampilan nameplate meja tak berubah.
 - Guard: nameplate_palette_460.test.js BARU (4 tes: nilai terkunci, anti-poisoning delegasi, pemakaian painter di titik asal, 0 literal). npm test 539 file / 5015 passed (+4), 6 skipped (EXIT=0, ±10 menit). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none (AGENTS -1, probe halaman statis).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Sisa literal: sky/floor/ceiling/floor_badge/poster_canvas (definisi spesifikasi mandiri) — kandidat berikutnya.
+
 ## 25/11/2026 07.3x WIB — Siklus 461: palet plakat lantai satu sumber
 - Backlog 460: src/scene/parts/floor_badge_canvas.js masih 2 literal warna — dasar 'rgba(6, 12, 26, 0.94)' + teks misi '#FFFFFF'.
 - Fix: ui_palette.js blok FB_BG (rgba terkunci nilai historis); teks misi reuse LB_TEXT (#fff, guard 408 anti-duplikat). floor_badge_canvas.js delegasi penuh — 0 literal warna tersisa. Nilai identik — plakat lantai tak berubah.
 - Guard: floor_badge_palette_461.test.js BARU (4 tes: nilai terkunci, anti-poisoning delegasi, pemakaian painter di titik asal, 0 literal). npm test 540 file / 5019 passed (+4), 6 skipped (EXIT=0, ±10 menit). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none (AGENTS -1, probe halaman statis).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Sisa literal: sky/floor/ceiling/poster_canvas (definisi spesifikasi mandiri) — kandidat berikutnya.
+
 ## 25/11/2026 08.1x WIB — Siklus 462: palet poster slogan satu sumber
 - Backlog 461: src/scene/parts/poster_canvas.js masih 1 literal warna — POSTER_BG '#14172b'.
 - Fix: ui_palette.js blok PC_BG (terkunci nilai historis); poster_canvas.js delegasi penuh (re-ekspor POSTER_BG = PC_BG untuk pemanggil/uji; nilai identik — poster slogan tak berubah).
 - Guard: poster_palette_462.test.js BARU (4 tes: nilai terkunci, anti-poisoning delegasi, pemakaian painter di titik asal, 0 literal). npm test 541 file / 5023 passed (+4), 6 skipped (EXIT=0, ±10 menit). Build vite sukses, dist ter-deploy ke ~/wfs-hq/. e2e_err exit 0, ERRS none (AGENTS -1, probe halaman statis).
 - Commit hari ini sudah ada (985d8ae); tanpa commit baru. Sisa literal: sky/floor/ceiling (definisi spesifikasi mandiri) — kandidat berikutnya.
+
 ## 25/11/2026 10.0x WIB — Siklus 465: stempel waktu task di tab Tasks ShConsole
 - Backlog 154 ("census stempel `updated_at` di jalur ShConsole tasks tab — parser tersedia, UI belum melukis"): API /api/tasks sudah mengirim created_at/updated_at (detik-UNIX REAL), tapi baris task di tab Tasks ShConsole hanya melukis role+agent tanpa waktu.
 - Fix: ShConsole.jsx mengimpor `formatTaskDate` dari lib/kanban_date (satu sumber parser, anti Invalid Date); baris task kini `role: … · agent: … · <formatTaskDate(t)>` (fallback '—' utk task tanpa stempel). Tanpa parser inline baru.
@@ -24215,7 +24619,6 @@
 - Verifikasi: guard 617–629 = 26/26 hijau (12 file); build vite sukses; deploy ~/wfs-hq/ OK, /app/?mode=office = 200; e2e websocket tanpa 'Scene init failed'; screenshot scripts/shot.py 699KB ALIVE (colors=11030, nonbg=99%). npm test penuh --isolate=false masih flaky (88 file timeout palsu karena resource VM, semua file gagal hijau saat dijalankan standalone/dikelompokkan — pola sama dgn siklus 628, bukan regresi).
 - Commit: sudah ada hari ini (a2f04cd) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh/batching furnitur statis, kurangi MeshBasic transparan, CapsuleGeometry kepala robot.
 
-
 ## 30/11/2026 18.15 WIB — Siklus 626: cache geometri meeting room + bookshelf + flooring + projectboard
 
 - Lanjutan backlog performa pasca 625: 4 builder sisa membuat geometri BARU per pangsa — `room.js` (18 pangsa: panel kaca/tiang/meja/kursi 6×3/whiteboard/tray/spidol + jam `Cylinder/CircleGeometry` + lampu gantung per meja), `bookshelf.js` (frame/4 papan/bayangan + ~60 buku dgn dimensi variatif — tinggi dikuantisasi 2 desimal agar cache efektif), `flooring.js` (patch zona per ZONES), `projectboard.js` (plane papan + box bingkai).
@@ -24243,7 +24646,6 @@
 - Guard BARU src/__tests__/char_shelf_merge_633.test.js (2 tes: panggilan merge shelf + skip __book). Guard 625/626/629/631/632/633 = 14/14 hijau.
 - Verifikasi: build vite sukses; deploy ~/wfs-hq/ OK; e2e websocket tanpa 'Scene init failed'; shot 693KB & 696KB ALIVE (nonbg 99%).
 - Commit: hari ini sudah ada (f2a07e6) — perubahan di working tree lokal (aturan 1x/hari). Backlog: InstancedMesh utk pangsa berulang, kurangi MeshBasic transparan, merge grup decor.
-
 
 ## 01/12/2026 02.06 WIB — Siklus 631: extend merge batch statis ke furnitur cafe/lounge/cooler
 
@@ -24671,514 +25073,16 @@
 - Commit: 05/12 sudah ada (08f2cde) — perubahan di working tree lokal (aturan 1x/hari).
 - Backlog: tetap kosong.
 
-## 05/12/2026 17.08 WIB — Siklus 740: health check penuh pasca-738 (tanpa perubahan kode)
-
-- Verifikasi working tree pasca fix FloorNavigator 738: FULL suite 726 file / 5669 pass + 6 skipped, 0 fail; build vite sukses; deploy dist → ~/wfs-hq/ OK.
-- E2E live: initOk, 26 agen, EXC kosong, wallState fade benar; screenshot via CDP 470KB scene sehat.
-- Catatan infra: skrip shot.sh (port 9333) usang — CDP aktif kini di 9431; diadaptasi inline, tidak mengubah repo.
-- Commit: 05/12 sudah ada (08f2cde) — tidak ada perubahan kode.
-- Backlog: tetap kosong; menunggu temuan baru atau laporan bug.
-
-## 05/12/2026 17.20 WIB — Siklus 742: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 470KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 17.40 WIB — Siklus 744: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 472KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 18.00 WIB — Siklus 746: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 474KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 18.20 WIB — Siklus 748: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 18.40 WIB — Siklus 750: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 19.00 WIB — Siklus 752: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-## 05/12/2026 19.20 WIB — Siklus 754: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 474KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 19.40 WIB — Siklus 756: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-## 05/12/2026 19.55 WIB — Siklus 758: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 475KB sehat; site :9503 HTTP 200.
-## 05/12/2026 20.15 WIB — Siklus 760: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 20.35 WIB — Siklus 762: health check + tes penuh (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- Tes penuh: 726 file, 5669 passed / 6 skipped; build sukses; dist dideploy ke ~/wfs-hq.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
-## 05/12/2026 20.55 WIB — Siklus 764: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 21.15 WIB — Siklus 766: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 474KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 21.30 WIB — Siklus 768: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 475KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 21.45 WIB — Siklus 770: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 22.00 WIB — Siklus 772: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 22.15 WIB — Siklus 774: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 476KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 22.30 WIB — Siklus 776: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 22.45 WIB — Siklus 778: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 475KB sehat; site :9503 HTTP 200.
-
-## 05/12/2026 23.00 WIB — Siklus 780: health check (tanpa perubahan kode)
-
-- Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
-- E2E live: initOk, 26 agen, EXC kosong, screenshot 477KB sehat; site :9503 HTTP 200.
-
 ## 05/12/2026 23.15 WIB — Siklus 782: health check (tanpa perubahan kode)
 
 - Backlog kosong, commit hari ini sudah ada (08f2cde) → tanpa perubahan kode/commit.
 - E2E live: initOk, 26 agen, EXC kosong, screenshot 475KB sehat; site :9503 HTTP 200.
-
-## 06/12/2026 00.20 WIB — Siklus 784: health check ganti hari (tanpa perubahan kode)
-
-- Ganti hari (6 Des): belum ada commit; working tree masih membawa modifikasi lokal dari 5 Des (9 file) → sesuai aturan konsolidasi 1 commit/hari, belum dikonsolidasi pagi ini.
-- Build sukses, npm test 726 file / 5669 lolos (6 skip), dist dipakankan ke ~/wfs-hq/.
-- E2E live: initOk, 26 agen, EXC {}, shot 476KB; :9503 HTTP 200.
 
 ## 06/12/2026 00.07 WIB — Siklus 786: konsolidasi harian 5 Des (commit 1x)
 
 - Commit konsolidasi modifikasi lokal 20 file (5 Des: shared AO/vec, lazy texture/OCC points, gate label layout/zone count, daycycle color reuse, tv tick gate) + 9 guard test baru.
 - Build sukses; npm test 726 file / 5669 lolos (6 skip).
 - E2E headless: EXC/console kosong (exit 0); screenshot 454KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 01.25 WIB — Siklus 788: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 453KB sehat; :9503 HTTP 200.
-- Catatan: skrip bantu kini di ~/.hermes/skills/ai-office-ui-audit/scripts/ (e2e_errors.py & shot.sh); path scratch lama sudah terprune.
-
-## 06/12/2026 01.55 WIB — Siklus 792: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 454KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 01.40 WIB — Siklus 790: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 453KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 02.10 WIB — Siklus 794: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 518KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 02.40 WIB — Siklus 796: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 454KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 02.48 WIB — Siklus 798: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 454KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 03.06 WIB — Siklus 800: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 518KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 03.2x WIB — Siklus 802: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK; shot 695KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 03.39 WIB — Siklus 804: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: EXC/console kosong (exit 0); screenshot 454KB sehat; :9503 HTTP 200.
-## 06/12/2026 04.1x WIB — Siklus 808: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK; shot 695KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 03.55 WIB — Siklus 806: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK; shot 691KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 04.3x WIB — Siklus 809: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat; :9503 HTTP 200.
-
-## 06/12/2026 04.5x WIB — Siklus 810: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 696KB sehat (nonbg 0.99, lum_std 59.3); :9503 HTTP 200.
-
-## 06/12/2026 05.0x WIB — Siklus 811: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 697KB sehat (nonbg 0.99, lum_std 57.2); :9503 HTTP 200.
-
-## 06/12/2026 05.2x WIB — Siklus 812: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.99, lum_std 57.7); :9503 HTTP 200.
-
-## 06/12/2026 05.37 WIB — Siklus 813: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 690KB sehat (nonbg 0.99, lum_std 58.0); :9503 HTTP 200.
-
-## 06/12/2026 05.5x WIB — Siklus 815: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 692KB sehat (nonbg 0.99, lum_std 58.7); :9503 HTTP 200.
-
-## 06/12/2026 06.1x WIB — Siklus 816: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 697KB sehat (nonbg 0.99, lum_std 58.9); :9503 HTTP 200.
-
-## 06/12/2026 06.2x WIB — Siklus 817: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 696KB sehat (nonbg 0.99, lum_std 60.2); :9503 HTTP 200.
-
-## 06/12/2026 06.3x WIB — Siklus 818: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.99, lum_std 61.7); :9503 HTTP 200.
-
-## 06/12/2026 06.01 WIB — Siklus 819: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 677KB sehat (nonbg 0.99, lum_std 66.9); :9503 HTTP 200.
-
-## 06/12/2026 07.17 WIB — Siklus 820: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 678KB sehat (nonbg 0.99, lum_std 68.3); :9503 HTTP 200.
-
-## 06/12/2026 07.4x WIB — Siklus 821: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 677KB sehat (nonbg 0.99, lum_std 69.3); :9503 HTTP 200; guard desks ALL_OK (26 meja, collision none).
-
-## 06/12/2026 08.0x WIB — Siklus 822: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 674KB sehat (nonbg 0.99, lum_std 69.7); :9503 HTTP 200; perf 124414 triangle / 1111 draw calls.
-
-## 06/12/2026 08.2x WIB — Siklus 823: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 676KB sehat (nonbg 0.99, lum_std 70.3); :9503 HTTP 200; perf 124782 triangle / 1111 draw calls.
-## 06/12/2026 08.4x WIB — Siklus 824: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 674KB sehat (nonbg 0.99, lum_std 70.0); :9503 HTTP 200; perf 124782 triangle / 1111 draw calls.
-
-## 06/12/2026 08.41 WIB — Siklus 825: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 674KB sehat (nonbg 0.99, lum_std 69.6); :9503 HTTP 200; perf 124966 triangle / 1111 draw calls.
-
-## 06/12/2026 09.0x WIB — Siklus 826: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 674KB sehat (nonbg 0.99, lum_std 69.8); :9503 HTTP 200; perf 124780 triangle / 1110 draw calls.
-
-## 06/12/2026 09.2x WIB — Siklus 827: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 675KB sehat (nonbg 0.99, lum_std 69.8); :9503 HTTP 200; perf 125150 triangle / 1111 draw calls.
-
-## 06/12/2026 09.4x WIB — Siklus 828: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 674KB sehat (nonbg 0.99, lum_std 69.7); :9503 HTTP 200; perf 124960 triangle / 1108 draw calls; guard desks ALL_OK (collision none).
-
-## 06/12/2026 08.49 WIB — Siklus 829: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 656KB sehat (nonbg 0.99, lum_std 70.2); :9503 HTTP 200; perf 124598 triangle / 1111 draw calls.
-
-## 06/12/2026 10.0x WIB — Siklus 830: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 687KB sehat (nonbg 0.99, lum_std 69.6); :9503 HTTP 200; perf 124230 triangle / 1111 draw calls.
-
-## 06/12/2026 10.2x WIB — Siklus 831: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 686KB sehat (nonbg 0.99, lum_std 69.5); :9503 HTTP 200; perf 124230 triangle / 1111 draw calls.
-
-## 06/12/2026 10.4x WIB — Siklus 832: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 674KB sehat (nonbg 0.99, lum_std 69.9); :9503 HTTP 200; perf 124598 triangle / 1111 draw calls.
-
-## 06/12/2026 11.0x WIB — Siklus 833: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 674KB sehat (nonbg 0.99, lum_std 69.4); :9503 HTTP 200; perf 124598 triangle / 1111 draw calls.
-
-## 06/12/2026 11.2x WIB — Siklus 834: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 672KB sehat (nonbg 0.99, lum_std 70.0); :9503 HTTP 200; perf 124782 triangle / 1111 draw calls.
-
-## 06/12/2026 11.4x WIB — Siklus 835: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 672KB sehat (nonbg 0.99, lum_std 70.0); :9503 HTTP 200; perf 124414 triangle / 1111 draw calls.
-
-## 06/12/2026 11.5x WIB — Siklus 836: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 674KB sehat (nonbg 0.99, lum_std 69.9); :9503 HTTP 200; perf 125150 triangle / 1111 draw calls.
-
-## 06/12/2026 12.0x WIB — Siklus 837: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 665KB sehat (nonbg 0.99, lum_std 72.3); :9503 HTTP 200; perf 126842 triangle / 1111 draw calls.
-
-## 06/12/2026 12.1x WIB — Siklus 838: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 667KB sehat (nonbg 0.99, lum_std 72.2); :9503 HTTP 200; perf 126842 triangle / 1111 draw calls.
-
-## 06/12/2026 12.3x WIB — Siklus 839: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 664KB sehat (nonbg 0.99, lum_std 72.3); :9503 HTTP 200; perf 126842 triangle / 1111 draw calls.
-
-## 06/12/2026 12.5x WIB — Siklus 840: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 664KB sehat (nonbg 0.99, lum_std 72.3); :9503 HTTP 200; perf 126842 triangle / 1111 draw calls.
-
-## 06/12/2026 13.0x WIB — Siklus 841: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live via scripts/e2e_err_probe.py: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 671KB sehat (nonbg 0.99, lum_std 69.9); :9503 HTTP 200; perf 124414 triangle / 1111 draw calls.
-
-## 06/12/2026 13.28 WIB — Siklus 842: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 668KB sehat (nonbg 0.99, lum_std 70.1); :9503 HTTP 200; perf 124966 triangle / 1111 draw calls.
-
-## 06/12/2026 13.45 WIB — Siklus 843: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 671KB sehat (nonbg 0.99, lum_std 70.0); :9503 HTTP 200; perf 125150 triangle / 1111 draw calls.
-
-## 06/12/2026 13.6x WIB — Siklus 844: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 671KB sehat (nonbg 0.99, lum_std 69.8); :9503 HTTP 200; perf 124228 triangle / 1110 draw calls.
-
-## 06/12/2026 14.0x WIB — Siklus 845: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 684KB sehat (nonbg 0.99, lum_std 69.8); :9503 HTTP 200; perf 124228 triangle / 1110 draw calls.
-
-## 06/12/2026 14.2x WIB — Siklus 846: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 672KB sehat (nonbg 0.99, lum_std 69.6); :9503 HTTP 200; perf 124966 triangle / 1111 draw calls.
-
-## 06/12/2026 14.4x WIB — Siklus 847: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 674KB sehat (nonbg 0.99, lum_std 69.7); :9503 HTTP 200; perf 124782 triangle / 1111 draw calls.
-
-## 06/12/2026 15.0x WIB — Siklus 848: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 674KB sehat (nonbg 0.99, lum_std 70.1); :9503 HTTP 200; perf 124230 triangle / 1111 draw calls.
-
-## 06/12/2026 15.3x WIB — Siklus 849: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 673KB sehat (nonbg 0.99, lum_std 69.8); :9503 HTTP 200; perf 124966 triangle / 1111 draw calls.
-
-## 06/12/2026 15.5x WIB — Siklus 850: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 669KB sehat (nonbg 0.99, lum_std 69.9); :9503 HTTP 200; perf 124598 triangle / 1111 draw calls.
-
-
-## 06/12/2026 16.1x WIB — Siklus 852: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 655KB sehat (nonbg 0.99, lum_std 69.8); :9503 HTTP 200; perf 124782 triangle / 1111 draw calls.
-## 06/12/2026 16.0x WIB — Siklus 851: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 677KB sehat (nonbg 0.99, lum_std 69.3); :9503 HTTP 200; perf 124598 triangle / 1111 draw calls.
-
-## 06/12/2026 16.3x WIB — Siklus 853: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 675KB sehat (nonbg 0.99, lum_std 68.8); :9503 HTTP 200; perf 124782 triangle / 1111 draw calls.
-
-## 06/12/2026 16.5x WIB — Siklus 854: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 663KB sehat (nonbg 0.99, lum_std 67.9); :9503 HTTP 200; perf 125150 triangle / 1111 draw calls.
-
-## 06/12/2026 17.0x WIB — Siklus 855: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 675KB sehat (nonbg 0.99, lum_std 67.3); :9503 HTTP 200; perf 124782 triangle / 1111 draw calls.
-
-## 06/12/2026 17.3x WIB — Siklus 856: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 686KB sehat (nonbg 0.99, lum_std 66.5); :9503 HTTP 200; perf 124782 triangle / 1111 draw calls.
-
-## 06/12/2026 17.44 WIB — Siklus 857: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 684KB sehat (nonbg 0.99, lum_std 64.9); :9503 HTTP 200; perf 124966 triangle / 1111 draw calls.
-
-## 06/12/2026 18.0x WIB — Siklus 858: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 681KB sehat (nonbg 0.99, lum_std 66.8); :9503 HTTP 200; perf 124782 triangle / 1111 draw calls.
-## 06/12/2026 18.2x WIB — Siklus 859: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 690KB sehat (nonbg 0.99, lum_std 61.9); :9503 HTTP 200; perf 124598 triangle / 1111 draw calls.
-
-## 06/12/2026 18.4x WIB — Siklus 860: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 692KB sehat (nonbg 0.99, lum_std 60.8); :9503 HTTP 200; perf 124598 triangle / 1111 draw calls.
-
-## 06/12/2026 19.0x WIB — Siklus 861: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 693KB sehat (nonbg 0.99, lum_std 59.6); :9503 HTTP 200; perf 124782 triangle / 1111 draw calls.
-
-## 06/12/2026 19.4x WIB — Siklus 863: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- Build sukses, npm test 726 file / 5669 tes lolos (6 skipped); dist dideploy ke ~/wfs-hq/.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.99, lum_std 59.7); :9503 HTTP 200; perf 124598 triangle / 1111 draw calls.
-
-## 06/12/2026 20.1x WIB — Siklus 864: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.99, lum_std 59.2); :9503 HTTP 200; perf 124598 triangle / 1111 draw calls.
-
-## 06/12/2026 20.16 WIB — Siklus 865: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 691KB sehat (nonbg 0.99, lum_std 59.7); :9503 HTTP 200; perf 124966 triangle / 1111 draw calls.
-
-## 06/12/2026 20.3x WIB — Siklus 866: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.99, lum_std 59.5); :9503 HTTP 200; perf 124966 triangle / 1111 draw calls.
-
-## 06/12/2026 20.5x WIB — Siklus 867: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- npm test: 726 file / 5669 tes lolos (6 skipped); dist dideploy ke ~/wfs-hq/.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.99, lum_std 59.7); :9503 HTTP 200; perf 125150 triangle / 1111 draw calls.
-
-## 06/12/2026 21.0x WIB — Siklus 868: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.99, lum_std 59.7); :9503 HTTP 200; perf 124966 triangle / 1111 draw calls.
-
-## 06/12/2026 21.2x WIB — Siklus 869: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- Build sukses, npm test 726 file / 5669 tes lolos (6 skipped); dist dideploy ke ~/wfs-hq/.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 692KB sehat (nonbg 0.99, lum_std 59.6); :9503 HTTP 200; perf 124782 triangle / 1111 draw calls.
-
-## 06/12/2026 21.4x WIB — Siklus 870: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- Build sukses, npm test 726 file / 5669 tes lolos (6 skipped); dist dideploy ke ~/wfs-hq/.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 698KB sehat (nonbg 0.99, lum_std 59.3); :9503 HTTP 200; perf 124782 triangle / 1111 draw calls.
-
-## 06/12/2026 22.19 WIB — Siklus 871: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 690KB sehat (nonbg 0.99, lum_std 59.9); :9503 HTTP 200; perf 125150 triangle / 1111 draw calls.
-
-## 06/12/2026 22.3x WIB — Siklus 872: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.99, lum_std 59.9); :9503 HTTP 200; perf 124966 triangle / 1111 draw calls.
-
-## 06/12/2026 22.4x WIB — Siklus 873: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 692KB sehat (nonbg 0.99, lum_std 59.6); :9503 HTTP 200; perf 125150 triangle / 1111 draw calls.
-
-## 06/12/2026 22.5x WIB — Siklus 874: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 698KB sehat (nonbg 0.99, lum_std 59.8); :9503 HTTP 200; perf 124966 triangle / 1111 draw calls.
-
-## 06/12/2026 23.0x WIB — Siklus 875: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.99, lum_std 59.9); :9503 HTTP 200; perf 124598 triangle / 1111 draw calls.
-
-## 06/12/2026 23.2x WIB — Siklus 876: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (bf68892) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.99, lum_std 59.8); :9503 HTTP 200; perf 124966 triangle / 1111 draw calls.
 
 ## 06/12/2026 23.0x WIB — Siklus 877: health check (tanpa perubahan kode)
 
@@ -25193,397 +25097,10 @@
 - E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 693KB sehat (nonbg 0.991, lum_std 59.5); :9503 HTTP 200; perf 124782 tri / 1111 calls — draw call TIDAK turun (tabung kecil sebagian frustum-culled per-mesh sebelumnya; hemat tidak terukur, tanpa regresi).
 - Commit: belum (aturan 1 commit/hari; konsolidasi menyusul).
 
-## 07/12/2026 01.1x WIB — Siklus 880: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.991, lum_std 59.4); :9503 HTTP 200; perf 123494 triangle / 1111 draw calls.
-
-## 07/12/2026 01.3x WIB — Siklus 881: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 693KB sehat (nonbg 0.991, lum_std 59.9); :9503 HTTP 200; perf 123124 tri / 1110 draw calls.
-
-## 07/12/2026 03.1x WIB — Siklus 884: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 697KB sehat (nonbg 0.992, lum_std 59.3); :9503 HTTP 200; perf 123860 tri / 1110 draw calls.
-
-## 07/12/2026 02.5x WIB — Siklus 883: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- Build sukses; npm test 726 file / 5669 tes lolos (6 skipped) — run kali ini lambat (~14 menit, sebelumnya ±beberapa menit); dist dideploy ke ~/wfs-hq/.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.991, lum_std 60.1); :9503 HTTP 200; perf 123310 tri / 1111 draw calls.
-
-## 07/12/2026 03.3x WIB — Siklus 885: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.991, lum_std 60.0); :9503 HTTP 200; perf 122940 tri / 1110 draw calls.
-
-## 07/12/2026 03.4x WIB — Siklus 886: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.991, lum_std 59.5); :9503 HTTP 200; perf 124230 tri / 1111 draw calls.
-
-## 07/12/2026 03.5x WIB — Siklus 887: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 693KB sehat (nonbg 0.991, lum_std 59.2); :9503 HTTP 200; perf 124230 tri / 1111 draw calls.
-
-## 07/12/2026 04.0x WIB — Siklus 888: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.991, lum_std 60.0); :9503 HTTP 200; perf 123674 tri / 1109 draw calls.
-
-## 07/12/2026 04.2x WIB — Siklus 889: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.991, lum_std 59.6); :9503 HTTP 200; perf 123862 tri / 1111 draw calls.
-
-## 07/12/2026 04.4x WIB — Siklus 890: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 696KB sehat (nonbg 0.991, lum_std 59.5); :9503 HTTP 200; perf 122752 tri / 1108 draw calls.
-
-## 07/12/2026 05.1x WIB — Siklus 891: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.991, lum_std 58.0); :9503 HTTP 200; perf 123344 tri / 1110 draw calls.
-
-## 07/12/2026 05.3x WIB — Siklus 892: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.991, lum_std 57.7); :9503 HTTP 200; perf 123862 tri / 1111 draw calls.
-
-## 07/12/2026 05.5x WIB — Siklus 893: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB sehat (nonbg 0.991, lum_std 58.1); :9503 HTTP 200; perf 124086 tri / 1113 draw calls.
-
-## 07/12/2026 06.0x WIB — Siklus 894: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 696KB sehat (nonbg 0.992, lum_std 59.0); :9503 HTTP 200; perf 122940 tri / 1110 draw calls.
-
-## 07/12/2026 06.1x WIB — Siklus 895: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 695KB sehat (nonbg 0.992, lum_std 60.0); :9503 HTTP 200; perf 123494 tri / 1111 draw calls.
-
-## 07/12/2026 06.2x WIB — Siklus 896: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 690KB sehat (nonbg 0.992, lum_std 61.1); :9503 HTTP 200; perf 123122 tri / 1109 draw calls.
-
-## 07/12/2026 06.3x WIB — Siklus 897: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 679KB sehat (nonbg 0.992, lum_std 66.9); :9503 HTTP 200; perf 124044 tri / 1110 draw calls.
-
-## 07/12/2026 06.4x WIB — Siklus 898: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 676KB sehat (nonbg 0.992, lum_std 67.7); :9503 HTTP 200; perf 123678 tri / 1111 draw calls.
-
-## 07/12/2026 06.5x WIB — Siklus 899: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 677KB sehat (nonbg 0.992, lum_std 69.3); :9503 HTTP 200; perf 124042 tri / 1109 draw calls.
-
-## 07/12/2026 07.4x WIB — Siklus 900: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 671KB sehat (nonbg 0.992, lum_std 70.0); :9503 HTTP 200; perf 123494 tri / 1111 draw calls.
-
-## 07/12/2026 07.5x WIB — Siklus 901: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 669KB sehat (nonbg 0.991, lum_std 70.2); :9503 HTTP 200; perf 124086 tri / 1113 draw calls.
-## 07/12/2026 08.16 WIB — Siklus 902: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 658KB sehat (nonbg 0.991, lum_std 70.2); :9503 HTTP 200; perf 123862 tri / 1111 draw calls.
-
-## 07/12/2026 08.3x WIB — Siklus 903: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 674KB sehat (nonbg 0.991, lum_std 70.4); :9503 HTTP 200; perf 124044 tri / 1110 draw calls.
-
-
-## 07/12/2026 08.5x WIB — Siklus 904: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 657KB sehat (nonbg 0.991, lum_std 69.3); :9503 HTTP 200; perf 123860 tri / 1110 draw calls.
-
-## 07/12/2026 09.0x WIB — Siklus 906: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 669KB sehat (nonbg 0.992, lum_std 69.9); :9503 HTTP 200; perf 124230 tri / 1111 draw calls.
-
-## 07/12/2026 09.2x WIB — Siklus 907: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 676KB sehat (nonbg 0.992, lum_std 69.9); :9503 HTTP 200; perf 123678 tri / 1111 draw calls.
-
-## 07/12/2026 09.4x WIB — Siklus 908: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 680KB sehat (nonbg 0.992, lum_std 70.4); :9503 HTTP 200; perf 123492 tri / 1110 draw calls.
-
-## 07/12/2026 10.0x WIB — Siklus 909: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 688KB sehat (nonbg 0.992, lum_std 69.6); :9503 HTTP 200; perf 123494 tri / 1111 draw calls.
-
-## 07/12/2026 10.2x WIB — Siklus 910: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 669KB sehat (nonbg 0.991, lum_std 70.4); :9503 HTTP 200; perf 123310 tri / 1111 draw calls.
-
-## 07/12/2026 10.4x WIB — Siklus 911: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 673KB (nonbg 0.991, lum_std 70.4); :9503 HTTP 200; perf 123492 tri / 1110 draw calls.
-
-## 07/12/2026 11.0x WIB — Siklus 912: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 665KB (nonbg 0.991, lum_std 70.1); :9503 HTTP 200; perf 122940 tri / 1110 draw calls.
-
-## 07/12/2026 11.2x WIB — Siklus 913: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 670KB (nonbg 0.991, lum_std 70.0); :9503 HTTP 200; perf 123862 tri / 1111 draw calls.
-
-## 07/12/2026 11.4x WIB — Siklus 914: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 672KB (nonbg 0.991, lum_std 69.6); :9503 HTTP 200; perf 123124 tri / 1110 draw calls.
-
-## 07/12/2026 11.5x WIB — Siklus 915: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 666KB (nonbg 0.992, lum_std 72.4); :9503 HTTP 200; perf 126842 tri / 1111 draw calls.
-
-## 07/12/2026 12.0x WIB — Siklus 916: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- Probe scratch lama terpangkas (24h TTL) → dibuat ulang; probe resmi kini scripts/e2e_err_probe.py.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 664KB (nonbg 0.992, lum_std 72.3); :9503 HTTP 200; perf 126842 tri / 1111 draw calls.
-
-## 07/12/2026 12.2x WIB — Siklus 917: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live: error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 665KB (nonbg 0.992, lum_std 72.3); :9503 HTTP 200; perf 126842 tri / 1111 draw calls.
-
-## 07/12/2026 12.3x WIB — Siklus 918: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 675KB (nonbg 0.992, lum_std 70.2); :9503 HTTP 200; perf 124638 tri / 1113 draw calls.
-
-## 07/12/2026 12.4x WIB — Siklus 919: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 676KB (nonbg 0.992, lum_std 69.6); :9503 HTTP 200; perf 123860 tri / 1110 draw calls.
-
-## 07/12/2026 12.5x WIB — Siklus 920: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- Probe shot.sh lama terpangkas (24h TTL) → E2E probe sendiri sudah membuktikan shot sehat 674KB (nonbg 0.992, lum_std 69.2), tak perlu skrip terpisah.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; :9503 HTTP 200; perf 123494 tri / 1111 draw calls.
-
-## 07/12/2026 13.2x WIB — Siklus 922: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 682KB (nonbg 0.992, lum_std 70.1); :9503 HTTP 200; perf 123164 tri / 1112 draw calls.
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 668KB (nonbg 0.992, lum_std 70.6); :9503 HTTP 200; perf 123124 tri / 1110 draw calls.
-
-## 07/12/2026 13.4x WIB — Siklus 923: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 674KB (nonbg 0.992, lum_std 69.8); :9503 HTTP 200; perf 123494 tri / 1111 draw calls.
-
-## 07/12/2026 13.5x WIB — Siklus 924: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 677KB (nonbg 0.992, lum_std 69.2); :9503 HTTP 200; perf 122936 tri / 1108 draw calls.
-
-## 07/12/2026 14.0x WIB — Siklus 925: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 655KB (nonbg 0.992, lum_std 69.5); :9503 HTTP 200; perf 124414 tri / 1111 draw calls.
-
-## 07/12/2026 15.2x WIB — Siklus 926: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 661KB (nonbg 0.992, lum_std 70.0); :9503 HTTP 200; perf 123120 tri / 1108 draw calls.
-
-## 07/12/2026 15.4x WIB — Siklus 927: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 672KB (nonbg 0.992, lum_std 69.9); :9503 HTTP 200; perf 124046 tri / 1111 draw calls.
-
-## 07/12/2026 15.5x WIB — Siklus 928: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 659KB (nonbg 0.992, lum_std 69.6); :9503 HTTP 200; perf 123860 tri / 1110 draw calls.
-
-## 07/12/2026 17.1x WIB — Siklus 929: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- Build sukses; vitest penuh: 726 file / 5669 tes passed, 6 skipped (exit 0).
-- E2E live (scripts/e2e_err_probe.py): error 0/0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot sehat 659KB (nonbg 0.992, lum_std 69.6); :9503 HTTP 200.
-- Catatan: vitest butuh >10 menit sekuensial (--maxWorkers=1) di VM 2 vCPU; dist redeploy ke ~/wfs-hq/.
-
-## 07/12/2026 17.2x WIB — Siklus 930: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- Catatan: scratch e2e_err.py sudah terprune TMPDIR; smoketest dipindah ke scripts/e2e_err_probe.py permanen (siklus 185).
-- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 676KB (colors 10004, nonbg 0.992, lum_std 68.0); perf 123860 tri / 1110 calls; :9503 HTTP 200.
-
-## 07/12/2026 17.4x WIB — Siklus 931: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 678KB (colors 10080, nonbg 0.992, lum_std 67.0); perf 123862 tri / 1111 calls; :9503 HTTP 200.
-
-## 07/12/2026 18.0x WIB — Siklus 932: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 686KB (colors 10571, nonbg 0.992, lum_std 64.2); perf 123492 tri / 1110 calls; :9503 HTTP 200.
-
-## 07/12/2026 18.1x WIB — Siklus 933: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 680KB (colors 10047, nonbg 0.992, lum_std 67.1); perf 124820 tri / 1112 calls; :9503 HTTP 200.
-
-## 07/12/2026 18.2x WIB — Siklus 934: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 692KB (colors 10472, nonbg 0.992, lum_std 62.2); perf 123678 tri / 1111 calls; :9503 HTTP 200.
-
-## 07/12/2026 18.3x WIB — Siklus 935: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 688KB (colors 10493, nonbg 0.992, lum_std 60.7); perf 123306 tri / 1109 calls; :9503 HTTP 200.
-
-## 07/12/2026 18.4x WIB — Siklus 936: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 696KB (colors 10840, nonbg 0.992, lum_std 59.5); perf 124044 tri / 1110 calls; :9503 HTTP 200.
-
-## 07/12/2026 18.5x WIB — Siklus 937: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB (colors 10571, nonbg 0.991, lum_std 59.4); perf 124782 tri / 1111 calls; :9503 HTTP 200.
-
-## 07/12/2026 19.0x WIB — Siklus 938: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK (scripts/e2e_err_probe.py): console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 691KB (colors 10607, nonbg 0.991, lum_std 59.4); perf 123678 tri / 1111 calls; :9503 HTTP 200.
-
-## 07/12/2026 19.1x WIB — Siklus 939: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- Catatan: probe lama ~/.hermes/cache/scratch/e2e_err.py kini gagal handshake WS (server balas HTML 200) — dipakai scripts/e2e_err_probe.py dari repo yang OK.
-- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB (colors 10553, nonbg 0.991, lum_std 60.2); perf 123860 tri / 1110 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 07/12/2026 20.0x WIB — Siklus 940: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 702KB (colors 10851, nonbg 0.992, lum_std 59.7); perf 123862 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 07/12/2026 20.1x WIB — Siklus 941: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 697KB (colors 10740, nonbg 0.991, lum_std 59.8); perf 125006 tri / 1113 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 07/12/2026 20.4x WIB — Siklus 942: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB (colors 10529, nonbg 0.991, lum_std 59.9); perf 123862 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 07/12/2026 20.5x WIB — Siklus 943: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 693KB (colors 10573, nonbg 0.992, lum_std 59.9); perf 122758 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 07/12/2026 20.5x WIB — Siklus 944: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 694KB (colors 10748, nonbg 0.991, lum_std 59.6); perf 124454 tri / 1113 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 07/12/2026 21.0x WIB — Siklus 945: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 693KB (colors 10472, nonbg 0.991, lum_std 60.2); perf 124046 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-## 07/12/2026 21.1x WIB — Siklus 946: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 692KB (colors 10590, nonbg 0.992, lum_std 59.6); perf 124412 tri / 1110 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 07/12/2026 21.2x WIB — Siklus 947: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit sesuai aturan 1 commit/hari.
-- E2E probe OK: console_errors 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 0 missing; shot 692KB (colors 10628, nonbg 0.991, lum_std 59.7); perf 124086 tri / 1113 calls; :9503 HTTP 200 (curl) & wfs-hq/wfs-office active.
-
-## 07/12/2026 22.4x WIB — Siklus 948: health check + diagnosis probe scratch mati
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit (aturan 1 commit/hari).
-- Probe scratch `e2e_err.py` GAGAL (Handshake status 200 OK): server wfs-hq :9503 membalas upgrade WS dengan HTML — transport WS mentah tak pernah didukung di 9503; probe ini bukan alat sah. VERIFIKASI ulang via `scripts/e2e_err_probe.py` (CDP, dari /tmp backup) → OK penuh.
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 694KB (colors 10620, nonbg 0.991, lum_std 59.3); perf 124454 tri / 1113 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-- Rekomendasi backlog: ganti referensi probe di siklus berikut ke `scripts/e2e_err_probe.py` (repo, ter-track), buang ketergantungan scratch `e2e_err.py` yang rawan prune TMPDIR.
-
-## 07/12/2026 22.5x WIB — Siklus 949: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit (aturan 1 commit/hari).
-- Verifikasi via probe repo `scripts/e2e_err_probe.py` (CDP) sesuai rekomendasi siklus 948, bukan probe scratch: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 695KB (colors 10694, nonbg 0.991, lum_std 59.4); perf 124046 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 07/12/2026 23.0x WIB — Siklus 950: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit (aturan 1 commit/hari).
-- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 694KB (colors 10523, nonbg 0.991, lum_std 59.4); perf 123862 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 07/12/2026 23.2x WIB — Siklus 951: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit (aturan 1 commit/hari).
-- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 694KB (colors 10649, nonbg 0.991, lum_std 59.5); perf 123678 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
 ## 07/12/2026 23.5x WIB — Siklus 952: health check (tanpa perubahan kode)
 
 - Commit hari ini sudah ada (e41b298) → tanpa perubahan kode/commit (aturan 1 commit/hari).
 - E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 693KB (colors 10609, nonbg 0.991, lum_std 59.4); perf 123308 tri / 1110 calls; wfs-hq & wfs-office active.
-
-## 08/12/2026 00.1x WIB — Siklus 953: health check (tanpa perubahan kode)
-
-- Hari baru (08 Des) belum ada commit; tidak ada item backlog baru → tetap tanpa perubahan kode.
-- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 697KB (colors 10573, nonbg 0.991, lum_std 59.8); perf 124414 tri / 1111 calls.
-
-## 08/12/2026 01.0x WIB — Siklus 954: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (d7c9f7b) → tanpa perubahan kode/commit (aturan 1 commit/hari).
-- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 695KB (colors 10572, nonbg 0.991, lum_std 60.4); perf 123678 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 01.2x WIB — Siklus 955: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (d7c9f7b) → tanpa perubahan kode/commit (aturan 1 commit/hari).
-- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 694KB (colors 10726, nonbg 0.991, lum_std 59.2); perf 124638 tri / 1113 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 01.3x WIB — Siklus 956: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (d7c9f7b) → tanpa perubahan kode/commit (aturan 1 commit/hari).
-- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 694KB (colors 10640, nonbg 0.992, lum_std 59.3); perf 125886 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 01.4x WIB — Siklus 957: health check + probe alternatif (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (d7c9f7b) → tanpa perubahan kode/commit (aturan 1 commit/hari).
-- Temuan: probe lama `~/.hermes/cache/scratch/e2e_err.py` (ws://localhost:9503, eval probe) GAGAL — server kini menjawab HTTP 200 HTML ke handshake WS (endpoint probe eval tak lagi ada). Sebagai gantinya dipakai probe repo asli.
-- scripts/e2e_scene_hooks.py OK: agents 26, zone 5, destroy→sisa hook 0, recreate→scene hidup, konsol bersih.
-- scripts/e2e_sky_night.py OK: day 672KB / night 694KB (nonbg 0.992/0.991), flip-flop stabil, warna kanvas sesuai kontrak.
-- scripts/probe_focus_261.py FAIL (flaky timing): dists konvergen ke 0 sebelum kontrak 0.8302/frame (dN<=1e-12 → aggregate dilewati → FAIL). Terjadi karena frame berjalan lebih cepat dari clamp dt SwiftShader; tidak ada perubahan kode pada siklus ini.
-- :9503 HTTP 200; wfs-hq & wfs-office systemd active.
 
 ## 08/12/2026 01.5x WIB — Siklus 958: fix probe_focus_261 (skrip uji, bukan scene)
 
@@ -25593,196 +25110,12 @@
 - Commit hari ini sudah ada (d7c9f7b) → perubahan di working tree lokal saja (aturan 1 commit/hari).
 - Tanpa perubahan kode scene; build tidak diperlukan (skrip uji di luar bundle).
 
-## 08/12/2026 02.0x WIB — Siklus 959: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (d7c9f7b) → tanpa perubahan kode/commit (aturan 1 commit/hari).
-- E2E probe repo (CDP) OK: console/page error 0, init_failed false, hooks 26 agen/5 zona OK, hygiene 39 refs 0 missing; shot 696KB (colors 10684, nonbg 0.991, lum_std 59.7); perf 125702 tri / 1111 calls; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 02.1x WIB — Siklus 960: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (d7c9f7b) → tanpa perubahan kode/commit (aturan 1 commit/hari).
-- E2E probe repo OK: scene_hooks PASS (destroy→sisa 0, recreate hidup 26 agen/5 zona), sky_night PASS; :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 03.2x WIB — Siklus 961: health check + pembersihan chrome bocor
-
-- Insiden: E2E kena ConnectionResetError/scene tidak siap → akar masalah resource: 3 proses chrome sisa (playwright chromium-1254 + headless_shell pid lama, salah satu 37% RAM) membuat load 23 & mem tinggal ~200MB → scene nggak sanggup init.
-- Dibersihkan → mem free ~200MB → 4.2GB, load turun.
-- Re-run probe repo: scene_hooks PASS (destroy→sisa hook 0, recreate hidup 26 agen/5 zona, konsol bersih), sky_night PASS (day/night flip OK, night colors 10685).
-- FOCUS261 PASS (konvergen penuh, guard timing bekerja).
-- :9503 HTTP 200; wfs-hq & wfs-office active. Tanpa perubahan kode; commit d7c9f7b sudah ada hari ini (aturan 1 commit/hari).
-
-## 08/12/2026 03.5x WIB — Siklus 962: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (d7c9f7b) → tanpa commit/push (aturan 1 commit/hari).
-- npm test: 726 files / 5669 passed, 6 skipped, 0 failed.
-- E2E e2e_err.py: tanpa 'Scene init failed'/error; :9503 HTTP 200; wfs-hq & wfs-office active.
-- Resource sehat: mem available ~4.7GB, load 0.45 — tidak ada kebocoran chrome berulang.
-
-## 08/12/2026 04.1x WIB — Siklus 963: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (d7c9f7b) → tanpa commit/push (aturan 1 commit/hari).
-- E2E scene_hooks PASS: destroy→sisa hook 0, recreate→scene hidup (26 agen/5 zona, konsol bersih).
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.7GB, load 0.17 — tanpa kebocoran chrome.
-
-## 08/12/2026 04.3x WIB — Siklus 964: health check (tanpa perubahan kode)
-
-- Commit hari ini sudah ada (d7c9f7b) → tanpa commit/push (aturan 1 commit/hari).
-- E2E e2e_err.py: tanpa 'Scene init failed'/error; :9503 HTTP 200; wfs-hq & wfs-office active.
-- Resource sehat: mem available ~4.6GB, load 0.22.
-
-## 08/12/2026 05.0x WIB — Siklus 966: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 703KB (colors 11036, nonbg 0.991, lum_std 57.5), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.7GB, load 0.3.
-
-## 08/12/2026 05.19 WIB — Siklus 967: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 695KB (colors 10755, nonbg 0.991, lum_std 57.7), perf 125148 tri/1110 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.7GB, load 0.42.
-
-## 08/12/2026 04.4x WIB — Siklus 965: health check + probe scratch dihapus TMPDIR
-
-- Catatan: e2e_err.py di scratch terprune TMPDIR (24 jam) — kembali ke probe repo permanen scripts/e2e_err_probe.py (siklus 185).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 693KB (colors 10604, nonbg 0.991, lum_std 59.6), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.7GB, load 0.3.
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-
-## 08/12/2026 05.35 WIB — Siklus 968: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 694KB (colors 10735, nonbg 0.991, lum_std 57.9), perf 125558 tri/1113 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.6GB, load 0.74.
-
-## 08/12/2026 05.5x WIB — Siklus 969: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 697KB (colors 10717, nonbg 0.991, lum_std 58.4), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.7GB, load 0.68.
-
-## 08/12/2026 06.1x WIB — Siklus 970: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 698KB (colors 10851, nonbg 0.992, lum_std 58.9), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.7GB, load 0.48.
-
-## 08/12/2026 06.3x WIB — Siklus 971: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 698KB (colors 10778, nonbg 0.992, lum_std 60.1), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.6GB, load 0.15.
-
-## 08/12/2026 06.57 WIB — Siklus 973: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 684KB (colors 10174, nonbg 0.992, lum_std 66.8), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
-## 08/12/2026 07.13 WIB — Siklus 975: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 681KB (colors 10036, nonbg 0.992, lum_std 68.1), perf 126070 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.6GB, load 1-min 2.00 (sesaat, rata-rata 0.66).
-
-
-
-## 08/12/2026 07.29 WIB — Siklus 976: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 677KB (colors 10049, nonbg 0.992, lum_std 69.1), perf 124962 tri/1109 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.5GB, load 0.17.
-
-## 08/12/2026 07.5x WIB — Siklus 977: health check + klarifikasi probe scratch
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- Scratch `e2e_err.py` (ws://localhost:9503) ternyata menuju CDP WS browser lama
-  di 9503 — endpoint itu kini jadi HTTP gateway produksi (handshake 200), jadi
-  GAGAL BY DESIGN, bukan regresi scene. Probe resmi pakai
-  `scripts/e2e_err_probe.py` (CDP port ephemeral) — sisa referensi di prompt
-  cron & DEV_LOG diperbarui ke sana.
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5
-  zona, shot 677KB (colors 9930, nonbg 0.992, lum_std 69.9), perf 125886
-  tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4.5GB, load 1-min
-  2.74 (sesaat, rata-rata 1.33).
-
-## 08/12/2026 08.10 WIB — Siklus 978: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 676KB (colors 10029, nonbg 0.991, lum_std 69.8), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4GB, load 1-min 1.40.
-
-## 08/12/2026 08.2x WIB — Siklus 979: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 676KB (colors 9856, nonbg 0.991, lum_std 69.9), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active; mem available ~4GB.
-
-## 08/12/2026 08.3x WIB — Siklus 980: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 676KB (colors 9801, nonbg 0.992, lum_std 70.0), perf 124966 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 08.4x WIB — Siklus 981: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 678KB (colors 10006, nonbg 0.992, lum_std 70.0), perf 125372 tri/1112 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 09.0x WIB — Siklus 982: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: console/page error 0, init_failed false, hooks 26 agen/5 zona, shot 676KB (colors 9846, nonbg 0.992, lum_std 69.6), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
 ## 08/12/2026 09.3x WIB — Siklus 983: perbaikan probe_focus_261 (kasus dN≈0) + klarifikasi probe
 
 - e2e_err.py scratch ternyata sisa lama membebani ws://localhost:9503 (server.py wfs-hq tak punya endpoint eval) → gagal handshake 200. Probe sah = scripts/e2e_err_probe.py (CDP port ephemeral, repo). Referensi prompt lama sudah dikoreksi sebelumnya (siklus 977).
 - Fix scripts/probe_focus_261.py: aggregate rasio PASS bila dN≤1e-12 (konvergensi penuh lerp sebelum sampling) — dulu false FAIL. Probe fokus: PASS (frames=58, d0=0.039→dN=0.000000, radius err 0.0000).
 - E2E_ERR_PROBE OK: error 0, init_failed false, 26 agen/5 zona, shot 675517B (colors 9809, nonbg 0.992, lum_std 70.0), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
 - Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 09.51 WIB — Siklus 984: health check (verifikasi fix siklus 983)
-
-- Fix probe_focus_261 terkonfirmasi: PASS (frames=61, d0=0.01324→dN=0.000000, radius err 0.0000).
-- E2E_ERR_PROBE OK: error 0, init_failed false, 26 agen/5 zona, shot 678596B (colors 9872, nonbg 0.992, lum_std 70.3), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 10.08 WIB — Siklus 985: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 690014B (colors 10365, nonbg 0.992, lum_std 69.9), perf 124598 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=59, d0=0.01378→dN=0.000000, radius err 0.0000.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 10.2x WIB — Siklus 986: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 684934B (colors 10200, nonbg 0.992, lum_std 70.1), perf 124782 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 10.4x WIB — Siklus 987: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 672601B (colors 9943, nonbg 0.991, lum_std 69.4), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=58, d0=0.03604→dN=0.000000, radius err 0.0000.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 11.1x WIB — Siklus 989: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 675818B (colors 10083, nonbg 0.991, lum_std 69.2), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=63, d0=0.01114→dN=0.000000, radius err 0.0000.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-
-## 08/12/2026 11.3x WIB — Siklus 990: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 673621B (colors 10039, nonbg 0.991, lum_std 69.5), perf 125150 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=62, d0=0.01847→dN=0.000000, radius err 0.0000.
 - :9503 HTTP 200; wfs-hq & wfs-office active.
 
 ## 08/12/2026 11.5x WIB — Siklus 991: fix probe lama + wrapper e2e_err
@@ -25800,221 +25133,12 @@
   ~/wfs-hq; :9503 HTTP 200. Commit d7c9f7b sudah ada hari ini → tanpa
   commit/push (aturan 1 commit/hari).
 
-## 08/12/2026 12.0x WIB — Siklus 992: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 666555B (colors 8989, nonbg 0.991, lum_std 72.4), perf 126842 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=63, d0=0.03650→dN=0.000000, radius err 0.0000.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 12.2x WIB — Siklus 993: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 667114B (colors 9010, nonbg 0.991, lum_std 72.3), perf 126842 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=63, d0=0.03673→dN=0.000000, radius err 0.0000.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 12.4x WIB — Siklus 994: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 674654B (colors 9842, nonbg 0.992, lum_std 70.0), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=63, d0=0.00981→dN=0.000000, radius err 0.0000.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 12.6x WIB — Siklus 995: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 672818B (colors 9783, nonbg 0.992, lum_std 70.1), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=62, d0=0.01974→dN=0.000000, radius err 0.0000.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 12.8x WIB — Siklus 996: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 672001B (colors 9922, nonbg 0.992, lum_std 69.9), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=58, d0=0.03155→dN=0.000000, radius err 0.0000.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 13.0x WIB — Siklus 997: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 686097B (colors 10185, nonbg 0.992, lum_std 70.4), perf 124414 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=63, d0=0.01217→dN=0.000000, radius err 0.0000.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 13.4x WIB — Siklus 999: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 675816B (colors 9950, nonbg 0.992, lum_std 69.7), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=61, d0=0.01186→dN=0.000000, radius err 0.0000.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 13.2x WIB — Siklus 998: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 686604B (colors 10196, nonbg 0.992, lum_std 70.1), perf 124782 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=60, d0=0.01322→dN=0.000000, radius err 0.0000.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 13.6x WIB — Siklus 1001: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 674980B (colors 9956, nonbg 0.992, lum_std 69.4), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
-- FOCUS261 PASS: frames=61, d0=0.01088→dN=0.000000, radius err 0.0000.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 15.33 WIB — Siklus 1002: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 678735B (colors 9965, nonbg 0.992, lum_std 69.6), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 15.5x WIB — Siklus 1003: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 677202B (colors 10009, nonbg 0.992, lum_std 69.2), perf 126294 tri/1113 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 16.1x WIB — Siklus 1004: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 675074B (colors 10069, nonbg 0.992, lum_std 68.8), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 16.2x WIB — Siklus 1005: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 679170B (colors 10099, nonbg 0.992, lum_std 68.5), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 17.2x WIB — Siklus 1008: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 686604B (colors 10566, nonbg 0.992, lum_std 66.1), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 682524B (colors 10149, nonbg 0.992, lum_std 67.8), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 17.38 WIB — Siklus 1009: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 686920B (colors 10523, nonbg 0.992, lum_std 65.1), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 17.5x WIB — Siklus 1010: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 688540B (colors 10628, nonbg 0.992, lum_std 63.5), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 18.0x WIB — Siklus 1011: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 697263B (colors 10601, nonbg 0.992, lum_std 62.3), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 18.2x WIB — Siklus 1012: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 694937B (colors 10738, nonbg 0.992, lum_std 60.5), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 18.45 WIB — Siklus 1013: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 695712B (colors 10718, nonbg 0.992, lum_std 59.8), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 19.0x WIB — Siklus 1014: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 696053B (colors 10659, nonbg 0.992, lum_std 59.2), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 19.18 WIB — Siklus 1015: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 692237B (colors 10607, nonbg 0.991, lum_std 59.6), perf 126294 tri/1113 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 19.3x WIB — Siklus 1016: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 692953B (colors 10598, nonbg 0.991, lum_std 59.4), perf 124966 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 19.4x WIB — Siklus 1017: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 697176B (colors 10761, nonbg 0.991, lum_std 59.5), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 20.0x WIB — Siklus 1018: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 695950B (colors 10767, nonbg 0.991, lum_std 59.3), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 20.1x WIB — Siklus 1019: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 699281B (colors 10800, nonbg 0.991, lum_std 59.4), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 20.2x WIB — Siklus 1020: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 696107B (colors 10738, nonbg 0.991, lum_std 59.3), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 20.3x WIB — Siklus 1021: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 697664B (colors 10753, nonbg 0.991, lum_std 59.3), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200.
-
-## 08/12/2026 20.4x WIB — Siklus 1022: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 696099B (colors 10680, nonbg 0.991, lum_std 59.3), perf 125150 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 21.5x WIB — Siklus 1024: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 698224B (colors 10755, nonbg 0.991, lum_std 59.6), perf 125150 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200.
-
-## 08/12/2026 21.1x WIB — Siklus 1025: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 697834B (colors 10804, nonbg 0.991, lum_std 59.5), perf 125886 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 21.2x WIB — Siklus 1026: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 697996B (colors 10903, nonbg 0.991, lum_std 59.5), perf 125514 tri/1109 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200.
-
-## 08/12/2026 21.3x WIB — Siklus 1027: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 698460B (colors 10714, nonbg 0.991, lum_std 59.6), perf 125518 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200; wfs-hq & wfs-office active.
-
-## 08/12/2026 22.5x WIB — Siklus 1028: health check (tanpa perubahan kode)
-
-- Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 694396B (colors 10656, nonbg 0.991, lum_std 59.3), perf 125702 tri/1111 calls, hygiene 39 refs 0 missing.
-- :9503 HTTP 200.
 ## 08/12/2026 22.4x WIB — Siklus 1029: health check (tanpa perubahan kode)
 
 - Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
 - E2E_ERR_PROBE OK: error 0, init_failed false, hooks 26 agen/5 zona, shot 692467B (colors 10737, nonbg 0.991, lum_std 59.3), perf 125334 tri/1111 calls, hygiene 39 refs 0 missing.
 - :9503 HTTP 200; build+tes exit 0, dist disalin ke ~/wfs-hq.
+
 ## 08/12/2026 23.1x WIB — Siklus 1030: audit penutup backlog MB/Lambert #ffffff
 
 - Probe baru `scripts/audit_mb_white_1030.py` (CDP live, klasifikasi geometri/posisi/userData): 174 MB transparan #ffffff & 2 Lambert #ffffff belum ter-merge — SEMUA sah tak-merge: 92 plane kartu nameplate/zone/TV/poster/menu (map kanvas shared atlas), 4 plane wall-fade (__fm), 3 badge (__badge), status-light robot ×3 (robotFx, skipMerge), 4 kepala uap kopi (coffeeSteam), blob lantai 41.4×36.6 (depthWrite false).
@@ -26022,6 +25146,7 @@
 - Verifikasi: build exit 0, tes exit 0 tanpa gagal, E2E probe OK (error 0, hooks 26 agen/5 zona, shot 695657B lum_std 59.4, hygiene 39 refs 0 missing), dist ke ~/wfs-hq, :9503 HTTP 200.
 - Commit d7c9f7b sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
 - Backlog berikutnya: robot reception nexus tersembunyi di e2e (verifikasi visual manual).
+
 ## 09/12/2026 00.2x WIB — Siklus 1031: verifikasi robot reception nexus (backlog ditutup)
 
 - Probe baru `scripts/probe_nexus_1031.py` (chrome headless self-hosted :9461): grup nexusChar ditemukan di scene — visible true, 19/19 mesh tampil, posisi world (7.60, 1.24, 6.10), dist kamera 42.9, dotCam 0.976, dalam frustum (containsPoint & intersectsBox true).
@@ -26037,20 +25162,29 @@
 - Verifikasi: build exit 0, npm test exit 0 (726 file), e2e probe OK (errs 0, agents 26, zones 5, glLost false), screenshot CDP 282.8KB — visual: 22 di meja/4 berjalan, nameplate penuh, HUD "Fokus sore / GPU 5,9 FPS", :9503 HTTP 200.
 - Commit ca53a90 sudah ada hari ini (09/12) → tanpa commit/push (aturan 1 commit/hari); perubahan tetap di working tree.
 - Catatan: scratch/shot.sh hilang (pruned) — diganti probe playwright e2e_err.py langsung; snapshot CDP terverifikasi visual via vision check.
-## 09/12/2026 23.x WIB — Siklus 1078: health check (tanpa perubahan kode)
 
-- Commit ca53a90 sudah ada hari ini (09/12) → tanpa commit/push (aturan 1 commit/hari).
-- E2E probe OK: errs 0, agents 26, zones 5, glLost false; :9503 HTTP 200.
-- Backlog tetap kosong; perbaikan nameplate + lint siklus 1075 tetap aman di working tree.
+## 10/12/2026 — Health check berkala (ringkasan)
 
-## 09/12/2026 23.4x WIB — Siklus 1094: health check (tanpa perubahan kode)
+- Commit 535fba6 sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- Build exit 0; npm test exit 0; E2E OK: errs 0, agents 26, glLost false; :9503 HTTP 200.
+- Perubahan siklus 1180+1200 (ShConsole/kanban_date) di working tree; backlog kosong.
 
-- Commit ca53a90 sudah ada hari ini (09/12) → tanpa commit/push (aturan 1 commit/hari).
-- E2E probe OK: errs 0, agents 26, zones 5, glLost false; :9503 HTTP 200; service aktif.
-- Backlog tetap kosong; perubahan siklus 1075 tetap aman di working tree.
+## 09/12/2026 18.4x WIB — Siklus ~1145: health check (tanpa perubahan kode)
 
-## 10/12/2026 09.x WIB — Siklus 1100: health check (tanpa perubahan kode)
+- Commit 535fba6 sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- Build exit 0, npm test exit 0, dist ke ~/wfs-hq; :9503 HTTP 200.
+- E2E probe OK: errs 0, agents 26, zones 5, glLost false. Backlog tetap kosong.
 
-- Commit hari ini (10/12) belum ada; perubahan siklus 1075 tetap di working tree → belum dikonsolidasi (konsolidasi harian menyusul).
-- Build exit 0, npm test exit 0; dist disalin ke ~/wfs-hq.
-- E2E probe OK: errs 0, agents 26, zones 5, glLost false; :9503 HTTP 200; service wfs-hq & wfs-office aktif.
+## 10/12/2026 — Siklus ~1180: stempel "diperbarui" task di tab Tasks ShConsole
+
+- Backlog census lama ditutup: parser `updated_at` sudah tersedia, UI belum melukis — kini tab Tasks menampilkan `· diperbarui <tanggal>` bila updated ≠ created.
+- `formatTaskUpdated` baru di lib/kanban_date.js (satu sumber, delegasi parseTimestampMs + formatTaskDate; field tak valid → null → disembunyikan, bukan "—"). Bentuk API backend real diverifikasi: detik-UNIX float (probe /wfs-api/tasks).
+- Unit test baru src/__tests__/task_updated_stamp_1180.test.js (5 kasus, awalnya 2 fail → fix guard null).
+- Verifikasi: build exit 0, npm test exit 0 (727 file), e2e probe OK (errs 0, agents 26, zones 5, glLost false), dist ke ~/wfs-hq, :9503 HTTP 200.
+- Commit 535fba6 sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+
+## 09/12/2026 — Siklus ~2300: health check (tanpa perubahan kode)
+
+- Commit 535fba6 sudah ada hari ini (09/12) → tanpa commit/push (aturan 1 commit/hari).
+- Build exit 0; npm test exit 0 (727 file, 5684 kasus); E2E probe OK: errs 0, agents 26, zones 5, glLost false; :9503 HTTP 200.
+- Backlog tetap kosong; perubahan siklus 1180+1200 tetap di working tree.

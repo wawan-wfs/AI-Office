@@ -12,7 +12,7 @@ const src = readFileSync(resolve(ROOT, 'src/components/ShConsole.jsx'), 'utf8')
 
 describe('shconsole_tasks_stamp_465', () => {
   it('ShConsole mengimpor formatTaskDate dari kanban_date (satu sumber)', () => {
-    expect(src).toMatch(/import\s*\{\s*formatTaskDate\s*\}\s*from\s*'\.\.\/lib\/kanban_date'/)
+    expect(src).toMatch(/import\s*\{\s*[^}]*formatTaskDate[^}]*\}\s*from\s*'\.\.\/lib\/kanban_date'/)
   })
 
   it('baris task memakai formatTaskDate (dilukis di tab Tasks)', () => {

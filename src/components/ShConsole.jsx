@@ -16,7 +16,7 @@ import { STATUS_HEX } from '../scene/parts/agent_status'
 import { MUTED_TEXT, BRIGHT_TEXT, FAINT_META, PANEL_BORDER, SUB_TEXT, TAB_BG, BTN_BG, INPUT_BG, DRAWER_TEXT, DRAWER_GRADIENT, TITLE_TEXT, TAB_IDLE_BG, CARD_BG, ROW_DASH, GHOST_BG, GHOST_TEXT, TAG_TEXT, ERROR_TEXT, PRE_BG, REJECT_BG, STALE_TEXT, PURE_TEXT, shadowAlpha } from '../lib/ui_palette'
 // Siklus 465: stempel waktu task di tab Tasks (backlog 154) — parser satu-sumber
 // parseTaskTimestamp (detik-UNIX REAL → ms, anti Invalid Date) + formatTaskDate.
-import { formatTaskDate } from '../lib/kanban_date'
+import { formatTaskDate, formatTaskUpdated } from '../lib/kanban_date'
 
 /* Siklus 513: field sekunder task non-string (bentuk sah API) → aman sebagai
    React child; konsisten dgn normalizeSecondary TaskBoard (siklus 512). */
@@ -484,7 +484,7 @@ export default function ShConsole({ show, onClose }) {
                   <div key={`t-${normalizeClipText(t.id)}`} style={STYLE.row}>
                     <div style={{ flex: 1 }}>
                       <div style={{ color: BRIGHT_TEXT }}>#{normalizeClipText(t.id)} {normalizeClipText(t.title)}</div>
-                      <div style={{ fontSize: 12, color: MUTED_TEXT }}>role: {normalizeSecondary(t.role) || '—'} · agent: {normalizeSecondary(t.agent_id) || '—'} · {formatTaskDate(t)}</div>
+                      <div style={{ fontSize: 12, color: MUTED_TEXT }}>role: {normalizeSecondary(t.role) || '—'} · agent: {normalizeSecondary(t.agent_id) || '—'} · dibuat {formatTaskDate(t)}{(() => { const up = formatTaskUpdated(t); return up && up !== formatTaskDate(t) ? ` · diperbarui ${up}` : ''; })()}</div>
                     </div>
                     <span style={STYLE.tag}>{taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status)}</span>
                     {/* siklus 589: satu perbandingan ternormalisasi (paritas 586-588); label 605 delegasi 373 */}

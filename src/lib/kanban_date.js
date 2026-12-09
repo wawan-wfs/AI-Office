@@ -311,6 +311,16 @@ export function computeDateRangeStats(tasks, options = {}) {
   return stats;
 }
 
+export function formatTaskUpdated(task, options = {}) {
+  const raw = task && typeof task === 'object'
+    ? (task.updated_at ?? task.updatedAt ?? task.updated ?? null)
+    : null;
+  if (raw == null || raw === '') return null;
+  const ms = parseTimestampMs(raw);
+  if (ms == null) return null;
+  return formatTaskDate({ timestamp: raw }, options);
+}
+
 export function formatTaskDate(task, options = {}) {
   const ts = parseTaskTimestamp(task);
   if (ts == null) return '—';
