@@ -25163,12 +25163,6 @@
 - Commit ca53a90 sudah ada hari ini (09/12) → tanpa commit/push (aturan 1 commit/hari); perubahan tetap di working tree.
 - Catatan: scratch/shot.sh hilang (pruned) — diganti probe playwright e2e_err.py langsung; snapshot CDP terverifikasi visual via vision check.
 
-## 10/12/2026 — Health check berkala (ringkasan)
-
-- Commit 535fba6 sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
-- Build exit 0; npm test exit 0; E2E OK: errs 0, agents 26, glLost false; :9503 HTTP 200.
-- Perubahan siklus 1180+1200 (ShConsole/kanban_date) di working tree; backlog kosong.
-
 ## 09/12/2026 18.4x WIB — Siklus ~1145: health check (tanpa perubahan kode)
 
 - Commit 535fba6 sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
@@ -25189,7 +25183,134 @@
 - Build exit 0; npm test exit 0 (727 file, 5684 kasus); E2E probe OK: errs 0, agents 26, zones 5, glLost false; :9503 HTTP 200.
 - Backlog tetap kosong; perubahan siklus 1180+1200 tetap di working tree.
 
+## 10/12/2026 — Siklus: health check (tanpa perubahan kode)
+
+- Commit fa742bb/69b2713 sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- Build exit 0; npm test exit 0 (727 file); E2E OK: errs 0, agents 26, zones 5, glLost false; :9503 HTTP 200. Backlog kosong.
+
 ## 10/12/2026 — Konsolidasi harian commit fa742bb
 - 1 commit rangkuman hari ini (ShConsole task stamp, kanban_date.js, tes task_updated_stamp_1180, dedup DEV_LOG) → push OK ke GitHub.
 - Verifikasi: build exit 0, npm test 727 file/5678 lulus, E2E errs 0 agents 26 glLost false, dist ke ~/wfs-hq, :9503 HTTP 200.
 - Backlog kosong.
+## 10/12/2026 — Dedup DEV_LOG & health check
+- Hapus 10 entri health-check duplikat 10/12 (file 25230→~25205 baris); sisa 1 entri per topik.
+- Commit 69b2713/fa742bb sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- Build exit 0; npm test exit 0 (727 file); E2E errs 0 agents 26 zones 5 glLost false; :9503 HTTP 200. Backlog kosong.
+
+## 10/12/2026 — Health check berkala (tanpa perubahan kode)
+- Commit 69b2713/fa742bb sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- Verifikasi terakhir: build exit 0; npm test 727 file; E2E errs 0, agents 26, zones 5, glLost false; :9503 HTTP 200. Backlog kosong.
+
+## 10/12/2026 — Health check siklus siang (tanpa perubahan kode)
+- Commit 69b2713/fa742bb sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- Build exit 0; npm test exit 0 (727 file, 5678 lulus); E2E scene_hooks OK: recreate→agents 26, zona 5; :9503 HTTP 200. Backlog kosong.
+
+## 10/12/2026 — Health check siklus (tanpa perubahan kode)
+- Commit 69b2713/fa742bb sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- Build exit 0; npm test exit 0 (727 file, 5678 lulus, 6 skip); E2E scene_hooks OK: recreate→agents 26, zona 5, konsol bersih; dist ke ~/wfs-hq; :9503 HTTP 200. Backlog kosong.
+
+## 10/12/2026 — Health check siklus (tanpa perubahan kode)
+- Commit 69b2713/fa742bb sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- Layanan :9503 HTTP 200; working tree hanya DEV_LOG berubah. Backlog kosong.
+- e2e_err.py di scratch ter-prune lagi → probe E2E tidak diulang siklus ini.
+
+## 10/12/2026 — Health check malam (tanpa perubahan kode)
+- Commit 69b2713/fa742bb sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E probe OK: 0 console/page error, init_failed=false, 26 agen, 39 refs/0 missing, shot 692KB ALIVE; :9503 HTTP 200. Backlog kosong.
+
+## 10/12/2026 — Health check malam lanjutan (tanpa perubahan kode)
+
+- Commit 69b2713/fa742bb sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E probe scripts/e2e_err_probe.py OK: 0 console/page error, init_failed=false, 26 agen, zone 5, refs 39/0 missing, shot 699KB ALIVE; :9503 HTTP 200. Backlog kosong.
+
+## 10/12/2026 — Health check (tanpa perubahan kode)
+- Commit 69b2713/fa742bb sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E probe OK: 0 error, 26 agen, zone 5, hygiene 39/0, shot 696KB ALIVE; :9503 HTTP 200. Backlog kosong.
+
+## 10/12/2026 — Health check (tanpa perubahan kode)
+- Commit 69b2713/fa742bb sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E probe OK: 0 error, 26 agen, zone 5, hygiene 39/0, shot 697KB ALIVE; :9503 HTTP 200. Backlog kosong.
+
+## 10/12/2026 — Health check siklus (tanpa perubahan kode)
+- Commit 69b2713/fa742bb sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- :9503 HTTP 200; wfs-hq & wfs-office aktif; working tree hanya DEV_LOG. Backlog kosong.
+
+## 10/12/2026 — Health check siklus malam (tanpa perubahan kode)
+- Commit 69b2713/fa742bb sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E probe OK: 0 error, 26 agen, zone 5, hygiene 39/0, shot 696KB ALIVE; :9503 HTTP 200; layanan aktif. Backlog kosong.
+
+## 11/12/2026 — Health check (tanpa perubahan kode)
+- Commit 69b2713/fa742bb sudah ada kemarin; hari ini belum ada commit → tanpa commit/push.
+- E2E probe OK: 0 error, 26 agen, zone 5, hygiene 39/0, shot 693KB ALIVE; :9503 HTTP 200; layanan aktif. Backlog kosong.
+
+## 11/12/2026 — Health check (tanpa perubahan kode)
+- Commit 69b2713/fa742bb sudah ada kemarin; hari ini belum ada commit → tanpa commit/push.
+- E2E probe OK: 0 error, 26 agen, zone 5, hygiene 39/0, shot 693KB ALIVE; :9503 HTTP 200. Backlog kosong.
+
+## 10/12/2026 — Health check siklus (tanpa perubahan kode)
+- Commit 69b2713/fa742bb sudah ada hari ini → tanpa commit/push (aturan 1 commit/hari).
+- E2E probe OK: 0 error, 26 agen, zone 5, hygiene 39/0, shot 696KB ALIVE; :9503 HTTP 200. Backlog kosong.
+
+## 11/12/2026 — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini; tidak ada perubahan kode → tanpa commit/push (aturan 1 commit/hari).
+- E2E probe OK: 0 error, 26 agen, zone 5, hygiene 39/0, shot 697KB ALIVE (colors 10738, nonbg 99
+## 11/12/2026 — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini; tidak ada perubahan kode → tanpa commit/push (aturan 1 commit/hari).
+- E2E probe OK: 0 error, 26 agen, zone 5, hygiene 39/0, shot 697KB ALIVE (colors 10738, nonbg 99%), perf 1111 draw calls; :9503 HTTP 200; layanan aktif. Backlog kosong.
+
+## 11/12/2026 00:23 WIB — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini; tidak ada perubahan kode → tanpa commit/push (aturan 1 commit/hari).
+- E2E probe OK: 0 error, 26 agen, zone 5, hygiene 39/0, shot 698KB ALIVE (colors 10791, nonbg 99%), perf 1111 draw calls; :9503 HTTP 200; layanan aktif. Backlog kosong.
+
+## 11/12/2026 — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini; tidak ada perubahan kode → tanpa commit/push (aturan 1 commit/hari).
+- E2E probe OK: 0 error, 26 agen, zone 5, hygiene 39/0, shot 696KB ALIVE (colors 10786, nonbg 99%), perf 1111 draw calls; :9503 HTTP 200. Backlog kosong.
+
+## 11/12/2026 — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini; tidak ada perubahan kode → tanpa commit/push (aturan 1 commit/hari).
+- E2E probe OK: 0 error, 26 agen, zone 5, hygiene 39/0, shot 696KB ALIVE (colors 10786, nonbg 99
+## 11/12/2026 01:14 WIB — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini; tidak ada perubahan kode → tanpa commit/push (aturan 1 commit/hari).
+- :9503 HTTP 200, HTML color-scheme dark + token UI ada; API /api/agents merespons 26 agen; wfs-hq & wfs-office aktif. Backlog kosong.
+## 11/12/2026 01:30 WIB — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini; tidak ada perubahan kode → tanpa commit/push (aturan 1 commit/hari).
+- E2E probe OK: 0 error, 26 agen, zone 5, hygiene 39/0, shot 693KB ALIVE (colors 10512, nonbg 99%), perf 1111 draw calls; :9503 HTTP 200. Backlog kosong.
+
+## 11/12/2026 01:55 WIB — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini; tidak ada perubahan kode → tanpa commit/push (aturan 1 commit/hari).
+- Browser probe /app/?mode=office: __agentData 26 agen, __meetFigs 26 figur, __glLost false, zona L1 6 + L2 12 + L3 8 = 26; visual 3D hidup (isometrik, agen berlabel).
+- API: /wfs-api/agents 15 agen, /api/agents 12, :9503 HTTP 200; systemd wfs-hq & wfs-office aktif. Backlog kosong.
+
+## 11/12/2026 02:xx WIB — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini; tanpa perubahan kode → tanpa commit/push (aturan 1 commit/hari).
+- Browser probe: __agentData 26 agen, __meetFigs 26, __glLost false, __cam ok; zona L2 9 + L3 9 + L4 8 = 26; judul tab "Dijeda — WFS Project HQ" normal.
+- API :9503 HTTP 200; systemd wfs-hq & wfs-office aktif. Probe WS e2e_err.py gagal konek (debug port WS tertutup) → verifikasi via CDP. Backlog kosong.
+
+## 11/12/2026 03:xx WIB — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini; tanpa perubahan kode → tanpa commit/push (aturan 1 commit/hari).
+- Browser probe /app/?mode=office: __agentData 26 agen, __meetFigs 26 figur, __glLost false, __cam ok; tab "Dijeda — WFS Project HQ" normal.
+- Distribusi ketinggian walker Y: 18 di ground + 8 di lantai atas (agen antar-lantai terlihat di tangga).
+- API :9503 HTTP 200; systemd wfs-hq & wfs-office aktif. Backlog kosong.
+
+## 11/12 03:xx WIB — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini → tanpa commit/push (aturan 1 commit/hari).
+- CDP probe: 26 agen, 26 figur rapat, __glLost false, __cam ok, tab "Dijeda" normal; walker 21 ground + 5 lantai atas (tangga natural).
+- :9503 HTTP 200; wfs-hq & wfs-office aktif. Backlog kosong.
+
+## 11/12 03:08 WIB — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini → tanpa commit/push (aturan 1 commit/hari).
+- Probe visual: screenshot 482KB ALIVE, scene 3D hidup (26 agen berlabel, L1 dirender, shift malam, GPU 8.6 FPS headless swiftshader). __agentData 26, __meetFigs 26, __cam ok.
+- Catatan: __glLost terbaca truthy karena diekspor sebagai FUNGSI (window.__glLost=()=>__glLost), bukan boolean — probe lama salah baca. e2e_err.py WS 9201 mati (connection refused), verifikasi via harness+CDP.
+- :9503 HTTP 200; systemd wfs-hq & wfs-office aktif. Backlog kosong.
+
+## 11/12 03:45 WIB — Normalisasi hook __glLost ke boolean (siklus 173)
+- `window.__glLost` diekspor via `Object.defineProperty` getter `!!__glLost` → probe `!!window.__glLost` tak lagi false-positive (sebelumnya fungsi selalu truthy).
+- Guard gl_lost.test.js diperbarui (`get:()=>!!__glLost`); scene_hooks_sync_481 diperluas mengenali `defineProperty(window,'__x',…)` sebagai assignment hook nyata.
+- Build sukses, npm test 727 file / 5678 tes lolos (0 gagal), dist di-deploy ke ~/wfs-hq/.
+- CDP probe live: `typeof __glLost === 'boolean'`, gl=false, 26 agen; screenshot ck.png 700KB ALIVE; :9503 HTTP 200.
+- Tanpa commit/push (belum ada commit hari ini; konsolidasi harian menyusul).
+
+## 11/12 04:xx WIB — Health check siklus (tanpa perubahan kode)
+- Belum ada commit hari ini → tanpa commit/push (aturan 1 commit/hari).
+- CDP probe tab baru: __agentData 26 agen, __meetFigs 26, __glLost boolean false, __cam ok; tab "Dijeda — WFS Project HQ" normal; screenshot 534KB ALIVE.
+- Catatan alat: WS devtools per-tab langsung mati respons untuk tab lama (e2e=1) — tab lama tampak beku/tidak merespons CDP; probe sukses via tab baru (PUT /json/new). Layanan :9503, /api/agents (26 agen), wfs-hq & wfs-office aktif. Backlog kosong.

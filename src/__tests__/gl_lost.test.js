@@ -134,7 +134,7 @@ describe('sumber — kontrak statis wiring konteks WebGL (siklus 172)', () => {
   });
 
   it('flag di-suntikkan ke perfStep & di-reset saat destroy (forceContextLoss tak boleh mengangkat flag scene mati)', () => {
-    expect(scene).toContain('glLost: () => __glLost');
+    expect(scene).toContain("get:()=>!!__glLost");
     expect(scene).toContain('__glLost=false'); // destroy(), sebelum forceContextLoss()
   });
 

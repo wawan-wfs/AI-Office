@@ -45,6 +45,8 @@ function collectAssignedHooks() {
   for (const f of walk(ROOT)) {
     const src = readFileSync(f, 'utf8');
     for (const m of src.matchAll(/window\.(__[A-Za-z0-9_]+)\s*=/g)) assigned.add(m[1]);
+    // defineProperty(window,'__x',{get:…}) juga assignment hook nyata (siklus 173: __glLost jadi boolean getter)
+    for (const m of src.matchAll(/defineProperty\(window,\s*['"](__[A-Za-z0-9_]+)['"]/g)) assigned.add(m[1]);
   }
   return assigned;
 }
