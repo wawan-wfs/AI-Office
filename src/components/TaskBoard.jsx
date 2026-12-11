@@ -392,7 +392,15 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
     const ac = new AbortController()
     load(ac.signal).finally(() => ac.abort())
   }, 8000, { enabled: open })
-  useEffect(() => () => { pollRid.current++ }, [open, load, sel, q, showPresetCreator, showDivPresetCreator])
+  // Siklus 178 (11/12): cleanup HANYA bump rid saat papan ditutup/unmount
+  // (deps [open, load]) — dulu deps ikut memuat sel/q/preset creator, sehingga
+  // membuka detail task / mengetik pencarian / membuka preset creator SAAT
+  // poll menggantung MENGANGGAP semua respons in-flight basi: refresh daftar
+  // yang sah dibuang diam-diam dan daftar beku sampai poll 8 dtk berikutnya.
+  // Guard out-of-order tetap utuh tanpa ini: load() sendiri menaikkan rid per
+  // panggilan (respons lama tak pernah menimpa poll baru), dan tutup-papan
+  // tetap membatalkan respons in-flight (bug siklus 131 item 4 tetap tertutup).
+  useEffect(() => () => { pollRid.current++ }, [open, load])
 
   // Fokus ke panel detail saat task dibuka: tombol task yang diklik unmount,
   // tanpa ini fokus jatuh ke <body> — Tab/screen reader mulai lagi dari awal dokumen.

@@ -1320,4 +1320,44 @@ describe('TaskBoard — guard poll out-of-order (rid): respons LAMA tak menimpa 
     unmount() // poll masih menggantung
     await t.settle(1, [{ id: 1, title: 'Hantu', agent_id: 'be1', status: 'pending', role: 'be' }]) // tak boleh throw act-error
   })
+
+  // Siklus 178 (11/12): membuka detail task SAAT poll menggantung tidak lagi
+  // membatalkan respons in-flight — dulu cleanup rid ikut jalan pada deps
+  // [sel/q/presetCreator] → refresh daftar yang sah dibuang, daftar beku
+  // sampai poll 8 dtk berikutnya. Kode lama (deps lama) harus FAIL test ini.
+  it('buka detail task saat poll #2 menggantung → respons poll tetap SAH (tidak dibuang guard rid basi)', async () => {
+    const pending = new Map() // seq → resolve (consume-once, pola stubDeferred)
+    let seq = 0
+    vi.stubGlobal('fetch', vi.fn((url) => {
+      if (String(url) === '/wfs-api/tasks') {
+        const s = ++seq
+        return new Promise((resolve) => { pending.set(s, resolve) })
+      }
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({}) })
+    }))
+    render(<TaskBoard onFlash={() => {}} onAsk={() => {}} />)
+    fireEvent.click(screen.getByText('Papan'))
+    await waitFor(() => expect(seq).toBe(1)) // poll mount menggantung
+    const settle = async (s, tasks) => {
+      const res = pending.get(s)
+      if (!res) throw new Error('fetch ke-' + s + ' tidak ditemukan / sudah dipakai')
+      pending.delete(s)
+      await act(async () => { res({ ok: true, status: 200, json: async () => ({ tasks }) }) })
+    }
+    await settle(1, [{ id: 2, title: 'Halaman admin', agent_id: 'fe1', status: 'pending', role: 'fe' }])
+    // poll #2 (tick visibilitychange) menggantung; detail GET instan
+    let pr = null
+    vi.stubGlobal('fetch', vi.fn((url) => {
+      const u = String(url)
+      if (u === '/wfs-api/tasks') return new Promise((resolve) => { pr = resolve })
+      if (u === '/wfs-api/tasks/2') return Promise.resolve({ ok: true, status: 200, json: async () => ({ id: 2, title: 'Halaman admin', agent_id: 'fe1', status: 'pending', role: 'fe', prompt: 'P', result: 'R' }) })
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({}) })
+    }))
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')) }) // tick poll #2
+    await waitFor(() => expect(pr).toBeTruthy())
+    fireEvent.click(screen.getByRole('button', { name: 'Task #2: Halaman admin' })) // buka detail — dulu: rid di-bump → poll #2 basi
+    await act(async () => { pr({ ok: true, status: 200, json: async () => ({ tasks: [{ id: 2, title: 'Halaman admin BARU', agent_id: 'fe1', status: 'running', role: 'fe' }] }) }) }) // poll #2 tiba belakangan
+    fireEvent.click(screen.getByText('← Kembali')) // tutup detail — kode lama: daftar beku data lama
+    expect(screen.getByText(/Halaman admin BARU/)).toBeTruthy()
+  })
 })
