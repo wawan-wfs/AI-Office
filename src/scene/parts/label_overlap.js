@@ -24,6 +24,10 @@ export const VIEW_BOT_MARGIN = 110;
 // Label zona paling sering bocor ke lane ticker — margin ekstra lebih besar
 export const ZONE_TOP_EXTRA = 130; // 48→130: anti-overlap menarik balik ±60px setelah guard (terukur e2e_zone_multi), sisakan margin HUD 140px
 export const PAD_X_ZONE = 6, PAD_X_AGENT = 2;
+// Batas offset horizontal agent (piksel layar, di-clamp setelah konversi ke dunia):
+// siklus 697: 16→22 — kapasitas geser samping lebih besar utk kluster padat (TIE
+// fade 0.42 saja belum cukup memisahkan TONI/RINA/BANTUIN AI dkk menurut probe 695).
+export const AGENT_DX_LIMIT = 22;
 export const MAX_ROUNDS = 3;
 
 // Sweep greedy: dari atas ke bawah, tiap label didorong ke bawah dari posisi
@@ -174,19 +178,26 @@ export function worldPerPx(dist, fovDeg, clientHeight) {
 }
 
 // Hitung offset dunia utk satu pt (agent ATAU zona) dari offset piksel hasil anti-overlap.
-// Agent: dy = clamp(offY*wpp*1.2, ≤46), dx = clamp(offX*wpp, −16..16).
-// Zona : dyz = clamp(offY*wpp*1.2, −10..52), dxz = clamp(offX*wpp, −36..36).
+// Siklus 717: skala tetap S=0.004 unit/px (dulu wpp*1.2 — menghasilkan 6-11 unit dunia
+// untuk offY pass 100-200px, melebihi clamp konsumen -1.2..1.6 → osilasi & tak konvergen).
+// Agent: dy = offY×0.004, dx = clamp(offX×0.004, ±AGENT_DX_LIMIT).
+// Zona : dyz = offY×0.004, dxz = clamp(offX×0.004, ±36).
 // Return {dy, dx} utk agent (baseY+dy/baseX+dx) atau {dyz, dxz} utk zona.
 export function labelWorldOffset(p, wpp) {
+  // siklus 717: faktor 1.2 + wpp penuh membuat offY pass (100-200px) menjadi
+  // 6-11 unit dunia — jauh melebihi clamp -1.2..1.6 di konsumen, label mentok
+  // dan osilasi. Skala diturunkan: 1px ≈ 0.004 unit (offset pass terealisasi
+  // dalam rentang clamp dunia).
+  const S = 0.004;
   if (p.zone) {
-    const dyz = p.offY * wpp * 1.2;
-    const dxz = clamp(p.offX * wpp, -36, 36);
+    const dyz = p.offY * S;
+    const dxz = clamp(p.offX * S, -36, 36);
     return { dyz, dxz };
   }
   // dy TANPA clamp ke atas: clamp menyebabkan label tetap terpotong bila posisi dasar
   // keluar viewport (dy tak lagi proporsional thd offY). Viewport dijaga clampViewport.
-  const dy = p.offY * wpp * 1.2;
-  const dx = clamp(p.offX * wpp, -16, 16);
+  const dy = p.offY * S;
+  const dx = clamp(p.offX * S, -AGENT_DX_LIMIT, AGENT_DX_LIMIT);
   return { dy, dx };
 }
 
@@ -395,8 +406,8 @@ export function labelLayoutSignature({ camera, pxW, pxH, agents, zones, bubbles 
     const a = ags[i] || {};
     const L = a.label, P = a.proj;
     const u = (L && L.userData) || {};
-    s += '|a' + i + ':' + _r(P && P.x) + ',' + _r(P && P.y) +
-      ',d' + _r(a.dist) +
+    s += '|a' + i + ':' + _rp(P && P.x) + ',' + _rp(P && P.y) +
+      ',d' + _rp(a.dist) +
       ',s' + _r(L && L.scale && L.scale.x) + ',' + _r(L && L.scale && L.scale.y) +
       ',o' + _r(u.occO) +
       ',by' + _r(u.baseY) + ',bx' + _r(u.baseX) +
@@ -417,4 +428,10 @@ export function labelLayoutSignature({ camera, pxW, pxH, agents, zones, bubbles 
 // terdeteksi. Non-finite dinormalisasi ke '?' agar NaN konsisten.
 function _r(v) {
   return Number.isFinite(v) ? (+v).toFixed(4) : '?';
+}
+// siklus 717: pembulatan Posisi PIKSEL utk field proyeksi agen (P.x/P.y): 1 desimal
+// ≈ presisi 0.1px — bob ambient label (±0.36px) tetap men-trigger bila melewati 0.1px,
+// tapi noise float di bawah itu tidak. (Dipakai via opts di labelLayoutSignature.)
+function _rp(v) {
+  return Number.isFinite(v) ? (Math.round(v * 10) / 10).toFixed(1) : '?';
 }

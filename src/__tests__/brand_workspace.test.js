@@ -27,4 +27,26 @@ describe('WFS HQ workspace brand and accessibility contracts', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)')
     expect(css).toContain('@media (prefers-contrast: more)')
   })
+  it('covers forced-colors and reduced-transparency for glass chrome (siklus 720-722)', () => {
+    const fc = css.split('@media (forced-colors: active)')
+    expect(fc.length).toBeGreaterThanOrEqual(3) // chrome umum + panel .wfs-secure-*
+    expect(css).toContain('@media (prefers-reduced-transparency: reduce)')
+    const rt = css.slice(css.indexOf('@media (prefers-reduced-transparency: reduce)'))
+    for (const sel of ['.hdr', '.hud', '.sysmeter', '.dock', '.panel', '.modal', '.pop', '.modal-scrim', '.wfs-secure-panel']) {
+      expect(rt).toContain(sel)
+    }
+    expect(rt).toContain('backdrop-filter: none !important')
+    expect(rt).toContain('background: #0a1226 !important')
+    expect(rt).toContain('background: rgba(0, 0, 0, 0.92) !important')
+  })
+  it('upgrades contrast tokens in prefers-contrast: more block (siklus 723)', () => {
+    const pc = css.slice(css.indexOf('@media (prefers-contrast: more)'))
+    expect(css.match(/@media \(prefers-contrast: more\)/g).length).toBe(1) // konsolidasi siklus 724
+    expect(pc).toContain('--text-secondary: #f2f4fb')
+    expect(pc).toContain('--text-tertiary: #c9cfde')
+    expect(pc).toContain('outline: 3px solid var(--wfs-gold)')
+    for (const sel of ['.panel', '.modal', '.dock', '.ibtn', '.btn']) {
+      expect(pc).toContain(sel)
+    }
+  })
 })

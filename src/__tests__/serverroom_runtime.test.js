@@ -106,8 +106,8 @@ describe('createServerRoom — server room + water cooler kantor 3D', () => {
   it('kabel bundel di depan muka rak (z=-7.15) — tidak menembus badan rak (z -7.25..-7.95) + plinth kontak di kaki tiap rak', async () => {
     const { refs } = await build(makeCtx())
     expect(refs.light.color).toBe(0x00BCD4)
-    expect(refs.light.intensity).toBe(0.55)
-    expect(refs.light.distance).toBe(6)
+    expect(refs.light.intensity).toBe(2.6)
+    expect(refs.light.distance).toBe(8)
     expect(refs.light.position).toMatchObject({ x: 2.8, y: 2.6, z: -7.4 })
     expect(refs.bulb.geometry.args).toEqual([0.5, 0.06, 0.14])
     expect(refs.bulb.material.color).toBe(0xB2EBF2)

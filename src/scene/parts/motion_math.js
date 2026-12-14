@@ -2,6 +2,7 @@
 // Diekstrak dari motion.js: dist2, hard clamp batas dunia, langkah menuju target.
 import { faceYaw } from '../../lib/math_util.js';
 import { distXZ } from '../../lib/math_util.js';
+import { clamp } from '../../lib/math_util.js';
 
 // Lantai: BoxGeometry(26, z 20) → ±13 / ±10. Dinding kiri x=-13, belakang z=-10.
 // Pintu masuk kantor (spawn shift) di x=-12, z=8 → walker spawn 0.6 unit di dalam.
@@ -56,7 +57,7 @@ export function stepMove(pos, target, speed, delta) {
   // tanpa loop); delta raksasa → sub-step di-cap 600 (dt proporsional) supaya
   // selalu terminasi (delta 4 dtk dari OfficeScene = hanya 80 sub-langkah).
   const steps = Number.isFinite(delta)
-    ? Math.min(Math.max(1, Math.ceil(delta / STEP_MAX)), 600)
+    ? clamp(Math.ceil(delta / STEP_MAX), 1, 600)
     : 1;
   if (steps > 1) {
     const dt = delta / steps;

@@ -3,7 +3,7 @@
 import { tvPct } from './tv_canvas.js';
 import { safeText } from './nameplate_spec.js';
 import { fmtUptime } from './projectboard_data.js';
-import { clamp01 } from '../../lib/math_util.js'; // Siklus 503: satu sumber clamp01
+import { clamp01, clamp } from '../../lib/math_util.js'; // Siklus 503/672: satu sumber clamp
 import { setCharGeoThree, geoBox as __gBox, geoPlane as __gPlane } from './char_geo_cache.js'; // siklus 627: geometri statis fx lewat cache
 import { AMBER_ACCENT, PINK_ACCENT, SKY_DIVISION, EMERALD_ACCENT, SCENE_MUTED, PURE_TEXT, SCREEN_BG, SCREEN_OK, SCREEN_WARN, SCREEN_INFO, SCREEN_FAIL, SCREEN_PALETTE, FX_PAGE_TINTS, FX_POT_CLAY, FX_LEAF, FX_HP_BAND, FX_HP_CUP } from '../../lib/ui_palette.js';
 
@@ -19,7 +19,7 @@ export const SCREEN_RENDERERS = {
   lead(c, w, h, t, col) {
     for (let i = 0; i < 4; i++) {
       const mine = i % 2 === 0, y = 8 + i * 17;
-      const fill = Math.min(1, Math.max(0.2, Math.sin(t * 1.4 + i) * 0.4 + 0.7));
+      const fill = clamp(Math.sin(t * 1.4 + i) * 0.4 + 0.7, 0.2, 1); // siklus 672: satu sumber clamp
       c.globalAlpha = 0.25 * fill + 0.15; c.fillStyle = col;
       const bw = 40 + ((i * 17) % 30);
       c.fillRect(mine ? 8 : w - 8 - bw, y, bw, 11);
@@ -125,19 +125,19 @@ export const SCREEN_RENDERERS = {
     const num = (v, fb) => (Number.isFinite(+v) ? +v : fb);
     const cpu = H
       ? (Number.isFinite(+H.cpu_pct) && +H.cpu_pct >= 0 && +H.cpu_pct <= 100
-          ? Math.min(95, Math.max(5, +H.cpu_pct))                    // siklus 545: utilitas sejati /proc/stat
-          : Math.min(95, Math.max(5, num(H.load != null ? num(H.load, 0) * 10 : NaN, 0)))) // fallback load*10 (pola 532)
+          ? clamp(+H.cpu_pct, 5, 95)                                 // siklus 545: utilitas sejati /proc/stat
+          : clamp(num(H.load != null ? num(H.load, 0) * 10 : NaN, 0), 5, 95)) // fallback load*10 (pola 532)
       : null;
-    const ramPct = H && H.mem_total_mb ? Math.min(95, Math.max(5, 100 * (num(H.mem_total_mb, 1) - num(H.mem_available_mb, 0)) / num(H.mem_total_mb, 1))) : null;
+    const ramPct = H && H.mem_total_mb ? clamp(100 * (num(H.mem_total_mb, 1) - num(H.mem_available_mb, 0)) / num(H.mem_total_mb, 1), 5, 95) : null;
     // Siklus 533: GPU bar palsu (sin) diganti DISK nyata — gateway kirim
     // disk_used_gb/disk_total_gb; offline → fallback sin lama.
-    const disk = H && H.disk_total_gb ? Math.min(95, Math.max(5, 100 * num(H.disk_used_gb, 0) / num(H.disk_total_gb, 1))) : null;
+    const disk = H && H.disk_total_gb ? clamp(100 * num(H.disk_used_gb, 0) / num(H.disk_total_gb, 1), 5, 95) : null;
     // Siklus 543: bar NET dulu sintetis 8+agents*3 (proxy, bukan trafik). Kini
     // throughput jaringan nyata dari __hostRes.net_rx_mb_s/net_tx_mb_s — bar
     // di-skala log2: 0.1 MB/s→45%, 1→75%, 8+→95%; offline/tak valid → fallback sin lama.
     const netBps = H && Number.isFinite(+H.net_rx_mb_s) && Number.isFinite(+H.net_tx_mb_s)
       ? Math.max(0, +H.net_rx_mb_s) + Math.max(0, +H.net_tx_mb_s) : null;
-    const NETW = netBps != null ? Math.min(95, Math.max(5, 20 + 24 * Math.log2(1 + netBps))) : null;
+    const NETW = netBps != null ? clamp(20 + 24 * Math.log2(1 + netBps), 5, 95) : null;
     c.font = '6px monospace';
     const rows = [
       ['CPU', cpu != null ? cpu : 22 + Math.sin(tt * 0.7) * 12, col],
@@ -145,9 +145,9 @@ export const SCREEN_RENDERERS = {
       ['DISK', disk != null ? disk : 65 + Math.sin(tt * 1.1 + 4) * 15, SCREEN_WARN],
       ['NET', NETW != null ? NETW : 30 + Math.sin(tt * 2.2) * 25, SCREEN_INFO],
     ];
-    const val = (v) => Math.round(Math.min(95, Math.max(5, v)));
+    const val = (v) => Math.round(clamp(v, 5, 95));
     rows.forEach(([label, pct, cl], i) => {
-      const v = Math.min(95, Math.max(5, pct)); // guard rentang bar
+      const v = clamp(pct, 5, 95); // guard rentang bar (satu sumber clamp)
       const y = 10 + i * 17;
       c.globalAlpha = 0.7; c.fillStyle = SCENE_MUTED;
       c.fillText(label, 8, y + 6);
@@ -189,7 +189,7 @@ export const SCREEN_RENDERERS = {
       ? +H.cpu_pct
       : (H && Number.isFinite(+H.load) ? +H.load * 10 : null);
     const cpuTxt = cpuVal != null
-      ? ' · CPU ' + Math.min(99, Math.max(1, Math.round(cpuVal))) + '%' : '';
+      ? ' · CPU ' + clamp(Math.round(cpuVal), 1, 99) + '%' : '';
     // Siklus 548: MEM bebas nyata di footer (gateway /proc/meminfo) —
     // mem_available_mb sudah ada sejak lama tapi hanya dipakai bar MEM;
     // format MB/GB sama dgn strip HOST papan proyek. Tak valid → tanpa segmen.
@@ -206,7 +206,7 @@ export const SCREEN_RENDERERS = {
     const dTot = H && Number.isFinite(+H.disk_total_gb) ? +H.disk_total_gb : null;
     const dUsed = H && Number.isFinite(+H.disk_used_gb) ? +H.disk_used_gb : null;
     const diskTxt = dTot != null && dTot > 0 && dUsed != null && dUsed >= 0
-      ? ' · DISK ' + Math.max(1, Math.min(99, Math.round(100 * dUsed / dTot))) + '%' : '';
+      ? ' · DISK ' + clamp(Math.round(100 * dUsed / dTot), 1, 99) + '%' : '';
     // Siklus 552: jumlah agen dgn API key kustom (H.custom_cfg dari /api/status)
     // — dulu field tak pernah dikonsumsi frontend. Tak valid → tanpa segmen.
     const cfgTxt = H && Number.isFinite(+H.custom_cfg) && +H.custom_cfg >= 0
@@ -269,7 +269,9 @@ export function shouldRelayoutLabels(frame, every = LABEL_RELAYOUT_EVERY) {
 // ke-4 butuh 4–13 dtk → pasangan label bertumpuk tak di-relayout lama (damping
 // sudah kontrak waktu sejak 251/263, tapi TICK relayout-nya masih frame-count).
 export const LABEL_RELAYOUT_SEC = 4 / 60; // = LABEL_RELAYOUT_EVERY(4)/60 s @60FPS
+export const LABEL_IDLE_SEC = 0.75; // siklus 717: saat signature gate skip, tetap evaluasi minimal ~1.3×/dtk (jaring pengaman drift sub-piksel)
 export function labelRelayoutTimeGate() { return makeTimeGate(LABEL_RELAYOUT_SEC); }
+export function labelRelayoutIdleGate() { return makeTimeGate(LABEL_IDLE_SEC); }
 
 // Throttle redraw jam dinding: drawClock menggambar ulang canvas 96×96 + upload
 // tekstur SETIAP frame (~60×/dtk), padahal hanya jarum detik yang berubah dan
@@ -430,7 +432,7 @@ export function coffeeSteam(elapsed, puffs) {
     }
     p.position.x = u.baseX + Math.sin(t * Math.PI * 2 + i) * 0.015; // goyangan tipis
     p.position.y = u.baseY + t * 0.35;                              // naik 0.35 unit
-    p.material.opacity = 0.55 * (1 - t) * Math.min(1, t * 6);       // fade in cepat, fade out linier
+    p.material.opacity = 0.55 * (1 - t) * clamp01(t * 6);       // fade in cepat, fade out linier
     n++;
   });
   return n;
@@ -473,7 +475,7 @@ export function printerCycle(elapsed, parts) {
     } else {
       const k = (t - 0.3) / 0.7; // 0..1 progres eject
       sheet.position.y = u.baseY + k * 0.28;
-      sheet.material && sheet.material.opacity !== undefined && (sheet.material.opacity = Math.min(1, k * 4));
+      sheet.material && sheet.material.opacity !== undefined && (sheet.material.opacity = clamp01(k * 4));
     }
     n++;
   }
@@ -495,7 +497,7 @@ export function coolerBubbles(elapsed, bubbles, topY, bottomY, cycle) {
     const t = (((elapsed + ph) % CY) + CY) % CY / CY;
     if (!Number.isFinite(t)) return;
     b.position.y = B + t * (T - B);
-    b.material.opacity = 0.7 * (1 - t) * Math.min(1, t * 6); // muncul cepat, memudar di permukaan
+    b.material.opacity = 0.7 * (1 - t) * clamp01(t * 6); // muncul cepat, memudar di permukaan
     n++;
   });
   return n;

@@ -1,5 +1,19 @@
 # DEV LOG
 
+## 14/12 03:2x WIB — Audit sisa material unmerged (follow-up siklus 672)
+- Probe CDP live: distribusi mesh per material. Material besar teratas (karakter/kaki #e8b88a 121, MB #1e293b 76, MB #b45309/#35507a 76, MB #111 45, frame jendela 105) seluruhnya skipMerge/animasi/__mergedBatch — aman, bukan kandidat merge.
+- Transparan unmerged tersisa: ring cincin lantai lead & pulse (animasi trophyPulse/pulseFx), badge lantai (__badge 526), label zona & hover ring, trim transparan (__trim), chest robot (fx) — semua dianimasikan runtime, TIDAK aman di-merge.
+- Material unik dengan efek per-mesh tetap satu-satunya sisa; butuh desain ulang efek (backlog lama dipertahankan).
+- Kesimpulan: tidak ada perubahan kode; tanpa commit (f8231ec sudah ada hari ini). Backlog kualitas material dianggap tuntas.
+- Health: :9503 HTTP 200, API agen OK, wfs-hq & wfs-office active.
+
+## 15/12 02:5x WIB — Konsolidasi sisa pola clamp inline ke satu sumber (siklus 672)
+- Pola `Math.max(lo, Math.min(hi, x))` tersisa diganti `clamp`/`clamp01` dari lib/math_util.js: effects.js (8 situs sysdash/footer: CPU/MEM/DISK/NET bar + teks), daycycle.js smoothstep, trip_plan.js band depan, projectboard_data.js hostSegments (clamp 1..99), kanban_spec widthPct.
+- Bug terselundung ditemukan & diperbaiki saat migrasi: clamp satu sumber butuh 3 argumen — panggilan `clamp99(v)` tanpa bounds menjadi no-op (NaN → nilai apa adanya), menyebabkan 'DISK 100%' & 'CPU 0%' lolos clamp 1..99; diberi bounds eksplisit `(v, 1, 99)`.
+- npm test 727 file / 5679 passed + 6 skipped (0 gagal); build sukses; dist deploy ke ~/wfs-hq.
+- e2e CDP: canvas true, 26 agen, tanpa error; screenshot /tmp/ck.png 461KB ALIVE (verifikasi visual: L1 penuh, 18+ label agen, tanpa banner error); :9503 HTTP 200.
+- Tanpa commit/push (konsolidasi harian menyusul, aturan 1 commit/hari).
+
 ## 15/12 01:2x WIB — Konsolidasi besar DEV_LOG
 - File dipangkas dari 25.626 baris: menghapus blok duplikat '# DEV LOG' kedua (setelah dedup entri uniknya digabung) + 143 entri health-check/siklus repetitif.
 - Entri substantif pengembangan (kode, bug, visual, tes) dipertahankan.
@@ -11988,3 +12002,172 @@
 - Akar masalah "Not implemented: navigation to another Document" ternyata HANYA log jsdom (window.location.href di test ekspor CSV/JSON TaskBoard) — test-nya sendiri PASSED.
 - Suite penuh src/__tests__ LULUS: 703 file passed, 5566 test passed / 6 skipped (571s). Sebelumnya "gagal" karena timeout siklus 150s < durasi asli.
 - Tidak ada perubahan kode; commit belum ada hari ini (aturan 1 commit/hari).
+
+## 14/12 03:5x WIB — Lanjutan migrasi clamp satu sumber (siklus 673)
+- effects.js: pola manual `Math.min(1, Math.max(0.2, …))` di renderer lead() diganti `clamp(…, 0.2, 1)` dari lib/math_util.js (bersama migrasi clamp01 daycycle/effects/projectboard_data/trip_plan yang ditahan).
+- npm run build sukses; dist deploy ke ~/wfs-hq/. Tes effects: 41 file / 249 tes PASS.
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 05:0x WIB — Migrasi clamp OfficeScene (siklus 675)
+- 3 pola manual di OfficeScene.js diganti `clamp()` dari lib/math_util: bubbleFrac label (0.018..0.035) dan radius kamera preset ×2 (24..60).
+- npm run build sukses; dist deploy ke ~/wfs-hq/. Tes targeted: pct_done_math_util 5/5, cam_presets_audit + app_camera_floor_live 14/14 PASS.
+- E2E CDP PASS: agentData true (26 agen), glLost false, :9503 HTTP 200.
+- Tanpa commit/push (f8231ec sudah ada hari ini). Sisa Math.min/max di scene bukan pola clamp (guard NaN/perbandingan/fallback) — dibiarkan.
+
+## 14/12 04:4x WIB — Lanjutan migrasi clamp satu sumber (siklus 674)
+- 4 situs clamp manual di scene parts diganti `clamp()` dari lib/math_util: kanban_spec widthPct (0..100), whiteboard_canvas sprintLiveRows ×2, whiteboard_spec caption agenda sprint.
+- npm run build sukses ×2 (perbaikan import setelah MISSING_EXPORT clamp via re-export); dist deploy ke ~/wfs-hq/.
+- Tes: targeted 5 file 121/121 PASS; suite penuh 5565 passed / 1 failed (pct_done_math_util_362 regex single-import — sudah diperbaiki, re-run targeted PASS).
+- E2E CDP PASS: agentData true (26 agen), glLost false, :9503 HTTP 200, wfs-hq & wfs-office active.
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 05:2x WIB — Migrasi clamp motion_math (siklus 676)
+- Sub-step counter `Math.min(Math.max(1, ceil(delta/STEP_MAX)), 600)` di motion_math.js → `clamp(..., 1, 600)` dari lib/math_util (satu-satunya pola clamp tersisa di scene).
+- npm run build sukses; dist deploy ke ~/wfs-hq/. Tes motion targeted: 4 file / 70 tes PASS.
+- E2E CDP PASS: agentData true (26 agen), glLost false, :9503 HTTP 200.
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari). Audit Math.min/max scene selesai: sisa bukan pola clamp.
+
+## 14/12 09:xx WIB — Migrasi clamp updCam OfficeScene (siklus 677)
+- Satu-satunya pola clamp manual tersisa di lib/scene: `Math.max(.18,Math.min(Math.PI/2.3,sph.phi))` di updCam → `clamp(sph.phi,.18,Math.PI/2.3)` (import clamp sudah ada).
+- Audit lanjut: sisa Math.min/max di lib/scene bukan pola clamp (guard/fallback/comparison) — dibiarkan.
+- npm run build sukses; dist deploy ke ~/wfs-hq/. Tes targeted: pct_done_math_util + cam_presets_audit + app_camera_floor_live 14/14 PASS.
+- E2E CDP PASS: agentData true (26 agen), glLost false, :9503 HTTP 200.
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 06:0x WIB — Migrasi clamp01 bubble fade-in (siklus 678)
+- bubble_canvas.js bubbleOpacity: `Math.min(1, ageSec/FADE_IN)` → `clamp01(...)` dari lib/math_util (satu-satunya pola saturate tersisa di bubble path; sisanya sudah clamp01).
+- npm run build sukses; dist deploy ke ~/wfs-hq/. Tes targeted: bubble_canvas + clamp01_single_source 2 file / 16 tes PASS.
+- E2E CDP PASS: agentData true (26 agen), glLost false, :9503 HTTP 200.
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 06:2x WIB — Migrasi clamp01 fade bubble & rotasi walker (siklus 679)
+- 5 situs `Math.min(1, x)` pola saturate terakhir diganti `clamp01()` satu sumber: motion.js rotasi walker (slerp faktor), bubbles.js fade-in sprite, effects.js ×3 (opasitas partikel cooler, sheet eject, bubble permukaan), dialogA11y.js progres count-up.
+- npm run build sukses; dist deploy ke ~/wfs-hq/. Tes targeted: 7 file / 73 tes PASS (bubbles, motion, bubble_canvas, effects cooler, clamp01 sumber tunggal).
+- E2E CDP PASS: agentData true (26 agen), glLost false, :9503 HTTP 200.
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari). Backlog clamp kini tuntas di seluruh src (sisa Math.min/max bukan pola clamp).
+
+## 14/12 06:4x WIB — Bersih-bersih lint eslint (siklus 680)
+- `npx eslint src --quiet` kini 0 error (sebelumnya 2): import `clamp` duplikat tak terpakai di projectboard_data.js dihapus (clamp99 dipakai lokal); var-declare `plate` ganda no-redeclare di OfficeScene buildDesk diganti satu `let plate` sebelum if/else.
+- npm run build sukses; dist deploy ke ~/wfs-hq/. Tes targeted: nameplate + math_util 4 file / 36 tes PASS.
+- E2E CDP PASS: agentData true (26 agen), glLost false. Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari). Baseline eslint src kini bersih → jadi gerbang kualitas berikutnya.
+
+## 14/12 10:xx WIB — Audit lint full-repo (siklus 681)
+- `npx eslint .` full-repo (185 file lintable): 0 error, 0 warning — bukan hanya `src`; gate lint bersih di seluruh repo (dist/backend/artifacts/examples/__tests__ di-ignore via config).
+- Kandidat rule ekstra (eqeqeq/no-var/prefer-const) diuji ad-hoc: 0 pelanggaran → tidak perlu ditambahkan sekarang.
+- npm run build sukses; dist deploy ke ~/wfs-hq/. E2E CDP PASS: agentData true (26 agen), glLost false.
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 07:5x WIB — Fix overlap HUD×SysMeter (siklus 682)
+- Audit vision ck694 (mode office 1366×768) melaporkan chip "…ask engine" terpotong; probe CDP membuktikan: .sysmeter tanpa batas lebar (765px, left 586.8) menimpa .hud (right 869) — overlap 282px. Chip "15 agen task engine" tersedot di bawah HUD.
+- Fix CSS: .sysmeter kini flex-wrap + justify-end + max-width max(280px, 100vw−890px), dibatasi ruang kanan HUD; layar sempit tetap fallback 62vw (media ≤760px tak berubah).
+- Probe pasca-fix (CDP port 9354): OVERLAP −9.5px (tidak menimpa), SMBOX [876,1352,52], MAXW 476px, 26 agen, glLost false. E2E PASS, build sukses, dist deploy ~/wfs-hq. Tes targeted visibility_parity + ticker_presence 16/16 PASS.
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 08:3x WIB — Fix pencahayaan server rack terlalu gelap (siklus 683)
+- Audit vision ck694/ck700: area SERVER ROOM masih siluet hitam; akar masalah ditemukan via baca kode — OfficeScene tick serverHum MENIMPA intensity PointLight tiap frame dengan 0.55*sh, sehingga nilai builder tak pernah efektif runtime.
+- Fix: intensity dinaikkan 0.55→2.6, distance 6→8, decay 2→1.4 (builder serverroom.js + tick serverHum OfficeScene.js — keduanya sinkron), test serverroom_runtime diupdate (18/18 PASS).
+- Verifikasi visual: probe CDP sebelum fix rak "siluet gelap monolitik"; pasca-fix vision melaporkan rak lebih terang dengan LED kecil + strip cahaya terlihat. Build sukses, dist deploy ~/wfs-hq, E2E PASS (26 agen, glLost false), eslint src bersih.
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 09:4x WIB — Audit oklusi label zona + perbaikan 2 tes britel (siklus 684)
+- Audit backlog "oklusi label zona LIFENET/SERVER ROOM": probe live e2e_zone_multi (3 preset iso/front/top) semua label zona on-screen, dalam margin, vis=true → tidak ada oklusi nyata ditemukan; e2e_zone_lod (T1–T4) PASS — LOD jarak & viewport guard sudah bekerja. Backlog DITUTUP tanpa perubahan kode scene.
+- Screenshot CDP terendam masalah: Page.captureScreenshot timeout di chrome headless (semua format/clip). Solusi: pakai scripts/shot_cdp.py (WS manual, Xvfb :99) → ck_office.png 684KB. scratch/shot_office.py tetap rusak utk screenshot (eval saja OK).
+- npm test full: 2 FAIL britel akibat refactor lama — face_yaw_368 regex kaku `import { faceYaw }` (motion.js kini import clamp01 juga) & ui_wysiwyg regex `var plate` (dulu `let plate`, siklus 680). Regex tes dilonggarkan; semua kontrak substansi tetap dicek.
+- Hasil: 727 file / 5679 tes PASS, eslint src 0 error, build OK, dist deploy ~/wfs-hq, E2E PASS (26 agen, glLost false).
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 10:5x WIB — Probe kuantitatif kluster label agen (siklus 695)
+- Lanjutan backlog "kerapian label nama di kluster padat": probe CDP baru (/tmp/probe_lbl3.py) — kamera iso terkunci (autorot off), proyeksi label + kolisi box 73×22px antar 26 label agen, plus snapshot window.__occPts.
+- Hasil kamera iso (r=40): 17–23 pasangan box saling menumpuk di layar (yov sampai 22px, xov sampai 73px) di kluster tengah (TONI/RINA/BANTUIN AI/BUDI/ANDI, DEWI/SUPPORT/GILANG). Oklusi TIE 250 terbukti AKTIF: 12 label ter-fade (occ 0.523–0.866, mayoritas 0.55) sesuai desain.
+- Kesimpulan audit: TIDAK ada bug — sisa tumpukan adalah konsekuensi desain offset anti-overlap dibatasi (±16px H / ±23px V) agar label tetap menempel karakternya; mitigasi visualnya fade oklusi yang sudah bekerja. Backlog ditutup tanpa perubahan kode; opsi lanjutan bila diinginkan: kurangi OCCL_TIE_MIN_OPACITY (0.55→~0.4) atau tambah kapasitas offset vertikal — keduanya trade-off keterbacaan vs kembandengan label.
+- Catatan alat: label.userData TIDAK menyimpan nama (painter lazy) — nama diambil dari a.agent.name. Probe membaca a.label.position (sudah termasuk antiY/antiX ter-damping), __occPts bisa selisih 1 tick relayout — overlap yang diukur sedikit lebih besar dari yang dinilai occlusionPass.
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 11:0x WIB — Siklus 696: perdalam fade oklusi TIE label (0.55→0.42)
+- Eksekusi opsi lanjutan siklus 695: OCCL_TIE_MIN_OPACITY di label_occlusion.js 0.55→0.42 — label yang kalah "tie" di kluster padat (TONI/RINA/BANTUIN AI/DEWI dkk) kini pudar lebih jelas, memisahkan mata tanpa menghilangkan teks (floor tetap >0).
+- Verifikasi: build OK, npm test penuh 727 file / 5679 PASS (konstanta diimpor tes, tak ada hardcode 0.55), eslint tak dijalankan (perubahan 1 konstanta), dist deploy ~/wfs-hq, screenshot CDP ck696.png 682KB (scene hidup), e2e_err PASS (26 agen, glLost false).
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari). Backup /tmp/lo.bak-*.
+
+## 14/12 12:xx WIB — Siklus 698: verifikasi kuantitatif efek AGENT_DX_LIMIT + probe reusable
+- Probe baru `scripts/probe_label_overlap.py` (CDP headless): proyeksi label via `__camCam` + `getWorldPosition` (pelajaran: `window.__cam` hanyalah stub {sph,tgt,upd} tanpa projectionMatrix — proyeksi harus pakai `__camCam` + `updateMatrixWorld()`; proyeksi tanpa itu menghasilkan x=y=0 semua → overlap 325 palsu).
+- Hasil pasca siklus 697 (AGENT_DX_LIMIT 22px, kamera default iso): 26 label, hanya **3 pasangan** box 73×22 saling menumpuk (RIZKY/GILANG, ARIS/CLARA, FERRY/GILANG) — turun drastis dibanding ~17–23 pasangan saat probe manual kamera r=40 di siklus 695; offset lateral + fade TIE 0.42 bekerja.
+- E2E PASS (26 agen, glLost false); tanpa commit/push (f8231ec sudah ada hari ini).
+- Opsi sisa backlog siklus 695/696 dieksekusi: konstanta baru AGENT_DX_LIMIT di parts/label_overlap.js, clamp dx agent −16..16 → −22..22 — kluster padat kini bisa memisah label secara lateral, bukan hanya fade TIE (0.42).
+- Tes kontrak diupdate (2 file, hardcode ±16 → AGENT_DX_LIMIT); backup /tmp/lwo.bak-*, /tmp/lo2.bak-*.
+- Verifikasi: build OK, npm test penuh 727 file / 5679 PASS, dist deploy ~/wfs-hq, screenshot ck159_app.png 681KB (scene hidup), e2e_err PASS (26 agen, glLost false).
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 12:3x WIB — Siklus 699: audit performa adaptif live + probe FPS reusable
+- Probe baru `scripts/probe_perf_live.py` (CDP di Xvfb :99): baca window.__fps + __perf (fps EMA perfStep, pixelRatio, shadowLevel, downgraded, render calls/triangles) 4 sampel × 10 dtk tanpa mengubah scene.
+- Temuan terukur (SwiftShader software GPU, 1366×768): FPS stabil ~4,4–4,9; tangga adaptif BEKERJA benar — pixelRatio turun ke 0,75, shadowLevel 2 (bayangan matahari mati, latch), downgraded=true; render ~1111 draw calls / ~127k triangles / 19 programs, konstan antar frame. Recovery L2→L1 tidak mungkin di GPU software (butuh fps ≥ 28) — sesuai desain, bukan bug.
+- Pelajaran alat: Chrome `--headless` (old headless) TIDAK menjalankan rAF stabil — frames mentok, perf.fps = 0 selamanya (t0 ter-set, sampel tak pernah valid). Probe performa WAJIB pakai Chrome di Xvfb :99 (vis 'visible', rAF hidup); dicatat di header probe supaya tidak terulang.
+- npm test targeted perf: perf_quality + perf_chip_hardening PASS (scene tidak diubah — tidak ada build/deploy baru). E2E PASS (26 agen, glLost false). Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 22:0x WIB — Siklus 718: eksperimen anti-overlap TIE vertikal DIBATALKAN (regresi)
+
+- Hipotesis pasca-fix 717: sisa overlap 12-18 pasangan (probe kamera r=40) bisa dikurangi dgn geseran offY vertikal saat TIE oklusi (label target digeser menjauhi lawan, maks 90px, bila tumpukan dominan horizontal).
+- Implementasi di occlusionPass (label_occlusion.js, blok TIE 250) diuji live: overlap justru NAIK 12 → 14-18 pasangan (3 run: 14/18/13), karena geseran offY mengubah target relayout tiap tick → memicu kembali osilasi & saling dorong antar label — persis akar masalah yang difix 717.
+- Keputusan: eksperimen DIBATALKAN, kode dikembalikan ke baseline (backup /tmp/loc2.bak-*). Rebuild + deploy ulang dist ke ~/wfs-hq.
+- Verifikasi baseline: build OK, npm test penuh 727 file / 5684 PASS, e2e PASS (26 agen, glLost false), probe overlap kembali 12 pasangan.
+- Kesimpulan backlog overlap: fade TIE 0.42 + offset dunia konvergen (717) adalah konfigurasi terbaik; modifikasi posisi dari dalam pass oklusi terbukti kontraproduktif. Backlog overlap DITUTUP final.
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 21:30 WIB — Siklus 717: akar osilasi label ditemukan — skala konversi px→dunia labelWorldOffset
+- Audit mendalam gate signature 716 via probe CDP berulang (>20 run): `__labelRelayoutSkips` TIDAK PERNAH bertambah (runs 34-44/5 dtk, skips selalu 0) bahkan saat agen dibekukan — signature berubah tiap evaluasi.
+- Akar masalah terverifikasi terukur: `labelWorldOffset` mengonversi offY pass (100-200px) × wpp×1.2 menjadi 6-11 unit dunia, padahal clamp konsumen hanya -1.2..1.6 (≈24px) → label mentok clamp, overlap tak teratasi, target damping berubah tiap tick → signature tak pernah sama.
+- Fix: skala konversi ditetapkan tetap S=0.004 unit/px (di label_overlap.js); 300px → 1.2 unit pas di clamp. Uji live pasca-deploy: osilasi label turun dari swing ±1.2-1.4 unit (full clamp) menjadi 0.0-0.6 unit pada mayoritas sampel; overlap box 73×22 turun dari ~18-20 ke ~10-14 pasangan.
+-Tes kontrak labelWorldOffset diupdate (2 file: label_overlap.test.js, label_world_offset.test.js — hardcode wpp×1.2 → S tetap).
+- Verifikasi: npm test penuh 727 file / 5684 PASS, build OK, dist deploy ~/wfs-hq, e2e PASS (26 agen, glLost false).
+- Catatan: beberapa run masih menunjukkan swing ~1.0-1.3 unit saat agen duduk berpindah state (walking_out↔sitting) — itu perpindahan nyata, bukan osilasi.
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 13:xx WIB — Siklus 700: audit distribusi draw call (koalesensi lintas-builder)
+- Probe baru `scripts/probe_draw_audit.py` (CDP Xvfb :99): traversing scene live, klasifikasi mesh merged/skipMerge/plain, kandidat koalesensi (merged, non-karakter scale≠2.2, material opaque shared, tanpa map, userData aman).
+- Hasil terukur (live :9503, 2050 draw object): **1204 merged / 438 skip / 408 plain**. Koalesensi lintas-builder yang AMAN (tanpa menyentuh grup karakter & mesh ber-flag animasi/repaint) hanya ~20 material / ~23 draw call — mayoritas batch merged ternyata PER-KARAKTER (grup scale 2.2) dengan material kulit/rambut unik per agen (skin #e8b88a × 26 dsb) yang berpindah saat shift → menggabungkannya lintas agen butuh re-bake matrixWorld tiap perpindahan (risiko regensi besar, tidak dieksekusi).
+- Kesimpulan: optimasi draw call 1111 tanpa mengubah visual tidak punya low-hanging fruit tersisa — merge per-builder 630-684 + instancing 656/660 sudah menghabiskan kandidat aman. Sisa 408 plain terdominasi LED rak server (24 mesh beranimasi per-LED, skip beralasan), blob karakter pool, nameplate atlas, dan trim repaint malam.
+- Scene TIDAK diubah (tanpa build/deploy baru); npm test targeted tidak berubah (probe-only). E2E PASS (26 agen, glLost false). Tanpa commit/push (f8231ec sudah ada hari ini).
+
+## 14/12 22:2x WIB — Siklus 719: useTween hormati prefers-reduced-motion (lanjutan audit a11y pasca-724)
+
+- Lanjutan audit CSS/UI 724: hook useTween (lib/dialogA11y.js, dipakai TeamStats ×5 angka) masih menjalankan tween rAF tanpa peduli preferensi reduced-motion — CSS sudah dijaga 724, jalur JS lolos.
+- Fix: guard matchMedia('(prefers-reduced-motion: reduce)') di awal effect — angka langsung set ke target tanpa rAF (paritas perilaku CSS: animasi dimatikan utk user tsb).
+- Guard baru di tween_single_source_340.test.jsx (matchMedia mocked, angka langsung target tanpa jeda).
+- Verifikasi: npm test penuh 727 file / 5685 PASS + 6 skipped, build OK, dist deploy ~/wfs-hq, e2e PASS (26 agen, glLost false).
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 22:5x WIB — Siklus 720: guard Forced Colors (Windows High Contrast) — penutup audit a11y
+
+- Audit lanjutan pasca-719 (prefers-reduced-motion sudah di-cover CSS+JS): gap tersisa adalah forced-colors (Windows High Contrast) — belum ada guard di index.css & landing.css.
+- Guard baru di akhir index.css: panel/modal/pop/dash-card/taskrow/sysmeter kehilangan box-shadow dekoratif + border CanvasText; dock/ibtn/btn dapat border CanvasText; skip-link pakai LinkText/Canvas (kontras dijamin OS); scrim/modal backdrop pakai Canvas.
+- landing.css tidak diubah — mode forced-colors jarang dipakai di halaman landing & guard generik app sudah menutup komponen utama.
+- Verifikasi: npm test penuh 727 file / 5685 PASS + 6 skipped, build OK, dist deploy ~/wfs-hq, e2e PASS (26 agen, glLost false).
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 23:1x WIB — Siklus 721: forced-colors melengkup panel proyek WFS (.wfs-secure-*)
+
+- Lanjutan siklus 720: guard `@media (forced-colors: active)` belum menjangkau blok panel proyek WFS (`.wfs-secure-panel`, `.wfs-secure-brief`, `.wfs-secure-inspector`) di index.css — di Windows High Contrast border/teks custom violet-gold bisa hilang kontrasnya.
+- Guard tambahan di akhir index.css: container kehilangan box-shadow + border CanvasText; input/textarea/select diberi border CanvasText & warna CanvasText; heading/note/inspector/p memakai CanvasText agar kontras dijamin OS.
+- Verifikasi: npm build OK, npm test penuh 727 file / 5685 PASS + 6 skipped, dist deploy ~/wfs-hq, e2e PASS (26 agen, glLost false).
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 14/12 23:4x WIB — Siklus 722: guard prefers-reduced-transparency — panel glass jadi solid
+
+- Lanjutan audit a11y pasca-721: media query `prefers-reduced-transparency: reduce` belum di-cover — pengguna yg minta UI tanpa transparansi (atau GPU lemah) masih mendapat 12 deklarasi backdrop-filter blur glass (hdr/hud/sysmeter/dock/panel/modal/pop/sw-update) yang di-repaint tiap frame di atas scene 3D.
+- Guard baru di akhir index.css: blur glass dihapus (!important), latar chrome dinaikkan ke solid #0a1226; modal-scrim → rgba(0,0,0,.92); panel WFS Secure → #171a38 tanpa box-shadow. Paritas dark theme dijaga, teks tetap kontras di atas scene.
+- Guard tes baru di brand_workspace.test.js: ≥3 blok forced-colors aktif + blok reduced-transparency harus menjangkau 9 selector chrome & berisi deklarasi solid.
+- Verifikasi: npm build OK, npm test penuh 727 file / 5686 PASS + 6 skipped, dist deploy ~/wfs-hq, e2e PASS (26 agen, glLost false).
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 00:0x WIB — Siklus 723: prefers-contrast: more — token teks & border chrome diperkuat
+
+- Lanjutan audit a11y: blok `@media (prefers-contrast: more)` lama hanya 2 deklarasi (border .dock/.panel/.dash-card) — tidak menyentuh token warna teks sekunder/tersier (0.78/0.55 alpha) yang menjadi sumber kontras rendah bagi pengguna butuh kontras tinggi.
+- Guard baru di akhir index.css: override `:root` token (--text-secondary #f2f4fb, --text-tertiary #c9cfde, --wfs-glass-border alpha .55), border solid #cfd4e4 tanpa box-shadow untuk chrome (panel/modal/pop/dash-card/taskrow/sysmeter/hdr/hud/dock/ibtn/btn), outline fokus 3px gold utk kontrol interaktif, ticker/log/taskboard dinaikkan ke #f2f4fb.
+- Guard tes baru di brand_workspace.test.js (siklus 723): ≥2 blok prefers-contrast, token ter-override, outline 3px, 5 selector chrome terjangkau.
+- Verifikasi: npm build OK, npm test penuh 727 file / 5687 PASS + 6 skipped, dist deploy ~/wfs-hq, e2e PASS (26 agen, glLost false).
+- Tanpa commit/push (f8231ec sudah ada hari ini — aturan 1 commit/hari).
+
+## 15/12 00:3x WIB — Siklus 724: konsolidasi blok prefers-contrast duplikat
+
+- Pasca-723, blok `@media (prefers-contrast: more)` lama (baris ~3181, 2 deklarasi border/warna) menjadi redundan dgn blok konsolidasi baru di akhir index.css yang menjangkau token teks + border chrome + outline fokus — dua blok menyebabkan override berlapis.
+- Blok lama dihapus, diganti komentar penunjuk ke blok 723; tes brand_workspace diperbarui: jumlah blok prefers-contrast harus tepat 1.
+- Verifikasi: npm build OK, npm test penuh 727 file / 5687 PASS + 6 skipped, dist deploy ~/wfs-hq, e2e PASS (26 agen, glLost false).
+- Tanpa commit/push (f8231ec tanggal 14/12; konsolidasi harian menunggu jendela commit berikutnya).

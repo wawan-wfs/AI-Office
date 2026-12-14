@@ -53,7 +53,7 @@ export function updateBubbles(bubbles, delta, { remove }){
       b.sprite.position.y=b.startY+(3-b.life)*.12; // float up
     }
     const age=3.5-b.life;
-    b.sprite.material.opacity=Math.min(1,age/.22)*clamp01(b.life/.5);
+    b.sprite.material.opacity=clamp01(age/.22)*clamp01(b.life/.5);
     if(b.life<=0){
       remove(b);
       bubbles.splice(i,1);

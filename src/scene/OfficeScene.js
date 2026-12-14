@@ -10,7 +10,7 @@ import { floorElevationAt, floorOf } from './parts/floor_elevation.js';
 import { createZones, fitZoneLabel } from './parts/flooring.js';
 import { createMeeting } from './parts/meeting.js';
 import { createMotion } from './parts/motion.js';
-import { drawScreenFrame, createDriftingPages, addDeskTrinkets, screenTickGate, shouldRedrawScreenTime, SCREEN_REDRAW_EVERY, shouldRefreshShadow, shouldRelayoutLabels, labelRelayoutTimeGate, shouldRedrawClock, clockTimeGate, shadowTimeGate, shouldUpdateLeds, ledTimeGate, ledOpacity, shouldUpdateDust, dustTimeGate, dustY, DUST_UPDATE_EVERY, DUST_RATE, DUST_RATE_X, shouldUpdateAmbient, ambientFx, ambientTimeGate, pulseFx, shouldUpdateBubbles, bubbleTimeGate, chatTimeGate, charMotion, applyCharMotion, plantSway, coffeeSteam, printerCycle, coolerBubbles, robotIdle, pedestalBreath, lampFlicker, receptionGlow, deckNeonBreath, wallLogoBreath, downlightBreath, serverHum, floorLampBreath, receptionLightBreath, tubeLightBreath, pendantBreath, panelBreath, cafeGlowBreath, rackEdgeBreath, badgeBreath, screenGlowBreath, posterBreath, bookNudge, trophyPulse, zoneBreath, magTilt, cupLift, markerPick, headphonePick, menuHighlight, glassShimmer, posterSloganIdx, posterSloganFor, wallPosterIdx, wallPosterTextFor, floorBadgeIdx, floorMissionTextFor } from './parts/effects.js';
+import { drawScreenFrame, createDriftingPages, addDeskTrinkets, screenTickGate, shouldRedrawScreenTime, SCREEN_REDRAW_EVERY, shouldRefreshShadow, shouldRelayoutLabels, labelRelayoutTimeGate, labelRelayoutIdleGate, shouldRedrawClock, clockTimeGate, shadowTimeGate, shouldUpdateLeds, ledTimeGate, ledOpacity, shouldUpdateDust, dustTimeGate, dustY, DUST_UPDATE_EVERY, DUST_RATE, DUST_RATE_X, shouldUpdateAmbient, ambientFx, ambientTimeGate, pulseFx, shouldUpdateBubbles, bubbleTimeGate, chatTimeGate, charMotion, applyCharMotion, plantSway, coffeeSteam, printerCycle, coolerBubbles, robotIdle, pedestalBreath, lampFlicker, receptionGlow, deckNeonBreath, wallLogoBreath, downlightBreath, serverHum, floorLampBreath, receptionLightBreath, tubeLightBreath, pendantBreath, panelBreath, cafeGlowBreath, rackEdgeBreath, badgeBreath, screenGlowBreath, posterBreath, bookNudge, trophyPulse, zoneBreath, magTilt, cupLift, markerPick, headphonePick, menuHighlight, glassShimmer, posterSloganIdx, posterSloganFor, wallPosterIdx, wallPosterTextFor, floorBadgeIdx, floorMissionTextFor } from './parts/effects.js';
 import { uiTexture, uiMaterial } from './parts/ui_colorspace.js';
 import { overlapPass, sweepClampRounds, worldPerPx, labelWorldOffset, accumulateZoneAnti, zoneViewportGuard, buildAgentPts, buildZonePts, buildBubblePts, resetZoneBaseOffsets, PX_PER_TAN, VIEW_TOP_MARGIN, VIEW_BOT_MARGIN, ZONE_TOP_EXTRA, PAD_X_ZONE, labelLayoutSignature } from './parts/label_overlap.js';
 import { applyZoneLod } from './parts/zone_lod.js';
@@ -209,7 +209,7 @@ let focusGoal=null;const HOME_TGT=new THREE.Vector3(0,1.4,0.3);let homeRadius=nu
 // kembali ke overview (klik kosong/Escape/resetFocus/setView/fokus baru) agar
 // langkah kembali→pergi ke lantai yang SAMA tetap terlapor.
 let __lastCamFloor=null;
-function updCam(){const p=Math.max(.18,Math.min(Math.PI/2.3,sph.phi));sph.phi=p;camera.position.set(sph.radius*Math.sin(p)*Math.sin(sph.theta)+tgt.x,sph.radius*Math.cos(p)+tgt.y,sph.radius*Math.sin(p)*Math.cos(sph.theta)+tgt.z);camera.lookAt(tgt)}
+function updCam(){const p=clamp(sph.phi,.18,Math.PI/2.3);sph.phi=p;camera.position.set(sph.radius*Math.sin(p)*Math.sin(sph.theta)+tgt.x,sph.radius*Math.cos(p)+tgt.y,sph.radius*Math.sin(p)*Math.cos(sph.theta)+tgt.z);camera.lookAt(tgt)}
 // Siklus 261: __dbg menyertakan goal.t (vektor goal kamera) — probe e2e mengukur
 // konvergensi eksponensial focusStep terhadap goal ASLI (dulu hanya focus.r/reset).
 const __vo=()=>{const w=Math.max(1,container.clientWidth||1),h=Math.max(1,container.clientHeight||1);const vo=getViewOffsetConfig(w,h);if(vo.enabled)camera.setViewOffset(vo.fullWidth,vo.fullHeight,vo.offsetX,vo.offsetY,vo.width,vo.height);else camera.clearViewOffset()};__vo();
@@ -1185,7 +1185,7 @@ function sizeLabels(){
   const near=camera.position.distanceTo(tgt);
   const {frac,wantFull}=labelScale(w,h,camera.fov,near);
   // Bubble frac proporsional (±26-30px tinggi) agar teks rapi & elegan tanpa bertumpukan
-  const bubbleFrac = Math.max(0.018, Math.min(0.035, frac * 1.15));
+  const bubbleFrac = clamp(frac * 1.15, 0.018, 0.035);
   const apply=L=>{
     if(!L)return;
     const u=L.userData; const mode=wantFull?'full':'short';
@@ -1298,17 +1298,18 @@ function buildDesk(agent,dp){
   (() => {
     const idx = window.__npAtlasSeq.length;
     window.__npAtlasSeq.push(idx);
+    let plate;
     if (!npAtlasCtx || !window.__npAtlasInfo.draw) {
       // Fallback jsdom: kanvas per-plate seperti lama (unit test tetap jalan)
       const c = document.createElement('canvas');
       drawNameplate(c.getContext('2d'), agent.name, agent.role, agentHexSafe(agent));
       const tex = uiTexture(new THREE.CanvasTexture(c)); tex.minFilter = THREE.LinearFilter;
-      var plate = new THREE.Mesh(__gPlane(PLATE.w, PLATE.h), uiMaterial(new THREE.MeshBasicMaterial({ map: tex, transparent: true })));
+      plate = new THREE.Mesh(__gPlane(PLATE.w, PLATE.h), uiMaterial(new THREE.MeshBasicMaterial({ map: tex, transparent: true })));
     } else {
       window.__npAtlasInfo.draw(idx, agent.name, agent.role, agentHexSafe(agent));
       const texAtlas = window.__npAtlasInfo.tex;
       if (texAtlas && texAtlas.needsUpdate !== undefined) texAtlas.needsUpdate = true;
-      var plate = new THREE.Mesh(__gPlane(PLATE.w, PLATE.h), window.__npAtlasMat);
+      plate = new THREE.Mesh(__gPlane(PLATE.w, PLATE.h), window.__npAtlasMat);
       // UV memetakan slot atlas ke-idx (kiri-atas V=1 di THREE)
       const uv = plate.geometry && plate.geometry.attributes && plate.geometry.attributes.uv;
       if (uv) {
@@ -2451,6 +2452,7 @@ let __ledGate=ledTimeGate();
 let __clockGate=clockTimeGate();
 let __shadowGate=shadowTimeGate(); // siklus 483: refresh shadow berbasis waktu
 let __labelGate=labelRelayoutTimeGate(); // siklus 484: relayout label berbasis waktu
+let __labelIdleGate=labelRelayoutIdleGate(); // siklus 717: jaring pengaman gate signature (evaluasi minimal ~1.3×/dtk saat idle)
 let __labelSigLast=null; // siklus 716: signature pass relayout terakhir (gate "ada perubahan")
 let __ambientGate=ambientTimeGate(); // siklus 485: efek ambient berbasis waktu
 let __bubbleGate=bubbleTimeGate();   // siklus 485: tick bubble berbasis waktu
@@ -2715,7 +2717,7 @@ function animate(){
     // siklus 498: lampu ruang server berdenyut AC (serverHum)
     if(__server&&__server.light&&__server.bulb){
       const sh=serverHum(elapsed);
-      __server.light.intensity=0.55*sh;
+      __server.light.intensity=2.6*sh;
       if(__server.bulb.material){ __server.bulb.material.transparent=true; __server.bulb.material.opacity=sh; }
     }
     // siklus 499: lampu ambience lantai dasar bernapas (floorLampBreath)
@@ -2996,7 +2998,7 @@ function animate(){
     camera, clientWidth: container.clientWidth, clientHeight: container.clientHeight,
     PX_PER_TAN, worldPerPx, accumulate: accumulateZoneAnti,
   });
-  if(namesVisible&&(shouldRelayoutLabels(frame)||__labelGate(elapsed))){
+  if(namesVisible&&(shouldRelayoutLabels(frame)||__labelGate(elapsed)||__labelIdleGate(elapsed))){
     // Siklus 716: pass relayout penuh (proyeksi kamera + 5-pass anti-overlap +
     // sweep/clamp + occlusion) berjalan ~15×/dtk walau semua input statis. Saat
     // kamera diam, viewport tetap, agen tak berpindah & bubble tidak berubah,
@@ -3005,11 +3007,21 @@ function animate(){
     // terlihat, zona, dan jumlah bubble. Pertama kali → jalan (baseline).
     const __laySig=labelLayoutSignature({
       camera, pxW: container.clientWidth/2, pxH: container.clientHeight/2,
-      agents: agentData.filter(a=>a.label&&a.label.visible&&a.state!=='offsite'),
+      // siklus 717: proyeksi & dist dihitung di sini (dulu TIDAK dipass → gate buta
+      // thd gerak label). Satuan PIKSEL layar (bukan NDC) supaya threshold rounding
+      // bermakna visual: perubahan <1px tak memicu pass ulang (bob ambient ±0.36px).
+      agents: agentData.filter(a=>a.label&&a.label.visible&&a.state!=='offsite').map(a=>{
+        const pr=a.label.position.clone().project(camera);
+        return {a,label:a.label,dist:camera.position.distanceTo(a.label.position),
+          proj:{x:(pr.x*0.5+0.5)*container.clientWidth,y:(-pr.y*0.5+0.5)*container.clientHeight}};
+      }),
       zones: window.__zoneLabels||[], bubbles: chatBubbles,
     });
     const __laySkip=__laySig===__labelSigLast;
     __labelSigLast=__laySig;
+    // siklus 717: counter probe gate (dibaca scripts/probe_label_gate.py)
+    window.__labelRelayoutRuns=(window.__labelRelayoutRuns||0)+(__laySkip?0:1);
+    window.__labelRelayoutSkips=(window.__labelRelayoutSkips||0)+(__laySkip?1:0);
     if(!__laySkip){
     let zpFadeMap=new Map(); // Siklus 256: fade viewport zona → dikalikan occ di bawah (scope blok relayout)
     sizeLabels();
@@ -3148,6 +3160,11 @@ function animate(){
         return;
       }
       const {dy,dx}=labelWorldOffset(p,wpp);
+      // siklus 717: akar osilasi label = skala wpp*1.2 di labelWorldOffset —
+      // offY 100-200px dikonversi jadi 6-11 unit dunia, melebihi clamp -1.2..1.6
+      // (≈24px) sehingga label mentok clamp, overlap tak teratasi, dan target
+      // berubah tiap tick (signature gate 716 tak pernah skip). Fix di
+      // labelWorldOffset: skala konversi diturunkan agar 1px ≈ 0.004 unit.
       const cdy=clamp(dy,-1.2,1.6);
       const cdx=clamp(dx,-1.5,1.5);
       const u=p.a.label.userData;
@@ -3524,11 +3541,11 @@ window.addEventListener('keydown',onKey);
       else if(name==='front'){sph.theta=0;sph.phi=1.2}
       else if(name==='top'){sph.theta=Math.PI*0.78;sph.phi=0.35}
       else return false;
-      if(sph.__saved){sph.theta=sph.__saved.theta;sph.phi=sph.__saved.phi;sph.radius=Math.max(24,Math.min(60,sph.__saved.radius));}
+      if(sph.__saved){sph.theta=sph.__saved.theta;sph.phi=sph.__saved.phi;sph.radius=clamp(sph.__saved.radius,24,60);}
       else{
         const asp=computeAspect(container.clientWidth,container.clientHeight);
         const homeMobile=asp<0.6?48:asp<0.8?48:null;
-        sph.radius=(name==='top')?(asp<1.2?60:56):(homeRadius||homeMobile||Math.max(24,Math.min(60,sph.radius)));
+        sph.radius=(name==='top')?(asp<1.2?60:56):(homeRadius||homeMobile||clamp(sph.radius,24,60));
       }
       updCam(); return true;
     },

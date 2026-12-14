@@ -2,6 +2,7 @@
 // Diekstrak dari parts/room.js agar bisa di-unit-test; ctx di-inject,
 // tanpa THREE/DOM. Urutan & parameter perintah identik kode inline lama.
 import { pctDone } from './kanban_spec.js';
+import { clamp } from '../../lib/math_util.js';
 import { TASK_STATUS_COLORS } from '../../lib/task_status_colors.js';
 import { AMBER_ACCENT, SCENE_MUTED, WB_BG_COLOR, WB_BAR_TRACK_COLOR, WB_ITEM_TEXT } from '../../lib/ui_palette.js';
 export const WB_W = 320, WB_H = 128;
@@ -25,7 +26,7 @@ export const WB_LIVE_COLORS = Object.freeze({
 });
 export function sprintLiveRows(T) {
   if (!T || !Number.isFinite(+T.total) || +T.total < 0) return null;
-  const total = +T.total, done = Math.min(Math.max(0, +T.done || 0), total);
+  const total = +T.total, done = clamp(+T.done || 0, 0, total);
   const pct = pctDone(done, total);
   const rows = [
     ['selesai', done + '/' + total + ' (' + pct + '%)', WB_LIVE_COLORS.done],
@@ -52,7 +53,7 @@ export function drawSprintLive(ctx, T, w = WB_W, h = WB_H) {
   // bar progres (di bawah baris)
   const barY = WB_ITEM_Y0 + rows.length * WB_ITEM_DY + 6;
   if (barY + 12 < h) {
-    const T2 = T, total = +T2.total || 0, done = Math.min(Math.max(0, +T2.done || 0), total);
+    const T2 = T, total = +T2.total || 0, done = clamp(+T2.done || 0, 0, total);
     ctx.fillStyle = WB_BAR_TRACK; ctx.fillRect(WB_ITEM_X, barY, w - 2 * WB_ITEM_X, 10);
     ctx.fillStyle = WB_LIVE_COLORS.done;
     ctx.fillRect(WB_ITEM_X, barY, Math.max(3, (w - 2 * WB_ITEM_X) * (total ? done / total : 0)), 10);

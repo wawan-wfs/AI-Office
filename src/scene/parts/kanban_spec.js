@@ -722,6 +722,7 @@ export function getKanbanColumnEmptyState(columnKey) {
 }
 
 import { pctDone } from '../../lib/math_util.js';
+import { clamp } from '../../lib/math_util.js';
 export { pctDone };
 
 export function computeColumnDistribution(columnCount, totalCount) {
@@ -731,7 +732,7 @@ export function computeColumnDistribution(columnCount, totalCount) {
     return { count: 0, total: 0, pct: 0, widthPct: 0, ratio: '0/0' };
   }
   const pct = pctDone(count, total);
-  const widthPct = Math.min(100, Math.max(0, pct));
+  const widthPct = clamp(pct, 0, 100);
   return {
     count,
     total,

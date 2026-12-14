@@ -2,6 +2,7 @@
 import * as shiftSpec from './shift_spec.js';
 import { drawSky, drawSkyNight } from './sky_canvas.js';
 import { floorElevationAt } from './floor_elevation.js';
+import { clamp01 } from '../../lib/math_util.js'; // siklus 672: satu sumber clamp01
 
 // ── Kurva waktu: menit → status teks & faktor siang (0 malam … 1 siang) ──
 // Siklus 372: jam kegiatan satu sumber — label fase TURUNAN dari office_hours.js
@@ -30,7 +31,7 @@ export function statusAt(minutes) {
 }
 
 // Faktor siang dengan transisi halus (smoothstep) pagi 06:00–08:00 dan sore 17:00–19:00
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export function daylight(m) {
   if (m < 360) return 0.3;                              // dini hari
   if (m < 480) return 0.3 + 0.7 * smooth(360, 480, m);  // fajar → terang

@@ -33,4 +33,15 @@ describe('useTween satu sumber (siklus 340)', () => {
     await vi.waitFor(() => expect(getByTestId('t').textContent).toBe('100'), { timeout: 500 })
     unmount()
   })
+
+  it('siklus 728: prefers-reduced-motion → angka langsung ke target (tanpa raf)', async () => {
+    const mm = vi.fn().mockReturnValue({ matches: true })
+    window.matchMedia = mm
+    const { getByTestId, unmount } = render(<Probe target={100} />)
+    expect(getByTestId('t').textContent).toBe('100') // langsung, tanpa menunggu tween
+    await new Promise(r => setTimeout(r, 80))
+    expect(getByTestId('t').textContent).toBe('100')
+    expect(mm).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)')
+    unmount()
+  })
 })

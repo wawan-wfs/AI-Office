@@ -69,7 +69,7 @@ export function bubbleScale(hFrac = 0.034){
 // Opacity lifecycle: fade-in cepat setelah spawn, fade-out di akhir hidup,
 // puncak 1.0 di tengah. (Dipakai createBubble + updateBubbles.)
 export function bubbleOpacity(ageSec, lifeSec = BUBBLE_LIFE_SEC){
-  const fadeIn = Math.min(1, ageSec / BUBBLE_FADE_IN_SEC);
+  const fadeIn = clamp01(ageSec / BUBBLE_FADE_IN_SEC);
   const fadeOut = clamp01(lifeSec > 0 ? lifeSec / 0.5 : 0);
   return fadeIn * fadeOut;
 }

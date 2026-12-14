@@ -59,7 +59,7 @@ export function createServerRoom(ctx) {
   };
   const racks = [serverRack(1.7, -7.6), serverRack(2.8, -7.6), serverRack(3.9, -7.6)];
   // Lampu ruang server: cyan dingin + hum AC, supaya area gelap terbaca
-  const light = new THREE.PointLight(SR_LIGHT_CYAN, .55, 6, 2);
+  const light = new THREE.PointLight(SR_LIGHT_CYAN, 2.6, 8, 1.4);
   light.position.set(2.8, 2.6, -7.4); office.add(light);
   const bulb = new THREE.Mesh(__gBox(.5, .06, .14), MB(SR_BULB));
   // siklus 643: bulb dianimasikan opacity (serverHum, OfficeScene) — klon

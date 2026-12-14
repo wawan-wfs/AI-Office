@@ -44,7 +44,7 @@ export const OCCL_PX = 26;
 // angka produksi (probe iso 250): pasangan bermasalah mulai 0.14–0.17 area
 // (strip 40×5px = 2-4 huruf bertabrakan), noise < 0.1 (sentuhan sudut).
 export const OCCL_TIE_FRAC = 0.15;   // fraksi luas tumpukan / luas label terkecil
-export const OCCL_TIE_MIN_OPACITY = 0.55; // cukup pudar utk memisahkan mata, teks tetap terbaca
+export const OCCL_TIE_MIN_OPACITY = 0.42; // siklus 696: diperdalam 0.55→0.42 — tumpukan kluster tengah lebih terpisah, teks kritis tetap terbaca
 
 // ── Siklus 256: oklusi pasangan AGENT×ZONE ───────────────────────────────────
 // Probe steady-state siklus 256 (kamera rumah): pasangan zona×agent tetap saling
@@ -137,7 +137,9 @@ export function occlusionPass(pts, opts = {}) {
         const target = (dj > di) ? pj : (pi.a.name > pj.a.name ? pi : pj);
         const ix = Math.max(0, ox - dx), iy = Math.max(0, oy - dy);
         const areaMin = Math.min((pi.sw || 0) * (pi.sh || 0), (pj.sw || 0) * (pj.sh || 0));
-        if (areaMin > 0 && ix * iy >= areaMin * tieFrac) target.occ = Math.min(target.occ, tieMin);
+        if (areaMin > 0 && ix * iy >= areaMin * tieFrac) {
+          target.occ = Math.min(target.occ, tieMin);
+        }
       }
     }
   }

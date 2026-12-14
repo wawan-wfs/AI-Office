@@ -1,7 +1,7 @@
 // Gerak karakter WFS Project: state machine berbasis tabel handler.
 // State: sitting → walking_out → (talking di tujuan) → walking_back → sitting. Ada juga leaving/offsite.
 import { BOUNDS as B, dist2 as dist2Pure, stepMove, angleDelta } from './motion_math.js';
-import { faceYaw } from '../../lib/math_util.js';
+import { faceYaw, clamp01 } from '../../lib/math_util.js';
 import { routePath as routePathPure } from './routing.js';
 import { collabTarget } from './trip_plan.js';
 import { OBSTACLES, inObstacle, seatOccupied } from './obstacles.js';
@@ -25,7 +25,7 @@ export function createMotion(ctx) {
     ad.walker.position.z = s.z;
     if (!s.arrived) {
       // Rotasi halus menuju arah jalan (slerp/lerp sudut terpendek), bukan snap mendadak
-      ad.walker.rotation.y += angleDelta(s.rot, ad.walker.rotation.y) * Math.min(1, 14 * delta);
+      ad.walker.rotation.y += angleDelta(s.rot, ad.walker.rotation.y) * clamp01(14 * delta);
       stride(ad);
     } else {
       ad.walker.rotation.y = s.rot;

@@ -25,7 +25,7 @@ export function fmtUptime(sec) {
 // judul dipotong di batas kata, diberi '…' bila terpotong (jangan memotong di tengah kata)
 import { clip, normalizeClipText } from '../../lib/clip.js'
 import { safeText } from './nameplate_spec.js'
-import { pctDone } from '../../lib/math_util.js'
+import { clamp as clamp99, pctDone } from '../../lib/math_util.js' // siklus 672: satu sumber clamp
 import { taskStatusColor, TASK_STATUS_COLORS } from '../../lib/task_status_colors.js'
 import { SCENE_MUTED, PB_DIVIDER } from '../../lib/ui_palette.js'
 export { clip }
@@ -277,7 +277,7 @@ export function hostSegments(hostRes) {
   const err = TASK_STATUS_COLORS.failed
   const dim = SCENE_MUTED
   const num = (v) => (Number.isFinite(+v) ? +v : null)
-  const clamp = (v) => Math.min(99, Math.max(1, Math.round(v)))
+  const clamp = (v) => clamp99(Math.round(v), 1, 99)
   const col = (pct) => (pct < 75 ? ok : pct < 90 ? warn : err)
   const segs = [{ txt: 'HOST', col: accent }]
   const load = num(hostRes.load)

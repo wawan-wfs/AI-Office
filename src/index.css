@@ -171,6 +171,12 @@ button { font-family: inherit; }
 .sysmeter {
   position: fixed; top: 14px; right: 14px; z-index: var(--z-hud);
   display: flex; align-items: center; gap: 4px; padding: 6px 12px;
+  /* Siklus 682: tanpa batas lebar, 7 item nowrap selebar ~765px menimpa .hud
+     (probe: hud.right 869 vs sysmeter.left 586.8 → overlap 282px, chip
+     "agen task engine" terpotong jadi "…ask engine"). Kini dibatasi di ruang
+     kanan HUD (HUD konten tetap ~855px) + wrap ke baris kedua, rata kanan. */
+  flex-wrap: wrap; justify-content: flex-end; row-gap: 2px;
+  max-width: max(280px, calc(100vw - 890px)); overflow: hidden;
   background: linear-gradient(180deg, rgba(12, 26, 64, 0.85) 0%, rgba(4, 12, 38, 0.92) 100%);
   backdrop-filter: blur(24px) saturate(1.5);
   border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 20px;
@@ -3172,10 +3178,8 @@ button { font-family: inherit; }
     animation-duration: 0.01ms !important;
   }
 }
-@media (prefers-contrast: more) {
-  .dock, .panel, .dash-card { border-color: var(--ix-d8bb84); }
-  .panel .ph .t small, .dash-card span { color: var(--ix-e7ddf2); }
-}
+/* prefers-contrast: more — sepenuhnya dijaga blok konsolidasi Siklus 723
+ * di akhir file (token teks + border chrome + outline fokus). */
 
 /* Phase 5 verified project controls — navy/violet/gold, keyboard accessible. */
 .wfs-secure-panel{margin:14px 0 8px;padding:16px;border:1px solid rgba(202,177,238,.35);
@@ -3231,3 +3235,67 @@ button { font-family: inherit; }
 .wfs-secure-inspector p{color:var(--text-secondary);font-size:11px;overflow-wrap:anywhere;margin:10px 0}
 .wfs-secure-inspector strong{color:var(--wfs-gold-bright);font-size:12px}
 .wfs-secure-inspector code{font-size:10px}
+
+/* Siklus 720: Forced Colors (Windows High Contrast) — border & latar digambar ulang
+   oleh OS; hilangkan shadow/gradient dekoratif agar teks & kontrol tetap terbaca. */
+@media (forced-colors: active) {
+  .panel, .modal, .pop, .dash-card, .taskrow, .sysmeter {
+    box-shadow: none !important;
+    border: 1px solid CanvasText;
+  }
+  .dock, .ibtn, .btn, .taskrow { border: 1px solid CanvasText; }
+  .skip-link { background: LinkText; color: Canvas; }
+  ::backdrop, .modal-scrim { background: Canvas; }
+}
+
+/* Siklus 721: forced-colors utk panel proyek WFS (bukan blok dinamis, aman di-cover). */
+@media (forced-colors: active) {
+  .wfs-secure-panel, .wfs-secure-brief, .wfs-secure-inspector {
+    box-shadow: none !important;
+    border: 1px solid CanvasText;
+  }
+  .wfs-secure-panel input, .wfs-secure-brief textarea, .wfs-secure-brief select {
+    border: 1px solid CanvasText;
+    color: CanvasText;
+  }
+  .wfs-secure-heading strong, .wfs-secure-brief>strong, .wfs-secure-brief label,
+  .wfs-secure-inspector strong, .wfs-secure-heading strong small { color: CanvasText; }
+  .wfs-secure-note, .wfs-secure-last-events, .wfs-secure-brief p,
+  .wfs-secure-inspector p, .wfs-secure-heading small { color: CanvasText; }
+}
+
+/* Siklus 722: prefers-reduced-transparency — pengguna yang meminta UI tanpa
+ * transparansi (atau berjalan di GPU lemah) mendapat panel solid: blur glass
+ * dihapus (menghemat repaint GPU per frame) dan latar dinaikkan ke opasitas
+ * penuh agar teks tetap kontras di atas scene 3D. Paritas dark theme dijaga. */
+@media (prefers-reduced-transparency: reduce) {
+  .hdr, .hud, .sysmeter, .dock, .panel, .modal, .pop, .sw-update {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #0a1226 !important;
+  }
+  .modal-scrim { backdrop-filter: none !important; background: rgba(0, 0, 0, 0.92) !important; }
+  .wfs-secure-panel { background: #171a38 !important; box-shadow: none !important; }
+}
+
+/* Siklus 723: prefers-contrast: more — teks sekunder/tersier dinaikkan ke
+ * opasitas penuh, border chrome diperkuat, outline fokus tebal agar elemen
+ * interaktif tetap jelas terlihat bagi pengguna yang butuh kontras tinggi. */
+@media (prefers-contrast: more) {
+  :root {
+    --text-secondary: #f2f4fb;
+    --text-tertiary: #c9cfde;
+    --wfs-glass-border: rgba(255, 255, 255, 0.55);
+  }
+  .panel, .modal, .pop, .dash-card, .taskrow, .sysmeter, .hdr, .hud, .dock {
+    border: 1px solid #cfd4e4;
+    box-shadow: none;
+  }
+  .ibtn, .btn { border: 1px solid #cfd4e4; }
+  .btn:focus-visible, .ibtn:focus-visible, input:focus-visible,
+  textarea:focus-visible, select:focus-visible {
+    outline: 3px solid var(--wfs-gold);
+    outline-offset: 2px;
+  }
+  .ticker, .activity-log, .taskboard { color: #f2f4fb; }
+}

@@ -11,7 +11,7 @@ describe('siklus 368 — faceYaw satu sumber', () => {
   it('salinan atan2(dx,dz) hilang dari motion.js, motion_math.js tetap import faceYaw', () => {
     const motion = read('src/scene/parts/motion.js');
     expect(motion).not.toMatch(/Math\.atan2\(/);
-    expect(motion).toMatch(/import \{ faceYaw \} from '\.\.\/\.\.\/lib\/math_util\.js'/);
+    expect(motion).toMatch(/import \{ faceYaw[^}]*\} from '\.\.\/\.\.\/lib\/math_util\.js'/);
     const mm = read('src/scene/parts/motion_math.js');
     expect(mm).not.toMatch(/Math\.atan2\(/);
     expect(mm).toMatch(/import \{ faceYaw \}/);

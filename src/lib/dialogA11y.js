@@ -2,6 +2,7 @@
  * yang bisa difokuskan saat overlay terbuka, lalu kunci Tab di dalam dialog
  * (fokus trap per-dialog; chrome luar sudah inert via App). */
 import { useEffect, useRef, useState } from 'react'
+import { clamp01 } from './math_util.js'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
@@ -135,12 +136,17 @@ export function useTween(target, ms = 550) {
   const [v, setV] = useState(0)
   const vRef = useRef(0)
   useEffect(() => {
+    // Siklus 728: hormati prefers-reduced-motion — angka langsung ke target
+    // tanpa tween rAF (paritas CSS: animasi dimatikan utk user itu).
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      vRef.current = target; setV(target); return
+    }
     if (target === vRef.current) { setV(target); return }
     const from = vRef.current
     const start = performance.now()
     let raf
     const step = () => {
-      const p = Math.min(1, (performance.now() - start) / ms)
+      const p = clamp01((performance.now() - start) / ms)
       const e = 1 - Math.pow(1 - p, 3)
       const nv = Math.round(from + (target - from) * e)
       vRef.current = nv

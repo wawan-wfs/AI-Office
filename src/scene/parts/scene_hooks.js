@@ -60,6 +60,8 @@ export const SCENE_HOOKS = [
   '__occPts', '__occPtsErr',
   // siklus 716: signature gate pass relayout label (probe e2e: pass skip saat idle)
   '__labelRelayoutSig',
+  // siklus 717: counter runs/skips gate relayout (scripts/probe_label_gate.py)
+  '__labelRelayoutRuns', '__labelRelayoutSkips',
   // night family & material debug (siklus 193/196 — e2e_sky/wall/trim/board/
   // title/ceil_night + probe_neon_ceil membaca hook ini; dulu TIDAK terdaftar →
   // 13 hook menunjuk graph scene mati pasca-destroy: getter __light tetap hidup)

@@ -2,6 +2,7 @@
 // Diekstrak dari motion.js: kecepatan, offset collab, jitter tujuan jalan-jalan,
 // fallback koridor, dan pose stride (ayunan kaki/lengan + bob badan).
 import { FRONT, bandOf } from './routing.js';
+import { clamp } from '../../lib/math_util.js'; // siklus 672: satu sumber clamp
 
 export const WALK_SPEED = 1.6;
 export const EXIT_SPEED = 2.0;
@@ -77,7 +78,7 @@ export function fallbackSpot(home) {
   // yang lolos ke walkTarget/routePath.
   const hx = home && Number.isFinite(home.x) ? home.x : 0;
   const hz = home && Number.isFinite(home.z) ? home.z : 0;
-  const band = FRONT[Math.min(2, Math.max(0, bandOf(hz)))];
+  const band = FRONT[clamp(bandOf(hz), 0, 2)];
   return { x: hx, z: Number.isFinite(band) ? band : 0 };
 }
 

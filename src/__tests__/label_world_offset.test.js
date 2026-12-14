@@ -1,7 +1,7 @@
 // Unit test konversi piksel→dunia & penerapan offset label (labelWorldOffset dst).
 // Rumus harus persis sama dengan kode inline lama di animate() OfficeScene.
 import { describe, it, expect } from 'vitest';
-import { worldPerPx, labelWorldOffset, accumulateZoneAnti } from '../scene/parts/label_overlap.js';
+import { worldPerPx, labelWorldOffset, accumulateZoneAnti, AGENT_DX_LIMIT } from '../scene/parts/label_overlap.js';
 
 describe('labelWorldOffset: worldPerPx', () => {
   it('rumus eksak: 2·dist·tan(fov/2)/tinggi', () => {
@@ -19,34 +19,34 @@ describe('labelWorldOffset: worldPerPx', () => {
   });
 });
 
-describe('labelWorldOffset: agent', () => {
-  it('dy tanpa clamp 46, dx clamp ±16 — dx rumus lama persis', () => {
+describe('labelWorldOffset: agent (siklus 717: skala tetap S=0.004 unit/px)', () => {
+  it('dy & dx = off×0.004 (proporsional, tanpa wpp)', () => {
     const p = { offY: 20, offX: -30 };
-    const wpp = 0.05;
-    expect(labelWorldOffset(p, wpp).dy).toBeCloseTo(20 * 0.05 * 1.2, 12);
-    expect(labelWorldOffset(p, wpp).dx).toBeCloseTo(Math.max(-16, Math.min(16, -30 * 0.05)), 12);
+    expect(labelWorldOffset(p, 0.05).dy).toBeCloseTo(20 * 0.004, 12);
+    expect(labelWorldOffset(p, 0.05).dx).toBeCloseTo(-30 * 0.004, 12); // -0.12 dalam batas
   });
-  it('dy tanpa cap atas: konversi proporsional (viewport dijaga clampViewport)', () => {
+  it('dy proporsional utk offY besar (300px → 1.2 unit, pas di clamp konsumen)', () => {
     const r = labelWorldOffset({ offY: 4000, offX: 0 }, 0.05);
-    expect(r.dy).toBe(4000 * 0.05 * 1.2);
+    expect(r.dy).toBeCloseTo(4000 * 0.004, 12);
   });
-  it('clamp dx −16..16', () => {
-    expect(labelWorldOffset({ offY: 0, offX: -500 }, 0.05).dx).toBe(-16);
-    expect(labelWorldOffset({ offY: 0, offX: 500 }, 0.05).dx).toBe(16);
+  it('clamp dx ±AGENT_DX_LIMIT (22) tetap berlaku utk offX ekstrem', () => {
+    // 6000px×0.004=24 > 22 → clamp; 5000px×0.004=20 masih dalam batas
+    expect(labelWorldOffset({ offY: 0, offX: -6000 }, 0.05).dx).toBe(-AGENT_DX_LIMIT);
+    expect(labelWorldOffset({ offY: 0, offX: 6000 }, 0.05).dx).toBe(AGENT_DX_LIMIT);
+    expect(labelWorldOffset({ offY: 0, offX: 5000 }, 0.05).dx).toBeCloseTo(20, 12);
   });
-  it('offY negatif diperbolehkan (dy tak punya batas bawah selain skala)', () => {
+  it('offY negatif diperbolehkan (proporsional)', () => {
     const r = labelWorldOffset({ offY: -100, offX: 0 }, 0.05);
-    expect(r.dy).toBeCloseTo(-100 * 0.05 * 1.2, 12);
+    expect(r.dy).toBeCloseTo(-100 * 0.004, 12);
   });
 });
 
-describe('labelWorldOffset: zona', () => {
-  it('dyz clamp dihapus: offY konversi proporsional (viewport dijaga clampViewport)', () => {
-    const wpp = 0.05;
-    expect(labelWorldOffset({ zone: true, offY: 5000, offX: 0 }, wpp).dyz).toBeCloseTo(5000 * wpp * 1.2, 12);
-    expect(labelWorldOffset({ zone: true, offY: -5000, offX: 0 }, wpp).dyz).toBeCloseTo(-5000 * wpp * 1.2, 12);
-    expect(labelWorldOffset({ zone: true, offY: 0, offX: 5000 }, wpp).dxz).toBe(36);
-    expect(labelWorldOffset({ zone: true, offY: 0, offX: -5000 }, wpp).dxz).toBe(-36);
+describe('labelWorldOffset: zona (skala tetap S=0.004)', () => {
+  it('dyz proporsional, dxz clamp ±36', () => {
+    expect(labelWorldOffset({ zone: true, offY: 5000, offX: 0 }, 0.05).dyz).toBeCloseTo(5000 * 0.004, 12);
+    expect(labelWorldOffset({ zone: true, offY: -5000, offX: 0 }, 0.05).dyz).toBeCloseTo(-5000 * 0.004, 12);
+    expect(labelWorldOffset({ zone: true, offY: 0, offX: 50000 }, 0.05).dxz).toBe(36);
+    expect(labelWorldOffset({ zone: true, offY: 0, offX: -50000 }, 0.05).dxz).toBe(-36);
   });
 });
 

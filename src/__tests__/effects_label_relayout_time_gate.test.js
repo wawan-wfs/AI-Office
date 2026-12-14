@@ -31,3 +31,15 @@ describe('gate waktu relayout label (siklus 484)', () => {
     expect(shouldRelayoutLabels(2)).toBe(false);
   });
 });
+
+describe('idle safety gate relayout label (siklus 717)', () => {
+  it('LABEL_IDLE_SEC ≈ 0.75 s → evaluasi minimal ~1.3×/dtk saat signature skip', () => {
+    const { LABEL_IDLE_SEC, labelRelayoutIdleGate } = require('../scene/parts/effects.js');
+    expect(LABEL_IDLE_SEC).toBeCloseTo(0.75, 6);
+    const g = labelRelayoutIdleGate();
+    const hits = [];
+    for (let f = 0; f < 120; f++) if (g(f / 60)) hits.push(f); // 2 dtk @60FPS
+    expect(hits.length).toBeGreaterThanOrEqual(2);
+    expect(hits.length).toBeLessThanOrEqual(4);
+  });
+});

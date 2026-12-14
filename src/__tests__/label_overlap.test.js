@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import {
+import {AGENT_DX_LIMIT,
+  
   PAD_AGENT, PAD_ZONE, overlapPass,
   K_AGENT_AGENT, K_AGENT_BARRIER, K_ZONE_FROM_ZONE, K_AGENT_PUSHED,
   K_ZONE_TAG_ALONG, K_ZONE_TAG_X,
@@ -121,24 +122,27 @@ describe('overlapPass — kluster padat 4 label', () => {
   });
 });
 
-describe('labelWorldOffset — konversi offset piksel → dunia', () => {
-  it('agent: dy = offY×wpp×1.2 (tanpa clamp atas), dx clamp ±16', () => {
-    expect(labelWorldOffset({ offY: 10, offX: 5 }, 1)).toEqual({ dy: 12, dx: 5 });
-    expect(labelWorldOffset({ offY: -10, offX: -5 }, 1)).toEqual({ dy: -12, dx: -5 });
-    // wpp ≠ 1 proporsional
-    expect(labelWorldOffset({ offY: 10, offX: 5 }, 2).dy).toBe(24);
+describe('labelWorldOffset — konversi offset piksel → dunia (siklus 717: skala tetap S=0.004/unit)', () => {
+  it('agent: dy = offY×0.004, dx = offX×0.004', () => {
+    expect(labelWorldOffset({ offY: 10, offX: 5 }, 1)).toEqual({ dy: 0.04, dx: 0.02 });
+    expect(labelWorldOffset({ offY: -10, offX: -5 }, 1)).toEqual({ dy: -0.04, dx: -0.02 });
+    // wpp tidak lagi memengaruhi skala (dipakai utk px↔unit di caller)
+    expect(labelWorldOffset({ offY: 10, offX: 5 }, 2).dy).toBe(0.04);
   });
-  it('agent: dx di-clamp ke ±16', () => {
-    expect(labelWorldOffset({ offY: 0, offX: 50 }, 1).dx).toBe(16);
-    expect(labelWorldOffset({ offY: 0, offX: -50 }, 1).dx).toBe(-16);
+  it('agent: dx besar tetap proporsional (clamp ±AGENT_DX_LIMIT tetap berlaku di atas ±0.088)', () => {
+    // siklus 717: skala 0.004 → AGENT_DX_LIMIT 22 unit dicapai pada offX 5500px (tak realistis)
+    expect(labelWorldOffset({ offY: 0, offX: 6000 }, 1).dx).toBe(AGENT_DX_LIMIT);
+    expect(labelWorldOffset({ offY: 0, offX: -6000 }, 1).dx).toBe(-AGENT_DX_LIMIT);
+    expect(labelWorldOffset({ offY: 0, offX: 20 }, 1).dx).toBeCloseTo(0.08);
   });
-  it('zona: dyz tanpa clamp, dxz clamp ±36 (lebih lebar dari agent)', () => {
-    expect(labelWorldOffset({ zone: true, offY: 10, offX: 10 }, 1)).toEqual({ dyz: 12, dxz: 10 });
-    expect(labelWorldOffset({ zone: true, offY: 0, offX: 50 }, 1).dxz).toBe(36);
-    expect(labelWorldOffset({ zone: true, offY: 0, offX: -50 }, 1).dxz).toBe(-36);
+  it('zona: dyz tanpa clamp, dxz clamp ±36', () => {
+    expect(labelWorldOffset({ zone: true, offY: 10, offX: 10 }, 1)).toEqual({ dyz: 0.04, dxz: 0.04 });
+    expect(labelWorldOffset({ zone: true, offY: 0, offX: 50000 }, 1).dxz).toBe(36);
+    expect(labelWorldOffset({ zone: true, offY: 0, offX: -50000 }, 1).dxz).toBe(-36);
   });
-  it('wpp 0 → dy/dx 0 (tanpa pergerakan)', () => {
-    expect(labelWorldOffset({ offY: 10, offX: 5 }, 0)).toEqual({ dy: 0, dx: 0 });
+  it('offY 0 → dy 0 (tanpa pergerakan); skala konstanta', () => {
+    expect(labelWorldOffset({ offY: 0, offX: 0 }, 1)).toEqual({ dy: 0, dx: 0 });
+    expect(labelWorldOffset({ offY: 300, offX: 0 }, 1).dy).toBeCloseTo(1.2);
   });
 });
 
