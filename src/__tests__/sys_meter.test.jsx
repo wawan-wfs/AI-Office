@@ -26,7 +26,7 @@ describe('SysMeter', () => {
     expect(screen.getByText('⚡ 4.71')).toBeTruthy()
     expect(screen.getByText('🧠 3833/7623')).toBeTruthy()
     expect(screen.getByText('💾 28.5/49.1 GB')).toBeTruthy()
-    expect(screen.getByText('⏱ 29j 52m')).toBeTruthy()
+    expect(screen.getByText('⏱ 1d 5j')).toBeTruthy()
   })
 
   it('sembunyikan disk & uptime di viewport kecil (mobile)', async () => {

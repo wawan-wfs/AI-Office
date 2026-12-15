@@ -242,17 +242,18 @@ describe('SettingsModal component', () => {
       />
     )
     // Toggle nama
-    const btnName = screen.getByRole('button', { name: 'Tampak' })
+    // Siklus 742: aria-label eksplisit menimpa teks internal tombol
+    const btnName = screen.getByRole('button', { name: 'Label nama & posisi agen' })
     fireEvent.click(btnName)
     expect(mockScene.toggleNames).toHaveBeenCalled()
 
     // Toggle rotate
-    const btnRot = screen.getByRole('button', { name: 'Nonaktif' })
+    const btnRot = screen.getByRole('button', { name: 'Putar otomatis kamera' })
     fireEvent.click(btnRot)
     expect(mockScene.setAutoRotate).toHaveBeenCalledWith(true)
 
     // Toggle tema
-    const btnTheme = screen.getByRole('button', { name: 'Mode Terang' })
+    const btnTheme = screen.getByRole('button', { name: 'Pencahayaan ruang' })
     fireEvent.click(btnTheme)
     expect(mockToggleTheme).toHaveBeenCalled()
   })

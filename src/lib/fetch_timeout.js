@@ -88,7 +88,12 @@ function deadlineSignal(ms) {
     // Guard fase (inti fix 252): callback bisa dieksekusi JAUH setelah jatuh
     // tempo (main thread diblokir longtask). Bila fase-nya sudah berganti,
     // abort basi DILARANG menyentuh body yang sudah tiba.
-    if (phase !== 'transport') return
+    // SIKLUS 749: fase 'body' BOLEH abort — timer body di-re-arm sadar di
+    // toBody() (anggaran body baru), jadi tembakannya bukan abort basi
+    // transport; sebelumnya guard ini membuat deadline body MATI TOTAL (body
+    // yang benar-benar menggantung tidak pernah TimeoutError — kontrak 203
+    // hanya terpenuhi di fase transport). Fase 'done' (settle) tetap kebal.
+    if (phase !== 'transport' && phase !== 'body') return
     const late = Date.now() - dueAt
     if (late > LATE_SLACK_MS && !graced) {
       // Tembakan terlambat = thread terblokir, bukan gateway diam. Beri SATU
@@ -127,6 +132,17 @@ export async function fetchWithTimeout(path, options = {}) {
     const r = await fetch(path, { ...rest, signal: signal2 })
     headersOk = true
     d.toBody() // fase transport selesai — body bebas dari deadline basi (252)
+    // SIKLUS 749: settle SEGERA setelah headers — seluruh konsumen wrapper
+    // (api.js & poller scene) membaca body segera via await r.json()/text(),
+    // jadi anggaran fase body terpisah tidak bermanfaat dan hanya menyisakan
+    // timer yang bisa meng-abort signal BASI setelah data utuh (bug produksi
+    // 252 versi kedua). settle segera = fase 'done' = guard onFire menolak
+    // abort apa pun setelah titik ini. Deadline transport tetap utuh; abort
+    // pemanggil (options.signal) tidak terpengaruh (gabungan di signal2).
+    // Dipanggil SEBELUM guard mock (mock tanpa json/text pun harus settle —
+    // timer tidak boleh hidup di jalur apa pun setelah headers tiba).
+    d.settle()
+    if (typeof r.json !== 'function' || typeof r.text !== 'function') return r // bukan Response nyata (mock): teruskan apa adanya
     return r
   } catch (e) {
     if (isTimeoutError(e) && e.name === 'AbortError' && signal?.aborted) throw e // abort pemanggil, bukan deadline
@@ -139,7 +155,6 @@ export async function fetchWithTimeout(path, options = {}) {
     throw e
   } finally {
     if (!headersOk) d.settle() // jalur error: buang timer (anti-leak)
-    // jalur sukses: timer body tetap berjalan (anggaran penuh timeoutMs, sekali
-    // tembak, bounded) — body yang benar-benar menggantung tetap TimeoutError.
+    // jalur sukses: settle sudah dipanggil segera setelah headers (siklus 749).
   }
 }

@@ -23,6 +23,18 @@ describe('fmtUptime — nilai normal', () => {
   });
 });
 
+describe('fmtUptime — ≥1 hari (siklus 753, paritas formatter scene 551)', () => {
+  it('86400 dtk → "1d 0j" (dulu "24j 0m" — hari dibaca jam)', () => {
+    expect(fmtUptime(86400)).toBe('1d 0j');
+  });
+  it('40 hari → "40d 0j" (bug live "971j" — jam ×40 salah baca)', () => {
+    expect(fmtUptime(40 * 86400)).toBe('40d 0j');
+  });
+  it('40 hari + 13 jam → "40d 13j"', () => {
+    expect(fmtUptime(40 * 86400 + 13 * 3600)).toBe('40d 13j');
+  });
+});
+
 describe('fmtUptime — anti-poisoning', () => {
   it('undefined / null → "—"', () => {
     expect(fmtUptime(undefined)).toBe('—');

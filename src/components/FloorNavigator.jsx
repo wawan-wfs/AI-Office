@@ -26,11 +26,14 @@ import { allAgents } from '../scene/parts/agents_spec.js'
 import { DESKS } from '../scene/parts/desk_layout.js'
 import { EXTENDED_SPECIALISTS } from '../scene/parts/extended_desks.js'
 import { floorOf } from '../scene/parts/floor_elevation.js'
+import { labelName } from '../scene/parts/label_spec.js'
 
-const NAME_CASE = { SECBOT: 'SecBot', 'TRAINER AI': 'Trainer AI', 'BANTUIN AI': 'Bantuin AI', 'INTEGRATOR BOT': 'Integrator Bot', SUPPORT: 'Support' }
+// Siklus 752: display name agen SATU SUMBER via labelName (scene/parts/
+// label_spec.js — pakai ACRONYMS 'fs'/'ai' dst). Dulu NAME_CASE manual +
+// toLowerCase sendiri: 'WAHYU FS' dirender 'Wahyu Fs' (akronim 'FS' tidak
+// di-upcase — drift vs nameplate 3D & AgentInspector yang tampil 'Wahyu FS').
 function displayName(n) {
-  if (NAME_CASE[n]) return NAME_CASE[n]
-  return n.toLowerCase().replace(/(^|\s)\S/g, s => s.toUpperCase())
+  return labelName(n)
 }
 
 function sceneAgentsAt(floor) {

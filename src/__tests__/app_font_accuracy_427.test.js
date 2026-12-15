@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync, existsSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const root = resolve(__dirname, '../..')
@@ -8,7 +8,8 @@ const read = (p) => readFileSync(resolve(root, p), 'utf8')
 describe('siklus 427 — preload font app cocok dengan font yang benar-benar direferensikan', () => {
   const indexHtml = read('index.html')
   const distHtml = read('dist/index.html')
-  const distCss = read('dist/assets/index-fVxvKtNY.css')
+  const distCssFile = readdirSync(resolve(root, 'dist/assets')).find((f) => f.startsWith('index-') && f.endsWith('.css'))
+  const distCss = read(`dist/assets/${distCssFile}`)
 
   const preloads = distHtml.match(/rel="preload" href="(\/fonts\/[^"]+\.woff2)"/g) || []
   const preloadUrls = preloads.map((p) => p.match(/href="([^"]+)"/)[1])

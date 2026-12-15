@@ -244,4 +244,34 @@ describe('fetch_timeout_hardening siklus 252 — deadline dua-fase (transport vs
     })
     await expect(fetchWithTimeout('/hang', { timeoutMs: 40 })).rejects.toMatchObject({ name: 'TimeoutError' })
   }, 10000)
+
+  it('siklus 749 — body selesai dibaca → deadline otomatis settle (tidak ada abort basi pasca-body)', async () => {
+    // Body dibaca LAMA setelah deadline fase body lewat (tab throttled /
+    // longtask antara resolve dan await r.json()): kode lama membiarkan timer
+    // fase body hangus dan meng-abort signal — konsumen menerima 'signal
+    // timed out' padahal data sudah utuh. Kode baru: settle SEGERA setelah
+    // headers → fase 'done' → guard onFire menolak abort apa pun.
+    let aborts = 0
+    globalThis.fetch = (path, opts = {}) => {
+      opts.signal?.addEventListener('abort', () => { aborts += 1 })
+      return Promise.resolve(resp(opts.signal))
+    }
+    const r = await fetchWithTimeout('/ok-slow-consumer', { timeoutMs: 30 })
+    await new Promise((r2) => setTimeout(r2, 80)) // lewati jatuh tempo (30ms) jauh
+    expect(await r.json()).toEqual({ good: 1 })
+    expect(aborts).toBe(0) // kode lama: 1 abort basi di sini
+    expect(r.status).toBe(200)
+  }, 10000)
+
+  it('siklus 749 — deadline transport TETAP hidup: fetch menggantung di fase transport → TimeoutError', async () => {
+    globalThis.fetch = (path, opts = {}) => new Promise((_, rej) => {
+      opts.signal?.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError')))
+    })
+    await expect(fetchWithTimeout('/transport-hang', { timeoutMs: 40 })).rejects.toMatchObject({ name: 'TimeoutError' })
+  }, 10000)
+
+  it('siklus 749 — mock tanpa json/text (bukan Response) diteruskan apa adanya', async () => {
+    globalThis.fetch = async () => 'PLAIN'
+    expect(await fetchWithTimeout('/plain', { timeoutMs: 5000 })).toBe('PLAIN')
+  }, 10000)
 })

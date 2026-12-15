@@ -126,7 +126,11 @@ scene.name = 'Office3D';
  let __quality=startupQuality(__hints);
  let renderer=null;
   try{
-    renderer=new THREE.WebGLRenderer({antialias:!__quality.low,failIfMajorPerformanceCaveat:false});
+    // Siklus 736 — powerPreference sesuai kualitas startup: GPU kencang minta
+    // 'high-performance' (hindari render context hemat daya iGPU/discrete
+    // hybrid-graphics yang bikin tangga degradasi menyala di mesin sehat),
+    // perangkat low-quality tetap default (biar browser bebas hemat daya).
+    renderer=new THREE.WebGLRenderer({antialias:!__quality.low,failIfMajorPerformanceCaveat:false,powerPreference:__quality.low?undefined:'high-performance'});
     if(!renderer.getContext()){renderer=null;throw new Error('WebGL context unavailable')}
   }catch(e){
     // WebGL tidak tersedia — hentikan seluruh init scene; App menangkap & menampilkan pesan UI-only.

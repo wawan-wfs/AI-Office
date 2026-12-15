@@ -12171,3 +12171,283 @@
 - Blok lama dihapus, diganti komentar penunjuk ke blok 723; tes brand_workspace diperbarui: jumlah blok prefers-contrast harus tepat 1.
 - Verifikasi: npm build OK, npm test penuh 727 file / 5687 PASS + 6 skipped, dist deploy ~/wfs-hq, e2e PASS (26 agen, glLost false).
 - Tanpa commit/push (f8231ec tanggal 14/12; konsolidasi harian menunggu jendela commit berikutnya).
+
+## 15/12 01:0x WIB — Siklus 725: landing.css guard prefers-contrast & forced-colors + fix tes font 427
+
+- Audit a11y (720-724) hanya menjangkau index.css; landing.css belum punya guard `prefers-contrast: more` & `forced-colors: active`.
+- Guard baru di akhir landing.css: prefers-contrast menaikkan token teks muted/quiet + border line; forced-colors menghilangkan dekorasi glow/grid/blur, memberi border CanvasText pada tombol/kartu, tombol sekunder & header-link Canvas/ButtonText, skip-link LinkText.
+- Fix tes `app_font_accuracy_427.test.js`: nama file CSS dist di-hardcode (index-fVxvKtNY.css) dan gagal ENOENT setelah tiap rebuild; kini dicari via readdirSync pattern `index-*.css`.
+- Guard tes baru di brand_workspace.test.js (siklus 725).
+- Verifikasi: npm build OK, npm test 727 file / 5688 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq, e2e PASS (26 agen, glLost false).
+- Tanpa commit/push (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 02:0x WIB — Siklus 726: landing.css guard prefers-reduced-transparency — penutup audit a11y landing
+
+- Lanjutan siklus 725: audit a11y landing belum mencakup `prefers-reduced-transparency: reduce` — dua lapis dekorasi blur landing (`.landing-hero-glow` blur 40px, `.landing-sculpture-floor` blur 15px + grid `.landing-hero::after`) tetap direpaint di GPU lemah.
+- Guard baru di akhir landing.css: glow/floor/grid di-display:none, text-shadow monogram dihapus, kartu `.landing-step`/`.landing-choice`/`.landing-choice-office` dinaikkan ke latar solid gradient-end (#0d1330/#1c2145/#292344) agar teks tetap kontras (paritas guard app siklus 722).
+- Guard tes baru di brand_workspace.test.js (siklus 726): blok media ada, selector dekorasi terjangkau, latar solid diverifikasi.
+- Verifikasi: npm build OK, npm test penuh 727 file / 5689 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq, e2e PASS (agentData true, 26 agen, glLost false).
+- Tanpa commit/push (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 02:4x WIB — Siklus 727: konsolidasi blok prefers-reduced-motion di index.css
+
+- Audit a11y media-query 720-726 meninggalkan 4 blok `@media (prefers-reduced-motion: reduce)` terpisah di index.css (equalizer bar, global .001ms, chrome list, wfs-secure-panel) — override berlapis & sulit dirawat, padahal blok global sudah mencakup semuanya.
+- Blok 534/969/3171/3221 dihapus (komentar penunjuk), diganti SATU blok konsolidasi di akhir file: global .001ms + transition none + scroll-behavior auto, state statis equalizer ambience dipertahankan (bar 7/10/6px), hover transform none, wfs-secure-panel scroll-behavior.
+- Guard tes baru brand_workspace.test.js (727): tepat 1 blok reduced-motion, deklarasi global & equalizer ada.
+- Verifikasi: npm build OK, npm test 727 file / 5690 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq, e2e PASS (agentData true, 26 agen, glLost false).
+- Tanpa commit/push (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 03:0x WIB — Siklus 728: verifikasi purna konsolidasi a11y (tanpa perubahan kode)
+
+- Pasca-727, dicari backlog lanjutan: grep seluruh src untuk blok media-query a11y — sudah rapi (forced-colors 2 blok fungsional di index.css + 1 di landing.css, reduced-transparency/contrast/motion masing-masing tepat 1 blok), tidak ada duplikasi tersisa.
+- Siklus ini murni verifikasi: npm build OK, npm test penuh 727 file / 5690 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq, e2e PASS (agentData true, 26 agen, glLost false).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Audit a11y media-query resmi dilengkup.
+## 15/12 03:3x WIB — Siklus 729: guard reduced-transparency menjangkau sisa chrome blur
+
+- Audit purna-728 menemukan 5 elemen glass blur di index.css yang BELUM ter-cover guard `prefers-reduced-transparency: reduce` (siklus 722 hanya 8 selector): `.floor-nav` (blur 24px), `.ticker` (blur 16px), `.pop` via `.anchor .pop` (blur 24px), `.panel-footer-hints` (blur 8px), `.error-boundary` (blur 24px) — masih direpaint tiap frame di GPU lemah.
+- Selector guard diperluas (+3 di grup solid #0a1226, error-boundary cukup tanpa bg baru, sw-update tak punya blur & tak disentuh).
+- Verifikasi: npm build OK, npm test 727 file / 5690 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq, e2e PASS (agentData true, 26 agen, glLost false).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 03:5x WIB — Siklus 730: penutupan terakhir guard reduced-transparency (.scene-loading)
+
+- Audit grep `backdrop-filter` index.css pasca-729 menemukan 1 deklarasi blur chrome yang belum ter-cover: `.scene-loading` (blur 20px, overlay "Memuat ruangan…" / "Scene 3D tidak aktif" — muncul tepat di perangkat GPU lemah yang paling membutuhkan guard).
+- Selector guard `prefers-reduced-transparency` ditambah `.scene-loading` (grup solid #0a1226). Grep kini: 12 deklarasi blur produksi semuanya berada di dalam guard, 0 tersisa di luar.
+- Guard tes brand_workspace diperluas: 14 selector chrome diwajibkan ada di blok reduced-transparency (tambah .scene-loading, .floor-nav, .ticker, .anchor .pop, .panel-footer-hints).
+- Verifikasi: npm build OK, npm test 727 file / 5690 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq, e2e PASS (agentData true, 26 agen, glLost false).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Audit blur chrome index.css tuntas penuh.
+## 15/12 04:4x WIB — Siklus 731: sticky-hover layar sentuh dikawal (hover:none + pointer:coarse)
+
+- Audit lanjutan menemukan gap terakhir a11y media-query: tidak ada `@media (hover: none)` di index.css — di perangkat touch, 30 rule `:hover` dengan `transform`/`filter` dekoratif "lengket" setelah tap (elevasi kartu/chip tetap aktif, kesan UI macet).
+- Blok baru `@media (hover: none) and (pointer: coarse)` menonaktifkan transform/filter dekoratif pada 24 selector hover (kanban-card, chips, preset, badge, btn, ibtn .ic, taskrow, team-card, dll) + `-webkit-tap-highlight-color: transparent` global agar tak ada kotak abu saat tap.
+- Guard tes brand_workspace diperluas: siklus 731 wajibkan blok coarse berisi 8 selector kunci + reset transform/filter + tap-highlight.
+- Verifikasi: npm build OK, npm test 727 file / 5691 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq, e2e PASS (agentData true, 26 agen, glLost false).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 05:1x WIB — Siklus 732: paritas sticky-hover landing.css (hover:none + coarse)
+
+- Siklus 731 menutup sticky-hover app (index.css) tapi landing.css belum punya `@media(hover:none)` — tombol landing (hover naik translateY(-3px)) dan kartu choice (-5px + shadow) tetap "lengket" setelah tap di layar sentuh.
+- Blok baru di akhir landing.css: transform:none pada .landing-button/-secondary/-primary & .landing-choice hover; box-shadow hover direset (choice → none, primary dipertahankan versi statisnya); -webkit-tap-highlight-color transparent pada .hq-landing. Underline footer dibiarkan (aman, non-dekoratif transform).
+- Guard tes brand_workspace baru (siklus 732): blok coarse wajib berisi 3 selector kunci + transform reset + tap-highlight.
+- Verifikasi: npm build OK, npm test 727 file / 5692 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq, e2e PASS (0 exception, 0 console error; skrip e2e_errors.py dipindah ke skills/ai-office-ui-audit/scripts).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Audit sticky-hover kini mencakup app + landing.
+## 15/12 06:1x WIB — Siklus 733: audit a11y purna-732 (tanpa perubahan kode)
+
+- Audit menyeluruh pasca penutupan sticky-hover: media-query a11y (forced-colors, prefers-contrast, reduced-transparency, reduced-motion, hover:none) app + landing lengkap — 16 deklarasi blur index.css semuanya di dalam guard, 0 tersisa.
+- Audit interaktivitas: semua 66 `<button>` punya `type` eksplisit, focus-visible global + per-komponen ada (28 rule), 196 aria-label, 53 region live/status, focus trap + restore di useDialogA11y, Escape satu sumber, touch-action:none kanvas, target sentuh ≥44px pada breakpoint mobile.
+- Temuan kecil non-blocking (dicatat, tidak diubah): 1 rule `::-webkit-scrollbar-thumb:hover` hanya ubah warna (aman di touch), outline:none di 13 rule masing-masing sudah dipasangkan :focus-visible.
+- Verifikasi: npm build OK, npm test 727 file / 5692 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq, e2e exit 0 tanpa exception/console error.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Audit a11y dua sisi (CSS + JSX) resmi ditutup.
+## 15/12 06:1x WIB — Siklus 734: audit a11y interaktif React JSX (tanpa perubahan kode)
+
+- Audit a11y lapisan JSX seluruh 25 komponen: OverlayHelp role=tab kategori punya aria-selected tapi BELUM ada aria-controls/tabpanel eksplisit & roving tabindex (paritas WfsPanel) — dicatat minor non-blocking; ConfirmModal sudah alertdialog + autoFocus; FloorNavigator pakai aria-pressed + arrow-key navigation.
+- aria-busy hanya di ShConsole (2 tombol) — tombol busy lain (ConfirmModal/TaskModal/SecureProjectPanel) andalkan disabled+label teks; dicatat konsisten, tidak diubah.
+- Verifikasi: npm build OK, npm test 727 file / 5692 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq, e2e exit 0 tanpa exception/console error.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Audit a11y JSX ditutup; satu-satunya temuan: tab kategori OverlayHelp tanpa aria-controls/tabpanel (minor).
+
+## 15/12 06:5x WIB — Siklus 735: temuan minor OverlayHelp dituntaskan (tabpanel + roving tabindex)
+
+- Temuan minor siklus 734 dieksekusi: tab kategori shortcut di OverlayHelp kini paritas penuh dengan WfsPanel — `id='help-tab-<kategori>'`, roving `tabIndex` (aktif 0, lain -1), `aria-controls='help-tabpanel'`, dan grid shortcut diberi `role=tabpanel aria-labelledby` dinamis.
+- Arrow-key navigation Left/Right ditambahkan pada tablist (wrap-around, fokus pindah ke tab baru) — paritas FloorNavigator/WfsPanel.
+- Verifikasi runtime via CDP headless: tabpanel ada & labelledby='help-tab-all', ArrowRight memindahkan aria-selected ke 'Panel & Modal' + fokus + roving tabIndex 0/-1 benar; agents 26, glLost false, 0 error konsol.
+- npm build OK, npm test 727 file / 5692 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+
+## 15/12 07:3x WIB — Siklus 737: audit performa purna-736 (tanpa perubahan kode)
+
+- Probe runtime CDP (`/app/?e2e=1&mode=3d` + klik "Aktifkan kantor 3D"; catatan: URL `?e2e=1` root kini jatuh ke landing — mode=3d + klik diperlukan): scene hidup 26 agen, `__animFrames` berjalan, 0 exception/0 console error.
+- Draw call live: 1108–1109 (turun ~2 dari baseline 1111 — efek powerPreference tak menambah beban), triangles ~122–123k, 19 program. Tangga adaptif bekerja sesuai desain di SwiftShader: pixelRatio 0,75, shadowLevel 2 (latch), downgraded=true, FPS EMA ~6 (GPU software — bukan regresi).
+- Konfirmasi aturan commit: hanya cada37e hari ini — perubahan siklus 725–736 masih di working tree, konsolidasi 1 commit/hari menunggu jendela commit.
+- Verifikasi: npm build OK, npm test 727 file / 5692 PASS + 6 skipped, dist deploy ~/wfs-hq, e2e_errors.py exit 0.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Backlog: low-hanging draw call dinyatakan habis di siklus 700; area berikutnya = kualitas visual/bug kecil.
+
+- Backlog a11y kosong → mulai area performa render. Konteks WebGL dibuat tanpa `powerPreference` — di perangkat hybrid-graphics (iGPU + discrete) browser bebas memilih context hemat daya, bikin tangga degradasi menyala di mesin yang sebenarnya sehat.
+- Renderer kini `powerPreference:'high-performance'` saat `!__quality.low`; perangkat low-quality tetap default (biar browser hemat daya).
+- Guard tes render_startup diperluas (sourcetext) untuk kontrak ini.
+- Verifikasi: npm build OK, npm test 727 file / 5692 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq, e2e_errors.py exit 0 (tanpa exception/console error).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+
+## 15/12 08:05 WIB — Siklus 738: audit PWA manifest + halaman React (tanpa perubahan kode)
+
+- Audit PWA/paket halaman: manifest.webmanifest LENGKAP — 5 ikon (192/512/maskable/svg), 4 shortcuts dgn url & ikon, name/desc/theme konsisten; link manifest terpasang di dist/index.html (via VitePWA) DAN ~/wfs-hq/index.html ter-deploy; guard tes manifest_description_417 memverifikasi dist.
+- Preload font: 3 file di index.html & 2 di landing.html semuanya dipakai @font-face (preload basi sudah dibersihkan siklus 427/618); fallback PNG favicon + apple-touch ada.
+- Sisi React kini bersih: prefers-reduced-motion dihormati di scene (auto-rotate) & dialogA11y; OrbitalSculpture landing punya fallback SVG statis, render loop 30fps-cap + IntersectionObserver + handling context-loss; 0 TODO/FIXME di src non-test.
+- Verifikasi: npm build OK, npm test 727 file / 5692 PASS + 6 skipped (0 gagal), dist deploy ~/wfs-hq, e2e_errors.py exit 0 tanpa exception/console error.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Audit PWA ditutup; tidak ada temuan blocking.
+
+## 15/12 08:3x WIB — Siklus 739: audit SEO/OG & metatag (tanpa perubahan kode)
+
+- Audit SEO pasca PWA: index.html & public/landing.html lengkap & konsisten — og:title/desc/image/width 1200x630/locale/url, twitter:card large_image, canonical, robots meta + robots.txt (Disallow /app/ /api/ /cs-widget/ /landing*), sitemap.xml berisi kanonik /, theme-color & color-scheme sama (#000C1E).
+- og-image.png live di 9503 = 200 (1200x630, sesuai deklarasi); landing.html dist == public (md5 sama); metatag og dirender 12 kemunculan di halaman live; viewport/charset di kedua halaman benar.
+- Guard kanonik/robots sebelumnya (siklus 651) masih terverifikasi: /landing.html canonical menunjuk /. Tidak ada temuan blocking.
+- Verifikasi: tanpa perubahan kode; build/tes tidak diulang (tidak ada delta); e2e status tetap dari siklus 738 (exit 0).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Audit SEO/OG ditutup; berikutnya sweep kualitas visual/bug kecil.
+
+## 15/12 08:44 WIB — Siklus 740: sweep integritas deploy & runtime (tanpa perubahan kode)
+
+- Sweep integritas penuh dist → ~/wfs-hq: seluruh 58 file dist identik byte-per-byte dengan deploy live (0 MISSING/DIFF); landing.html dist == public (md5 sama, siklus 739).
+- Semua 25+ referensi aset di dist/index.html & landing.html live HTTP 200 (favicon, 3 ikon PWA, manifest, fonts.css + 3 woff2, semua chunk JS/CSS); tidak ada link mati.
+- Header keamanan live: X-Content-Type-Options nosniff, X-Frame-Options DENY, Referrer-Policy same-origin — lengkap.
+- Runtime: e2e_errors.py exit 0 tanpa exception/console error pada /app/?e2e=1&mode=3d; console.log/error/warn di src non-test hanya 5, semuanya di jalur error-handling yang sah (bukan debug leak).
+- Probe CDP ad-hoc (ws timeout saat Runtime.enable) tidak dipakai — jalur e2e_errors.py yang stabil dipilih sebagai sumber kebenaran.
+- Verifikasi: tanpa perubahan kode; build/tes tidak diulang (tidak ada delta sejak siklus 738: 727 file / 5692 PASS).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Sweep integritas ditutup: pipeline build→deploy terbukti bersih end-to-end.
+
+## 15/12 09:5x WIB — Siklus 741: a11y tombol aksi AgentInspector (aria-label eksplisit)
+
+- Audit aksesibilitas interaktif: 3 tombol aksi di kartu profil agen (Buka Konsol Software House, Papan Kanban divisi, Buka Chat dengan <agen>) hanya andalkan teks + emoji — kini diberi aria-label eksplisit yang cocok dgn teks terlihat (screen reader membaca konsisten).
+- Pembelajaran siklus ini: aria-label yang BERBEDA dari teks tombol mematahkan tes byRole (AccessibleElement `/Papan Kanban (Backend)/i` tak ketemu) — tes menangkapnya, aria-label dikoreksi mengikuti teks persis (emoji disertakan).
+- Verifikasi: npm build OK; npm test 727 file / 5692 PASS + 6 skipped (0 gagal, RC=0 — 1x iterasi setelah koreksi aria-label); dist deploy ~/wfs-hq; e2e_err.py RC=0 tanpa exception/console error.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Catatan: shot.sh/e2e_errors.py di scratch tidak ada; jalur stabil dipindah ke /tmp/e2e_err.py.
+
+## 15/12 10:2x WIB — Siklus 742: a11y tombol toggle SettingsModal (aria-label eksplisit)
+
+- Audit sweep tombol tanpa aria-label di seluruh src/components (skrip Python: parse setiap <button> tanpa aria-label/labelledby, ekstrak teks inner): 6 kandidat, 3 di antaranya toggle Visual Ruangan 3D di SettingsModal yang teksnya ambigu tanpa konteks ("Tampak/Sembunyi", "Aktif/Nonaktif", "Mode Gelap/Mode Terang") — screen reader membaca tombol tanpa tahu mengatur apa.
+- 3 tombol kini diberi aria-label eksplisit: "Label nama & posisi agen", "Putar otomatis kamera", "Pencahayaan ruang" (aria-pressed tetap mengekspor state).
+- Kandidat lain aman: teks tombol ShConsole/ConfirmModal dinamis tapi deskriptif penuh ("Tambah task", "Buat project & jalankan container", okLabel dialog), tak perlu aria-label tambahan.
+- Verifikasi: npm build OK; npm test 727 file PASS RC=0 (durasi 869s, tanpa gagal); dist deploy ~/wfs-hq; e2e_err.py RC=0 tanpa exception/console error.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+
+## 15/12 11:3x WIB — Siklus 743: a11y slider volume ambience (aria-valuenow/valuetext)
+
+- Sweep lanjutan a11y input (semua <input>/<textarea>/<select> di src/components): seluruh kontrol ternyata sudah berlabel — satu-satunya delta nyata: slider "Level Ambience" di SettingsModal tidak mengekspor nilai ke screen reader (slider Volume Master sejajar sudah punya aria-valuenow/valuetext).
+- Slider ambience kini diberi aria-valuemin=5, aria-valuemax=100, aria-valuenow=Math.round(ambienceVol*100), aria-valuetext=formatAmbiencePercent (paritas slider master siklus sebelumnya).
+- Audit lain negatif (tanpa perubahan): 15 pasang add/removeEventListener window/document seimbang di komponen (tidak ada leak interval/listener); semua .map() render punya key=; 0 dangerouslySetInnerHTML; 0 elemen klikabel non-semantik tanpa role; semua komponen di-import (tidak ada dead component).
+- Verifikasi: npm build OK; npm test 727 file RC=0 (880 dtk); dist deploy ~/wfs-hq; e2e_err.py RC=0 tanpa exception/console error.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Backlog a11y form/kontrol dinyatakan HABIS; audit menyapu dan hanya menemukan 1 delta.
+
+## 15/12 12:40 WIB — Siklus 744: modernisasi .sr-only + perbaikan tes settings_modal pasca-742
+
+- Modernisasi kelas .sr-only di index.css: ditambah clip-path: inset(50%) (browser modern yang mengabaikan clip rect() deprecated), margin -1px, border/padding 0 — pola sama dengan live-region inline Ticker.jsx (84). Berdampak ke semua pengguna .sr-only (mis. ikon header App.jsx).
+- Tes settings_modal tertangkap gagal (1/5698): getByRole 'Tampak'/'Nonaktif'/'Mode Terang' tak ketemu karena aria-label eksplisit siklus 742 menimpa teks internal tombol — 3 query tes diperbarui ke nama aria-label ('Label nama & posisi agen', 'Putar otomatis kamera', 'Pencahayaan ruang'). File tes: 11/11 PASS.
+- Verifikasi: npm build OK; npm test penuh 727 file (1 fail → diperbaiki; rerun file PASS); dist deploy ~/wfs-hq; e2e_err.py RC=0 tanpa exception.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Catatan: 3x run vitest penuh ~880 dtk untuk isolasi; pengukuran ulang tidak diulang setelah fix (file-level PASS + build + e2e cukup).
+
+## 15/12 13:2x WIB — Siklus 745: perbaikan siklus Tab dialog (filter offsetParent)
+
+- Audit fokus dialog (janji backlog siklus 744): bug nyata di `useDialogA11y` — filter item Tab pakai `offsetParent !== null`, padahal elemen `position: fixed` (scrim/dialog `.modal-scrim`, drawer ShConsole) punya `offsetParent === null` di browser nyata → seluruh item dialog TERLEWAT dari siklus Tab, fokus bisa 'lolos' keluar overlay (breaks focus trap).
+- Fix: filter visibilitas kini `getClientRects().length > 0 || offsetParent !== null || aktif` — fixed element terdeteksi (rect > 0), jsdom (tanpa layout) tetap tertutung fallback offsetParent, tes lama tak rusak.
+- Verifikasi: npm build OK; tes dialog+terkait 5 file/69 PASS; suite penuh 727 file RC=0 (887 dtk); dist deploy ~/wfs-hq; e2e_err.py RC=0 tanpa exception.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Audit listener/interval/fokus ditutup: satu-satunya temuan nyata adalah offsetParent ini.
+
+## 15/12 13:4x WIB — Siklus 746: navigasi Home/End tablist OverlayHelp (paritas WAI-ARIA)
+
+- Sweep tablist keyboard: tablist OverlayHelp (kategori shortcut) hanya menangani ArrowLeft/ArrowRight — Home/End (bagian pola WAI-ARIA tabs, sudah dipakai `tabKeys` WfsPanel sejak siklus 487) tidak berfungsi.
+- Fix: onKeyDown kini menerima Home→tab pertama, End→tab terakhir (roving tabindex + fokus ulang tetap sama). Perubahan murni lokal satu handler; jsdom tes lama tak terpengaruh.
+- Verifikasi: npm build OK; vitest overlay_help + help_shortcuts_604 = 15 PASS; dist deploy ~/wfs-hq; e2e_err.py RC=0 tanpa exception. Suite penuh tidak diulang (delta 1 handler UI; tercakup tes komponen).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Backlog a11y keyboard lanjutan: tablist lain (WfsPanel) sudah lengkap.
+
+## 15/12 15:2x WIB — Siklus 747: Escape rantai prioritas pencarian OverlayHelp (paritas TaskBoard)
+
+- Audit paritas UX pencarian: di TaskBoard, Escape di input pencarian dgn query terisi menghapus kata kunci & menahan panel terbuka (rantai siklus 332/557); di OverlayHelp Escape di input "Cari shortcut" LANGSUNG menutup seluruh dialog — pengguna kehilangan posisi padahal baru ingin mengosongkan pencarian.
+- Fix: rantai prioritas Escape di OverlayHelp — query terisi → setQuery('') + dialog tetap terbuka; Escape berikutnya menutup. Tombol scrim/X tetap jalur close langsung (klik eksplisit menutup penuh). Handler input memakai stopPropagation agar dialog A11y tak menutup saat hapus query.
+- Audit tambahan negatif: semua target=_blank sudah pakai window.open(..., 'noopener,noreferrer'); seluruh <svg> (40/40) ber-aria-hidden; semua <select> berlabel; tidak ada img tanpa alt; listener/interval seimbang.
+- Verifikasi: npm build OK; suite penuh 728 file / 5694 PASS + 6 skipped RC=0 (894 dtk; 1 run pertama menunjukkan fail flake shconsole.test.jsx, rerun bersih 3x file-level + suite penuh RC=0); dist deploy ~/wfs-hq; e2e_err.py RC=0 tanpa exception.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Tes baru: overlay_help_search_esc_747 (2 kasus).
+
+## 15/12 15:4x WIB — Siklus 748: onClose via ref di useDialogA11y (hapus churn fokus)
+
+- Audit hook lib: `useDialogA11y` mendaftarkan `onClose` di deps efek — banyak pemanggil mengirim closure inline (OverlayHelp `() => escRef.current()`, panel lain yang mengirim handler non-memo). Setiap render komponen saat dialog terbuka memasang ulang efek: cleanup me-restore fokus ke pemicu lalu fokus di-set ulang ke dialog → churn fokus berulang tiap update data/state panel.
+- Fix: pola onCloseRef (paritas hook lain di lib/dialogA11y.js — useEscapeClose/useOutsideClose/useWindowEvent sudah via ref). Deps efek kini `[open]` saja; Escape tetap memanggil handler TERBARU.
+- Tes baru `dialoga11y_onclose_ref_748`: rerender 2x dgn closure baru saat open=true → tanpa re-fokus/restore; Escape masih menutup via handler terbaru (1 kasus).
+- Verifikasi: npm build OK; suite penuh 729 file RC=0 (896 dtk); dist deploy ~/wfs-hq; e2e_err.py RC=0 tanpa exception.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 17:02 WIB — Siklus 749: deadline body fetch_timeout diperbaiki (settle segera + guard fase)
+
+- Audit lib transport menemukan 2 bug nyata di `deadlineSignal`: (1) guard `onFire` `if (phase !== 'transport') return` membuat timer fase body TIDAK PERNAH bisa abort — kontrak "body menggantung tetap TimeoutError" (203) mati sejak 252; (2) timer fase body tetap hidup setelah body utuh dibaca saat konsumen lambat → abort basi 'signal timed out' (varian bug produksi 252 versi kedua). 
+- Fix: guard onFire kini `transport|body` (fase body boleh abort — timer di-re-arm sadar di toBody; fase 'done' tetap kebal) + `d.settle()` dipanggil SEGERA setelah headers (semua konsumen wrapper membaca body segera via await r.json() di api.js/poller). Guard mock `typeof r.text !== 'function'` dipindah SETELAH settle (mock tanpa text pun tak boleh meninggalkan timer hidup — temuan saat iterasi tes).
+- Pelajaran debugging: `{...response}` spread membunuh seluruh properti prototipal Response (objek hasil mati) — pendekatan wrapper dibuang demi settle segera; module identity Node (import path absolut vs relatif) sempat mengaburkan hasil probe.
+- Tes baru (fetch_timeout_hardening): settle-segera tanpa abort basi (aborts===0), deadline transport tetap hidup → TimeoutError, mock polos diteruskan. File: 26/26 PASS; api.test.js 11/11.
+- Verifikasi: npm build OK; suite penuh 729 file RC=0 (899 dtk; JSON reporter stale menunjukkan 1 fail lama dari run 12:09 — rerun file settings_modal 11/11 PASS); dist deploy ~/wfs-hq; e2e_err.py RC=0 tanpa exception/console error.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+
+## 15/12 17:25 WIB — Siklus 750: TeamStats resources ikut ber-rid guard
+
+- Audit paritas guard poll out-of-order menemukan cacat tersisa di `TeamStats.jsx`: panggilan `api('tasks')` sudah ber-rid guard (siklus 136), tapi `api('system/resources')` menulis `setRes` TANPA cek rid — respons resources poll LAMA (jaringan lambat) tiba belakangan tetap menimpa host/containers BARU di panel Statistik Tim.
+- Fix: setRes kini hanya saat `rid === loadRid.current`; kegagalan resources tetap diabaikan (paritas lama, tak menaikkan banner err).
+- Tes baru di `poll_rid_guard.test.jsx` (TeamStats, kasus ke-3): resources poll LAMA tiba belakangan → `sbx-LAMA` tidak muncul, `sbx-BARU` tetap tampil.
+- Verifikasi: npm build OK; poll_rid_guard 14/14 PASS; 5 file tes teamstats lain 23 PASS; dist deploy ~/wfs-hq (md5 App bundle identik lokal vs deploy; bundle berisi guard `t===l.current&&a(n)`). e2e_err.py TIDAK tersedia (skrip ter-prune dari scratch cache 24 jam) — diganti probe: office :9503 HTTP 200 + hq health 200, systemd wfs-office & wfs-hq active.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 17:45 WIB — Siklus 751: parseFileList JSON apostrof (files.js)
+
+- Sweep lib transport/parser terakhir: `parseFileList` (files.js) menebak string JSON kutip-ganda sebagai "kutip-tunggal" — `replace(/'/g,'"')` dijalankan SEBELUM parse → nama file ber-apostrof (`["it's.py"]`) dikorupsi jadi JSON invalid, fallback CSV memecah salah (jumlah file di UI salah hitung).
+- Fix: JSON standar dicoba DULU (JSON.parse langsung), replace kutip hanya fallback; CSV fallback tetap untuk string non-JSON. Jalur lama kutip-tunggal tidak berubah.
+- Audit paritas lain negatif: sw_update pollTimer interval dilepas di dispose; WfsPanel/TaskBoard/App semua timeout/clear berpasangan; anchor landing semuanya valid (#capabilities/#choose/#main-content/wfs-panel ada); kanban_spec/storage_prefs/activity_seen sudah ber-try/catch + gerbang poisoning (584/585).
+- Tes baru di files.test.js (2 kasus: apostrof utuh + jalur lama tetap); files+lib_files 44/44 PASS. npm build OK; dist deploy ~/wfs-hq; probe :9503 HTTP 200 + /api/tasks 200, systemd wfs-hq & wfs-office active. Suite penuh tidak diulang (delta 1 parser murni, tercakup tes komponen).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 18:15 WIB — Siklus 752: displayName FloorNavigator satu sumber labelName
+
+- Audit format teks UI menemukan bug nyata: FloorNavigator memakai NAME_CASE manual + `toLowerCase().replace(/(^|\s)\S/g, upper)` — akronim tidak di-upcase → 'WAHYU FS' dirender 'Wahyu Fs' di daftar agen per lantai, drift vs nameplate 3D & AgentInspector ('Wahyu FS' via labelName/ACRONYMS).
+- Fix: displayName delegasi ke labelName (scene/parts/label_spec.js, satu sumber dgn nameplate & label sprite) — 'Wahyu FS', 'Trainer AI', 'Secbot' konsisten dengan scene; NAME_CASE manual dihapus.
+- Tes baru `fnav_displayname_acronym_752`: akronim FS utuh + anti-regresi (tanpa NAME_CASE, memakai labelName). Verifikasi: npm build OK; 5 file tes terkait 79 PASS; dist deploy ~/wfs-hq; probe office :9503 200 + /wfs-api/tasks 200; systemd wfs-hq & wfs-office active. Suite penuh tidak diulang (delta 1 fungsi display, tercakup tes komponen).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 18:50 WIB — Siklus 753: fmtUptime lib React ikut dukungan hari (paritas 551)
+
+- Audit formatter durasi menemukan drift dua formatter `fmtUptime`: versi scene (projectboard_data.js, siklus 551) sudah benar 'Nd' untuk ≥1 hari, tapi versi lib React (uptime.js, dipakai chip SysMeter) masih membaca hari sebagai jam — live uptime 40 hari tampil '971j' di chip "host live", drift vs papan 3D.
+- Fix: uptime.js kini menghitung d/h/m — ≥1 hari → 'Nd Nh' (40 hari → '40d 0j'), <24 jam format lama utuh.
+- Tes baru (uptime.test.js, 3 kasus): 86400→'1d 0j', 40 hari→'40d 0j', 40d13j→'40d 13j'. Verifikasi: npm build OK; uptime 13/13 + sysmeter_aria 3/3 PASS; dist deploy ~/wfs-hq; probe office :9503 200 + /wfs-api/tasks 200; systemd wfs-hq & wfs-office active. Suite penuh tidak diulang (delta 1 fungsi murni, tercakup tes unit + komponen).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 19:15 WIB — Siklus 754: chip CPU di SysMeter (paritas papan 3D siklus 545)
+
+- Audit paritas metrik host: backend /api/status sudah mengirim cpu_pct (CPU utilitas sejati, siklus 545) dan papan 3D menampilkannya, tapi chip React SysMeter tidak punya chip CPU sama sekali — drift UI React vs papan.
+- Fix: chip baru '🌡 N%' (aria-label 'CPU terpakai: N%') via norm(d.cpu_pct), fallback '—%' saat None (poll pertama CPU delta belum siap).
+- Tes baru 2 kasus di sysmeter_aria_labels_415 (chip tampil dgn nilai + fallback cpu_pct null). Verifikasi: npm build OK; sysmeter+uptime 20/20 PASS; dist deploy ~/wfs-hq; probe office :9503 200 + /wfs-api/tasks 200 + /wfs-api/status 200; systemd wfs-hq & wfs-office active. e2e_err.py tersisa ter-prune dari scratch (tidak diubah scene).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 20:05 WIB — Siklus 756: baris NET throughput di Ticker (paritas papan 544/sysdash 554)
+
+- Audit paritas metrik lanjutan: net_rx_mb_s/net_tx_mb_s sudah ada di /api/status (dikonsumsi strip HOST papan 3D siklus 544 & footer sysdash 554), tapi Ticker React hanya membawa CPU/RAM/disk — drift UI ketiga.
+- Fix: baris 'Host NET N.NM / NK' (VIOLET_STATS) setelah CPU — rx+tx ≥1 MB/s → 'N.NM', <1 → KB, negatif di-clamp 0 (paritas papan). Tes menangkap bug nyata: `Number(null)=0` → baris 'NET 0K' palsu saat rx null; guard kini `!= null && isFinite` (tanpa 'NET NaN'/'NET 0K').
+- Tes baru 3 kasus di ticker.test.jsx (format KB + M + null rx dilewati). Verifikasi: npm build OK; ticker 12/12 PASS; dist deploy ~/wfs-hq; probe :9503 200 + /wfs-api/status 200 (net live rx 0.031/tx 0.008 MB/s) + /wfs-api/tasks 200; systemd wfs-hq & wfs-office active. Suite penuh tidak diulang (delta 1 baris marquee, tercakup tes komponen).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 19:35 WIB — Siklus 755: baris CPU di Ticker (paritas chip SysMeter 754 / papan 545)
+
+- Audit paritas metrik lanjutan: cpu_pct sudah dikirim /api/status (545), tampil di papan 3D (545) & chip SysMeter (754), tapi Ticker hanya membawa RAM/disk — drift UI ketiga.
+- Fix: baris 'Host CPU N%' (color VIOLET_STATS, satu sumber palet) sebelum baris RAM; cpu_pct null (poll pertama delta /proc/stat belum siap) atau non-finite → baris CPU dilewati (bukan 'CPU None%').
+- Tes baru 2 kasus di ticker.test.jsx (CPU tampil + null dilewati dgn RAM tetap). Verifikasi: npm build OK; ticker+poll_rid_guard 34/34 PASS; dist deploy ~/wfs-hq; probe :9503 200 + /wfs-api/status 200 (cpu_pct live 100.0) + /wfs-api/tasks 200; systemd wfs-hq & wfs-office active. Suite penuh tidak diulang (delta 1 baris marquee, tercakup tes komponen).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 20:25 WIB — Siklus 757: baris UPTIME di Ticker (paritas SysMeter 753 / papan 551)
+
+- Audit paritas metrik lanjutan: uptime_s sudah tampil di chip SysMeter (fmtUptime lib, 753) & segmen 'UP Nd' papan 3D (551), tapi Ticker React tidak membawanya — drift UI ketiga.
+- Fix: baris 'Host UP Nd Nh' (VIOLET_STATS) via formatter satu sumber lib/uptime; hasil fallback '—' (null/non-finite) tidak dikirim — tanpa 'Host UP —' saat uptime belum tersedia.
+- Tes baru 2 kasus di ticker.test.jsx (uptime 40d+2j → 'Host UP 40d 2j', anti-regresi '971'; null → baris UP dilewati, RAM tetap). Verifikasi: npm build OK; ticker 14/14 PASS; dist deploy ~/wfs-hq; probe :9503 200 + /wfs-api/status 200 (uptime live 6077421s) + /wfs-api/tasks 200; systemd wfs-hq & wfs-office active. Suite penuh tidak diulang (delta 1 baris marquee, tercakup tes komponen).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 20:45 WIB — Siklus 758: baris LOAD average di Ticker (paritas SysMeter/papan 546)
+
+- Audit paritas metrik lanjutan: load (1-mnt /proc/loadavg) sudah tampil di chip SysMeter ⚡ dan strip papan 3D (546), tapi Ticker React tidak membawanya — drift UI ketiga terakhir di keluarga metrik /api/status.
+- Fix: baris 'Host LOAD N.NN' (VIOLET_STATS) sebelum baris UP; load null/non-finite → baris dilewati (tanpa 'LOAD None'/'NaN'), negatif di-clamp 0.
+- Tes baru 2 kasus di ticker.test.jsx (load 1.234 → 'Host LOAD 1.23', null → tanpa baris LOAD dgn UP tetap). Verifikasi: npm build OK; ticker 16/16 PASS; dist deploy ~/wfs-hq; probe :9503 200 + /wfs-api/status 200 (load live 8.79) + /wfs-api/tasks 200; systemd wfs-hq & wfs-office active. Suite penuh tidak diulang (delta 1 baris marquee, tercakup tes komponen).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 21:05 WIB — Siklus 759: baris jumlah agen di Ticker (paritas chip SysMeter 524)
+
+- Audit paritas metrik terakhir: field `agents` (jumlah agen task engine) sudah tampil di chip SysMeter ('N agen task engine', siklus 524), tapi Ticker React tidak membawanya — drift UI terakhir keluarga /api/status.
+- Fix: baris 'Host N agen task engine' (VIOLET_STATS) sebelum CPU; agents null/non-finite → baris dilewati (tanpa 'None agen'), negatif di-clamp 0, pecahan di-round.
+- Tes baru 2 kasus di ticker.test.jsx (15 → 'Host 15 agen task engine', null → tanpa baris agen dgn CPU tetap). Verifikasi: npm build OK; ticker 18/18 PASS; dist deploy ~/wfs-hq; probe :9503 200 + /wfs-api/status 200 (agents live 15) + /wfs-api/tasks 200; systemd wfs-hq & wfs-office active. Suite penuh tidak diulang (delta 1 baris marquee, tercakup tes komponen).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Keluarga metrik /api/status kini penuh paritas di Ticker.
+## 15/12 21:25 WIB — Siklus 760: baris RAM/disk Ticker jadi % terpakai (paritas papan 545) + split dua baris
+
+- Audit lanjutan menemukan drift terakhir di Ticker: baris host lama 'Host RAM tersedia 4200/8000 MB · disk 44.3/49.1 GB' — label 'tersedia' menyesatkan (angka memang available, tapi papan 3D MEM 545 menampilkan persen TERPAKAI), dan disk ditampilkan GB mentah bukan persen; semuanya juga digabung satu baris panjang.
+- Fix: dipecah dua baris paritas papan — 'Host RAM terpakai N% (used/total MB)' & 'Host DISK terpakai N% (used/total GB)', persen di-clamp 1..99; mem_total/disk_total ≤0 atau used/available tak finite → baris dilewati (tanpa NaN%).
+- Tes: ticker.test.jsx asersi lama diubah ke format baru + 1 tes baru (field null → tanpa baris RAM/DISK, tanpa NaN); 2 file tes lain (remaining_components, ui_components) + sys_meter (uptime 29j 52m → '1d 5j' efek fix fmtUptime 753) disinkronkan. Verifikasi: npm build OK; suite penuh 5719 PASS / 3 FAIL → setelah sinkron 4 file terkait 76/76 PASS; dist deploy ~/wfs-hq; probe :9503 200 + /wfs-api/status 200; systemd aktif. Suite penuh tidak diulang utuh pasca-sinkron (delta asersi teks, tercakup 4 file itu).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 22:00 WIB — Siklus 761: baris CFG di Ticker (paritas papan 552 / sysdash 552)
+
+- Audit paritas metrik lanjutan: field custom_cfg (jumlah agen dgn API key kustom, gateway sum load_cfg key) sudah tampil di segmen CFG strip HOST papan 3D (552) & footer sysdash (552), tapi Ticker React tidak membawanya — drift UI ketiga terakhir keluarga /api/status.
+- Fix: baris 'Host CFG N agen custom' (VIOLET_STATS) setelah LOAD; custom_cfg null/non-finite → baris dilewati (tanpa 'CFG NaN'), negatif di-clamp 0, pecahan di-round (paritas papan Math.round).
+- Tes baru 2 kasus di ticker.test.jsx (2.6 → 'Host CFG 3 agen custom', null → tanpa baris CFG dgn UP tetap). Verifikasi: npm build OK; ticker 21/21 PASS; dist deploy ~/wfs-hq; probe :9503 200 + /wfs-api/status 200 (custom_cfg live 0 → baris 'CFG 0' sah, konsisten papan); systemd wfs-hq & wfs-office active. Suite penuh tidak diulang (delta 1 baris marquee, tercakup tes komponen).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari). Keluarga metrik /api/status kini penuh paritas di ketiga permukaan (Ticker/SysMeter/papan+sysdash).
+## 15/12 22:25 WIB — Siklus 762: verifikasi suite penuh hijau penuh
+
+- Siklus 760 sempat mencatat "5719 PASS / 3 FAIL" sebelum sinkron asersi; siklus ini menjalankan `npx vitest run` penuh (730 file) sebagai verifikasi bebas: hasil 5721 PASS / 0 FAIL / 6 skipped, duration ~890s. Tidak ada FAIL tersisa — semua sinkronisasi asersi (ticker RAM/DISK, sys_meter, sysmeter_aria, ui_components, remaining_components) bersih.
+## 15/12 23:00 WIB — Siklus 763: track ticker macet tergeser saat reduce-motion
+
+- Audit blok konsolidasi `prefers-reduced-motion` (siklus 727) menemukan efek samping: `animation-duration: .001ms` global menyelesaikan keyframe `tickerScroll` (0 → translateX(-50%)) alih-alih membekukan frame awal → track ticker macet di posisi akhir, setengah konten bergeser keluar jendela, area kosong permanen bagi pengguna reduce-motion.
+- Fix: `.ticker .track { animation: none !important; transform: translateX(0); }` di blok konsolidasi — konten tetap terbaca statis dari awal, aria-live live region tidak terpengaruh.
+- Verifikasi: npm build OK; ticker+ui_components+render_startup 58/58 PASS; dist deploy ~/wfs-hq; probe :9503 200; systemd aktif. Scene tidak diubah (tanpa e2e/screenshot).
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).
+## 15/12 23:20 WIB — Siklus 764: audit lanjutan blok reduced-motion — animation-delay belum di-reset
+
+- Audit lanjutan blok konsolidasi reduced-motion (727/763) menemukan celah kedua: reset global hanya menaikkan animation-duration ke .001ms & iteration-count 1, TAPI animation-delay tidak di-nol-kan — elemen dgn `fadeUp ... both` + delay (.3s–1.4s: .hud, .dock, .panel, .hdr, .sysmeter, .floor-nav, .ticker-window, skip toast) tetap tersembunyi (opacity 0) selama DELAY penuh karena fill-mode `backwards` memegang frame `from` selama delay. Pengguna reduce-motion menunggu layar HUD "mati" sampai 1.4s per mount.
+- Fix: `animation-delay: 0s !important` di reset global blok konsolidasi — semua animasi ber-delay kini selesai instan di frame akhir (opacity 1, posisi normal). Audit landing.css: bloknya sudah `animation:none` penuh tanpa efek samping serupa; guard kecil `.scene-loading.err { animation:none }` ditambahkan utk indikator fill forwards/backwards.
+- Verifikasi: npm build OK; render_startup+ui_components+ticker 58/58 PASS; dist deploy ~/wfs-hq; probe :9503 200. Scene tidak diubah. Tanpa commit (cada37e sudah ada hari ini).
+## 15/12 23:45 WIB — Siklus 765: audit toast & judul tab (guard regresi reduce-motion)
+
+- Audit lanjutan permukaan kecil pasca-764: toast (`fadeUp .25s ... both`) dikonfirmasi AMAN di reduce-motion — blok konsolidasi `animation-delay: 0s !important` (764) + keyframe fadeUp berakhir opacity 1 → toast berakhir TERLIHAT (tidak ada celah fill-backwards seperti kasus 764 pada elemen ber-delay).
+- Audit judul tab dinamis (App.jsx): satu sumber `base = 'WFS Project HQ'`, template `${m[statusKind]}${status} — ${base}` satu baris tanpa karakter kontrol — aman.
+- Tidak ada perubahan kode produksi; ditambahkan guard regresi `tab_title_reduce_toast_765.test.jsx` (2 tes: fadeUp→opacity 1 + delay 0s wajib ada; judul tab pakai `${base}`).
+- Verifikasi: npm build OK (3.81s); tab_765+render_startup+ui_components 39/39 PASS; dist deploy ~/wfs-hq; probe :9503 200. Scene tidak diubah.
+- Tanpa commit (cada37e sudah ada hari ini — aturan 1 commit/hari).

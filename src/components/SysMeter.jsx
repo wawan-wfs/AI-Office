@@ -63,6 +63,7 @@ export default function SysMeter() {
       <span className="sm-item" title="Agen dari status backend" aria-label={`Agen task engine: ${norm(d.agents) ?? 'tidak tersedia'}`}>{norm(d.agents) || '—'} agen task engine</span>
       {sceneAgents && <span className="sm-item" title="Avatar ambient, bukan status pekerjaan" aria-label={`${sceneAgents} avatar simulasi di scene (bukan status pekerjaan)`}>{sceneAgents} avatar simulasi</span>}
       <span className="sm-item" title="Load average host" aria-label={`Load average host: ${norm(d.load)}`}>⚡ {norm(d.load) || '—'}</span>
+      <span className="sm-item" title="CPU terpakai (%)" aria-label={`CPU terpakai: ${norm(d.cpu_pct) || '—'}%`}>🌡 {norm(d.cpu_pct) || '—'}%</span>
       <span className="sm-item" title="RAM terpakai / total" aria-label={`RAM terpakai per total: ${norm(d.ram)} MB`}>🧠 {norm(d.ram) || '—'}</span>
       <span className="sm-item" title="Disk terpakai / total" aria-label={`Disk terpakai per total: ${norm(d.disk_used_gb)} dari ${norm(d.disk_total_gb)} GB`}>💾 {norm(d.disk_used_gb) || '—'}/{norm(d.disk_total_gb) || '—'} GB</span>
       <span className="sm-item" title="Uptime host" aria-label={`Uptime host: ${fmtUptime(d.uptime_s)}`}>⏱ {fmtUptime(d.uptime_s)}</span>

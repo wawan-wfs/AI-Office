@@ -150,6 +150,29 @@ describe('TeamStats — guard poll out-of-order', () => {
     expect(screen.queryByText(/Gateway offline/)).toBeNull() // kode lama: banner basi
     expect(screen.getByText(/Task BARU/)).toBeTruthy()
   })
+
+  // Siklus 750: panggilan system/resources kini juga ber-rid guard — respons
+  // resources poll LAMA tiba belakangan tidak lagi menimpa host/containers BARU.
+  it('respons system/resources poll LAMA tiba belakangan tak menimpa resources BARU (guard siklus 750)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const d = makeDeferred()
+    let seq = 0
+    api.mockImplementation((path) => {
+      if (path === 'system/resources') { seq++; return d.wait(seq) }
+      if (path === 'tasks') return Promise.resolve(NEW)
+      return Promise.resolve({})
+    })
+    render(<TeamStats />)
+    fireEvent.click(screen.getByRole('button', { name: 'Statistik tim' }))
+    await waitFor(() => expect(seq).toBe(1))
+    await act(async () => { vi.advanceTimersByTime(15000) })
+    await waitFor(() => expect(seq).toBe(2))
+    await d.settle(2, { containers: [{ name: 'sbx-BARU', cpu: '1%', mem: '10MB' }] })
+    expect(screen.getByText(/sbx-BARU/)).toBeTruthy()
+    await d.settle(1, { containers: [{ name: 'sbx-LAMA', cpu: '9%', mem: '99MB' }] })
+    expect(screen.queryByText(/sbx-LAMA/)).toBeNull() // kode lama: host/containers mundur
+    expect(screen.getByText(/sbx-BARU/)).toBeTruthy()
+  })
 })
 
 // —— Dashboard (4 endpoint batch via allSettled, interval 10 dtk) ———————————————

@@ -133,7 +133,7 @@ describe('Ticker', () => {
     render(<Ticker />)
     await waitFor(() => expect(screen.getAllByText(/2 task · 1 done · 1 running/).length).toBeGreaterThanOrEqual(1))
     expect(screen.getAllByText(/Budi — Buat API invoice \[Selesai\]/).length).toBeGreaterThanOrEqual(1)
-    expect(screen.getAllByText(/Host RAM tersedia 3200\/7400 MB/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText(/Host RAM terpakai 57% \(4200\/7400 MB\)/).length).toBeGreaterThanOrEqual(1)
   })
   it('gateway error → pesan offline', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('down') }))

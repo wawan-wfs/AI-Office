@@ -42,8 +42,15 @@ export default function TeamStats() {
       const d = await api('tasks', { signal })
       if (rid !== loadRid.current) return // poll lebih baru / panel ditutup — basi, abaikan
       setData(Array.isArray(d.tasks) ? d.tasks : []); setErr(false)
-    } catch (e) { if (e.name !== 'AbortError' && rid === loadRid.current) setErr(true) }
-    try { setRes(await api('system/resources', { signal })) } catch { /* abaikan */ }
+    // Siklus 750: rid guard juga untuk resources — dulu hanya tasks yang
+    // dilindungi; respons resources poll LAMA (jaringan lambat) tiba belakangan
+    // menimpa host/containers BARU (varian bug poll out-of-order 136).
+    // Gagal resources tetap diabaikan (paritas lama) — tak menaikkan banner err.
+  } catch (e) { if (e.name !== 'AbortError' && rid === loadRid.current) setErr(true) }
+  try {
+    const r = await api('system/resources', { signal })
+    if (rid === loadRid.current) setRes(r)
+  } catch { /* abaikan */ }
   }, [])
 
   // Siklus 337: poll data API satu sumber via useVisibilityPoll (rid guard

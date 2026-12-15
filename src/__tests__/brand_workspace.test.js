@@ -32,7 +32,7 @@ describe('WFS HQ workspace brand and accessibility contracts', () => {
     expect(fc.length).toBeGreaterThanOrEqual(3) // chrome umum + panel .wfs-secure-*
     expect(css).toContain('@media (prefers-reduced-transparency: reduce)')
     const rt = css.slice(css.indexOf('@media (prefers-reduced-transparency: reduce)'))
-    for (const sel of ['.hdr', '.hud', '.sysmeter', '.dock', '.panel', '.modal', '.pop', '.modal-scrim', '.wfs-secure-panel']) {
+    for (const sel of ['.hdr', '.hud', '.sysmeter', '.dock', '.panel', '.modal', '.pop', '.modal-scrim', '.wfs-secure-panel', '.scene-loading', '.floor-nav', '.ticker', '.anchor .pop', '.panel-footer-hints']) {
       expect(rt).toContain(sel)
     }
     expect(rt).toContain('backdrop-filter: none !important')
@@ -48,5 +48,49 @@ describe('WFS HQ workspace brand and accessibility contracts', () => {
     for (const sel of ['.panel', '.modal', '.dock', '.ibtn', '.btn']) {
       expect(pc).toContain(sel)
     }
+  })
+  it('landing.css covers prefers-contrast and forced-colors (siklus 725)', () => {
+    expect(landing).toContain('@media(prefers-contrast:more)')
+    expect(landing).toContain('@media(forced-colors:active)')
+    const fc = landing.slice(landing.indexOf('@media(forced-colors:active)'))
+    expect(fc).toContain('.landing-button')
+    expect(fc).toContain('ButtonText')
+    expect(fc).toContain('.landing-hero-glow')
+  })
+  it('landing.css covers prefers-reduced-transparency (siklus 726)', () => {
+    expect(landing).toContain('@media(prefers-reduced-transparency:reduce)')
+    const rt = landing.slice(landing.indexOf('@media(prefers-reduced-transparency:reduce)'))
+    expect(rt).toContain('.landing-hero-glow')
+    expect(rt).toContain('.landing-sculpture-floor')
+    expect(rt).toContain('text-shadow:none')
+    expect(rt).toContain('.landing-step{background:#0d1330}')
+    expect(rt).toContain('.landing-choice{background:#1c2145}')
+  })
+  it('consolidates prefers-reduced-motion into a single block (siklus 727)', () => {
+    expect(css.match(/@media \(prefers-reduced-motion: reduce\)/g).length).toBe(1)
+    const rm = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
+    expect(rm).toContain('animation-duration: .001ms !important')
+    expect(rm).toContain('transition: none !important')
+    expect(rm).toContain('.hud-amb-btn.active .bar-1')
+    expect(rm).toContain('transform: none !important')
+  })
+  it('covers sticky-hover touch via hover:none pointer:coarse (siklus 731)', () => {
+    expect(css).toContain('@media (hover: none) and (pointer: coarse)')
+    const st = css.slice(css.indexOf('@media (hover: none) and (pointer: coarse)'))
+    for (const sel of ['.kanban-card:hover', '.task-tag-chip:hover', '.div-preset-chip:hover', '.kanban-tag-badge:hover', '.task-detail-tag-chip:hover', '.kanban-move-btn:hover:not(:disabled)', '.btn.primary:hover', '.ibtn:hover .ic']) {
+      expect(st).toContain(sel)
+    }
+    expect(st).toContain('transform: none !important')
+    expect(st).toContain('filter: none !important')
+    expect(st).toContain('-webkit-tap-highlight-color: transparent')
+  })
+  it('landing.css covers sticky-hover touch coarse (siklus 732)', () => {
+    expect(landing).toContain('@media(hover:none) and (pointer:coarse)')
+    const lc = landing.slice(landing.indexOf('@media(hover:none) and (pointer:coarse)'))
+    for (const sel of ['.landing-button:hover', '.landing-choice:hover', '.landing-button-primary:hover']) {
+      expect(lc).toContain(sel)
+    }
+    expect(lc).toContain('transform:none!important')
+    expect(lc).toContain('-webkit-tap-highlight-color:transparent')
   })
 })

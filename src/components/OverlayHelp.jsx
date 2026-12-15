@@ -31,12 +31,21 @@ export default function OverlayHelp({ show, onClose }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const ref = useRef(null)
+  // Siklus 747: rantai prioritas Escape ala TaskBoard (siklus 332) — query
+  // pencarian shortcut terisi → dikosongkan dulu, dialog tetap terbuka;
+  // Escape berikutnya menutup. Tombol scrim/X memakai jalur close langsung:
+  // klik eksplisit selalu menutup penuh, tak terpengaruh query terisi.
   const close = () => { setStep(0); setQuery(''); setCategory('all'); onClose() }
+  const closeHelpEsc = useCallback(() => {
+    if (query) { setQuery(''); return }
+    close()
+  }, [query])
 
   const closeRef = useRef(close)
+  const escRef = useRef(closeHelpEsc)
+  useEffect(() => { escRef.current = closeHelpEsc })
   useEffect(() => { closeRef.current = close })
-  const closeHelp = useCallback(() => closeRef.current(), [])
-  useDialogA11y({ open: show, onClose: closeHelp, ref })
+  useDialogA11y({ open: show, onClose: () => escRef.current(), ref })
 
   const visibleShortcuts = useMemo(
     () => filterShortcuts(KEYBOARD_SHORTCUTS, query, category),
@@ -64,6 +73,15 @@ export default function OverlayHelp({ show, onClose }) {
                   aria-label="Cari shortcut"
                   value={query}
                   onChange={e => setQuery(e.target.value)}
+                  onKeyDown={e => {
+                    // Paritas pencarian TaskBoard (siklus 583): Escape di input
+                    // dengan query terisi menghapus kata kunci & menahan dialog
+                    // tetap terbuka — dulu seluruh dialog langsung tertutup.
+                    if (e.key === 'Escape' && query) {
+                      e.stopPropagation()
+                      setQuery('')
+                    }
+                  }}
                 />
                 <div className="help-shortcut-tabs" role="tablist" aria-label="Kategori shortcut">
                   {CATEGORY_TABS.map(t => (
@@ -71,7 +89,24 @@ export default function OverlayHelp({ show, onClose }) {
                       key={t.id}
                       type="button"
                       role="tab"
+                      id={'help-tab-' + t.id}
+                      tabIndex={category === t.id ? 0 : -1}
                       aria-selected={category === t.id}
+                      aria-controls="help-tabpanel"
+                      onKeyDown={e => {
+                        // Pola WAI-ARIA tabs: Left/Right/Home/End (paritas tabKeys WfsPanel)
+                        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
+                        e.preventDefault()
+                        const idx = CATEGORY_TABS.findIndex(t => t.id === category)
+                        let n
+                        if (e.key === 'Home') n = 0
+                        else if (e.key === 'End') n = CATEGORY_TABS.length - 1
+                        else n = (idx + (e.key === 'ArrowRight' ? 1 : CATEGORY_TABS.length - 1)) % CATEGORY_TABS.length
+                        const next = CATEGORY_TABS[n]
+                        setCategory(next.id)
+                        const el = document.getElementById('help-tab-' + next.id)
+                        if (el) el.focus()
+                      }}
                       className={'help-shortcut-tab' + (category === t.id ? ' active' : '')}
                       onClick={() => setCategory(t.id)}
                     >
@@ -84,7 +119,7 @@ export default function OverlayHelp({ show, onClose }) {
               {isEmpty ? (
                 <p className="help-shortcut-empty">Tidak ada shortcut yang cocok dengan “{query}”.</p>
               ) : (
-                <div className="help-shortcut-grid">
+                <div className="help-shortcut-grid" role="tabpanel" id="help-tabpanel" aria-labelledby={'help-tab-' + category}>
                   {visibleShortcuts.map(s => (
                     <div key={s.key} className="help-shortcut-card">
                       <kbd className="help-shortcut-kbd">{s.key}</kbd>

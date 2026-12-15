@@ -13,7 +13,7 @@ describe('SysMeter a11y aria-label (siklus 415)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     api.mockResolvedValue({ ok: true, agents: 15, disk_used_gb: 28.5, disk_total_gb: 49.1, uptime_s: 107526 })
-    api.mockResolvedValueOnce({ ok: true, agents: 15, disk_used_gb: 28.5, disk_total_gb: 49.1, uptime_s: 107526 })
+    api.mockResolvedValueOnce({ ok: true, agents: 15, disk_used_gb: 28.5, disk_total_gb: 49.1, uptime_s: 107526, cpu_pct: 12.3 })
     api.mockResolvedValueOnce({ load: '4.71', ram_mb: '3833/7623' })
   })
   afterEach(() => cleanup())
@@ -36,6 +36,18 @@ describe('SysMeter a11y aria-label (siklus 415)', () => {
     expect(load.getAttribute('aria-label')).toContain('4.71')
     const ram = [...document.querySelectorAll('.sm-item')].find(el => el.textContent.includes('3833'))
     expect(ram.getAttribute('aria-label')).toContain('3833')
+    const cpu = [...document.querySelectorAll('.sm-item')].find(el => el.textContent.includes('12.3'))
+    expect(cpu.getAttribute('aria-label')).toContain('12.3')
+  })
+
+  it('chip CPU ada dan cpu_pct kosong/None dirender fallback —', async () => {
+    api.mockReset()
+    api.mockResolvedValueOnce({ ok: true, uptime_s: 100, cpu_pct: null })
+    api.mockResolvedValueOnce({ load: '1.00', ram_mb: '10/20' })
+    render(<SysMeter />)
+    await waitFor(() => expect(screen.getByText('host live')).toBeTruthy())
+    const cpu = [...document.querySelectorAll('.sm-item')].find(el => el.getAttribute('aria-label') === 'CPU terpakai: —%')
+    expect(cpu).toBeTruthy()
   })
 
   it('guard sumber: tidak ada sm-item tanpa aria-label di SysMeter.jsx', () => {

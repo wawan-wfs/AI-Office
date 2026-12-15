@@ -58,6 +58,8 @@ it('applies capability quality and light budget before first render, samples ini
   expect(src).toContain('discontinuity: true');
   expect(src).toContain('if(autoRot){autoRotateStep(sph,delta);updCam()}');
   expect(src).toContain('if(!__quality.low || frame <= 6)screenData.forEach(drawScreen)');
+  // Siklus 736: konteks GPU kencang minta high-performance, low-quality default
+  expect(src).toContain("powerPreference:__quality.low?undefined:'high-performance'");
 });
 import { startupQuality, applyLightBudget } from '../scene/parts/render_startup.js';
 

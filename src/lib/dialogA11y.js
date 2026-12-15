@@ -93,6 +93,12 @@ export function useVisibilityPoll(read, intervalMs, { enabled = true } = {}) {
 }
 
 export function useDialogA11y({ open, onClose, ref, initialFocus }) {
+  // Siklus 748: onClose via ref — banyak pemanggil mengirim closure inline
+  // (mis. OverlayHelp `() => escRef.current()`); dengan onClose di deps efek
+  // dipasang ulang tiap render → fokus di-restore ke pemicu lalu di-set ulang
+  // ke dialog berulang-ulang (churn fokus saat data/state panel berubah).
+  const onCloseRef = useRef(onClose)
+  useEffect(() => { onCloseRef.current = onClose })
   useEffect(() => {
     if (!open) return
     // simpan pemicu (tombol/shortcut yang membuka) utk dikembalikan saat tutup
@@ -103,9 +109,13 @@ export function useDialogA11y({ open, onClose, ref, initialFocus }) {
       const f = (initialFocus && initialFocus.current) || el.querySelector(FOCUSABLE) || el
       const t = setTimeout(() => f.focus && f.focus(), 30)
       const k = (e) => {
-        if (e.key === 'Escape') { e.stopPropagation(); onClose() }
+        if (e.key === 'Escape') { e.stopPropagation(); onCloseRef.current() }
         else if (e.key === 'Tab' && el) {
-          const items = Array.from(el.querySelectorAll(FOCUSABLE)).filter(n => n.offsetParent !== null || n === document.activeElement)
+          // Siklus 745: filter visibilitas via getClientRects, bukan offsetParent —
+          // elemen position:fixed (scrim/dialog, drawer ShConsole) punya
+          // offsetParent === null di browser nyata sehingga SEBELUMNYA terlewat
+          // dari siklus Tab (fokus bisa 'lolos' keluar dialog).
+          const items = Array.from(el.querySelectorAll(FOCUSABLE)).filter(n => n.getClientRects().length > 0 || n.offsetParent !== null || n === document.activeElement)
           if (!items.length) return
           const i = items.indexOf(document.activeElement)
           const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i === items.length - 1 || i < 0 ? 0 : i + 1)
@@ -123,8 +133,8 @@ export function useDialogA11y({ open, onClose, ref, initialFocus }) {
         }
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- ref/initialFocus stabil
-  }, [open, onClose])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- ref/initialFocus stabil; onClose via ref
+  }, [open])
 }
 
 /* Siklus 340: animasi angka (tween) SATU sumber — useTween(target, ms).

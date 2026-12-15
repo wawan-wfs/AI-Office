@@ -7,6 +7,12 @@ export function parseFileList(f) {
   const s = f.trim()
   if (!s || s === '[]' || s === 'null') return []
   if (s.startsWith('[')) {
+    // Coba JSON standar dulu — replace(/'/g,'"') buta: "it's.py" → "it"s.py"
+    // (JSON invalid → fallback CSV memecah di apostrof/koma salah).
+    try {
+      const a = JSON.parse(s)
+      if (Array.isArray(a)) return a.map(cleanItem).filter(Boolean)
+    } catch { /* fallback di bawah */ }
     try {
       const a = JSON.parse(s.replace(/'/g, '"'))
       if (Array.isArray(a)) return a.map(cleanItem).filter(Boolean)

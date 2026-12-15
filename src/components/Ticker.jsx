@@ -8,6 +8,7 @@ import { useVisibilityPoll } from '../lib/dialogA11y'
 import { taskStatusColor, taskStatusLabel, TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
 import { normalizeTaskStatus } from '../scene/parts/kanban_spec.js'
 import { VIOLET_STATS , PURE_TEXT} from '../lib/ui_palette.js'
+import { fmtUptime } from '../lib/uptime'
 
 const FALLBACK = [{ text: 'Gateway belum terhubung — menunggu data…', color: TASK_STATUS_COLORS.pending }]
 const COL = {
@@ -67,7 +68,55 @@ export default function Ticker({ conn }) {
             color: COL[st] || PURE_TEXT,
           })
         })
-        if (s && s.mem_total_mb) out.push({ text: `Host RAM tersedia ${normalizeClipText(s.mem_available_mb)}/${normalizeClipText(s.mem_total_mb)} MB · disk ${normalizeClipText(s.disk_used_gb)}/${normalizeClipText(s.disk_total_gb)} GB`, color: VIOLET_STATS })
+        // Siklus 759: jumlah agen task engine (agents di /api/status) ikut
+        // ticker — paritas chip SysMeter 'N agen task engine' (siklus 524 &
+        // chip agen). Non-finite/null → baris dilewati; negatif di-clamp 0.
+        if (s && s.agents != null && Number.isFinite(Number(s.agents))) out.push({ text: `Host ${Math.max(0, Math.round(Number(s.agents)))} agen task engine`, color: VIOLET_STATS })
+        // Siklus 755: CPU% (cpu_pct) ikut ticker — paritas chip SysMeter 754 &
+        // papan 3D 545. None (poll pertama delta /proc/stat belum siap) → CPU
+        // dilewati (bukan 'CPU None%'); non-finite juga dilewati (anti-poisoning).
+        if (s && s.cpu_pct != null && Number.isFinite(Number(s.cpu_pct))) out.push({ text: `Host CPU ${Number(s.cpu_pct)}%`, color: VIOLET_STATS })
+        // Siklus 756: NET throughput (net_rx_mb_s/net_tx_mb_s) ikut ticker —
+        // paritas strip HOST papan 3D 544 & footer sysdash 554: rx+tx ≥1 MB/s →
+        // 'N.NM', <1 → KB. rx/tx tak valid/negatif → baris NET dilewati (tanpa
+        // 'NET NaN'; negatif di-clamp 0, paritas papan).
+        // null khususnya dikecualikan (Number(null)=0 → baris 'NET 0K' palsu).
+        const hasRx = s && s.net_rx_mb_s != null && Number.isFinite(Number(s.net_rx_mb_s))
+        const hasTx = s && s.net_tx_mb_s != null && Number.isFinite(Number(s.net_tx_mb_s))
+        if (hasRx && hasTx) {
+          const mb = Math.max(0, Number(s.net_rx_mb_s)) + Math.max(0, Number(s.net_tx_mb_s))
+          out.push({ text: `Host NET ${mb >= 1 ? mb.toFixed(1) + 'M' : Math.max(0, Math.round(mb * 1024)) + 'K'}`, color: VIOLET_STATS })
+        }
+        // Siklus 757: UPTIME (uptime_s) ikut ticker — paritas chip SysMeter
+        // (fmtUptime lib 753) & papan 3D 'UP Nd' (551). Formatter satu sumber
+        // lib/uptime (menangani null/non-finite → '—'), tapi baris UP hanya
+        // ditambahkan bila hasil valid — teks fallback '—' tidak dikirim
+        // (tanpa 'Host UP —' saat uptime belum tersedia).
+        // Siklus 758: LOAD average (load, 1-mnt /proc/loadavg) ikut ticker —
+        // paritas chip SysMeter ⚡ & papan 3D (546). Non-finite/null → baris
+        // dilewati (tanpa 'Load None'); negatif di-clamp 0.
+        if (s && s.load != null && Number.isFinite(Number(s.load))) out.push({ text: `Host LOAD ${Math.max(0, Number(s.load)).toFixed(2)}`, color: VIOLET_STATS })
+        // Siklus 761: jumlah agen dgn API key kustom (custom_cfg, gateway sum
+        // load_cfg key) ikut ticker — paritas segmen CFG papan 3D (552) & footer
+        // sysdash (552). Non-finite/null → baris dilewati (tanpa 'CFG NaN');
+        // negatif di-clamp 0, pecahan di-round.
+        if (s && s.custom_cfg != null && Number.isFinite(Number(s.custom_cfg))) out.push({ text: `Host CFG ${Math.max(0, Math.round(Number(s.custom_cfg)))} agen custom`, color: VIOLET_STATS })
+        const upTxt = fmtUptime(s && s.uptime_s)
+        if (upTxt && upTxt !== '—') out.push({ text: `Host UP ${upTxt}`, color: VIOLET_STATS })
+        // Siklus 760: baris RAM/disk dibagi dua agar paritas papan — papan 3D
+        // menampilkan MEM sebagai persen terpakai (545) & DISK persen (host-
+        // segments), bukan angka mentah; Ticker lama melukis '4200/8000 MB'
+        // (available, bukan terpakai — label menyesatkan) dlm satu baris panjang.
+        const tot = s && Number(s.mem_total_mb), av = s && Number(s.mem_available_mb)
+        if (tot > 0 && av != null && Number.isFinite(av)) {
+          const pct = Math.min(99, Math.max(1, Math.round(100 * (tot - av) / tot)))
+          out.push({ text: `Host RAM terpakai ${pct}% (${normalizeClipText(tot - av)}/${normalizeClipText(tot)} MB)`, color: VIOLET_STATS })
+        }
+        const dT = s && Number(s.disk_total_gb), dU = s && Number(s.disk_used_gb)
+        if (dT > 0 && dU != null && Number.isFinite(dU)) {
+          const pct = Math.min(99, Math.max(1, Math.round(100 * dU / dT)))
+          out.push({ text: `Host DISK terpakai ${pct}% (${normalizeClipText(dU)}/${normalizeClipText(dT)} GB)`, color: VIOLET_STATS })
+        }
       if (!apiStop.current && my === apiRid.current) setMsgs(out)
     } catch {
       if (!apiStop.current && my === apiRid.current) setMsgs([{ text: 'Gateway offline — mencoba lagi…', color: TASK_STATUS_COLORS.failed }])

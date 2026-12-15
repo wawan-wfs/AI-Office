@@ -296,6 +296,7 @@ export default function AgentInspector({ agent, onClose, onChatWith, onFocusFloo
               onClose()
             }}
             title="Buka konsol manajemen proyek software house WFS"
+            aria-label="🖥️ Buka Konsol Software House"
           >
             🖥️ Buka Konsol Software House
           </button>
@@ -323,6 +324,7 @@ export default function AgentInspector({ agent, onClose, onChatWith, onFocusFloo
             onClose()
           }}
           title={`Buka papan sprint kanban untuk divisi ${normalizeClipText(findTeamByAgent(agent.name)?.name || agent.name)}`}
+          aria-label={`📋 Papan Kanban ${findTeamByAgent(agent.name)?.shortName ? `(${normalizeClipText(findTeamByAgent(agent.name).shortName)})` : ''}`}
         >
           📋 Papan Kanban {findTeamByAgent(agent.name)?.shortName ? `(${normalizeClipText(findTeamByAgent(agent.name).shortName)})` : ''}
         </button>
@@ -341,6 +343,7 @@ export default function AgentInspector({ agent, onClose, onChatWith, onFocusFloo
             if (onChatWith) onChatWith(agent)
             onClose()
           }}
+          aria-label={`Buka Chat dengan ${agent.name ? normalizeSecondary(agent.name).split(' ')[0] || 'Agen' : 'Agen'}`}
         >
           <IconChat size={16} />
           Buka Chat dengan {agent.name ? normalizeSecondary(agent.name).split(' ')[0] || 'Agen' : 'Agen'}

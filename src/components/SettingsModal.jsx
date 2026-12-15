@@ -451,6 +451,10 @@ export default function SettingsModal({
                   onChange={handleAmbienceVolChange}
                   disabled={muted}
                   aria-label="Volume ambience ruangan"
+                  aria-valuemin={5}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(ambienceVol * 100)}
+                  aria-valuetext={formatAmbiencePercent(ambienceVol)}
                   style={{ width: '100%', cursor: muted ? 'not-allowed' : 'pointer', accentColor: 'var(--teal)' }}
                 />
               </div>
@@ -472,6 +476,7 @@ export default function SettingsModal({
                 className="btn"
                 onClick={handleToggleNames}
                 aria-pressed={namesOn}
+                aria-label="Label nama & posisi agen"
                 style={{ fontSize: 12, padding: '4px 10px', height: 'auto', minHeight: 28 }}
               >
                 {namesOn ? 'Tampak' : 'Sembunyi'}
@@ -488,6 +493,7 @@ export default function SettingsModal({
                 className="btn"
                 onClick={handleToggleRotate}
                 aria-pressed={rotOn}
+                aria-label="Putar otomatis kamera"
                 style={{ fontSize: 12, padding: '4px 10px', height: 'auto', minHeight: 28 }}
               >
                 {rotOn ? 'Aktif' : 'Nonaktif'}
@@ -504,6 +510,7 @@ export default function SettingsModal({
                 className="btn"
                 onClick={onToggleTheme}
                 aria-pressed={cyberpunk}
+                aria-label="Pencahayaan ruang"
                 style={{ fontSize: 12, padding: '4px 10px', height: 'auto', minHeight: 28 }}
               >
                 {cyberpunk ? 'Mode Gelap' : 'Mode Terang'}

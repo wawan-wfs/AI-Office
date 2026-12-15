@@ -63,3 +63,15 @@ describe('fileCount', () => {
     expect(fileCount('')).toBe(0);
   });
 });
+
+// Siklus 751: JSON standar dicoba DULU sebelum replace kutip — apostrof di
+// nama file ("it's.py") sebelumnya dikorupsi replace(/'/g,'"') menjadi
+// JSON invalid → fallback CSV memecah salah.
+describe('parseFileList — apostrof di nama file (siklus 751)', () => {
+  it('JSON kutip-ganda dgn apostrof → nama utuh', () => {
+    expect(parseFileList('["it\'s.py","b.py"]')).toEqual(["it's.py", 'b.py']);
+  });
+  it('JSON kutip-tunggal tanpa apostrof tetap jalan (jalur lama)', () => {
+    expect(parseFileList("['x.py','y.py']")).toEqual(['x.py', 'y.py']);
+  });
+});

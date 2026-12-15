@@ -97,3 +97,47 @@ body:has(.hq-landing) #root{height:auto;min-height:100vh}
   .landing-choice{min-height:245px;padding:25px;min-width:0}
   .landing-choice h3{margin-top:26px;font-size:clamp(28px,8vw,36px);overflow-wrap:anywhere}
 }
+
+/* Siklus 725: a11y media-query guard untuk landing (menyusul audit app index.css 720-724).
+   forced-colors: OS High Contrast — dekorasi glow/grid dihilangkan, border & teks
+   pakai sistem warna agar kontras dijamin; tombol primary tetap berlatar penuh. */
+@media(prefers-contrast:more){
+  .hq-landing{--landing-muted:#c8cfdf;--landing-quiet:#a2abc4;--landing-line:rgba(210,216,238,.42)}
+  .landing-eyebrow,.landing-footnote-text,.landing-choice-top-text,.landing-footer>span{color:var(--landing-muted)}
+  .landing-intro,.landing-step p,.landing-choice p{color:var(--landing-muted)}
+  .landing-button,.landing-header-link,.landing-choice{outline-offset:3px}
+}
+@media(forced-colors:active){
+  .landing-hero-glow,.landing-sculpture-floor,.landing-hero::after{display:none}
+  .landing-monogram{text-shadow:none}
+  .landing-button-primary{box-shadow:none;border:1px solid ButtonText}
+  .landing-button,.landing-header-link,.landing-choice,.landing-step{border:1px solid CanvasText}
+  .landing-button-secondary,.landing-header-link{background:Canvas;color:ButtonText}
+  .landing-skip{background:LinkText;color:Canvas}
+}
+
+/* Siklus 726: prefers-reduced-transparency — pengguna tanpa transparansi
+   (atau GPU lemah) tidak menerima blur dekoratif; latar hero dinaikkan agar
+   teks tetap kontras tanpa lapisan glow (paritas guard app siklus 722). */
+@media(prefers-reduced-transparency:reduce){
+  .landing-hero-glow,.landing-sculpture-floor{display:none}
+  .landing-hero::after{display:none}
+  .landing-monogram{text-shadow:none}
+  .landing-step{background:#0d1330}
+  .landing-choice{background:#1c2145}
+  .landing-choice-office{background:#292344}
+}
+
+/* Siklus 732: sticky-hover touch (hover:none + pointer:coarse) — paritas
+   guard app index.css siklus 731. Di layar sentuh, hover transform "lengket"
+   (tombol naik -3px, kartu choice -5px) setelah tap; underline footer aman. */
+@media(hover:none) and (pointer:coarse){
+  .landing-button:hover,
+  .landing-button-secondary:hover,
+  .landing-choice:hover{
+    transform:none!important
+  }
+  .landing-button-primary:hover{transform:none!important;box-shadow:0 16px 42px rgba(183,141,79,.31)!important}
+  .landing-choice:hover{box-shadow:none!important}
+  .hq-landing{-webkit-tap-highlight-color:transparent}
+}
