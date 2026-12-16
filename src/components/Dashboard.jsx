@@ -26,6 +26,9 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
   const [stats, setStats] = useState(null)
   const [tasks, setTasks] = useState(null)
   const [projects, setProjects] = useState(null)
+  // Siklus 799 — nama proyek readabel utk badge task terkini (pola TaskBoard 797/798):
+  // task.project bisa id numerik, nama ada di GET /projects.
+  const [projectNames, setProjectNames] = useState(null)
   const [res, setRes] = useState(null)
   const [err, setErr] = useState(false)
   const box = useRef(null)
@@ -77,6 +80,16 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
     setErr([t, p, r, st].some(result => result.status === 'rejected'))
   }, [])
 
+  // Siklus 799 — muat nama proyek sekali saat panel dibuka (guard dead + catch → []).
+  useEffect(() => {
+    if (!open || projectNames) return
+    let dead = false
+    api('projects')
+      .then(d => { if (!dead) setProjectNames(Array.isArray(d?.projects) ? d.projects : Array.isArray(d) ? d : []) })
+      .catch(() => { if (!dead) setProjectNames([]) })
+    return () => { dead = true }
+  }, [open, projectNames])
+
   // Siklus 337: poll data API satu sumber via useVisibilityPoll (rid guard
   // tetap di load; t0/iv/onVis + cleanup berpasangan kini milik hook).
   useVisibilityPoll(() => {
@@ -102,8 +115,19 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
   // Siklus 354: penghitung status satu sumber via computeStatusCounts
   // (kanban_spec) — pengganti salinan forEach byStatus; totalFiles tetap
   // dihitung via fileCount (lib/files).
+  // Siklus 799 — resolver id→nama proyek, identik TaskBoard 797.
+  const projectNamesArr = Array.isArray(projectNames) ? projectNames : []
+  const resolveProjectLabel = (raw) => {
+    if (!raw) return null
+    const s = String(raw).trim()
+    if (!s) return null
+    if (!/^\d+$/.test(s)) return s
+    const hit = projectNamesArr.find(p => String(p?.id) === s)
+    return hit?.name ? String(hit.name) : s
+  }
+
   const statusCounts = computeStatusCounts(tasks)
-  const byStatus = { done: statusCounts.done, running: statusCounts.running, completed: 0 }
+  const byStatus = { done: statusCounts.done, running: statusCounts.running, review: statusCounts.review, pending: statusCounts.pending, failed: statusCounts.failed, completed: 0 }
   const totalFiles = (tasks || []).reduce((n, t) => n + fileCount(t?.files), 0)
   const running = statusCounts.running
   const agentsBusy = (tasks || []).filter(t => t && normalizeTaskStatus(t.status) === 'running' && t.agent_id).map(t => t.agent_id)
@@ -144,6 +168,13 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                   {card('Proyek jalan', normalizeClipText(stats.projects_running ?? (projects ? projects.filter(p => normalizeTaskStatus(p.status) === 'running').length : '—')), TASK_STATUS_COLORS.running)}
                   {card('Task', normalizeClipText(stats.tasks_total ?? (tasks ? tasks.length : '—')), VIOLET_CARD)}
                   {card('Task jalan', normalizeClipText(stats.tasks_running ?? (tasks ? running : '—')), TASK_STATUS_COLORS.running)}
+                  {/* Siklus 769: kartu task ber-status review (paritas TeamStats/
+                      WfsPanel/Ticker 768) — sebelumnya review tak tampil di dashboard. */}
+                  {card('Task direview', normalizeClipText(tasks ? (byStatus.review || 0) : '—'), TASK_STATUS_COLORS.review)}
+                  {/* Siklus 770: kartu pending & failed (paritas Ticker 768/
+                      TeamStats/WfsPanel) — sebelumnya tak tampil di dashboard. */}
+                  {card('Task antri', normalizeClipText(tasks ? (byStatus.pending || 0) : '—'), TASK_STATUS_COLORS.pending)}
+                  {card('Task gagal', normalizeClipText(tasks ? (byStatus.failed || 0) : '—'), TASK_STATUS_COLORS.failed)}
                   {card('Selesai', normalizeClipText(stats.tasks_completed ?? (tasks ? (byStatus.done || byStatus.completed || 0) : '—')), TASK_STATUS_COLORS.done)}
                   {card('Agen task engine', normalizeClipText(stats.agents_count ?? '—'), ACCENT_BLUE)}
                   {card('File dihasilkan', normalizeClipText(tasks ? totalFiles : '—'), PALE_BLUE_CARD)}
@@ -168,6 +199,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                         <span className="dash-row-s">{taskStatusLabel(normalizeTaskStatus(p.status)) || normalizeSecondary(p.status)}{p.preview_port ? ` :${normalizeSecondary(p.preview_port)}` : ''}</span>
                       </button>
                     ))}
+                    {projects !== null && projects.length > 6 && <p role="note">Menampilkan 6 proyek teratas dari {projects.length} — sisanya di panel proyek.</p>}
                   </section>
 
                   <section aria-label="Task terkini">
@@ -179,9 +211,16 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                         onClick={() => { setOpen(false); onOpenBoard && onOpenBoard() }}
                         aria-label={`Task ${normalizeClipText(t.id)}: ${normalizeClipText(t.title)} status ${taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status)}`}>
                         <span className="dash-row-t">{clip(t.title, 30)}</span>
-                        <span className="dash-row-s">{normalizeSecondary(t.agent_id) || taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status)}</span>
+                        <span className="dash-row-s">
+                          {/* Siklus 799 — badge proyek readabel (parity TaskBoard 798). */}
+                          {resolveProjectLabel(t.project) && (
+                            <span className="kanban-project-badge" title={`Proyek: ${normalizeClipText(resolveProjectLabel(t.project))}`}>{normalizeClipText(resolveProjectLabel(t.project))}</span>
+                          )}
+                          {normalizeSecondary(t.agent_id) || taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status)}
+                        </span>
                       </button>
                     ))}
+                    {tasks !== null && tasks.length > 7 && <p role="note">Menampilkan 7 task terbaru dari {tasks.length} — sisanya di papan kanban.</p>}
                   </section>
 
                   <section aria-label="Agen & sandbox">
@@ -204,6 +243,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                         <span className="dash-row-s">{normalizeSecondary(c.cpu)} · {normalizeSecondary(c.mem)}</span>
                       </div>
                     ))}
+                    {res && (res.containers || []).filter(c => /wfs-sandbox|sbx|dibantuin|omniroute/.test(normalizeClipText(c.name))).length > 8 && <p role="note">Menampilkan 8 container dari {normalizeClipText(String((res.containers || []).filter(c => /wfs-sandbox|sbx|dibantuin|omniroute/.test(normalizeClipText(c.name))).length))} — sisanya via docker ps.</p>}
                   </section>
                 </div>
 
@@ -217,6 +257,11 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                       <span>{clip(normalizeClipText(l.message), 86)}</span>
                     </div>
                   ))}
+                  {Array.isArray(stats.logs) && stats.logs.length > 8 && (
+                    <p role="note" className="dash-note" style={{ margin: '4px 0 0', fontSize: 11, opacity: 0.75 }}>
+                      Menampilkan 8 log terbaru dari {stats.logs.length} — sisanya di Log aktivitas.
+                    </p>
+                  )}
                   {(Array.isArray(stats.logs) ? stats.logs : []).length === 0 && <div className="skeleton">Belum ada log.</div>}
                 </div>
 

@@ -283,6 +283,14 @@ export default function SecureProjectPanel() {
                   </div>
                 ))}
               </div>
+              {/* Siklus 772: job ke-21+ tetap dihitung di judul, tapi daftar
+                  dipotong 20 baris — jika terpotong, pengguna diberi tahu
+                  eksplisit (sebelumnya baris hilang diam-diam). */}
+              {jobs.length > 20 && (
+                <p className="wfs-secure-jobs-truncated" role="note">
+                  Menampilkan 20 dari {jobs.length} job — gunakan Task ID untuk enqueue atau periksa backend untuk sisanya.
+                </p>
+              )}
               <p className="wfs-secure-last-events">Audit: {events?.length ?? '—'} event tersimpan untuk proyek ini.</p>
             </>
           )}

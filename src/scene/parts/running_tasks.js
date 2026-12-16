@@ -65,7 +65,11 @@ export function buildRunningByAgent(agents, tasks) {
     // siklus 589: status ternormalisasi — sinonim sah ('in_progress'/'working') tetap terhitung running
     if (!t || normalizeTaskStatus(t.status) !== 'running') return;
     const gid = t.agent_id;
-    if (byAgent[gid]) byAgent[gid] = { id: t.id, title: t.title, n: byAgent[gid].n };
+    if (byAgent[gid]) byAgent[gid] = { id: t.id, title: t.title, n: byAgent[gid].n,
+      // siklus 803: status & project mentah diteruskan — badge inspektur
+      // (AgentInspector 802) butuh status utk fallback label & project utk
+      // badge proyek readabel; dulu hilang di sini sehingga badge blank.
+      status: t.status, project: t.project };
   });
   return byAgent;
 }

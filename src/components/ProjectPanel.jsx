@@ -143,7 +143,7 @@ export default function ProjectPanel() {
                         title={`Buka task ${displayId} di papan sprint kanban`}
                         aria-label={`Task ${displayId}: ${normalizeClipText(x.title)}`}
                       >
-                        <span style={{ color: stColor, fontWeight: 700 }}>{isDone ? '✓' : '•'}</span>
+                        <span className="kanban-status-badge" style={{ color: stColor }}>{ST[normSt]?.[0] || normalizeClipText(x.status)}</span>
                         <span style={{ fontSize: 12.5, flex: 1 }}>{displayId} {normalizeClipText(x.title)}</span>
                       </button>
                     )

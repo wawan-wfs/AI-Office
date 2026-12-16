@@ -370,7 +370,7 @@ export default function App() {
           // Siklus 600: label satu sumber taskStatusLabel (paritas 373/599),
           // fallback teks mentah hilang — status ternormalisasi selalu terpetakan.
           const label = normText(taskStatusLabel(x.status) || x.status)
-          pushLog({ t: clockStampMs() ?? 0, id: x.id, status: x.status, label, title: clip(x.title, 50) })
+          pushLog({ t: clockStampMs() ?? 0, id: x.id, status: x.status, label, title: clip(x.title, 50), project: x.project })
           flash(`Task #${normText(x.id)} ${label}: ${clip(x.title, 40)}`, normalizeTaskStatus(x.status) === 'failed')
           const s = sceneRef.current
           if (s) {

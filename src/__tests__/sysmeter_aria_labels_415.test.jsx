@@ -50,6 +50,22 @@ describe('SysMeter a11y aria-label (siklus 415)', () => {
     expect(cpu).toBeTruthy()
   })
 
+  it('Siklus 767: chip CFG custom_cfg tampil (paritas Ticker/papan/sysdash 552)', async () => {
+    api.mockReset()
+    api.mockResolvedValueOnce({ ok: true, agents: 15, custom_cfg: 3, uptime_s: 100 })
+    api.mockResolvedValueOnce({ load: '1.00', ram_mb: '10/20' })
+    render(<SysMeter />)
+    await waitFor(() => expect(screen.getByText('🔑 3 agen custom')).toBeTruthy())
+    const cfg = [...document.querySelectorAll('.sm-item')].find(el => el.textContent.includes('agen custom'))
+    expect(cfg.getAttribute('aria-label')).toContain('3')
+    // null → fallback '—', tanpa crash
+    api.mockReset()
+    api.mockResolvedValueOnce({ ok: true, agents: 15, custom_cfg: null, uptime_s: 100 })
+    api.mockResolvedValueOnce({ load: '1.00', ram_mb: '10/20' })
+    render(<SysMeter />)
+    await waitFor(() => expect(screen.getByText('🔑 — agen custom')).toBeTruthy())
+  })
+
   it('guard sumber: tidak ada sm-item tanpa aria-label di SysMeter.jsx', () => {
     const src = readFileSync('src/components/SysMeter.jsx', 'utf8')
     const lines = src.split('\n').filter(l => l.includes('sm-item') && !l.includes('aria-label'))

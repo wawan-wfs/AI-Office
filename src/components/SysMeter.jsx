@@ -66,6 +66,7 @@ export default function SysMeter() {
       <span className="sm-item" title="CPU terpakai (%)" aria-label={`CPU terpakai: ${norm(d.cpu_pct) || '—'}%`}>🌡 {norm(d.cpu_pct) || '—'}%</span>
       <span className="sm-item" title="RAM terpakai / total" aria-label={`RAM terpakai per total: ${norm(d.ram)} MB`}>🧠 {norm(d.ram) || '—'}</span>
       <span className="sm-item" title="Disk terpakai / total" aria-label={`Disk terpakai per total: ${norm(d.disk_used_gb)} dari ${norm(d.disk_total_gb)} GB`}>💾 {norm(d.disk_used_gb) || '—'}/{norm(d.disk_total_gb) || '—'} GB</span>
+      <span className="sm-item" title="Agen dgn API key kustom (custom_cfg)" aria-label={`Agen custom_cfg: ${norm(d.custom_cfg) || 'tidak tersedia'}`}>🔑 {norm(d.custom_cfg) || '—'} agen custom</span>
       <span className="sm-item" title="Uptime host" aria-label={`Uptime host: ${fmtUptime(d.uptime_s)}`}>⏱ {fmtUptime(d.uptime_s)}</span>
     </div>
   )

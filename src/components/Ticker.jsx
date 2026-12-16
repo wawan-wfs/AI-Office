@@ -46,11 +46,31 @@ export default function Ticker({ conn }) {
   const apiRid = useRef(0)
   const apiStop = useRef(false)
   useEffect(() => { apiStop.current = false; return () => { apiStop.current = true } }, [])
+  // Siklus 805 — peta id→nama proyek (GET /projects): field task.project bisa
+  // berupa id numerik ('6') sementara nama readabel ada hanya di /projects.
+  // Gagal/empty map → id tampil apa adanya (fallback nilai mentah, tak pernah blank).
+  const projectNames = useRef(null)
+  const resolveProjectLabel = (raw) => {
+    if (!raw) return null
+    const s = String(raw).trim()
+    if (!s) return null
+    if (!/^\d+$/.test(s)) return s
+    const arr = Array.isArray(projectNames.current) ? projectNames.current : []
+    const hit = arr.find(p => String(p?.id) === s)
+    return hit?.name ? String(hit.name) : s
+  }
   const load = useCallback(async () => {
     const my = ++apiRid.current
     try {
       const [t, a, s] = await Promise.all([api('tasks'), api('agents'), api('status')])
       if (apiStop.current || my !== apiRid.current) return
+      // Siklus 805: nama proyek diambil sekali (best-effort), tak blokir ticker.
+      if (projectNames.current == null) {
+        api('projects').then(d => {
+          const arr = Array.isArray(d?.projects) ? d.projects : Array.isArray(d) ? d : []
+          if (arr.length) projectNames.current = arr
+        }).catch(() => {})
+      }
       const agents = Array.isArray(a) ? a : (a.agents || [])
         const name = Object.fromEntries(agents.map(x => [x.id, x.name]))
         const tasks = t.tasks || []
@@ -60,14 +80,19 @@ export default function Ticker({ conn }) {
         // sinonim sah ('in_progress'/'Done'/'error') ikut terhitung/diwarnai,
         // bukan baris teks status mentah tanpa warna.
         tasks.forEach(x => { const st = normalizeTaskStatus(x.status); cnt[st] = (cnt[st] || 0) + 1 })
-        out.push({ text: `${tasks.length} task · ${cnt.done || 0} done · ${cnt.running || 0} running · ${cnt.pending || 0} pending · ${cnt.failed || 0} failed`, color: taskStatusColor('review') || PURE_TEXT })
+        out.push({ text: `${tasks.length} task · ${cnt.done || 0} done · ${cnt.running || 0} running · ${cnt.pending || 0} pending · ${cnt.failed || 0} failed · ${cnt.review || 0} review`, color: taskStatusColor('review') || PURE_TEXT })
         tasks.slice(-8).reverse().forEach(x => {
           const st = normalizeTaskStatus(x.status)
+          const proj = resolveProjectLabel(x.project)
           return out.push({
-            text: `${x.agent_id ? clip(normalizeClipText(name[x.agent_id] || x.agent_id), 24) : 'Tanpa agen'} — ${clip(normalizeClipText(x.title), 48)} [${taskStatusLabel(st) || st}]`,
+            text: `${x.agent_id ? clip(normalizeClipText(name[x.agent_id] || x.agent_id), 24) : 'Tanpa agen'} — ${clip(normalizeClipText(x.title), 48)}${proj ? ` · ${clip(proj, 20)}` : ''} [${taskStatusLabel(st) || st}]`,
             color: COL[st] || PURE_TEXT,
           })
         })
+        // Siklus 777: notice truncation — daftar task terbaru ticker memakai
+        // slice(-8); saat total > 8, task lebih lama hilang diam-diam. Baris
+        // notice eksplisit (pola guard 772-776) agar jumlah penuh terlihat.
+        if (tasks.length > 8) out.push({ text: `Menampilkan 8 task terbaru dari ${tasks.length} — sisanya di papan kanban`, color: PURE_TEXT })
         // Siklus 759: jumlah agen task engine (agents di /api/status) ikut
         // ticker — paritas chip SysMeter 'N agen task engine' (siklus 524 &
         // chip agen). Non-finite/null → baris dilewati; negatif di-clamp 0.

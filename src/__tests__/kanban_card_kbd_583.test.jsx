@@ -67,6 +67,9 @@ describe('kanban card keyboard parity (583)', () => {
   })
 
   it('baris task di tampilan list memiliki aria-label dan title konsisten dengan kanban', async () => {
+    // Siklus 790 — pasca-789 viewMode persist di localStorage: tes kedua di file
+    // ini menyimpan 'kanban', jadi reset sebelum render agar papan terbuka di list.
+    localStorage.clear()
     render(<TaskBoard />)
     fireEvent.click(screen.getByRole('button', { name: 'Papan task' }))
     await waitFor(() => {

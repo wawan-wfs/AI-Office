@@ -5,6 +5,8 @@ import { IconClose } from './Icons'
 import { taskStatusColor, TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
 import { fmtStampId } from '../lib/format_time.js'
 import { formatLogText, formatLogFilename, formatLogFileText } from '../lib/storage_prefs.js'
+import { clip } from '../lib/clip.js'
+import { api } from '../lib/api'
 import { downloadExportFile } from '../lib/kanban_export.js'
 import { PURE_TEXT, whiteAlpha } from '../lib/ui_palette.js';
 
@@ -24,6 +26,27 @@ export default function ActivityLog({ show, items, onClose, onClear, onAsk }) {
   const onClearRef = useRef(onClear)
   const onAskRef = useRef(onAsk)
   const [copied, setCopied] = useState(false)
+  // Siklus 806 — peta id→nama proyek (GET /projects), paritas 797-805:
+  // field task.project bisa id numerik ('6') sementara nama readabel hanya
+  // ada di /projects. Fetch sekali saat dialog dibuka; gagal → id apa adanya.
+  const [projectNames, setProjectNames] = useState(null)
+  useEffect(() => {
+    if (!show || projectNames) return
+    let dead = false
+    api('projects').then(d => {
+      const arr = Array.isArray(d?.projects) ? d.projects : Array.isArray(d) ? d : []
+      if (!dead) setProjectNames(arr)
+    }).catch(() => { if (!dead) setProjectNames([]) })
+    return () => { dead = true }
+  }, [show, projectNames])
+  const resolveProjectLabel = (raw) => {
+    if (!raw) return null
+    const s = String(raw).trim()
+    if (!s) return null
+    if (!/^\d+$/.test(s)) return s
+    const hit = (Array.isArray(projectNames) ? projectNames : []).find(p => String(p?.id) === s)
+    return hit?.name ? String(hit.name) : s
+  }
   useEffect(() => { onCloseRef.current = onClose; onClearRef.current = onClear; onAskRef.current = onAsk })
   // Siklus 670: reset "Tersalin" saat dialog (re)terbuka — setState di effect
   // disengaja (sinkronisasi state UI dgn prop show); dinonaktifkan di rule baru
@@ -47,7 +70,16 @@ export default function ActivityLog({ show, items, onClose, onClear, onAsk }) {
         <p className="sr-only" aria-live="polite">{items.length} perubahan status task</p>
         {items.length === 0
           ? <p>Belum ada perubahan status task sejak log dipantau.</p>
-          : <ul style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: '55dvh', overflowY: 'auto' }}>
+          : <>
+              {/* Siklus 779: persistensi log dibatasi ACTIVITY_LOG_MAX (50) di
+                  saveActivityLog — saat cap tercapai, entri lebih lama dibuang
+                  diam-diam dari localStorage. Notice eksplisit, pola 772-778. */}
+              {items.length >= 50 && (
+                <p role="note" style={{ fontSize: 12, opacity: 0.75, margin: '4px 0 8px' }}>
+                  Menampilkan 50 perubahan terbaru — entri lebih lama tidak disimpan.
+                </p>
+              )}
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: '55dvh', overflowY: 'auto' }}>
               {/* Siklus 566: key stabil per-item — key={i} indeks menggeser semua
                   <li> saat item terlama terpotong CAP 50. id task unik; fallback
                   index hanya utk item tanpa id. */}
@@ -58,10 +90,17 @@ export default function ActivityLog({ show, items, onClose, onClear, onAsk }) {
                       (stempel gagal) tetap tampil apa adanya. */}
                   <span style={{ color: TASK_STATUS_COLORS.pending, marginRight: 8 }}>{fmtStampId(x.t) || x.t || ''}</span>
                   <span style={{ color: COL[x.status] || PURE_TEXT, fontWeight: 600 }}>{normalizeClipText(x.label)}</span>
+                  {/* Siklus 806: badge proyek readabel — paritas TaskBoard/Dashboard/
+                      TeamStats/AgentInspector/ShConsole/Ticker (797-805). Tanpa
+                      project → tanpa badge; id tak dikenal → fallback nilai mentah. */}
+                  {resolveProjectLabel(x.project) && (
+                    <span className="kanban-project-badge" title={`Proyek: ${clip(resolveProjectLabel(x.project), 40)}`}>{clip(resolveProjectLabel(x.project), 40)}</span>
+                  )}
                   {' '}#{normalizeClipText(x.id)} {normalizeClipText(x.title)}
                 </li>
               ))}
-            </ul>}
+            </ul>
+            </>}
         <div className="modal-actions">
           {items.length > 0 && (
             <button type="button"

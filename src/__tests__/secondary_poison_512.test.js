@@ -45,7 +45,7 @@ describe('siklus 512 — TaskBoard membungkus field sekunder', () => {
     expect(boardSrc).toContain('normalizeSecondary(sel.role)');
     expect(boardSrc).toContain('normalizeSecondary(sel.status)');
     expect(boardSrc).toContain('normalizeSecondary(detail?.prompt ?? sel.prompt)');
-    expect(boardSrc).toContain('normalizeSecondary(detail?.result ?? sel.result)');
+    expect(boardSrc).toContain('normalizeSecondary(resultText)');
     // kartu list & kanban
     expect(boardSrc).toContain('normalizeSecondary(t.agent_id)');
     expect(boardSrc).toContain('normalizeSecondary(t.status)');

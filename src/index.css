@@ -1640,6 +1640,22 @@ button { font-family: inherit; }
   gap: 2px;
 }
 
+.kanban-project-badge {
+  font-size: 9px;
+  background: rgba(148, 163, 184, 0.15);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 4px;
+  padding: 1px 4px;
+  color: var(--ix-cfd8e3);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Task Board Date Range Controls */
 .task-date-container {
   display: flex;

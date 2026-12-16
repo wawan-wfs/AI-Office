@@ -12456,3 +12456,269 @@
 - Audit lanjutan keluarga media-query a11y (reduced-transparency/contrast/forced-colors di index.css & landing.css): tidak ditemukan bug baru — blok fungsional, tanpa duplikasi; tanpa perubahan kode produksi.
 - Verifikasi: npm build OK (3.19s); render_startup+ui_components+ticker 58/58 PASS; dist deploy ~/wfs-hq; probe :9503 200; e2e_err.py exit 0.
 - Konsolidasi: commit harian pertama 16/12 — 506fabd (menampung working tree siklus 725–765) + push ke GitHub.
+## 16/12 00:35 WIB — Siklus 767: chip CFG (custom_cfg) di SysMeter — paritas permukaan keempat
+
+- Audit paritas metrik pasca-766: custom_cfg sudah tampil di papan 3D (552), footer sysdash (552), & Ticker (761), tapi SysMeter React tidak membawanya — permukaan keempat terakhir keluarga /api/status.
+- Fix: chip '🔑 N agen custom' (title + aria-label a11y, pola chip lain) sebelum uptime; custom_cfg null/non-string-sah → fallback '—' via norm (normalizeClipText), tanpa crash.
+- Tes baru di sysmeter_aria_labels_415.test.jsx (custom_cfg 3 → chip nilai + aria; null → fallback). Verifikasi: npm build OK; sysmeter_aria 5/5 + sysmeter/ticker 24/24 + ticker 21/21 PASS; dist deploy ~/wfs-hq; probe :9503 200; e2e_err.py exit 0.
+- Tanpa commit (506fabd/f2cfa04 sudah ada hari ini — aturan 1 commit/hari). Keluarga metrik /api/status kini penuh paritas di KEEMPAT permukaan.
+## 16/12 00:55 WIB — Siklus 768: status review masuk ringkasan task Ticker
+
+- Audit paritas lanjutan: ringkasan task Ticker lama 'N task · done/running/pending/failed' MELEWATKAN status review — padahal TeamStats chip & WfsPanel baris menampilkannya; task ber-status review tidak terhitung di ticker.
+- Fix: segmen 'N review' ditambahkan (nilai normalizeTaskStatus, cnt.review || 0).
+- Tes: fixture ticker.test.jsx + 1 task review, asersi '5 task' & '1 review'. Verifikasi: npm build OK; 7 file tes ticker+remaining+ui 92/92 PASS; dist deploy ~/wfs-hq; probe :9503 200. e2e_err.py ter-prune dari scratch (scene tak diubah). Tanpa commit (506fabd/f2cfa04 sudah ada hari ini).
+## 16/12 01:10 WIB — Siklus 769: kartu "Task direview" di Dashboard (paritas status review)
+
+- Audit paritas lanjutan pasca-768: kartu dashboard 'Task' hanya membawa done/running — status review (TeamStats chip, WfsPanel baris, Ticker 768) tidak tampil di Dashboard.
+- Fix: byStatus.review dari computeStatusCounts + kartu 'Task direview' (TASK_STATUS_COLORS.review) setelah 'Task jalan'; tasks null → '—'.
+- Tes baru dashboard_review_card_769.test.js (3 kasus guard). Verifikasi: npm build OK (9.45s); 6 file tes terkait 39/39 PASS; dist deploy ~/wfs-hq; probe :9503 200; systemd wfs-hq & wfs-office active. Scene tidak diubah.
+- Tanpa commit (506fabd/f2cfa04 sudah ada hari ini — aturan 1 commit/hari).
+## 16/12 01:25 WIB — Siklus 770: kartu pending & failed di Dashboard (paritas status penuh)
+
+- Audit paritas lanjutan pasca-769: kartu Dashboard kini membawa review, tapi masih melewatkan pending & failed (Ticker 768/TeamStats/WfsPanel sudah menampilkannya).
+- Fix: byStatus tambah pending/failed dari computeStatusCounts + kartu 'Task antri' (TASK_STATUS_COLORS.pending) & 'Task gagal' (TASK_STATUS_COLORS.failed); tasks null → '—'.
+- Tes baru dashboard_pending_failed_770.test.js (3 kasus guard). Verifikasi: npm build OK; dashboard 770+769 6/6 + dashboard 609/remaining_components 25/25 PASS; dist deploy ~/wfs-hq; probe :9503 200. Scene tidak diubah.
+- Tanpa commit (506fabd/f2cfa04 sudah ada hari ini — aturan 1 commit/hari). Paritas kelima status (done/running/review/pending/failed) di Dashboard kini penuh.
+## 16/12 01:55 WIB — Siklus 771: chip filter status 'review' di papan Task
+
+- Audit paritas lanjutan pasca-770: chip filter status TaskBoard (FILTERS) hanya all/pending/running/done/failed — status review (sudah tampil di kanban/TeamStats/WfsPanel/Ticker/Dashboard) tak bisa difilter cepat di papan.
+- Fix: entri ['review', taskStatusLabel('review')] ditambahkan di antara running & done (label satu sumber task_status_colors); filterTasks sudah mendukung 'review' via normalizeTaskStatus, tanpa perubahan lib.
+- Tes baru taskboard_filter_review_771.test.js (2 guard). Verifikasi: npm build OK; 771+TaskBoard 51/51 PASS; dist deploy ~/wfs-hq; probe :9503 200. Scene tidak diubah.
+- Tanpa commit (506fabd/f2cfa04 sudah ada hari ini — aturan 1 commit/hari).
+## 16/12 02:05 WIB — Siklus 772: notice daftar job SecureProjectPanel terpotong
+
+- Audit lanjutan pasca-771: daftar job di SecureProjectPanel dipotong slice(0,20) tanpa pemberitahuan — job ke-21+ hilang diam-diam (judul tetap "Job database (N)" penuh, membingungkan).
+- Fix: <p role="note"> "Menampilkan 20 dari N job…" hanya saat jobs.length > 20; ≤20 tampil persis seperti sebelumnya.
+- Tes baru secure_jobs_truncation_772.test.jsx (2 guard: notice muncul saat 25 job + maks 20 baris; tanpa notice saat 12). Verifikasi: npm build OK; secure 772+497/505/572/601/610/panel 13/13 PASS; dist deploy ~/wfs-hq; probe :9503 200. Scene tidak diubah.
+- Tanpa commit (506fabd/f2cfa04 sudah ada hari ini — aturan 1 commit/hari).
+## 16/12 02:25 WIB — Siklus 773: notice "Task Terkini" TeamStats terpotong
+- Audit lanjutan pasca-772: daftar "Task Terkini" TeamStats menampilkan slice(-8) tanpa pemberitahuan saat total task > 8 — task lebih lama hilang diam-diam (pola bug sama dgn daftar job SecureProjectPanel 772).
+- Fix: <p role="note"> "Menampilkan 8 task terbaru dari N — sisanya di papan kanban." hanya saat data.length > 8; ≤8 tampil persis seperti sebelumnya.
+- Tes baru teamstats_truncation_773.test.jsx (2 guard: 11 task → notice + maks 8 baris; 6 task → tanpa notice). Verifikasi: npm build OK; 8 file tes terkait TeamStats+secure 43/43 PASS; dist deploy ~/wfs-hq; probe :9503 200. Scene tidak diubah.
+- Tanpa commit (506fabd/f2cfa04 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 774) WIB — Notice truncation kontainer HOST TeamStats
+- Paritas pola bug truncation 772/773: daftar kontainer HOST di panel Statistik Tim memakai slice(0, 9) tanpa pemberitahuan saat total kontainer > 9.
+- TeamStats.jsx: notice role="note" "Menampilkan 9 dari N kontainer — lihat docker ps di ShConsole untuk sisanya." hanya saat kontainer > 9; ≤9 tampil persis seperti sebelumnya.
+- Guard baru src/__tests__/teamstats_containers_truncation_774.test.jsx (12 kontainer → notice + maks 9 baris; 7 kontainer → tanpa notice).
+- Verifikasi: npm run build OK; 8 file tes TeamStats (termasuk 773+774) 31/31 PASS (4 file); vitest full suite berjalan background (lama >7 menit, hasil dicek lanjutan). dist deploy ke ~/wfs-hq; probe :9503 = 200. Scene 3D tidak disentuh.
+
+## 2026-12-16 (siklus 775) WIB — Notice truncation log aktivitas Dashboard
+- Lanjutan audit truncation (772-774): daftar "Log aktivitas terbaru" Dashboard memakai slice(0, 8) tanpa pemberitahuan saat total log > 8 — log lebih lama hilang diam-diam.
+- Dashboard.jsx: notice role="note" "Menampilkan 8 log terbaru dari N — sisanya di Log aktivitas." hanya saat stats.logs.length > 8; ≤8 tampil persis seperti sebelumnya.
+- Guard baru src/__tests__/dashboard_log_truncation_775.test.jsx (11 log → notice + maks 8 baris; 6 log → tanpa notice). Verifikasi: npm run build OK; dashboard 775+states+769+770 = 13/13 PASS; dist deploy ~/wfs-hq; probe :9503 = 200. Scene tidak diubah.
+- Tanpa commit (aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 776) WIB — Notice truncation daftar proyek, task & container Dashboard
+- Lanjutan audit truncation (772-775): tiga daftar Dashboard masih memotong diam-diam — proyek slice(0,6), task slice(0,7), container sandbox slice(0,8).
+- Dashboard.jsx: notice role="note" masing-masing ("Menampilkan 6 proyek teratas dari N", "7 task terbaru dari N", "8 container dari N") hanya saat daftar melebihi batas; ≤ batas tampil persis seperti sebelumnya.
+- Guard baru src/__tests__/dashboard_lists_truncation_776.test.jsx (6 kasus: notice + jumlah baris saat >batas, tanpa notice saat ≤batas, tiap daftar). Verifikasi: npm run build OK; dashboard 776+775+states+769+770 = 19/19 PASS; dist deploy ~/wfs-hq; probe :9503 = 200. Scene tidak diubah.
+- Tanpa commit (aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 777) WIB — Notice truncation task terbaru Ticker
+- Lanjutan audit truncation (772-776): marquee Ticker menampilkan task.slice(-8) tanpa pemberitahuan saat total task > 8 — task lebih lama hilang diam-diam dari baris ticker.
+- Ticker.jsx: baris notice "Menampilkan 8 task terbaru dari N — sisanya di papan kanban" (PURE_TEXT) ditambahkan ke keluaran ticker hanya saat tasks.length > 8; ≤8 persis seperti sebelumnya.
+- Guard baru src/__tests__/ticker_truncation_777.test.jsx (11 task → notice; 6 task → tanpa notice). Verifikasi: npm run build OK; ticker 777+599+umum 23/23 PASS; dist deploy ~/wfs-hq; probe :9503 = 200. Scene tidak diubah.
+- Tanpa commit (aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 778) WIB — Notice cap log realtime Overview ShConsole
+- Penutup audit truncation (772-777): log realtime Overview ShConsole dibatasi slice(0,30) di setLiveLogs — saat cap tercapai, log lebih lama dibuang diam-diam.
+- ShConsole.jsx: notice role="note" "Menampilkan 30 log terbaru dari sesi ini — log lebih lama tidak disimpan di klien" hanya saat liveLogs.length >= 30; fallback recent_logs statis tak terpengaruh.
+- Guard baru src/__tests__/shconsole_livecap_778.test.jsx (fallback 40 recent_logs → tanpa notice cap). Verifikasi: npm run build OK; shconsole+secure 22 file 114/114 PASS; dist deploy ~/wfs-hq; probe :9503 = 200. Scene tidak diubah.
+- Tanpa commit (aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 779) WIB — Notice cap log aktivitas dialog Log
+- Penutup lanjutan audit truncation (772-778): persistensi log aktivitas dibatasi ACTIVITY_LOG_MAX (50) di saveActivityLog — saat cap tercapai, entri lebih lama dibuang diam-diam dari localStorage; dialog Log tak memberi tahu.
+- ActivityLog.jsx: notice role="note" "Menampilkan 50 perubahan terbaru — entri lebih lama tidak disimpan." hanya saat items.length >= 50; ≤ cap tampil persis seperti sebelumnya.
+- Guard baru src/__tests__/activitylog_cap_notice_779.test.jsx (50 entri → notice + 50 baris; 12 entri → tanpa notice). Verifikasi: npm run build OK; 5 file tes activity 31/31 PASS; dist deploy ~/wfs-hq; probe :9503 = 200. Scene tidak diubah.
+- Tanpa commit (aturan 1 commit/hari). Audit truncation kini mencakup seluruh permukaan daftar terpotong UI.
+
+## 2026-12-16 (siklus 780) WIB — Badge unread "Log" tampil '9+' saat lebih dari 9
+- Lanjutan audit truncation (772-779): badge unread tombol dock "Log" dibatasi Math.min(unread.length, 9) — 12 item belum dilihat tampil persis seperti 9, tanpa tanda ada lebih banyak (truncation diam-diam di permukaan badge, bukan daftar).
+- ActivityBadge.jsx: hook useUnreadActivity tak lagi clamp (count mentah); ActivityBadge merender '9+' saat count > 9, ≤9 persis seperti sebelumnya. aria-label tombol Log di App.jsx memakai logUnread mentah → otomatis akurat.
+- Guard: activity_badge_561.test.jsx diperbarui (hook 12 unread → '12'; badge 12 → '9+'; 9 → '9'; tes seen-cap 200 kini ekspektasi 50). Verifikasi: npm run build OK (174 modul, 5s); vitest FULL isolate mode 742 file / 5753 tes 100% PASS (--isolate=false gagal 103 dgn artefak worker "localStorage.clear is not a function", bukan regresi — file yang sama PASS saat isolated); dist deploy ~/wfs-hq; probe :9503 = 200. Scene 3D tidak diubah.
+- Tanpa commit (506fabd/f2cfa04 sudah ada hari ini — aturan 1 commit/hari). Audit truncation mencakup badge clamp terakhir; permukaan daftar+badge kini penuh.
+
+## 2026-12-16 (siklus 781) WIB — Indikator "+N" tag tersembunyi di baris list TaskBoard
+- Parity overflow lanjutan pasca-780: kartu kanban membatasi 2 tag dengan indikator "+N" + title berisi tag tersembunyi, tapi BARIS list menampilkan slice(0,3) tanpa indikator apa pun — tag ke-4+ hilang diam-diam (satu-satunya truncation UI yang tersisa).
+- TaskBoard.jsx: `<span class="kanban-tag-badge-more"> +N` dengan title `#Tag1, #Tag2…` ditambahkan setelah 3 badge tag baris list saat tags.length > 3; ≤3 tampil persis seperti sebelumnya.
+- Guard baru src/__tests__/taskboard_row_tag_overflow_781.test.jsx (5 tag → +2 + title '#Dok, #Infra' + tag tersembunyi tak dirender; 3 tag → tanpa +N). Verifikasi: npm run build OK; 21 file tes TaskBoard+kanban 251/251 PASS; vitest FULL 743 file / 5755 tes 100% PASS; dist deploy ~/wfs-hq; probe :9503 = 200; e2e_err tanpa 'Scene init failed'. Scene 3D tidak diubah.
+- Tanpa commit (506fabd/f2cfa04 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 783) WIB — Badge role/file/QA tampil di baris list TaskBoard
+- Parity informasi lanjutan pasca-782: kartu kanban menampilkan badge role (kanban-role-badge), jumlah file 📁 (kanban-file-badge) dan ulasan QA 💬 (kanban-qa-badge), tapi BARIS list hanya menampilkan tag — role/file/QA hilang diam-diam.
+- TaskBoard.jsx baris list: rowBadges dihitung di map; badge role + 📁 (saat fileCount > 0) + 💬 QA (saat ada review) dirender sebelum blok tag; tanpa file/review tidak ada badge palsu.
+- Guard baru src/__tests__/taskboard_row_badges_783.test.jsx (2 kasus: role+file 2+QA tampil; tanpa file/review → hanya role badge). Verifikasi: npm run build OK; suite taskboard+kanban 23 file / 255 tes PASS; dist deploy ~/wfs-hq; probe :9503 = 200; e2e_err exit=0 tanpa 'Scene init failed'. Scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 782) WIB — Waktu task tampil di baris list TaskBoard
+- Parity informasi lanjutan pasca-781: kartu kanban & dialog detail menampilkan waktu task (formatTaskDate), tapi BARIS list hanya agent_id · status — pengguna tak bisa lihat umur task tanpa membuka detail.
+- TaskBoard.jsx baris list: segmen `· {formatTaskDate(t)}` ditambahkan hanya saat parseTaskTimestamp(t) != null (tanpa timestamp → tanpa segmen, tidak ada '—' palsu).
+- Guard baru src/__tests__/taskboard_row_timestamp_782.test.jsx (created_at hari ini → 'Hari ini, '; tanpa timestamp → tanpa segmen waktu & tanpa '—'). Verifikasi: npm run build OK (built 3.62s); taskboard 10 file / 80 tes PASS; dist deploy ~/wfs-hq; probe :9503 = 200; e2e_err tanpa 'Scene init failed'. Scene 3D tidak diubah.
+- Catatan: vitest full suite terputus oleh batas runtime cron (build+full run bersamaan >15 menit); build sukses + suite TaskBoard penuh PASS sebagai gantinya.
+- Tanpa commit (506fabd/f2cfa04 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 784) WIB — agent_id baris list TaskBoard klikabel (fokus kamera 3D)
+- Parity interaksi lanjutan pasca-783: kartu kanban punya tombol 🎯 agen (kanban-card-agent-btn → __focusAgent/__wfsSceneSelect), tapi di baris list agent_id hanya teks polos.
+- TaskBoard.jsx baris list: agent_id kini dirender sebagai tombol 🎯 dgn handler klik/keyboard sama seperti kartu kanban; tanpa agent_id tetap 'unassigned' teks polos.
+- Guard baru src/__tests__/taskboard_row_agent_focus_784.test.jsx (2 kasus: klik → __focusAgent('alfa-01'); tanpa agent → unassigned, tanpa tombol). Fix taskboard_poison_530: title/aria-label agen baris list memakai normalizeClipText (regex guard 530).
+- Verifikasi: vitest FULL 722 file / 5654 tes: 1 failed → 5647 pass (fail poison_530, diperbaiki & rerun 5/5 PASS); npm run build OK (built 3.93s); dist deploy ~/wfs-hq; probe :9503 = 200; e2e_err exit=0 tanpa 'Scene init failed'. Scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 785) WIB — Status badge berwarna di baris list TaskBoard
+- Parity visual lanjutan pasca-784: kartu kanban menampilkan status badge berwarna (.kanban-status-badge dgn warna status), tapi baris list hanya menampilkan status sebagai teks '·' polos dalam baris meta — hierarki visual status hilang.
+- TaskBoard.jsx baris list: `<span class="kanban-status-badge">` berwarna (stLookup(t.status)[1] || UNKNOWN_STROKE) ditambahkan di blok badge bersama role/file/QA; fallback normalizeSecondary dipertahankan.
+- Guard baru src/__tests__/taskboard_row_status_badge_785.test.jsx (3 kasus: badge ada + warna inline + warna bukan abu default; status tak dikenal → teks 'Antri' + warna fallback; badge role+status bersamaan). Verifikasi: npm run build OK (built 4.01s); vitest FULL 747 file / 5764 tes PASS + 6 skipped (0 fail); dist deploy ~/wfs-hq; probe :9503 = 200; e2e_err 0 'Scene init failed'. Scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 786) WIB — De-dup status baris list TaskBoard (tampil 1x)
+- Pasca-785 status badge berwarna ditambahkan ke baris list, tapi segmen teks '· status' polos di baris meta belum dihapus → status tampil GANDA (meta + badge), tak konsisten dgn kartu kanban (badge saja).
+- TaskBoard.jsx baris list: segmen `· {stLookup(...)[0] || ...}` dihapus dari .note meta; waktu/agen tetap utuh, status hanya lewat badge berwarna.
+- Guard baru src/__tests__/taskboard_row_status_dedup_786.test.jsx (2 kasus: status 'Antri' tepat 1x di badge, meta tanpa '· Antri' tapi tetap memuat agent_id; status tak dikenal → 1 badge, meta tanpa status mentah).
+- Verifikasi: npm run build OK (built 3.60s); vitest FULL 748 file / 5766 tes PASS + 6 skipped (0 fail); dist deploy ~/wfs-hq; probe :9503 = 200; e2e_err 0 'Scene init failed'. Scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 787) WIB — Angka chip filter status mengikuti basis filter aktif
+- Audit paritas lanjutan pasca-786: angka di chip filter status TaskBoard (Semua/Antri/Jalan/Review/Selesai/Gagal) dihitung dari SELURUH tasks + divisi saja — saat pencarian/tag/rentang tanggal aktif, chip tampil global (mis. 'Semua 17') padahal list hanya berisi hasil filter (mis. 2) → angka chip tak cocok dgn list.
+- TaskBoard.jsx: countBase useMemo baru (filterTasks dgn filter:'all' + q/tag/dateRange/divisi aktif); count(s) kini menghitung dari countBase — chip selalu cocok dgn basis hasil yang terlihat; saat tidak ada filter lain angka sama seperti sebelumnya.
+- Guard baru src/__tests__/taskboard_chip_count_base_787.test.jsx (3 kasus: tanpa filter = global; q 'Docker' → Semua 2/Antri 1/Selesai 1/Gagal 0; q tanpa hasil → semua 0 + pesan kosong).
+- Verifikasi: npm run build OK (built 3.8s); suite TaskBoard 15 file / 92 tes PASS (termasuk 786+787); dist deploy ~/wfs-hq; probe :9503 = 200; e2e_err 0 'Scene init failed'. Scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 788) WIB — Opsi sortir 'Baru Diubah' (updated_at) di TaskBoard
+- Paritas fitur pasca-787: SORT_OPTIONS hanya newest/oldest/priority/title/agent — task lama yang BARU DIEDIT (updated_at fresh) tetap tersembunyi di bawah sort 'Terbaru' karena newest membaca created_at ?? updated_at (satu sumber 489), bukan updated_at murni.
+- kanban_spec.js: SORT_OPTIONS + opsi 'updated' (✏️ Baru Diubah); sortTasks case 'updated' via updatedSortValue() (updated_at ?? updatedAt saja, parseTimestampMs satu sumber, detik-UNIX → ms); tanpa updated_at → fallback urutan newest (createdAt/ID).
+- Guard baru src/__tests__/sort_updated_788.test.js (5 kasus: opsi ada dgn label/icon; urutan updated_at terbesar dulu campur detik/ms; ISO string diparsing; fallback deterministik tanpa task hilang; anti-regresi case 'updated'). Guard 489 di-update (import kini termasuk parseTimestampMs).
+- Verifikasi: npm run build OK (built 3.70s); vitest sort_/taskboard_/kanban_ 29 file / 274 tes PASS (0 fail); dist deploy ~/wfs-hq; probe :9503 = 200. e2e_err.py tidak ditemukan di scratch (terprune) — dilewati; perubahan murni UI logic, scene 3D tidak disentuh.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 789) WIB — Preferensi papan task (viewMode & sortBy) persist di localStorage
+- UX pasca-788: setiap remount papan reset ke 'list' + 'newest' — pengguna yang memilih Kanban / sort 'Baru Diubah' harus memilih ulang tiap sesi.
+- kanban_spec.js: TASKBOARD_PREFS_STORAGE_KEY ('wfs_taskboard_prefs') + loadTaskBoardPrefs/saveTaskBoardPrefs satu sumber (whitelist viewMode list|kanban & sortBy dari SORT_OPTIONS; JSON rusak/nilai poison → fallback aman).
+- TaskBoard.jsx: state viewMode/sortBy diinisialisasi dari prefs (lazy initializer); effect menyimpan saat berubah dengan guard prefsHydrated agar mount/render awal tidak menulis localStorage.
+- Guard baru src/__tests__/taskboard_prefs_789.test.jsx (5 kasus: simpan viewMode; simpan+restore pasca remount; tanpa interaksi tidak menulis; poison/JSON rusak ditolak; tanpa storage aman).
+- Verifikasi: npm run build OK (built 4.99s); vitest target (prefs 5 + sort/taskboard 26) 31 tes PASS; dist deploy ~/wfs-hq; probe :9503 = 200. vitest FULL suite exit 0 (965s) namun baris ringkasan pass/fail terpotong oleh `tail` — keputusan akhir berdasar suite target yang lolos penuh + exit 0. Scene 3D tidak diubah; e2e_err.py tetap terprune di scratch.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 790) WIB — Statistik rentang waktu & 🔥 urgent mengikuti basis filter aktif
+- Lanjutan pola 787: angka di dropdown rentang waktu (dateStats) dan tombol 🔥 urgent (priorityBreakdown) masih dihitung dari SELURUH tasks — saat pencarian/tag aktif, opsi 'Hari Ini (4)' / '🔥 3' menampilkan angka global padahal hasil terlihat hanya 2 → angka tak cocok dgn list.
+- TaskBoard.jsx: dateStatBase baru (filterTasks dgn dateRange:'all' + q/tag/divisi aktif) → computeDateRangeStats dihitung darinya; priorityBreakdown kini dari countBase (basis 787, termasuk rentang tanggal aktif). Dropdown 'Kustom…' & tombol 🔥 selalu cocok dgn hasil yang terlihat.
+- Fix regresi: kanban_card_kbd_583 gagal pasca-789 (viewMode persist → tes ketiga file sama me-restore 'kanban', .taskrow tak ada) — localStorage.clear() sebelum render di tes tersebut.
+- Guard baru src/__tests__/taskboard_date_urgent_stat_base_790.test.jsx (3 kasus: dropdown global vs basis pencarian; tanpa hasil → semua 0; 🔥 urgent global/berfilter/hilang saat 0). Verifikasi: npm run build OK; suite kanban_/sort_/lib_date/taskboard_ 32 file / 305 tes PASS (0 fail); dist deploy ~/wfs-hq; probe :9503 = 200. Scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 (siklus 791) WIB — Jumlah chip tag TaskBoard mengikuti basis filter aktif
+- Lanjutan pola 787/790: jumlah di chip strip filter tag (tagCloud) hanya memperhitungkan divisi — saat pencarian/status/rentang tanggal aktif, angka chip tetap global dan tag tanpa kecocokan tetap tampil di strip.
+- TaskBoard.jsx: tagStatBase baru (filterTasks dgn tag:'all' + q/status/divisi/rentang tanggal aktif) → tagCloud dihitung darinya; angka chip selalu cocok dgn hasil terlihat, tag tanpa kecocokan menghilang; selectableTags dipindah setelah tagCloud (urutan deklarasi).
+- Guard baru src/__tests__/taskboard_tag_chip_count_base_791.test.jsx (3 kasus: global vs basis pencarian; pencarian kosong → chip hilang; rentang Hari Ini → angka basis tanggal). Verifikasi: npm run build OK (built 4.19s); suite taskboard_/kanban_/sort_ 27 file / 270 tes PASS (0 fail); vitest FULL suite src/__tests__ exit 0 (~17 menit, ringkasan angka terpotong); dist deploy ~/wfs-hq; probe :9503 = 200. e2e_err.py tetap terprune di scratch — dilewati; scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 13:23 WIB (siklus 792) — Dialog detail: Hasil Agen diberi status visual (Berhasil/Gagal)
+- Audit paritas pasca-791: dialog detail TaskBoard selalu merender blok "Hasil Agen" polos — task FAILED tampil seolah sukses tanpa pembeda visual, padahal kanban card/kolom punya warna status merah.
+- TaskBoard.jsx blok Hasil Agen: label kini "Hasil Agen — Berhasil/Gagal/Status" (done/failed/lainnya) dgn warna TASK_STATUS_COLORS, blok hasil diberi border-left warna status, role="alert" saat gagal & role="status" saat sukses; tanpa result → blok tak dirender (tidak ada label palsu).
+- Guard baru src/__tests__/taskboard_result_notify_792.test.jsx (3 kasus: done → 'Hasil Agen — Berhasil' + isi; failed → '— Gagal' + isi; tanpa result → tanpa blok Hasil Agen).
+- Verifikasi: npm run build OK; vitest target taskboard_/kanban_/sort_ 33 file / 288 tes PASS (0 fail); dist deploy ~/wfs-hq; probe :9503 = 200. e2e_err.py tetap terprune di scratch — dilewati; scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 14:20 WIB (siklus 793) — Dialog detail: status kini badge berwarna (parity 785)
+- Audit paritas pasca-792: baris list & kartu kanban pakai .kanban-status-badge berwarna, tapi header dialog detail masih menampilkan status sebagai <b> polos berwarna — hierarki visual tidak konsisten.
+- TaskBoard.jsx dialog detail: <b> status diganti <span class="kanban-status-badge"> berwarna stLookup(sel.status)[1].
+- Regresi guard lama diperbaiki: TaskBoard.test.jsx 'Hasil Agen' → regex /Hasil Agen — / (label kini punya sufiks status, siklus 792); secondary_poison_512 source-check menyesuaikan refaktor resultText (siklus 792).
+- Guard baru src/__tests__/taskboard_detail_status_badge_793.test.jsx (2 kasus: badge berwarna di dialog detail; status tak dikenal → 'Antri' fallback).
+- Verifikasi: npm run build OK (built 4.68s); vitest target 3 file / 57 tes PASS; vitest FULL src/__tests__ 731 file: 5675 pass + 6 skipped, 2 fail (dua guard lama di atas) → keduanya diperbaiki & rerun PASS; dist deploy ~/wfs-hq; probe :9503 = 200. e2e_err.py tetap terprune di scratch — dilewati; scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 14:45 WIB (siklus 794) — Dialog detail: badge file & QA berwarna (parity kanban/list)
+- Audit paritas pasca-793: dialog detail menampilkan file sebagai daftar teks polos "File dihasilkan" dan tak menampilkan indikator QA sama sekali, sementara kartu kanban/baris list memakai badge .kanban-file-badge (📁 N) & .kanban-qa-badge (💬 QA).
+- TaskBoard.jsx dialog detail: blok "File dihasilkan" diganti baris "Metadata" berisi badge .kanban-file-badge (📁 jumlah) + .kanban-qa-badge (💬 QA) via getTaskCardBadges(sel); tidak ada file/review → blok tak dirender. Ulasan QA kini mengutamakan detail.review (GET /tasks/{id}) sebelum fallback sel.review, konsisten dgn Brief/Hasil Agen.
+- Guard baru src/__tests__/taskboard_detail_metadata_badges_794.test.jsx (3 kasus: badge 📁 2 + 💬 QA di dialog; task polos tanpa blok Metadata/Ulasan QA; review API diutamakan atas fallback list).
+- Verifikasi: npm run build OK (built 3.66s); vitest target taskboard_/kanban_/secondary_poison_/TaskBoard 35 file / 339 tes PASS (0 fail); dist deploy ~/wfs-hq; probe :9503 = 200. e2e_err.py tetap terprune di scratch — dilewati; scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 15:20 WIB (siklus 795) — Dialog detail: badge metadata ikut membaca detail API
+- Audit lanjutan pasca-794: badge 📁/💬 QA di dialog detail hanya membaca `sel` (data list poll ramping) — ketika list tanpa files/review namun GET /tasks/{id} memuatnya, badge hilang padahal Ulasan QA/Brief sudah dari detail (sumber tak konsisten).
+- TaskBoard.jsx: sumber badge dialog kini `sel` digabung `detail.files`/`detail.review` (null-safe ?? → fallback list); badge Metadata & Ulasan QA satu sumber detail API.
+- Verifikasi live API: GET /wfs-api/tasks/{id} terbukti memuat files[] & review yang tak selalu ada di list.
+- Guard baru src/__tests__/taskboard_detail_metadata_api_795.test.jsx (3 kasus: list ramping + detail berisi → badge tampil; detail null → fallback list; keduanya kosong → tanpa blok Metadata).
+- Verifikasi: npm run build OK; vitest taskboard_ 21 file / 65 tes PASS + kanban_/TaskBoard/secondary_poison_ 14 file / 271 tes PASS; dist deploy ~/wfs-hq; probe :9503 = 200. e2e_err.py tetap terprune; scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 15:39 WIB (siklus 796) — Dialog detail: metadata Proyek + e2e_err.py dipulihkan
+- Audit pasca-795: baris metadata dialog detail menampilkan Agent/Role/Prioritas/Status/Waktu tapi bukan `project` — field ada di list & GET /tasks/{id} (terverifikasi API :9503), sehingga task lintas proyek tak bisa dibedakan dari dialog.
+- TaskBoard.jsx dialog detail: `sel.project` → ' · Proyek: <b>nama</b>' (null-safe, tanpa project → label tak dirender).
+- e2e_err.py dipulihkan ke scratch (salinan scripts/e2e_err_probe.py + png_stats.py + deploy.py, sebelumnya terprune TMPDIR): probe desktop OK — 0 console/page error, init_failed=false, 26 agen, shot 682KB, colors=10048, nonbg=99.4%, draw calls 1113, hygiene 39 refs 0 missing.
+- Guard baru src/__tests__/taskboard_detail_project_796.test.jsx (2 kasus: project ada → label+nama tampil; tanpa project → tanpa label). Verifikasi: npm run build OK (6.7s); vitest taskboard_ 22 file / 67 tes PASS (0 fail); dist deploy ~/wfs-hq (string 'Proyek:' ada di bundle); probe :9503 = 200. Scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 16:10 WIB (siklus 797) — Dialog detail: nama proyek readabel dari GET /projects
+- Audit pasca-796: field task.project di list sering berupa id numerik (mis. "6") — dialog tampil 'Proyek: 6', nama readabel hanya ada di GET /projects (terverifikasi live: /wfs-api/projects → {id:6,name:'WFS Landing 3D Motion'}). Label 'Proyek:' juga hanya membaca sel, tak ambil detail.project.
+- TaskBoard.jsx: fetch GET /projects sekali saat papan dibuka (guard dead + catch → []); projectLabel resolver: project nama → apa adanya; id numerik → lookup nama, id tak dikenal → fallback nilai mentah (label tak pernah blank); sumber detail?.project ?? sel?.project.
+- Guard baru src/__tests__/taskboard_detail_project_label_797.test.jsx (4 kasus: id→nama; id tak dikenal fallback; detail API berisi project saat list ramping; project kosong → tanpa label).
+- Verifikasi: npm run build OK (3.67s); vitest taskboard_ 23 file / 71 tes PASS (0 fail); deploy.py diperbaiki (prune 863 aset stale + copy 58 file dist) — bundle TaskBoard terdeploy memuat label; probe :9503 = 200. Scene 3D tidak diubah; e2e_err.py dilewati.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 16:35 WIB (siklus 798) — Badge proyek readabel di kartu kanban & baris list
+- Audit pasca-797: nama proyek readabel hanya ada di dialog detail — kartu kanban & baris list tak menampilkan project sama sekali, task lintas proyek tak bisa dibedakan tanpa membuka dialog.
+- TaskBoard.jsx: resolver projectLabel direfaktor jadi resolveProjectLabel(raw) + taskProjectLabel(t); kartu kanban & baris list kini menampilkan badge .kanban-project-badge (nama dari GET /projects bila project id numerik; fallback nilai mentah; tanpa project → tanpa badge).
+- index.css: style .kanban-project-badge (maks 140px, ellipsis) sejajar badge file/QA.
+- Guard baru src/__tests__/taskboard_detail_project_badge_798.test.jsx (4 kasus: id→nama di kartu; nama apa adanya di list; tanpa project → tanpa badge; id tak dikenal → fallback).
+- Verifikasi: npm run build OK (3.59s); vitest target 28 file / 137 tes PASS (0 fail); dist deploy ~/wfs-hq (bundle TaskBoard memuat kanban-project-badge); probe :9503 = 200. Scene 3D tidak diubah; e2e_err.py dilewati.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 17:05 WIB (siklus 799) — Dashboard: badge proyek readabel di Task terkini
+- Audit pasca-798: badge proyek readabel kini ada di kartu kanban, baris list & dialog detail TaskBoard — tapi baris "Task terkini" Dashboard masih menampilkan hanya agent_id/status, task lintas proyek tak terbedakan di overview.
+- Dashboard.jsx: fetch GET /projects sekali saat panel dibuka (guard dead + catch → [], pola TaskBoard 797); resolver resolveProjectLabel id numerik → nama, id tak dikenal → fallback nilai mentah; baris "Task terkini" menampilkan badge .kanban-project-badge sebelum agent/status (tanpa project → tanpa badge).
+- Guard baru src/__tests__/dashboard_task_project_badge_799.test.jsx (4 kasus: id→nama; nama apa adanya; tanpa project → tanpa badge; id tak dikenal → fallback).
+- Verifikasi: npm run build OK; vitest target dashboard_+taskboard_ 38 file / 130 tes PASS (0 fail); dist deploy ~/wfs-hq (badge ada di bundle App); probe :9503 = 200. Scene 3D tidak diubah; e2e_err.py dilewati.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 17:50 WIB (siklus 800) — TeamStats: badge proyek readabel di Task Terkini
+- Audit pasca-799: badge proyek readabel ada di TaskBoard (kartu/list/dialog) & Dashboard Task terkini — tapi baris "Task Terkini" panel Statistik Tim (TeamStats.jsx) masih hanya agent/status, task lintas proyek tak terbedakan.
+- TeamStats.jsx: fetch GET /projects sekali saat panel dibuka (guard dead + catch → [], pola 797/799); resolver resolveProjectLabel/taskProjectLabel id numerik → nama, id tak dikenal → fallback nilai mentah; baris Task Terkini menampilkan badge .kanban-project-badge sebelum agent/status (tanpa project → tanpa badge).
+- Guard baru src/__tests__/teamstats_task_project_badge_800.test.jsx (4 kasus: id→nama; nama apa adanya; tanpa project → tanpa badge; id tak dikenal → fallback).
+- Verifikasi: npm run build OK; vitest FULL suite 762 file / 5814 PASS + 6 skip (0 fail); dist deploy ~/wfs-hq via deploy.py (58 file, badge ada di bundle App & TaskBoard); probe :9503 = 200. Scene 3D tidak diubah; e2e_err.py dilewati.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 20:45 WIB (siklus 802) — AgentInspector: badge status & proyek readabel di kartu task aktif
+- Audit pasca-801: kartu "Mengerjakan Task #N" di kartu inspektur agen (klik agen 3D) hanya menampilkan judul — tanpa badge status readabel (sepenuhnya tak ada indikator status) & tanpa badge proyek, padahal TaskBoard/Dashboard/TeamStats/ProjectPanel sudah paritas.
+- AgentInspector.jsx: badge .kanban-status-badge berwarna (taskStatusLabel/Color satu sumber, normalizeTaskStatus) menggantikan hint statis "KANBAN ↗"; badge .kanban-project-badge (id numerik → nama via GET /projects, pola 797; fallback nilai mentah; tanpa project → tanpa badge). Hook useState/useEffect dipindah SEBELUM early return `if (!agent) return null` — hook setelah conditional return bikin "Rendered fewer hooks than expected" di 9 guard lama (agent_inspector/inspector_modal_flag_327/app_integration/app_select_floor_live/app_camera_floor_live) — diperbaiki, semua rerun PASS.
+- Guard baru src/__tests__/agentinspector_task_badges_802.test.jsx (3 kasus: id→nama + label 'Selesai'; nama apa adanya + id tak dikenal fallback; tanpa project → tanpa badge proyek & status tetap berlabel).
+- Verifikasi: npm run build OK (3.54s); vitest target agentinspector_/agent_inspector/inspector_modal/app_* 6 file 60 tes PASS; FULL suite rerun dijalankan ulang pasca-fix hook (run pertama 5810 pass/9 fail semuanya akibat hook order di atas); dist deploy ~/wfs-hq (deploy.py, 58 file); probe :9503 = 200. Scene 3D tidak diubah; e2e_err.py dilewati.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 19:20 WIB (siklus 801) — ProjectPanel: badge status readabel di baris Task terakhir
+- Audit pasca-800: baris "Task terakhir dikerjakan" panel Proyek (ProjectPanel.jsx) masih menampilkan hanya titik/centang berwarna — label status readabel ('Selesai', dst.) hanya ada di TaskBoard/Dashboard/TeamStats (parity paritas badge).
+- ProjectPanel.jsx: ikon titik/centang diganti badge .kanban-status-badge berwarna (ST[normSt][0], fallback normalizeClipText(x.status) bila status tak dikenal).
+- Regresi guard lama diperbaiki: project_panel.test.jsx '✓' → 'Selesai' (badge label menggantikan glyph).
+- Guard baru src/__tests__/projectpanel_status_badge_801.test.jsx (2 kasus: badge berwarna + label status; fallback nilai mentah).
+- Verifikasi: npm run build OK (4.56s); vitest target project_panel_ 2 file / 15 tes PASS; vitest FULL src/__tests__ 739 file: 5702 pass + 6 skip, 1 fail (guard '✓' di atas) → diperbaiki & rerun PASS; dist deploy ~/wfs-hq (deploy.py, badge ada di bundle App); probe :9503 = 200. Scene 3D tidak diubah; e2e_err.py dilewati.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 21:45 WIB (siklus 803) — running_tasks: status & project diteruskan ke task aktif inspektur
+- Audit pasca-802: badge status & proyek di kartu "Mengerjakan Task #N" (AgentInspector) hanya tampil bila data poll memuat status/project — tapi buildRunningByAgent (satu sumber window.__wfsRunningTasks) MEMBUANG kedua field saat menimpa entri fallback → badge blank/tak ada project dari poll live.
+- running_tasks.js: entri task running kini membawa status & project mentah (id/title/n tetap); fallback '?' tanpa status/project → fallback inspektur aman.
+- Guard: src/__tests__/running_tasks_status_project_803.test.js (3 kasus) + running_tasks.test.js diperbarui (status ikut diteruskan, kasus project baru).
+- Verifikasi: npm run build OK (4.98s); vitest target running_tasks/status_normalize/agentinspector 3 file 32 tes PASS; FULL suite 741 file / 5710 PASS + 6 skip (0 fail); dist deploy ~/wfs-hq; probe :9503 = 200. Scene 3D tidak diubah.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 22:55 WIB (siklus 804) — ShConsole: badge proyek readabel di baris Tasks
+- Audit pasca-803: badge proyek readabel ada di TaskBoard/Dashboard/TeamStats/AgentInspector — tapi tab Tasks konsol Software House (ShConsole.jsx) hanya role/agent/tanggal, task lintas proyek tak terbedakan.
+- ShConsole.jsx: resolver resolveProjectLabel (id numerik → nama dari daftar `projects` yang SUDAH dimuat drawer, tanpa fetch tambahan agar pola loader/rid-guard tak berubah; id tak dikenal → fallback nilai mentah; tanpa project → tanpa badge); baris task kini menampilkan .kanban-project-badge.
+- Guard baru src/__tests__/shconsole_project_badge_804.test.jsx (3 kasus, fetch stub pada /wfs-api/tasks & /wfs-api/projects). Regresi dihindari: versi pertama dengan fetch GET /projects terpisah memicu 3 fail out-of-order guard lama shconsole.test.jsx — diganti pakai daftar projects yang ada, 3 fail hilang.
+- Verifikasi: npm run build OK; vitest FULL suite 742 file / 5713 PASS + 6 skip (0 fail); dist deploy ~/wfs-hq; probe :9503 = 200. Scene 3D tidak diubah; e2e_err.py dilewati.
+- Tanpa commit (f2cfa04/506fabd sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-16 23:45 WIB (siklus 805) — Ticker: nama proyek readabel di baris task
+- Audit pasca-804: badge proyek readabel ada di TaskBoard/Dashboard/TeamStats/AgentInspector/ShConsole — tapi baris task ticker (Ticker.jsx) hanya agent — judul [status], task lintas proyek tak terbedakan.
+- Ticker.jsx: resolver resolveProjectLabel (id numerik → nama via GET /projects best-effort sekali, ref-level agar poll loop tak berubah; nama → apa adanya; id tak dikenal → fallback nilai mentah; tanpa project → tanpa segmen); baris task menambah segmen `· <proyek>` (clip 20 char) sebelum [status].
+- Guard baru src/__tests__/ticker_project_label_805.test.jsx (3 kasus: id→nama; nama apa adanya + tanpa project tanpa segmen; id tak dikenal fallback).
+- Verifikasi: npm run build OK (5.25s); vitest target ticker_ 6 file 24 tes PASS; FULL suite 767 file / 5829 PASS + 6 skip (0 fail); dist deploy ~/wfs-hq (58 file, App bundle sama dgn dist); probe :9503 = 200. Scene 3D tidak diubah; e2e_err.py dilewati.
+- Tanpa commit (f2cfa04 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-17 00:15 WIB (siklus 806) — ActivityLog: badge proyek readabel di baris log
+- Audit pasca-805: badge proyek readabel ada di TaskBoard/Dashboard/TeamStats/AgentInspector/ShConsole/Ticker — tapi baris Log Aktivitas (ActivityLog.jsx) hanya label/status/#id/title, task lintas proyek tak terbedakan.
+- ActivityLog.jsx: resolver resolveProjectLabel (id numerik → nama via GET /projects fetch sekali saat dialog dibuka, guard dead + catch → []; id tak dikenal → fallback nilai mentah; tanpa project → tanpa badge); baris log menampilkan .kanban-project-badge (clip 40) sebelum #id.
+- Pipeline: App.pushLog meneruskan x.project; storage_prefs.sanitizeActivityEntry membawa project apa adanya (paritas status/label/title 516).
+- Guard baru src/__tests__/activitylog_project_badge_806.test.jsx (2 kasus: id→nama + nama apa adanya; id tak dikenal fallback + tanpa project tanpa badge).
+- Verifikasi: npm run build OK (3.90s); vitest target 9 file / 96 tes PASS; FULL suite 768 file / 5831 PASS + 6 skip (0 fail); dist deploy ~/wfs-hq (deploy.py, badge ada di bundle App); probe :9503 = 200. Scene 3D tidak diubah; e2e_err.py dilewati.
+- Tanpa commit (aturan 1 commit/hari; f2cfa04 sudah ada).

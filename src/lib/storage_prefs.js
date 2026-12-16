@@ -95,6 +95,9 @@ export const sanitizeActivityEntry = (x) => {
     label: normalizeClipText(x.label),
     title: normalizeClipText(x.title),
     t: x.t,
+    // Siklus 806: project diteruskan apa adanya (id numerik/nama) — resolver
+    // readabel di ActivityLog; tanpa project → undefined (tanpa badge).
+    project: x.project,
   }
 }
 

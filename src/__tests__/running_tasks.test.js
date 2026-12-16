@@ -39,12 +39,12 @@ describe('buildRunningByAgent (murni, diekstrak pollRunning)', () => {
       { agent_id: 'qa1', status: 'running', id: 9, title: 'x' }, // qa1 running=0 → diabaikan
     ];
     const m = buildRunningByAgent(AG, tasks);
-    expect(m.be1).toEqual({ id: 42, title: 'Fix bug chat', n: 2 });
+    expect(m.be1).toEqual({ id: 42, title: 'Fix bug chat', n: 2, status: 'running' }); // siklus 803: status ikut diteruskan
     expect(m.fe1).toEqual({ id: '?', title: 'mengerjakan', n: 1 });
   });
   it('tasks berbentuk {tasks:[...]} ikut diproses (kompatibilitas respons)', () => {
     const m = buildRunningByAgent(AG, { tasks: [{ agent_id: 'fe1', status: 'running', id: 7, title: 'T' }] });
-    expect(m.fe1).toEqual({ id: 7, title: 'T', n: 1 });
+    expect(m.fe1).toEqual({ id: 7, title: 'T', n: 1, status: 'running' }); // siklus 803
   });
   it('respons non-array tanpa .tasks → aman (fallback kode lama)', () => {
     expect(buildRunningByAgent(AG, { error: 'x' })).toEqual({ be1: { id: '?', title: 'mengerjakan', n: 2 }, fe1: { id: '?', title: 'mengerjakan', n: 1 } });
@@ -71,7 +71,7 @@ describe('buildRunningByAgent (murni, diekstrak pollRunning)', () => {
     ];
     expect(() => buildRunningByAgent(AG, tasks)).not.toThrow();
     const m = buildRunningByAgent(AG, tasks);
-    expect(m.be1).toEqual({ id: 42, title: 'Fix bug chat', n: 2 });
+    expect(m.be1).toEqual({ id: 42, title: 'Fix bug chat', n: 2, status: 'running' }); // siklus 803: status ikut diteruskan
     expect(m.fe1).toEqual({ id: '?', title: 'mengerjakan', n: 1 });
   });
   it('entri task tanpa .agent_id / status salah tetap diabaikan (tidak melempar)', () => {
@@ -147,3 +147,8 @@ describe('resolveAgentId (resolusi identitas agen & gateway ID)', () => {
     expect(resolveAgentId('BUDI', { 'nope': 'z' })).toBe('be1');
   });
 });
+
+  it('siklus 803: status & project mentah diteruskan (badge inspektur 802)', () => {
+    const m = buildRunningByAgent({ be1: { running: 2 } }, [{ agent_id: 'be1', status: 'running', id: 42, title: 'Fix bug chat', project: '6' }]);
+    expect(m.be1).toMatchObject({ id: 42, title: 'Fix bug chat', n: 2, status: 'running', project: '6' });
+  });

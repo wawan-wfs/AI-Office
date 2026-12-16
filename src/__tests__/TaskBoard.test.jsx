@@ -32,7 +32,7 @@ describe('TaskBoard', () => {
     expect(await screen.findByText('Buat CRUD admin')).toBeTruthy()
     expect(screen.getByText('admin.py selesai, 2 endpoint hidup')).toBeTruthy()
     expect(screen.getByText('Brief')).toBeTruthy()
-    expect(screen.getByText('Hasil Agen')).toBeTruthy()
+    expect(screen.getByText(/Hasil Agen — /)).toBeTruthy()
     // Task tanpa result (list): blok Hasil Agen tidak dirender palsu
     fireEvent.click(screen.getByRole('button', { name: /Kembali/ }))
     await waitFor(() => screen.getByText(/Buat login/))

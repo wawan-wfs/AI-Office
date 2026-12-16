@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useRef, useState, useEffect } from 'react'
 import { normalizeClipText } from '../lib/clip.js'
 import { normalizeSecondary } from '../lib/normalize_secondary.js' // siklus 579: satu sumber
 import { IconClose, IconChat, IconUser } from './Icons'
@@ -8,8 +8,11 @@ import { ACCENT_BLUE, accentAlpha, amberAlpha, cyanAlpha, greenAlpha, whiteAlpha
 import { resolveAgentId } from '../scene/parts/running_tasks.js'
 import { findTeamByAgent } from '../scene/parts/team_spec.js'
 import { agentLiveStatus, findAgentLiveEntry, agentLiveLevel, floorZonePrefix, FLOOR_ZONE_PREFIX } from '../scene/parts/agent_status.js'
+import { normalizeTaskStatus } from '../scene/parts/projectboard_data.js' // siklus 802: satu sumber status
+import { taskStatusLabel, taskStatusColor } from '../lib/task_status_colors.js'
 import { dispatchTaskBoardEvent } from '../lib/taskboard_gate.js'
 import { useModalFlag } from '../lib/modal'
+import { api } from '../lib/api'
 import { useDialogA11y, useEscapeClose, useVisibilityPoll } from '../lib/dialogA11y'
 
 /* Siklus 515: field sekunder agent non-string (bentuk sah API) → aman sebagai
@@ -52,12 +55,37 @@ export default function AgentInspector({ agent, onClose, onChatWith, onFocusFloo
   const closeRef = useRef(null)
   useDialogA11y({ open: !!agent, onClose, ref: cardRef, initialFocus: closeRef })
 
+  // Siklus 802 — badge proyek & status readabel di kartu task aktif (parity
+  // TaskBoard 797/798 / Dashboard 799 / TeamStats 800): task.project bisa id
+  // numerik → lookup GET /projects; status mentah ('done') → label readabel
+  // satu sumber task_status_colors. Fallback nilai mentah, tak pernah blank.
+  // CATATAN: hook HARUS sebelum early return `if (!agent) return null`.
+  const [projectNames, setProjectNames] = useState(null)
+  useEffect(() => {
+    if (!agent || projectNames) return
+    let dead = false
+    api('projects')
+      .then(d => { if (!dead) setProjectNames(Array.isArray(d?.projects) ? d.projects : Array.isArray(d) ? d : []) })
+      .catch(() => { if (!dead) setProjectNames([]) })
+    return () => { dead = true }
+  }, [agent, projectNames])
+
   if (!agent) return null
 
   const comp = getAgentCompetency(agent)
   const runningByAgent = window.__wfsRunningTasks?.byAgent || {}
   const agentGid = resolveAgentId(agent.name, window.__wfsAgentIdList)
   const activeTask = agentGid ? runningByAgent[agentGid] : null
+  const resolveProjectLabel = (raw) => {
+    if (!raw) return null
+    const s = String(raw).trim()
+    if (!s) return null
+    if (!/^\d+$/.test(s)) return s
+    const hit = (Array.isArray(projectNames) ? projectNames : []).find(p => String(p?.id) === s)
+    return hit?.name ? String(hit.name) : s
+  }
+  const activeProjectLabel = resolveProjectLabel(activeTask?.project)
+  const activeSt = activeTask ? normalizeTaskStatus(activeTask.status) : null
   const isFounder = comp.isFounder || agent.name === 'Wahyu FS'
   // Siklus 529: badge lantai satu sumber + aman non-angka (objek bentuk sah API)
   const floorBadge = liveFloor || agent.floor || (isFounder ? 3 : 1)
@@ -218,10 +246,30 @@ export default function AgentInspector({ agent, onClose, onChatWith, onFocusFloo
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--green)', boxShadow: '0 0 8px var(--green)' }} />
                 Mengerjakan Task #{normalizeClipText(activeTask.id)}
               </div>
-              <span style={{ fontSize: 9.5, color: 'var(--teal)', fontWeight: 700 }}>KANBAN ↗</span>
+              {/* Siklus 802 — badge status readabel (parity kanban/list/panel lain). */}
+              <span
+                className="kanban-status-badge"
+                style={{ color: taskStatusColor(activeSt) }}
+                data-testid="agent-active-task-status"
+              >
+                {taskStatusLabel(activeSt) || normalizeClipText(activeTask.status)}
+              </span>
             </div>
-            <div style={{ fontSize: 12, color: PURE_TEXT, fontWeight: 600, lineHeight: 1.35 }}>
-              {normalizeClipText(activeTask.title)}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <div style={{ fontSize: 12, color: PURE_TEXT, fontWeight: 600, lineHeight: 1.35, flex: 1, minWidth: 0 }}>
+                {normalizeClipText(activeTask.title)}
+              </div>
+              {/* Siklus 802 — badge proyek readabel: id numerik → nama dari GET /projects. */}
+              {activeProjectLabel ? (
+                <span
+                  className="kanban-project-badge"
+                  style={{ flexShrink: 0 }}
+                  title={`Proyek: ${normalizeClipText(activeProjectLabel)}`}
+                  data-testid="agent-active-task-project"
+                >
+                  {normalizeClipText(activeProjectLabel)}
+                </span>
+              ) : null}
             </div>
           </button>
         ) : null}

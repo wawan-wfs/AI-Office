@@ -35,7 +35,10 @@ export function useUnreadActivity(open) {
       try {
         const seen = new Set(activitySeenIds())
         const unread = loadActivityLog().filter(x => !x || x.id === undefined || x.id === null || !seen.has(String(x.id)))
-        setCount(Math.min(unread.length, 9))
+        // Siklus 780: angka mentah TANPA clamp di sini — badge menampilkan
+        // '9+' saat lebih dari 9, jadi >9 item unread tidak lagi tampak
+        // persis seperti 9 (truncation diam-diam, pola audit 772-779).
+        setCount(unread.length)
       } catch { setCount(0) }
     }
     compute()
@@ -57,5 +60,6 @@ export function useUnreadActivity(open) {
 
 export function ActivityBadge({ count }) {
   if (!count) return null
-  return <i className="log-badge" aria-hidden="true">{count}</i>
+  // Siklus 780: >9 unread → '9+' (terlihat ada lebih banyak), bukan clamp diam-diam.
+  return <i className="log-badge" aria-hidden="true">{count > 9 ? '9+' : count}</i>
 }

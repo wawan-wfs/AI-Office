@@ -23,11 +23,22 @@ function Host({ open }) {
 }
 
 describe('ActivityBadge unread (per-ID seen)', () => {
-  it('menghitung item log belum dilihat (clamp 9)', () => {
+  it('menghitung item log belum dilihat (hook: tanpa clamp, lihat 780)', () => {
     const items = Array.from({ length: 12 }, (_, i) => item(i))
     localStorage.setItem(LOG_KEY, JSON.stringify(items))
     const { getByTestId } = render(<Host open={false} />)
-    expect(getByTestId('n').textContent).toBe('9')
+    expect(getByTestId('n').textContent).toBe('12')
+  })
+
+  it('siklus 780: 12 unread → badge "9+" (bukan 9 clamp diam-diam)', () => {
+    localStorage.setItem(LOG_KEY, JSON.stringify(Array.from({ length: 12 }, (_, i) => item(i))))
+    const { container } = render(<ActivityBadge count={12} />)
+    expect(container.querySelector('.log-badge').textContent).toBe('9+')
+  })
+
+  it('siklus 780: 9 unread → badge tetap "9" tanpa plus', () => {
+    const { container } = render(<ActivityBadge count={9} />)
+    expect(container.querySelector('.log-badge').textContent).toBe('9')
   })
 
   it('badge nol saat log kosong', () => {
@@ -97,7 +108,7 @@ describe('ActivityBadge unread (per-ID seen)', () => {
     activityMarkSeen() // log kosong → tak menambah; set seen 210 id
     localStorage.setItem(LOG_KEY, JSON.stringify(Array.from({ length: 50 }, (_, i) => item(300 + i))))
     const { getByTestId } = render(<Host open={false} />)
-    expect(getByTestId('n').textContent).toBe('9')
+    expect(getByTestId('n').textContent).toBe('50')
   })
 
   it('guard: seen korup / bukan array → diabaikan (tetap unread)', () => {

@@ -67,6 +67,27 @@ export default function TeamStats() {
   // poll 4 dtk hanya saat panel terbuka (pola sceneAgents SysMeter; scene
   // absen/UI-only → null, chip kehadiran disembunyikan per kartu).
   const [presence, setPresence] = useState(null)
+  // Siklus 800 — peta id→nama proyek (GET /projects), paritas TaskBoard 797 /
+  // Dashboard 799: field task.project bisa id numerik ('6'), nama readabel
+  // hanya di /projects — baris Task Terkini tanpa badge tak terbedakan.
+  const [projectNames, setProjectNames] = useState(null)
+  useEffect(() => {
+    if (!open || projectNames) return
+    let dead = false
+    api('projects')
+      .then(d => { if (!dead) setProjectNames(Array.isArray(d?.projects) ? d.projects : Array.isArray(d) ? d : []) })
+      .catch(() => { if (!dead) setProjectNames([]) })
+    return () => { dead = true }
+  }, [open, projectNames])
+  const resolveProjectLabel = (raw) => {
+    if (!raw) return null
+    const s = String(raw).trim()
+    if (!s) return null
+    if (!/^\d+$/.test(s)) return s
+    const hit = (Array.isArray(projectNames) ? projectNames : []).find(p => String(p?.id) === s)
+    return hit?.name ? String(hit.name) : s
+  }
+  const taskProjectLabel = (t) => resolveProjectLabel(t?.project)
   // Siklus 337: poll presence satu sumber via useVisibilityPoll (gate
   // visibilityState + refresh segera saat tab kembali visible, paritas 317).
   useVisibilityPoll(() => setPresence(teamPresenceSummary(window.__agentData)), 4000, { enabled: open })
@@ -204,6 +225,13 @@ export default function TeamStats() {
                   </div>
                 )}
                 <label className="note" style={{ display: 'block', marginBottom: 4, fontWeight: 600 }}>Task Terkini</label>
+                {/* Siklus 773: daftar terpotong 8 terbaru — beri tahu eksplisit
+                    (paritas notice truncation 772), bukan baris hilang diam-diam. */}
+                {data.length > 8 && (
+                  <p role="note" style={{ margin: '0 0 6px', fontSize: 11, color: 'var(--text-tertiary)' }}>
+                    Menampilkan 8 task terbaru dari {data.length} — sisanya di papan kanban.
+                  </p>
+                )}
                 <div style={{ maxHeight: 150, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
                   {data.slice(-8).reverse().map(t => (
                     <button
@@ -229,6 +257,10 @@ export default function TeamStats() {
                     >
                       <div style={{ fontSize: 12.5, fontWeight: 600, color: ITEM_TITLE_TEXT }}>#{normalizeClipText(t.id)} {clip(t.title, 32)}</div>
                       <div className="note" style={{ fontSize: 11, marginTop: 2 }}>
+                        {/* Siklus 800 — badge proyek readabel, paritas Dashboard 799. */}
+                        {taskProjectLabel(t) && (
+                          <span className="kanban-project-badge" title={`Proyek: ${normalizeClipText(taskProjectLabel(t))}`}>{normalizeClipText(taskProjectLabel(t))}</span>
+                        )}
                         {normalizeSecondary(t.agent_id)} · <span style={{ color: dot(t.status), fontWeight: 600 }}>{normalizeClipText(taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status))}</span>
                       </div>
                     </button>
@@ -245,6 +277,13 @@ export default function TeamStats() {
                     <span style={{ color: PURE_TEXT }}>{normalizeSecondary(c.cpu)} · {normalizeSecondary(c.mem)}</span>
                   </div>
                 ))}
+                {/* Siklus 774: paritas notice truncation — kontainer HOST
+                    terpotong 9 pertama tanpa pemberitahuan sebelumnya. */}
+                {(res.containers || []).length > 9 && (
+                  <p role="note" style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--text-tertiary)' }}>
+                    Menampilkan 9 dari {(res.containers || []).length} kontainer — lihat `docker ps` di ShConsole untuk sisanya.
+                  </p>
+                )}
               </div>
             )}
             <div className="note" style={{ marginTop: 10 }}>refresh 15 detik</div>

@@ -133,7 +133,7 @@ describe('ProjectPanel', () => {
     openPanel()
     await waitFor(() => expect(screen.getByText(/#e8e731a4 Develop: WFS Project 31A4/)).toBeTruthy())
     const row = screen.getByText(/#e8e731a4 Develop: WFS Project 31A4/).closest('button')
-    expect(row.textContent).toContain('✓')
+    expect(row.textContent).toContain('Selesai')
   })
 
   it('event kustom wfs-toggle-project-panel melakukan toggle buka dan tutup panel', async () => {

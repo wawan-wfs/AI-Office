@@ -16,6 +16,7 @@ const tasks = [
   { agent_id: 'a1', title: 'Rapikan kode backend server.py yang panjang banget', status: 'running' },
   { agent_id: 'a2', title: 'Tambah unit test module murni', status: 'done' },
   { agent_id: 'a3', title: 'Perbaiki warna label yang bentrok', status: 'failed' },
+  { agent_id: 'a1', title: 'Review perubahan filter kanban', status: 'review' },
   { agent_id: null, title: 'Tanpa agen yang jelas', status: 'pending' },
 ]
 const agents = [{ id: 'a1', name: 'BUDI' }, { id: 'a2', name: 'DEWI' }, { id: 'a3', name: 'TONI' }]
@@ -46,12 +47,14 @@ describe('Ticker', () => {
       return null
     })
     render(<Ticker />)
-    await waitFor(() => expect(liveRegionText()).toContain('4 task'))
+    await waitFor(() => expect(liveRegionText()).toContain('5 task'))
     // ringkasan: 4 task · 1 done · 1 running · 1 pending · 1 failed
     expect(liveRegionText()).toContain('1 done')
     expect(liveRegionText()).toContain('1 running')
     expect(liveRegionText()).toContain('1 pending')
     expect(liveRegionText()).toContain('1 failed')
+    // Siklus 768: status review ikut terhitung (paritas TeamStats/WfsPanel).
+    expect(liveRegionText()).toContain('1 review')
     // nama agen ter-resolve + status
     expect(liveRegionText()).toContain('BUDI')
     expect(liveRegionText()).toContain('[Jalan]')

@@ -46,7 +46,7 @@ describe('sort_timestamp_489 — extractTaskSortValue satu sumber parseTaskTimes
 
   it('anti-regresi: delegasi ke parseTaskTimestamp, pembacaan langsung created_at numerik dihapus', () => {
     expect(specSrc).toContain('parseTaskTimestamp(task)')
-    expect(specSrc).toContain("parseTaskTimestamp } from '../../lib/kanban_date.js'")
+    expect(specSrc).toContain("parseTaskTimestamp, parseTimestampMs } from '../../lib/kanban_date.js'")
     // pembacaan dangkal lama tidak boleh kembali
     expect(specSrc).not.toContain("task.created_at != null && !isNaN(Number(task.created_at))")
   })

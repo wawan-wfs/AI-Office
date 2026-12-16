@@ -33,6 +33,9 @@ import {
   getTaskPriorityInfo,
   computePriorityBreakdown,
   SORT_OPTIONS,
+  TASKBOARD_PREFS_STORAGE_KEY,
+  loadTaskBoardPrefs,
+  saveTaskBoardPrefs,
   canMoveTaskToColumn,
   moveTaskToColumn,
   getKanbanColumnKey,
@@ -82,7 +85,10 @@ const stLookup = (status) => {
   const st = normalizeTaskStatus(status)
   return [taskStatusLabel(st), taskStatusColor(st)]
 }
-const FILTERS = [['all', 'Semua'], ['pending', taskStatusLabel('pending')], ['running', taskStatusLabel('running')], ['done', taskStatusLabel('done')], ['failed', taskStatusLabel('failed')]]
+// Siklus 771: tambah filter 'review' — kartu review sudah tampil di kanban/
+// TeamStats/WfsPanel/Ticker/Dashboard, tapi chip filter status papan tidak
+// menyediakannya (task review tak bisa difilter cepat).
+const FILTERS = [['all', 'Semua'], ['pending', taskStatusLabel('pending')], ['running', taskStatusLabel('running')], ['review', taskStatusLabel('review')], ['done', taskStatusLabel('done')], ['failed', taskStatusLabel('failed')]]
 
 // Papan Task: daftar nyata dari task engine, filter divisi/status, kanban view, detail, jalankan per task.
 export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
@@ -111,14 +117,27 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
   const [dateRange, setDateRange] = useState('all') // 'all' | 'today' | 'yesterday' | 'week' | 'month' | 'custom'
   const [customStartDate, setCustomStartDate] = useState('')
   const [customEndDate, setCustomEndDate] = useState('')
-  const [viewMode, setViewMode] = useState('list') // 'list' | 'kanban'
-  const [sortBy, setSortBy] = useState('newest') // 'newest' | 'oldest' | 'priority' | 'title' | 'agent'
+  // Siklus 789 — preferensi papan (viewMode & sortBy) dipulihkan dari
+  // localStorage sekali per mount; nilai tak valid (poison) diabaikan.
+  const [viewMode, setViewMode] = useState(() => loadTaskBoardPrefs().viewMode || 'list')
+  const [sortBy, setSortBy] = useState(() => loadTaskBoardPrefs().sortBy || 'newest')
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(null)
   // Siklus 236 — detail lengkap task terbuka (GET /tasks/{id}: prompt brief +
   // result output agen, yang TIDAK ada di list poll ramping). null = memuat /
   // gagal memuat → modal tetap tampil dari data list, tanpa blok kosong palsu.
   const [detail, setDetail] = useState(null)
+  // Siklus 797 — peta id→nama proyek (GET /projects): field task.project bisa
+  // berupa id numerik ('6') sementara nama readabel ada hanya di /projects.
+  const [projectNames, setProjectNames] = useState(null)
+  useEffect(() => {
+    if (!open || projectNames) return
+    let dead = false
+    api('projects')
+      .then(d => { if (!dead) setProjectNames(Array.isArray(d?.projects) ? d.projects : Array.isArray(d) ? d : []) })
+      .catch(() => { if (!dead) setProjectNames([]) })
+    return () => { dead = true }
+  }, [open, projectNames])
   const [draggedTaskId, setDraggedTaskId] = useState(null)
   const [dragOverCol, setDragOverCol] = useState(null)
   const [customPresets, setCustomPresets] = useState(() => loadCustomPresets(null))
@@ -134,6 +153,13 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
   const [divPresetFormIcon, setDivPresetFormIcon] = useState('⚡')
   const [divPresetFormColor, setDivPresetFormColor] = useState(SKY_DIVISION)
   const [divPresetFormDivisions, setDivPresetFormDivisions] = useState([])
+  // Siklus 789 — simpan preferensi saat viewMode/sortBy berubah (pasca restore awal).
+  const prefsHydrated = useRef(false)
+  useEffect(() => {
+    if (!prefsHydrated.current) { prefsHydrated.current = true; return }
+    saveTaskBoardPrefs(localStorage, { viewMode, sortBy })
+  }, [viewMode, sortBy])
+
   const board = useRef(null)
   const searchInputRef = useRef(null)
   // Guard out-of-order poll (pola siklus 126–130): poll interval 8 dtk memakai
@@ -414,6 +440,22 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
     return () => clearTimeout(t)
   }, [open, sel])
 
+  // Siklus 797 — nama proyek readabel: project berupa id ('6') → lookup
+  // GET /projects; sudah nama → tampil apa adanya; map kosong/id tak dikenal
+  // → fallback nilai mentah (label tetap muncul, tidak pernah blank).
+  const projectNamesArr = Array.isArray(projectNames) ? projectNames : []
+  const resolveProjectLabel = (raw) => {
+    if (!raw) return null
+    const s = String(raw).trim()
+    if (!s) return null
+    if (!/^\d+$/.test(s)) return s
+    const hit = projectNamesArr.find(p => String(p?.id) === s)
+    return hit?.name ? String(hit.name) : s
+  }
+  const projectLabel = resolveProjectLabel(detail?.project ?? sel?.project)
+  // Siklus 798 — badge proyek di kartu kanban/baris list (parity dialog detail).
+  const taskProjectLabel = (t) => resolveProjectLabel(t?.project)
+
   // Siklus 236 — muat detail lengkap task terbuka (GET /tasks/{id}: brief
   // prompt + result output agen yang tidak ada di list poll ramping).
   // Guard async pola WfsPanel: hanya respons milik task TERBARU yang boleh
@@ -555,17 +597,14 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
     sfx.playSelect()
   })
 
-  const tagCloud = useMemo(() => computeTagCloud(tasks, { divisionFilter: division, customDivPresets }), [tasks, division, customDivPresets])
+  // Siklus 791 — jumlah di chip tag dihitung dari BASIS filter aktif TANPA
+  // dimensi tag itu sendiri (q pencarian, status, rentang tanggal, divisi).
+  // Dulu tagCloud hanya memperhitungkan divisi: saat pencarian aktif, chip
+  // menampilkan jumlah global padahal hasil terlihat lebih sedikit — dan tag
+  // yang tak ada di hasil tetap tampil. Dgn basis ini, angka chip selalu cocok
+  // dgn hasil yang terlihat dan tag tanpa kecocokan menghilang dari strip.
   const allPresets = useMemo(() => getAllPresets(customPresets), [customPresets])
   const presetStats = useMemo(() => computePresetStats(tasks, allPresets, division, customDivPresets), [tasks, allPresets, division, customDivPresets])
-  const selectableTags = useMemo(() => {
-    const map = new Map()
-    tagCloud.forEach(t => map.set(t.tag, t.label))
-    presetFormTags.forEach(t => {
-      if (!map.has(t)) map.set(t, t)
-    })
-    return Array.from(map.entries()).map(([tag, label]) => ({ tag, label }))
-  }, [tagCloud, presetFormTags])
   const customRange = useMemo(() => {
     if (dateRange !== 'custom') return null
     return { start: customStartDate || null, end: customEndDate || null }
@@ -574,8 +613,31 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
   const customRangeNorm = useMemo(() => {
     return normalizeCustomDateRange(customRange)
   }, [customRange])
+  const tagStatBase = useMemo(
+    () => filterTasks(tasks, { filter: 'all', q, division, sortBy, tag: 'all', tagMode, dateRange, customRange, customDivPresets }),
+    [tasks, q, division, sortBy, dateRange, customRange, customDivPresets]
+  )
+  const tagCloud = useMemo(() => computeTagCloud(tagStatBase, { divisionFilter: 'all', customDivPresets }), [tagStatBase, customDivPresets])
 
-  const dateStats = useMemo(() => computeDateRangeStats(tasks, { customRange }), [tasks, customRange])
+  const selectableTags = useMemo(() => {
+    const map = new Map()
+    tagCloud.forEach(t => map.set(t.tag, t.label))
+    presetFormTags.forEach(t => {
+      if (!map.has(t)) map.set(t, t)
+    })
+    return Array.from(map.entries()).map(([tag, label]) => ({ tag, label }))
+  }, [tagCloud, presetFormTags])
+
+  // Siklus 790 — statistik rentang tanggal di dropdown dihitung dari BASIS
+  // filter aktif TANPA rentang tanggal itu sendiri (q pencarian, tag, divisi).
+  // Dulu dateStats dihitung dari seluruh tasks: saat pencarian 'Docker' aktif,
+  // opsi 'Hari Ini (4)' tetap menampilkan angka global padahal hasil terlihat
+  // hanya 2 — angka dropdown tidak cocok dgn list.
+  const dateStatBase = useMemo(
+    () => filterTasks(tasks, { filter: 'all', q, division, sortBy, tag: selectedTag, tagMode, dateRange: 'all', customRange: undefined, customDivPresets }),
+    [tasks, q, division, sortBy, selectedTag, tagMode, customDivPresets]
+  )
+  const dateStats = useMemo(() => computeDateRangeStats(dateStatBase, { customRange }), [dateStatBase, customRange])
   const kanbanGroups = useMemo(
     () => groupTasksByKanbanColumn(tasks, q, division, sortBy, selectedTag, tagMode, dateRange, undefined, customRange, customDivPresets),
     [tasks, q, division, sortBy, selectedTag, tagMode, dateRange, customRange, customDivPresets]
@@ -585,7 +647,23 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
   }, [kanbanGroups])
   const metrics = useMemo(() => computeSprintMetrics(tasks, division, customDivPresets), [tasks, division, customDivPresets])
   const overallMetrics = useMemo(() => computeSprintMetrics(tasks), [tasks])
-  const priorityBreakdown = useMemo(() => computePriorityBreakdown(tasks, division, customDivPresets), [tasks, division, customDivPresets])
+  // Siklus 790 — tombol 🔥 urgent juga dari BASIS filter aktif (q, tag,
+  // rentang tanggal, divisi): saat pencarian aktif, angka 🔥 harus cocok
+  // dgn hasil terlihat, bukan jumlah urgent global.
+  // Siklus 787 — angka chip filter status kini dihitung dari BASIS filter aktif
+  // (q pencarian, tag, rentang tanggal, divisi) TANPA filter status itu sendiri.
+  // Dulu count(s) hanya memperhitungkan divisi: saat pencarian/tag/tanggal aktif,
+  // chip menampilkan angka global (mis. 'Semua 17') padahal list hanya berisi 2 —
+  // angka chip tidak cocok dgn hasil yang terlihat.
+  const countBase = useMemo(
+    () => filterTasks(tasks, { filter: 'all', q, division, sortBy, tag: selectedTag, tagMode, dateRange, customRange, customDivPresets }),
+    [tasks, q, division, sortBy, selectedTag, tagMode, dateRange, customRange, customDivPresets]
+  )
+  const count = s => (s === 'all' ? countBase.length : countBase.filter(t => normalizeTaskStatus(t.status) === s).length)
+  const priorityBreakdown = useMemo(
+    () => computePriorityBreakdown(countBase, division, customDivPresets),
+    [countBase, division, customDivPresets]
+  )
   const searchStats = useMemo(
     () => calcSearchStats(tasks, q, { division, tag: selectedTag, tagMode }),
     [tasks, q, division, selectedTag, tagMode]
@@ -595,7 +673,6 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
     () => filterTasks(tasks, { filter, q, division, sortBy, tag: selectedTag, tagMode, dateRange, customRange, customDivPresets }),
     [tasks, filter, q, division, sortBy, selectedTag, tagMode, dateRange, customRange, customDivPresets]
   )
-  const count = s => (tasks || []).filter(t => (s === 'all' || normalizeTaskStatus(t.status) === s) && (isDivAll || matchTaskDivision(t, division, customDivPresets))).length
 
   const exportableTasks = useMemo(() => {
     if (!tasks) return []
@@ -742,7 +819,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
               }} style={{ marginBottom: 10 }}>← Kembali</button>
               <h3 style={{ fontSize: 15, marginBottom: 6 }}>#{normalizeClipText(sel.id)} {normalizeClipText(sel.title)}</h3>
               <p className="note" style={{ marginBottom: 8 }}>
-                Agent: {normalizeSecondary(sel.agent_id) || '—'} · Role: {normalizeSecondary(sel.role) || '—'} ({getTaskRoleLabel(sel.role)}) · Prioritas: <b style={{ color: getTaskPriorityInfo(sel.priority).color }}>{getTaskPriorityInfo(sel.priority).icon} {getTaskPriorityInfo(sel.priority).label}</b> · <b style={{ color: stLookup(sel.status)[1] }}>{stLookup(sel.status)[0] || normalizeSecondary(sel.status)}</b>{parseTaskTimestamp(sel) ? <> · Waktu: <b>{formatTaskDate(sel)}</b></> : null}
+                Agent: {normalizeSecondary(sel.agent_id) || '—'} · Role: {normalizeSecondary(sel.role) || '—'} ({getTaskRoleLabel(sel.role)}){projectLabel ? <> · Proyek: <b>{normalizeClipText(projectLabel)}</b></> : null} · Prioritas: <b style={{ color: getTaskPriorityInfo(sel.priority).color }}>{getTaskPriorityInfo(sel.priority).icon} {getTaskPriorityInfo(sel.priority).label}</b> · <span className="kanban-status-badge" style={{ color: stLookup(sel.status)[1] }}>{stLookup(sel.status)[0] || normalizeSecondary(sel.status)}</span>{parseTaskTimestamp(sel) ? <> · Waktu: <b>{formatTaskDate(sel)}</b></> : null}
               </p>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
                 <button
@@ -790,13 +867,58 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                   </button>
                 )}
               </div>
-              {(() => { const fl = parseFileList(sel.files); return fl.length > 0 && <><label className="note">File dihasilkan</label><pre className="note" style={{ whiteSpace: 'pre-wrap', margin: '4px 0 10px', color: NOTE_TEXT }}>{fl.join('\n')}</pre></> })()}
-              {sel.review && <><label className="note">Ulasan QA</label><div className="msg" style={{ maxWidth: '100%', marginTop: 4, fontSize: 13 }}>{normalizeClipText(sel.review)}</div></>}
+              {(() => {
+                // Siklus 795 — badge metadata kini membaca detail API juga:
+                // list poll ramping bisa tanpa files/review sedangkan
+                // GET /tasks/{id} memuat keduanya → gabungkan sumber.
+                const mergedBadgesSource = detail ? { ...sel, files: detail.files ?? sel.files, review: detail.review ?? sel.review } : sel
+                const detailBadges = getTaskCardBadges(mergedBadgesSource)
+                if (!(detailBadges.fileCount > 0 || detailBadges.hasReview)) return null
+                return (
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center', margin: '4px 0 10px', flexWrap: 'wrap' }}>
+                    <label className="note" style={{ margin: 0 }}>Metadata</label>
+                    {detailBadges.fileCount > 0 && (
+                      <span className="kanban-file-badge" title={`${detailBadges.fileCount} file dihasilkan`}>
+                        📁 {detailBadges.fileCount}
+                      </span>
+                    )}
+                    {detailBadges.hasReview && (
+                      <span className="kanban-qa-badge" title="Ada ulasan QA">
+                        💬 QA
+                      </span>
+                    )}
+                  </div>
+                )
+              })()}
+              {detail?.review && <><label className="note">Ulasan QA</label><div className="msg" style={{ maxWidth: '100%', marginTop: 4, fontSize: 13 }}>{normalizeSecondary(detail.review)}</div></>}
+              {!detail?.review && sel.review && <><label className="note">Ulasan QA</label><div className="msg" style={{ maxWidth: '100%', marginTop: 4, fontSize: 13 }}>{normalizeSecondary(sel.review)}</div></>}
               {/* Siklus 236 — Brief & Hasil Agen: sumber detail GET /tasks/{id}
                   (prompt/result hanya di sana; list poll ramping tanpa keduanya).
                   fallback sel menjaga tampilan bila detail gagal dimuat. */}
               {(detail?.prompt ?? sel.prompt) && <><label className="note">Brief</label><div className="msg" style={{ maxWidth: '100%', marginTop: 4, fontSize: 13, whiteSpace: 'pre-wrap' }}>{normalizeSecondary(detail?.prompt ?? sel.prompt)}</div></>}
-              {(detail?.result ?? sel.result) && <><label className="note">Hasil Agen</label><div className="msg" style={{ maxWidth: '100%', marginTop: 4, fontSize: 13, whiteSpace: 'pre-wrap' }}>{normalizeSecondary(detail?.result ?? sel.result)}</div></>}
+              {(() => {
+                const resultText = detail?.result ?? sel.result
+                if (!resultText) return null
+                const failed = normalizeTaskStatus(sel.status) === 'failed'
+                const done = normalizeTaskStatus(sel.status) === 'done'
+                return (
+                  <>
+                    <label
+                      className="note"
+                      style={{ color: failed ? TASK_STATUS_COLORS.failed : done ? TASK_STATUS_COLORS.done : NOTE_TEXT }}
+                    >
+                      Hasil Agen — {failed ? 'Gagal' : done ? 'Berhasil' : 'Status'}
+                    </label>
+                    <div
+                      className="msg"
+                      role={failed ? 'alert' : 'status'}
+                      style={{ maxWidth: '100%', marginTop: 4, fontSize: 13, whiteSpace: 'pre-wrap', borderLeft: `3px solid ${failed ? TASK_STATUS_COLORS.failed : done ? TASK_STATUS_COLORS.done : 'transparent'}`, paddingLeft: 8 }}
+                    >
+                      {normalizeSecondary(resultText)}
+                    </div>
+                  </>
+                )
+              })()}
               {(() => {
                 const selBadges = getTaskCardBadges(sel)
                 return selBadges.tags.length > 0 ? (
@@ -1664,6 +1786,9 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                                   <div className="kanban-card-meta">
                                     <div style={{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
                                       <span className="kanban-role-badge" style={{ color: badges.roleColor }}>{badges.roleLabel}</span>
+                                      {taskProjectLabel(t) && (
+                                        <span className="kanban-project-badge" title={`Proyek: ${normalizeClipText(taskProjectLabel(t))}`}>{normalizeClipText(taskProjectLabel(t))}</span>
+                                      )}
                                       {badges.tags.slice(0, 2).map((tg) => {
                                         const isTagAct = activeTags.includes(tg.tag)
                                         return (
@@ -1732,6 +1857,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                 <div style={{ overflowY: 'auto', padding: '0 12px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {list.map(t => {
                     const prio = getTaskPriorityInfo(t.priority)
+                    const rowBadges = getTaskCardBadges(t)
                     return (
                       <button
                         key={`t-${normalizeClipText(t.id)}`}
@@ -1769,10 +1895,46 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                             </span>
                           )}
                         </div>
-                        <div className="note">{normalizeSecondary(t.agent_id) || 'unassigned'} · {stLookup(t.status)[0] || normalizeSecondary(t.status)}</div>
-                        {(() => {
-                          const rowBadges = getTaskCardBadges(t)
-                          return rowBadges.tags.length > 0 ? (
+                        <div className="note">{normalizeSecondary(t.agent_id) ? (
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            className="kanban-card-agent-btn"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              if (typeof window !== 'undefined' && window.__focusAgent) window.__focusAgent(t.agent_id)
+                              else if (typeof window !== 'undefined' && window.__wfsSceneSelect) window.__wfsSceneSelect(t.agent_id)
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.stopPropagation()
+                                e.preventDefault()
+                                if (typeof window !== 'undefined' && window.__focusAgent) window.__focusAgent(t.agent_id)
+                                else if (typeof window !== 'undefined' && window.__wfsSceneSelect) window.__wfsSceneSelect(t.agent_id)
+                              }
+                            }}
+                            title={`Fokus kamera 3D ke meja agen ${normalizeClipText(t.agent_id)}`}
+                            aria-label={`Fokus kamera 3D ke agen ${normalizeClipText(t.agent_id)}`}
+                          >🎯 {normalizeSecondary(t.agent_id)}</span>
+                        ) : 'unassigned'}{parseTaskTimestamp(t) ? <> · {formatTaskDate(t)}</> : null}</div>
+                        <div style={{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap', marginTop: 3 }}>
+                          <span className="kanban-role-badge" style={{ color: rowBadges.roleColor }}>{rowBadges.roleLabel}</span>
+                          {taskProjectLabel(t) && (
+                            <span className="kanban-project-badge" title={`Proyek: ${normalizeClipText(taskProjectLabel(t))}`}>{normalizeClipText(taskProjectLabel(t))}</span>
+                          )}
+                          <span className="kanban-status-badge" style={{ color: stLookup(t.status)[1] || UNKNOWN_STROKE }}>{stLookup(t.status)[0] || normalizeSecondary(t.status)}</span>
+                          {rowBadges.fileCount > 0 && (
+                            <span className="kanban-file-badge" title={`${rowBadges.fileCount} file dihasilkan`}>
+                              📁 {rowBadges.fileCount}
+                            </span>
+                          )}
+                          {rowBadges.hasReview && (
+                            <span className="kanban-qa-badge" title="Ada ulasan QA">
+                              💬 QA
+                            </span>
+                          )}
+                        </div>
+                        {rowBadges.tags.length > 0 ? (
                             <div style={{ display: 'flex', gap: 4, alignItems: 'center', marginTop: 3, flexWrap: 'wrap' }}>
                               {rowBadges.tags.slice(0, 3).map((tg) => {
                                 const isTagAct = activeTags.includes(tg.tag)
@@ -1801,9 +1963,16 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                                   </span>
                                 )
                               })}
+                              {rowBadges.tags.length > 3 && (
+                                <span
+                                  className="kanban-tag-badge-more"
+                                  title={rowBadges.tags.slice(3).map((tg) => `#${normalizeClipText(tg.label)}`).join(', ')}
+                                >
+                                  +{rowBadges.tags.length - 3}
+                                </span>
+                              )}
                             </div>
-                          ) : null
-                        })()}
+                          ) : null}
                       </button>
                     )
                   })}

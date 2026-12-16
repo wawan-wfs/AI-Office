@@ -156,6 +156,18 @@ export default function ShConsole({ show, onClose }) {
       setTasks(d.tasks || []); setErr('')
     } catch (e) { if (!guardTab('tasks', rid)) return; setErr(normErr(e.message)) }
   }, [])
+  // Siklus 804 — nama proyek readabel di baris Tasks, paritas TaskBoard 797 /
+  // TeamStats 800 / Dashboard 799: field task.project bisa id numerik ('6') —
+  // resolver pakai daftar `projects` yang SUDAH dimuat ShConsole (tanpa fetch
+  // tambahan, agar pola loader/rid guard tab tak berubah).
+  const resolveProjectLabel = (raw) => {
+    if (!raw) return null
+    const s = String(raw).trim()
+    if (!s) return null
+    if (!/^\d+$/.test(s)) return s
+    const hit = (Array.isArray(projects) ? projects : []).find(p => String(p?.id) === s)
+    return hit?.name ? String(hit.name) : s
+  }
   const loadAgents = useCallback(async () => {
     const rid = ++tabRid.current.agents
     try {
@@ -485,6 +497,11 @@ export default function ShConsole({ show, onClose }) {
                     <div style={{ flex: 1 }}>
                       <div style={{ color: BRIGHT_TEXT }}>#{normalizeClipText(t.id)} {normalizeClipText(t.title)}</div>
                       <div style={{ fontSize: 12, color: MUTED_TEXT }}>role: {normalizeSecondary(t.role) || '—'} · agent: {normalizeSecondary(t.agent_id) || '—'} · dibuat {formatTaskDate(t)}{(() => { const up = formatTaskUpdated(t); return up && up !== formatTaskDate(t) ? ` · diperbarui ${up}` : ''; })()}</div>
+                      {resolveProjectLabel(t.project) && (
+                        <div style={{ marginTop: 2 }}>
+                          <span className="kanban-project-badge" title={`Proyek: ${resolveProjectLabel(t.project)}`}>{resolveProjectLabel(t.project)}</span>
+                        </div>
+                      )}
                     </div>
                     <span style={STYLE.tag}>{taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status)}</span>
                     {/* siklus 589: satu perbandingan ternormalisasi (paritas 586-588); label 605 delegasi 373 */}
@@ -776,6 +793,13 @@ function Overview({ ov, liveLogs, esState }) {
             </div>
           )}
           {(liveLogs && liveLogs.length) ? null : (ov.recent_logs || []).length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada log.</div>}
+          {/* siklus 778: liveLogs dibatasi 30 entri (setLiveLogs slice(0,30)) —
+              saat batas tercapai, log lebih lama hilang diam-diam; beri notice */}
+          {liveLogs && liveLogs.length >= 30 && (
+            <div style={{ fontSize: 11, color: FAINT_META, marginBottom: 6 }} data-testid="live-log-cap" role="note">
+              Menampilkan 30 log terbaru dari sesi ini — log lebih lama tidak disimpan di klien.
+            </div>
+          )}
           {(liveLogs && liveLogs.length ? liveLogs : (ov.recent_logs || [])).map((l) => (
             <div key={`lg-${normalizeClipText(l.id)}`} style={STYLE.logLine}><b>{normalizeSecondary(l.level) || 'INFO'}</b> · {normalizeSecondary(l.message)} <span style={{ color: FAINT_META }}>({normalizeSecondary(l.source) || 'system'})</span></div>
           ))}

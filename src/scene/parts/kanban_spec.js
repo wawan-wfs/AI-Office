@@ -3,7 +3,7 @@
 
 import { TEAMS, findTeamByRole, findTeamByAgent, computeTeamStats } from './team_spec.js';
 import { parseFileList } from '../../lib/files.js';
-import { isTaskInDateRange, DATE_RANGE_PRESETS, parseTaskTimestamp } from '../../lib/kanban_date.js';
+import { isTaskInDateRange, DATE_RANGE_PRESETS, parseTaskTimestamp, parseTimestampMs } from '../../lib/kanban_date.js';
 import { taskStatusColor } from '../../lib/task_status_colors.js';
 import { normalizeClipText } from '../../lib/clip.js';
 import {
@@ -60,6 +60,7 @@ export const PRIORITY_CONFIG = Object.fromEntries(Object.entries({
 export const SORT_OPTIONS = [
   { key: 'newest', label: 'Terbaru', icon: '🕒' },
   { key: 'oldest', label: 'Terlama', icon: '⏳' },
+  { key: 'updated', label: 'Baru Diubah', icon: '✏️' },
   { key: 'priority', label: 'Prioritas', icon: '🔥' },
   { key: 'title', label: 'Judul (A-Z)', icon: '🔤' },
   { key: 'agent', label: 'Agen (A-Z)', icon: '👤' },
@@ -617,6 +618,16 @@ export function computePriorityBreakdown(tasks, divisionFilter = 'all', customDi
   return counts;
 }
 
+/** Siklus 788 — nilai updated_at task (ms) atau NULL bila tak ada/tak valid.
+ * Satu sumber untuk sort 'updated'; memakai parser timestamp satu-sumber. */
+function updatedSortValue(task) {
+  if (!task || typeof task !== 'object') return null;
+  const raw = task.updated_at ?? task.updatedAt;
+  if (raw == null || raw === '') return null;
+  const ts = parseTimestampMs(raw);
+  return ts != null ? ts : null;
+}
+
 export function extractTaskSortValue(task) {
   if (!task || typeof task !== 'object') return 0;
   // Siklus 489: timestamp task satu sumber via parseTaskTimestamp (kanban_date)
@@ -680,6 +691,18 @@ export function sortTasks(tasks, sortBy = 'newest') {
         if (typeof valA === 'number' && typeof valB === 'number') {
           return valB - valA;
         }
+        return String(b?.id ?? '').localeCompare(String(a?.id ?? ''));
+      });
+
+    case 'updated':
+      return copy.sort((a, b) => {
+        const updA = updatedSortValue(a);
+        const updB = updatedSortValue(b);
+        if (updA != null && updB != null) return updB - updA;
+        // Task tanpa updated_at: jatuh ke urutan terbaru (createdAt/ID)
+        const valA = extractTaskSortValue(a);
+        const valB = extractTaskSortValue(b);
+        if (typeof valA === 'number' && typeof valB === 'number') return valB - valA;
         return String(b?.id ?? '').localeCompare(String(a?.id ?? ''));
       });
 
@@ -809,6 +832,42 @@ export const DIVISION_PRESETS = [
 ];
 
 export const CUSTOM_DIV_PRESET_STORAGE_KEY = 'wfs_custom_division_presets';
+
+// Siklus 789 — persistensi preferensi papan task (viewMode & sortBy).
+// Dulu setiap buka papan selalu reset ke 'list' + 'newest': pengguna yang
+// memilih Kanban / sort 'Baru Diubah' harus memilih ulang tiap sesi.
+export const TASKBOARD_PREFS_STORAGE_KEY = 'wfs_taskboard_prefs';
+
+const TASKBOARD_PREF_VIEW_MODES = ['list', 'kanban'];
+
+export function loadTaskBoardPrefs(storage = (typeof localStorage !== 'undefined' ? localStorage : null)) {
+  const empty = { viewMode: null, sortBy: null };
+  if (!storage || typeof storage.getItem !== 'function') return empty;
+  try {
+    const raw = storage.getItem(TASKBOARD_PREFS_STORAGE_KEY);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return empty;
+    const viewMode = TASKBOARD_PREF_VIEW_MODES.includes(parsed.viewMode) ? parsed.viewMode : null;
+    const sortBy = SORT_OPTIONS.some((o) => o.key === parsed.sortBy) ? parsed.sortBy : null;
+    return { viewMode, sortBy };
+  } catch {
+    return empty;
+  }
+}
+
+export function saveTaskBoardPrefs(storage = (typeof localStorage !== 'undefined' ? localStorage : null), prefs = {}) {
+  if (!storage || typeof storage.setItem !== 'function') return false;
+  try {
+    const viewMode = TASKBOARD_PREF_VIEW_MODES.includes(prefs.viewMode) ? prefs.viewMode : null;
+    const sortBy = SORT_OPTIONS.some((o) => o.key === prefs.sortBy) ? prefs.sortBy : null;
+    if (!viewMode && !sortBy) return false;
+    storage.setItem(TASKBOARD_PREFS_STORAGE_KEY, JSON.stringify({ viewMode, sortBy }));
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export const DIVISION_PRESET_ICONS = [
   '⚡', '🚀', '🛡️', '✨', '🎨', '⚙️', '🏢', '🧪', '🔒', '📦', '🎯', '💡',
