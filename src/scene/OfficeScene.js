@@ -1499,6 +1499,18 @@ window.__spawnBubble=(x,y,z,text,color,anchor)=>createBubble(x,y,z,text,color,an
             // gabung data via parts/running_tasks.js (murni, diuji unit) — dipakai autoTalk
             if(pollStopped)return; // guard kedua: fetch tasks juga bisa kejar scene mati
             window.__wfsRunningTasks={byAgent:buildRunningByAgent(agents,tasks)};
+            // Siklus 807: nama proyek utk bubble autoTalk — fetch best-effort
+            // SEKALI (bukan tiap poll); gateway offline → coba lagi poll depan.
+            if (!Array.isArray(window.__wfsProjectNames)) {
+              try{
+                const r4=await fetchWithTimeout('/wfs-api/projects');
+                if(!pollStopped){
+                  const p4=await r4.json();
+                  const arr=Array.isArray(p4?.projects)?p4.projects:(Array.isArray(p4)?p4:[]);
+                  if(arr.length)window.__wfsProjectNames=arr;
+                }
+              }catch{ /* best-effort */ }
+            }
           }catch{ /* respons non-JSON */ }
           // Siklus 532: metrik host NYATA utk monitor sysdash (window.__hostRes).
           // Fetch ketiga dalam poll gabungan (satu siklus 20 dtk, bukan interval
@@ -2439,7 +2451,7 @@ function autoTalk(){
   const activeAgents=agentData.filter(a=>a.state!=='offsite'&&(a.sittingChar.visible||a.walker.visible));
   if(activeAgents.length===0)return;
   const ad=activeAgents[Math.floor(Math.random()*activeAgents.length)];
-  const text=autoTalkText(ad,window.__wfsRunningTasks,window.__wfsAgentIdMap);
+  const text=autoTalkText(ad,window.__wfsRunningTasks,window.__wfsAgentIdMap,Math,window.__wfsProjectNames||null);
   if(!ad||text==null)return;
   const baseAy=(ad.walker.visible?ad.walker.position.y:ad.home.y)||0;
   const wp=ad.walker.visible?ad.walker.position:{x:ad.home.x,y:baseAy,z:ad.home.z};

@@ -17,11 +17,19 @@ function iso(offsetHours) {
   return new Date(Date.now() + offsetHours * 3600 * 1000).toISOString()
 }
 
+// Jangkar tengah hari ini: hasil uji tidak flaky bila dijalankan dini hari
+// (dulu iso(-2) bisa jatuh kemarin saat run sekitar 00:00-02:00).
+function isoToday(offsetHours) {
+  const noon = new Date()
+  noon.setHours(12, 0, 0, 0)
+  return new Date(noon.getTime() + offsetHours * 3600 * 1000).toISOString()
+}
+
 const TASKS = [
-  { id: 't1', title: 'Deploy pipeline Docker', status: 'pending', agent_id: 'alfa-01', role: 'backend', priority: 'urgent', created_at: iso(0) },
-  { id: 't2', title: 'Docker compose refactor', status: 'done', agent_id: 'alfa-01', role: 'backend', priority: 'urgent', created_at: iso(-48) },
-  { id: 't3', title: 'Audit keamanan gateway', status: 'running', agent_id: 'bravo-02', role: 'security', priority: 'high', created_at: iso(-2) },
-  { id: 't4', title: 'Cleanup log basi', status: 'failed', agent_id: 'bravo-02', role: 'security', priority: 'normal', created_at: iso(-72) },
+  { id: 't1', title: 'Deploy pipeline Docker', status: 'pending', agent_id: 'alfa-01', role: 'backend', priority: 'urgent', created_at: isoToday(0) },
+  { id: 't2', title: 'Docker compose refactor', status: 'done', agent_id: 'alfa-01', role: 'backend', priority: 'urgent', created_at: isoToday(-48) },
+  { id: 't3', title: 'Audit keamanan gateway', status: 'running', agent_id: 'bravo-02', role: 'security', priority: 'high', created_at: isoToday(-2) },
+  { id: 't4', title: 'Cleanup log basi', status: 'failed', agent_id: 'bravo-02', role: 'security', priority: 'normal', created_at: isoToday(-72) },
 ]
 
 afterEach(cleanup)

@@ -34,8 +34,10 @@ describe('aria-describedby error panel (siklus 578)', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy())
     expect(dlg.getAttribute('aria-describedby')).toBe('pp-err')
     expect(dlg.contains(document.getElementById('pp-err'))).toBe(true)
-    // pulih
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ tasks: { total: 0, done: 0, running: 0, review: 0, failed: 0, pending: 0, recent: [] }, saas: { online: false, stats: {}, tenants: [] }, agents: [] }) })))
+    // pulih — stub backend SEHAT (online:true): cabang "Backend SaaS tidak
+    // merespons" (role=alert sejak siklus 816) tidak boleh ikut ter-render,
+    // kalau tidak queryByRole('alert') menangkap alert SaaS-offline basi.
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ tasks: { total: 0, done: 0, running: 0, review: 0, failed: 0, pending: 0, recent: [] }, saas: { online: true, stats: { conversations: 0, messages: 0 }, tenants: [] }, agents: [] }) })))
     fireEvent.click(screen.getByText('Coba lagi'))
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
     expect(dlg.getAttribute('aria-describedby')).toBeNull()

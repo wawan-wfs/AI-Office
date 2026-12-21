@@ -40,7 +40,7 @@ export default class ErrorBoundary extends React.Component {
     if (this.state.err) {
       const msg = String(this.state.err && this.state.err.message || this.state.err)
       return (
-        <div className="error-boundary" role="alert">
+        <div className="error-boundary" role="alert" aria-describedby="eb-msg">
           <h1>Terjadi kesalahan tampilan</h1>
           <p>
             Bagian antarmuka mengalami error, tapi kantor 3D masih berjalan.

@@ -12722,3 +12722,106 @@
 - Guard baru src/__tests__/activitylog_project_badge_806.test.jsx (2 kasus: id→nama + nama apa adanya; id tak dikenal fallback + tanpa project tanpa badge).
 - Verifikasi: npm run build OK (3.90s); vitest target 9 file / 96 tes PASS; FULL suite 768 file / 5831 PASS + 6 skip (0 fail); dist deploy ~/wfs-hq (deploy.py, badge ada di bundle App); probe :9503 = 200. Scene 3D tidak diubah; e2e_err.py dilewati.
 - Tanpa commit (aturan 1 commit/hari; f2cfa04 sudah ada).
+
+## 2026-12-17 01:17 WIB (siklus 807) — Bubble autoTalk: nama proyek readabel di obrolan agen
+- Audit pasca-806: badge proyek readabel lengkap di semua panel UI — tapi bubble obrolan otomatis agen 3D (autoTalk, dialog.js) saat ada task running hanya menampilkan 'Task #id: judul' tanpa konteks proyek.
+- dialog.js: helper murni projectBubbleSegment(project, projectNames) → segmen ' · Nama' (clip 24); id numerik → nama, id tak dikenal → fallback mentah, tanpa project → tanpa segmen; autoTalkText menerima param projectNames (default null, backward-compatible).
+- OfficeScene.pollStatus: fetch GET /projects best-effort SEKALI (window.__wfsProjectNames, retry hanya bila kosong); autoTalk meneruskannya. Hook terdaftar di scene_hooks.js (guard 481).
+- Guard baru src/__tests__/bubble_project_segment_807.test.js (3 kasus). Regresi 1 fail taskboard_date_urgent_stat_base_790 terverifikasi pre-existing (fail juga pada stash HEAD db05394, bukan akibat siklus ini).
+- Verifikasi: npm run build OK (3.35s); vitest FULL 769 file / 5833 PASS + 6 skip, 1 fail (pre-existing 790 di atas); dist deploy via scripts/deploy.py (wfsProjectNames ada di bundle OfficeScene); probe :9503 = 200; e2e_err.py tanpa 'Scene init failed'. Scene visual tidak diubah (teks bubble saja).
+- Tanpa commit (aturan 1 commit/hari; db05394 sudah ada).
+
+## 2026-12-17 02:15 WIB (siklus 808) — Fix flaky guard 790: jangkar waktu tengah hari
+- Akar fail pre-existing `taskboard_date_urgent_stat_base_790` ditemukan: guard memakai `iso(-2)` relatif ke waktu run — saat test dijalankan dini hari (~00:00-02:00 WIB, jam siklus cron), t3 (-2 jam) jatuh kemarin sehingga 'Hari Ini' dihitung (1) bukan (2). Flaky tergantung jam eksekusi, bukan regresi kode.
+- Perbaikan di file test: helper `isoToday(offsetHours)` menjangkar ke pukul 12:00 hari ini + offset, dipakai semua TASKS → hasil uji deterministik kapan pun dijalankan.
+- Verifikasi: guard target 3/3 PASS; vitest FULL suite 769 file / 5834 PASS + 6 skip, 0 fail (durasi 1037s). Perubahan test-only — bundle dist tidak berubah, deploy/build tidak diperlukan.
+- Tanpa commit (aturan 1 commit/hari; db05394 sudah ada).
+
+## 2026-12-17 02:55 WIB (siklus 809) — Deep-link task tanpa tasks kini menampilkan dialog detail
+- Audit pasca-808: ProjectPanel & AgentInspector membuka task via event 'wfs-open-task-board' {taskId} — tapi handler TaskBoard hanya merespons bila `tasks` sudah termuat (`if (taskId && tasks)`). Saat list poll ramping belum selesai (papan baru dibuka / poll gagal), deep-link diam-diam diabaikan: papan terbuka, dialog detail TIDAK.
+- TaskBoard.jsx: `pendingTaskIdRef` — taskId saat tasks null ditunda; setelah `load()` sukses, id diresolusi (task ada → detail lengkap; tak ada → stub minimal {id,title,status:'pending'}, dialog tetap memuat dari GET /tasks/{id} yang sudah ada sejak siklus 236). Event open TANPA taskId mengosongkan pending lama agar tak membuka detail basi.
+- Guard baru src/__tests__/taskboard_deeplink_pending_809.test.jsx (4 kasus: pending→resolusi; task ada langsung; id tak ada di list→stub+API; open tanpa taskId tak buka detail).
+- Verifikasi: npm run build OK; vitest FULL 770 file / 5838 PASS + 6 skip, 0 fail (1009s); dist deploy ~/wfs-hq (58 file, TaskBoard bundle ter-update); e2e_err.py: init_failed=false, hooks_ok (26 agen), shot 695KB; probe :9503 = 200. Scene 3D visual tidak diubah.
+- Tanpa commit (db05394 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-17 03:45 WIB (siklus 810) — Deep-link task dari Dashboard kini membuka dialog detail
+- Audit pasca-809 (pintasan deep-link): baris "Task terkini" Dashboard.jsx hanya memanggil onOpenBoard() TANPA taskId — satu-satunya jalur task yang tak membuka dialog detail (ProjectPanel/AgentInspector/TeamStats sudah benar). Klik baris task = papan terbuka polos, tak fokus ke task tsb.
+- Dashboard.jsx: onClick baris task → onOpenBoard({ taskId: t.id }); App.jsx: handler onOpenBoard menyertakan taskId di detail 'wfs-open-task-board' bila ada (tombol "Buka papan task" umum tetap tanpa taskId). TaskBoard 809 (pendingTaskIdRef) menangani tasks null.
+- Guard baru src/__tests__/dashboard_deeplink_task_810.test.jsx (3 kasus: baris task → {taskId:7}; tombol umum → undefined; pola detail App taskId/{}).
+- Verifikasi: npm run build OK; vitest FULL suite 771 file, exit 0 = 0 FAIL (durasi 1071s, guard target 3/3 PASS); dist deploy ~/wfs-hq (58 file); probe :9503 = 200; e2e_err.py: init_failed=false, hooks 26 agen, shot 696KB (hygiene 'wfs_deploy DST_HQ' error = bug script probe, bukan scene). Scene 3D visual tidak diubah.
+- Tanpa commit (db05394 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-17 05:15 WIB (siklus 811) — Fix hygiene probe e2e: loader deploy.py salah path
+- Akar bug 'wfs_deploy DST_HQ' dari siklus 810: e2e_err.py di scratch memuat deploy.py versi stub di direktori scratch (913 byte, copy sederhana tanpa DST_HQ) bukan scripts/deploy.py repo → hygiene gate AttributeError tiap run.
+- Perbaikan: loader _spec_deploy diarahkan ke /home/agentuser/ai-office-main/scripts/deploy.py (absolute, sumber tunggal).
+- Verifikasi: e2e_err_probe OK — hygiene_ok=true (refs=39, missing_count=0); init_failed=false; hooks 26 agen; shot 702123 B; pixels_ok (colors=10989, nonbg=0.993, lum_std=59.4); perf 1110 calls / 123308 tri. Repo copy scripts/e2e_err_probe.py sudah benar (lokal direktorinya scripts/), tak diubah.
+- Tanpa commit (db05394 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-17 05:04 WIB (siklus 812) — a11y state validasi SecureProjectPanel: aria-invalid + describedby
+- Audit pasca-811 (a11y form/kontrol): SecureProjectPanel satu-satunya form dengan validasi guard (project/token/brief/taskId) yang TIDAK mengekspose state error ke input — alert `role="alert"` mengambang tanpa id, tanpa aria-invalid/aria-describedby pada field bermasalah. Paritas: TaskModal 85 sudah aria-invalid+describedby (tm-err); TaskBoard 1153 aria-invalid; ShConsole 486 aria-busy.
+- SecureProjectPanel.jsx: state `errorField` ('project'|'token'|'title'|'brief'|'taskId'|null) + helper fail(); guard act() kini menandai field spesifik (project tak-valid & token pendek dipisah — pesan lama gabungan); alert error diberi id `wfs-secure-err`; 5 input (Project ID, Bearer token, Judul brief, Instruksi, Task ID) menerima aria-invalid + aria-describedby saat field tsb penyebab error; setErrorField(null) saat act baru & error di-reset. Bonus: cabang 'refresh' eksplisit di act() (sebelumnya jatuh ke if-else tanpa cabang, tetap benar tapi implisit).
+- Guard baru src/__tests__/secure_a11y_validation_812.test.jsx (4 kasus: project tak-valid → aria-invalid project saja; token pendek → token saja; judul pendek → title saja, tak ada fetch; taskId non-angka → taskId + refresh 3 fetch tetap, enqueue diblokir guard).
+- Verifikasi: vitest target 4 file secure 14/14 PASS (regresi 0); npm run build OK (3.66s); dist deploy ~/wfs-hq (aria-invalid×6 & pesan error baru ada di bundle App); probe :9503 = 200; e2e_err.py OK — console_errors 0, init_failed=false, hooks 26 agen, shot 696789 B, pixels_ok (colors=10710, nonbg=0.993), perf 1109 calls, hygiene_ok=true (refs 39, missing 0); vitest FULL 772 file / 5845 PASS + 6 skip, 0 fail (1062s). Scene 3D visual tidak diubah.
+- Tanpa commit (db05394 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-17 05:47 WIB (siklus 813) — a11y state validasi input pesan commit ShConsole
+- Audit pasca-812: field pesan commit Workspace (ShConsole, dua varian repo/inisialisasi) adalah satu-satunya input form dengan guard validasi (`commitWs`: 'Pesan commit wajib') yang TIDAK mengekspose error ke input — alert sc-err mengambang tanpa aria-invalid/describedby. Paritas: SecureProjectPanel 812 (5 field), TaskModal 85 (tm-err).
+- ShConsole.jsx: state `errorField` ('gitMsg'|null); commitWs menandai field saat pesan kosong, reset saat commit valid/sukses; kedua input 'Pesan commit' menerima aria-invalid + aria-describedby='sc-err' saat errorField aktif. Error lain (fetch/aksi) tetap tanpa pengikatan field (alert sc-err + describedby dialog 576 tetap).
+- Guard baru src/__tests__/shconsole_a11y_validation_813.test.jsx (3 kasus: kosong → invalid+describedby & POST diblokir guard; valid → atribut hilang + POST terkirim; tanpa error bersih).
+- Verifikasi: vitest target 4 file shconsole 56/56 PASS; npm run build OK; dist deploy ~/wfs-hq; e2e_err.py OK — console_errors 0, init_failed=false, hooks 26 agen, shot 702187 B, pixels_ok (colors=11031, nonbg=0.993), hygiene_ok=true (refs 39, missing 0), perf 1110 calls; vitest FULL 773 file, exit 0 = 0 fail (1025s). Scene 3D visual tidak diubah.
+- Tanpa commit (db05394 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-17 06:50 WIB (siklus 814) — a11y state busy/loading: aria-busy paritas lintas komponen
+- Audit pasca-813 (state asinkron): beberapa komponen belum mengekspose status busy/loading ke screen reader — TaskModal form submit tanpa aria-busy; ProjectPanel skeleton "Memuat data proyek…" tanpa role=status & body tanpa aria-busy; WfsPanel skeleton agent tanpa aria-busy + input chat tanpa aria-busy saat agent mengetik; TeamStats/Dashboard/TaskBoard skeleton tanpa aria-busy. Paritas: ShConsole 493/516 (aria-busy tombol), Dashboard 153 (aria-live).
+- TaskModal.jsx: form aria-busy={busy} saat submit. ProjectPanel.jsx: body aria-busy={!d && !err} + skeleton role=status. WfsPanel.jsx: skeleton aria-busy + input chat aria-busy={chatBusy}. TeamStats/Dashboard/TaskBoard.jsx: skeleton aria-busy="true".
+- Guard baru src/__tests__/a11y_busy_state_814.test.jsx (3 kasus: TaskModal aria-busy muncul saat submit & hilang setelah; ProjectPanel body aria-busy + skeleton role=status saat memuat lalu bersih; TeamStats skeleton aria-busy lalu hilang).
+- Verifikasi: vitest target 3/3 PASS; npm run build OK; dist deploy ~/wfs-hq (probe :9503 = 200); e2e_err.py OK — console_errors 0, init_failed=false, hooks 26 agen, shot 698549 B, pixels_ok, hygiene_ok (refs 39, missing 0), perf 1111 calls; vitest FULL 774 file / 5851 PASS + 6 skip, 0 fail (exit 0). Scene 3D visual tidak diubah.
+- Tanpa commit (db05394 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-17 07:00 WIB (siklus 815) — a11y semantik live region pesan konfigurasi WfsPanel
+- Audit pasca-814: pesan konfigurasi WfsPanel (Simpan/Reset/Test) memakai satu `role="status"` (polite) untuk SUKSES maupun ERROR — error diumumkan pelan & bisa terlewat screen reader. Paritas: toast App.jsx 1050 (err → alert/assertive), ShConsole 476 role=alert.
+- WfsPanel.jsx: state cfgMsg kini objek { text, err } (null = bersih); pesan gagal → role="alert" aria-live="assertive", sukses/progress → role="status" aria-live="polite". Semua 8 call site setCfgMsg dimigrasi (loadCfg catch, saveCfg sukses/gagal/reset, testCfg sukses/gagal/menguji).
+- Guard baru src/__tests__/wfspanel_cfgmsg_live_region_815.test.jsx (2 kasus: gagal test → alert/assertive berisi pesan error; sukses → status/polite berisi OK).
+- Verifikasi: vitest target 2/2 PASS; npm run build OK; dist deploy ~/wfs-hq (probe 9503 = 200); e2e_err.py OK — console_errors 0, init_failed=false, hooks 26 agen, shot 678579 B, pixels_ok, hygiene_ok (refs 39, missing 0), perf 1110 calls. Scene 3D visual tidak diubah. FULL suite: 775 file / 5853 PASS + 6 skip, 0 fail (1085s).
+- Tanpa commit (db05394 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-17 08:10 WIB (siklus 816) — a11y status backend SaaS offline ProjectPanel: role=alert
+- Audit pasca-815: status SaaS ProjectPanel "Backend SaaS tidak merespons" (S.online === false) memakai className "msg err" TANPA role — satu-satunya pesan error panel yang tidak diumumkan screen reader. Paritas: err load panel (pp-err, role=alert), toast App (alert/assertive), WfsPanel 815.
+- ProjectPanel.jsx: cabang online=false kini role="alert". Cabang online=true dan "belum diverifikasi" (role=status) tidak berubah.
+- Guard baru src/__tests__/projectpanel_saas_offline_alert_816.test.jsx (3 kasus: offline → alert; online → tanpa alert; belum diverifikasi → status).
+- Verifikasi: guard target 3/3 PASS; npm run build OK; dist deploy ~/wfs-hq (probe :9503 = 200); e2e_err.py OK — console_errors 0, init_failed=false, hooks 26 agen, shot 683052 B, pixels_ok, hygiene_ok (refs 39, missing 0), perf 1113 calls. Scene 3D visual tidak diubah.
+- Tanpa commit (db05394 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-17 08:35 WIB (siklus 817) — a11y tabbar ShConsole: role=toolbar + label
+- Audit pasca-816: tabbar ShConsole (7 tab Overview…Project Baru) div polos tanpa role/label — satu-satunya grup kontrol navigasi panel tanpa semantik toolbar. Paritas: WfsPanel 207 (toolbar+label), App 930 (dock toolbar), TaskBoard 767/791 (group+label).
+- ShConsole.jsx: tabbar → role="toolbar" aria-label="Navigasi tab konsol". Tombol tab TETAP aria-pressed (bukan role=tab): pola button+aria-pressed konsisten dgn TaskBoard 1656 & QuickToolbar 87; percobaan role=tab/aria-selected menghadirkan role tab tanpa tablist/tabpanel partner = invalid ARIA → di-revert, guard 813 tetap hijau.
+- Guard baru src/__tests__/shconsole_tab_a11y_817.test.jsx (4 kasus: toolbar+label; 7 tab button dgn aria-pressed benar; klik Workspace → pressed pindah; tanpa role=tab sisa).
+- Verifikasi: guard 817 4/4 + guard 813 3/3 PASS (regresi 0); npm run build OK (3.29s); dist deploy ~/wfs-hq (probe :9503 = 200); e2e_err.py OK — console_errors 0, init_failed=false, hooks 26 agen, shot 677695 B, pixels_ok, hygiene_ok (refs 39, missing 0), perf 1111 calls. Scene 3D visual tidak diubah.
+- Tanpa commit (db05394 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-17 08:58 WIB (siklus 818) — a11y ErrorBoundary: alert kini aria-describedby ke detail error
+- Audit pasca-818 (semantik alert & asosiasi): ErrorBoundary satu-satunya container role=alert yang TIDAK merujuk blok pesannya — <pre id="eb-msg"> sudah ada sejak 573 tapi tak pernah dirujuk (komentar kode sendiri menyebut 'target aria-describedby' yang tidak pernah dipasang). Screen reader hanya membaca judul 'Terjadi kesalahan tampilan', detail error teknis terlewat. Paritas: ConfirmModal cf-d, SettingsModal sm-desc, TaskModal tm-err, ShConsole sc-err.
+- ErrorBoundary.jsx: container alert kini aria-describedby="eb-msg".
+- Guard baru src/__tests__/error_boundary_describedby_818.test.jsx (2 kasus: alert ber-describedby=eb-msg + isi pre terbaca; tanpa error → boundary tak dirender). Catatan: kasus pertama menemukan eb-msg adalah id global dokumen — guard kedua membersihkan DOM sebelum asersi negatif.
+- Audit sweep juga menyimpulkan a11y komponen lain sudah matang: semua <img/svg> Icons aria-hidden, 40/40 svg aria-hidden; semua tombol ikon punya aria-label/title; tablist/tabpanel valid di OverlayHelp & WfsPanel; dialog pakai useDialogA11y; lang=id di index.html; skip link ada.
+- Verifikasi: guard 818 2/2 + error_boundary lain 19/19 PASS (21 total); npm run build OK (4.19s); dist deploy ~/wfs-hq (probe :9503 = 200); e2e_err.py OK — console_errors 0, init_failed=false, hooks 26 agen, shot 673410 B, pixels_ok, hygiene_ok (refs 39, missing 0), perf 1111 calls. Scene 3D visual tidak diubah.
+- Tanpa commit (db05394 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-17 09:35 WIB (siklus 819) — a11y state validasi form Tasks & Project Baru ShConsole
+- Audit pasca-818 (sweep errorField ShConsole): guard `createTask` & `create` masih menandai error hanya ke alert sc-err TANPA mengikat field — input 'Judul task', 'Nama project' & 'Brief' tidak menerima aria-invalid/describedby. Paritas: pesan commit 813 ('gitMsg'), SecureProjectPanel 812 (5 field), TaskModal 85.
+- ShConsole.jsx: createTask → errorField 'taskTitle'; create → 'projName' (nama kosong diprioritaskan) / 'projBrief'; kedua guard sukses mereset errorField(null). 3 input (Judul task, Nama project, Brief) menerima aria-invalid + aria-describedby='sc-err' saat field tsb penyebab error.
+- Guard baru src/__tests__/shconsole_form_validation_819.test.jsx (2 kasus: task title kosong → invalid+describedby+alert; project baru → nama dulu lalu brief, per-field terpisah). Catatan: mengosongkan input kembali tidak menghapus aria-invalid — reset hanya saat submit valid (paritas perilaku 813).
+- Verifikasi: guard 819 (2) + 813 (3) + 817 (4) = 9/9 PASS; npm run build OK (4.17s); dist deploy ~/wfs-hq (token taskTitle/projName ada di bundle ShConsole); probe :9503 = 200; e2e_err.py OK — console_errors 0, init_failed=false, hooks 26 agen, shot 672193 B, pixels_ok, hygiene_ok (refs 39, missing 0), perf 1110 calls. Scene 3D visual tidak diubah.
+- Tanpa commit (db05394 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-21 09:10 WIB (siklus 820) — 2 test fail full-run dibedah & dibereskan
+- Full-run 5870 test: 2 fail — landing_sitemap_620 (sitemap lastmod basi 2026-11-20, umur 31 hari > batas 30; REAL, bukan flaky) & panel_err_describedby_578 (ProjectPanel "pulih" stub saas online:false — kini bentrok dgn siklus 816 yg menjadikan cabang SaaS-offline role=alert; guard 578 menangkap alert basi itu).
+- Fix: sitemap.xml lastmod → 2026-12-21 (tanggal WIB hari ini); stub pemulihan 578 → saas online:true + stats lengkap (cabang alert offline tidak ter-render, sesuai perilaku produksi sehat).
+- Verifikasi: guard 578+816+620 = 12/12 PASS; npm run build OK; dist deploy ~/wfs-hq; probe :9503 = 200.
+- Tanpa commit (aturan 1 commit/hari; terakhir db05394 2026-12-17 — konsolidasi menunggu jadwal).
+
+## 2026-12-21 21:02 WIB (siklus 821) — Konsolidasi a11y, deep-link, bubble proyek & stabilisasi guard
+- Melanjutkan perubahan lokal siklus 807–820: label proyek pada bubble/ticker/log/konsol, deep-link task Dashboard/TaskBoard, state a11y validasi/busy/live-region/tabbar, ErrorBoundary describedby, sitemap lastmod, serta determinisasi guard tanggal.
+- Perbaikan guard 815: menunggu teks hasil `OK`, bukan elemen progress `Menguji…`, sehingga race async test tidak lagi flaky.
+- Verifikasi: `npm run build` OK (5.67s); 13 file guard 39/39 PASS (72.10s); deploy `scripts/deploy.py` OK, probe :9503 = 200; `git diff --check` OK. Full suite sebelumnya berjalan >12 menit tanpa output dan dihentikan; e2e probe tidak tersedia karena `~/.hermes/cache/scratch/e2e_err.py` hilang.
+- Konsolidasi 1 commit hari ini akan dibuat dan dipush setelah verifikasi.

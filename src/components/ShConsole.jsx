@@ -53,6 +53,10 @@ const STYLE = {
 
 const ROLES = ['backend', 'frontend', 'pm', 'design', 'qa', 'devops', 'research', 'content', 'security']
 
+// Siklus 813: field pesan commit Workspace kini terikat ke alert sc-err saat
+// kosong (errorField 'gitMsg') — aria-invalid + aria-describedby, paritas
+// SecureProjectPanel 812 & TaskModal 85. Error lain (fetch/aksi) tetap tanpa
+// pengikatan field.
 export default function ShConsole({ show, onClose }) {
   const [tab, setTab] = useState('overview')
   const [ov, setOv] = useState(null)
@@ -60,6 +64,10 @@ export default function ShConsole({ show, onClose }) {
   const [tasks, setTasks] = useState([])
   const [agents, setAgents] = useState([])
   const [err, setErr] = useState('')
+  // Siklus 813: field penyebab error ('gitMsg' — pesan commit kosong; siklus
+  // 819: 'projName'/'projBrief' form Project Baru & 'taskTitle' form Tasks —
+  // guard validasi create/createTask kini terikat ke input masing-masing).
+  const [errorField, setErrorField] = useState(null)
   const [busy, setBusy] = useState(false)
   const [name, setName] = useState('')
   const [brief, setBrief] = useState('')
@@ -237,14 +245,15 @@ export default function ShConsole({ show, onClose }) {
     } catch (e) { if (!guardWs('git', rid)) return; setErr(normErr(e.message)) }
   }, [])
   const commitWs = async (pid) => {
-    if (!gitMsg.trim()) { setErr('Pesan commit wajib'); return }
+    if (!gitMsg.trim()) { setErr('Pesan commit wajib'); setErrorField('gitMsg'); return }
+    setErrorField(null)
     if (gitInFlight.current) return // siklus 498: dobel klik cepat tak mengirim POST commit kedua
     gitInFlight.current = true
     const rid = ++actRid.current.git
     try {
       await api('projects/' + pid + '/git/commit', { method: 'POST', body: { message: gitMsg.trim() } })
       if (!guardAct('git', rid)) return // commit basi — konteks ganti / aksi commit lain menyusul
-      setGitMsg(''); await loadWsGit(pid); setErr('')
+      setGitMsg(''); setErrorField(null); await loadWsGit(pid); setErr('')
     } catch (e) { if (!guardAct('git', rid)) return; setErr(normErr(e.message)) }
     finally { gitInFlight.current = false }
   }
@@ -349,10 +358,14 @@ export default function ShConsole({ show, onClose }) {
   }, [show, tab])
 
   const create = async () => {
-    if (!name.trim() || !brief.trim()) { setErr('Nama dan brief wajib diisi'); return }
+    if (!name.trim() || !brief.trim()) {
+      // Siklus 819: field penyebab diekspos ke input (paritas 812/813)
+      setErrorField(!name.trim() ? 'projName' : 'projBrief')
+      setErr('Nama dan brief wajib diisi'); return
+    }
     if (projectInFlight.current) return // siklus 491: dobel klik/Enter pada form sama tak mengirim POST projects kedua
     projectInFlight.current = true
-    setBusy(true); setErr('')
+    setBusy(true); setErr(''); setErrorField(null)
     const rid = ++actRid.current.create
     try {
       await api('projects', { method: 'POST', body: { name: name.trim(), brief: brief.trim() } })
@@ -365,10 +378,10 @@ export default function ShConsole({ show, onClose }) {
   }
 
   const createTask = async () => {
-    if (!tTitle.trim()) { setErr('Judul task wajib diisi'); return }
+    if (!tTitle.trim()) { setErrorField('taskTitle'); setErr('Judul task wajib diisi'); return }
     if (taskInFlight.current) return // siklus 490: dobel klik/Enter pada form sama tak mengirim POST tasks kedua
     taskInFlight.current = true
-    setBusy(true); setErr('')
+    setBusy(true); setErr(''); setErrorField(null)
     const rid = ++actRid.current.task
     try {
       await api('tasks', { method: 'POST', body: { title: tTitle.trim(), role: tRole, prompt: tPrompt.trim() } })
@@ -460,7 +473,7 @@ export default function ShConsole({ show, onClose }) {
           <h2 style={STYLE.title}>WFS PROJECT · Konsol</h2>
           <button type="button" className="ibtn" onClick={onClose} aria-label="Tutup konsol" title="Tutup">✕</button>
         </div>
-        <div style={STYLE.tabbar}>
+        <div style={STYLE.tabbar} role="toolbar" aria-label="Navigasi tab konsol">
           {[['overview', 'Overview'], ['projects', 'Projects'], ['tasks', 'Tasks'], ['agents', 'Agents'], ['ws', 'Workspace'], ['approvals', 'Approvals'], ['new', 'Project Baru']].map(([k, label]) => (
             <button type="button" key={k} aria-label={'Tab ' + label} aria-pressed={tab === k} style={{ ...STYLE.tab, ...(tab === k ? STYLE.tabActive : {}) }} onClick={() => setTab(k)}>{label}</button>
           ))}
@@ -473,7 +486,7 @@ export default function ShConsole({ show, onClose }) {
             <div>
               <div style={STYLE.card}>
                 <div style={{ fontWeight: 700, marginBottom: 10 }}>Task baru</div>
-                <input style={STYLE.input} placeholder="Judul task (mis. Buat komponen Login)" aria-label="Judul task" value={tTitle} onChange={(e) => setTTitle(e.target.value)} />
+                <input style={STYLE.input} placeholder="Judul task (mis. Buat komponen Login)" aria-label="Judul task" aria-invalid={errorField === 'taskTitle' ? 'true' : undefined} aria-describedby={errorField === 'taskTitle' ? 'sc-err' : undefined} value={tTitle} onChange={(e) => setTTitle(e.target.value)} />
                 <select style={STYLE.select} aria-label="Role" value={tRole} onChange={(e) => setTRole(e.target.value)}>
                   {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                 </select>
@@ -596,6 +609,8 @@ export default function ShConsole({ show, onClose }) {
                           <div style={{ fontSize: 12, color: MUTED_TEXT, marginBottom: 6 }}>branch: {gitInfo.branch || '—'}</div>
                           <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
                             <input style={{ ...STYLE.input, marginBottom: 0, flex: 1 }} placeholder="pesan commit…" aria-label="Pesan commit"
+                              aria-invalid={errorField === 'gitMsg' ? 'true' : undefined}
+                              aria-describedby={errorField === 'gitMsg' ? 'sc-err' : undefined}
                               value={gitMsg} onChange={(e) => setGitMsg(e.target.value)}
                               onKeyDown={(e) => { if (e.key === 'Enter') commitWs(wsId) }} />
                             <button type="button" style={STYLE.btn} onClick={() => commitWs(wsId)}>Commit</button>
@@ -607,6 +622,8 @@ export default function ShConsole({ show, onClose }) {
                           <div style={{ color: MUTED_TEXT, fontSize: 13, marginBottom: 8 }}>Workspace belum di-inisialisasi git — commit pertama akan init otomatis.</div>
                           <div style={{ display: 'flex', gap: 8 }}>
                             <input style={{ ...STYLE.input, marginBottom: 0, flex: 1 }} placeholder="pesan commit…" aria-label="Pesan commit"
+                              aria-invalid={errorField === 'gitMsg' ? 'true' : undefined}
+                              aria-describedby={errorField === 'gitMsg' ? 'sc-err' : undefined}
                               value={gitMsg} onChange={(e) => setGitMsg(e.target.value)}
                               onKeyDown={(e) => { if (e.key === 'Enter') commitWs(wsId) }} />
                             <button type="button" style={STYLE.btn} onClick={() => commitWs(wsId)}>Init + Commit</button>
@@ -657,8 +674,8 @@ export default function ShConsole({ show, onClose }) {
           )}
           {tab === 'new' && (
             <div>
-              <input style={STYLE.input} placeholder="Nama project (mis. Landing Page Agen)" aria-label="Nama project" value={name} onChange={(e) => setName(e.target.value)} />
-              <textarea style={{ ...STYLE.input, minHeight: 90, resize: 'vertical' }} placeholder="Brief / deskripsi project…" aria-label="Brief" value={brief} onChange={(e) => setBrief(e.target.value)} />
+              <input style={STYLE.input} placeholder="Nama project (mis. Landing Page Agen)" aria-label="Nama project" aria-invalid={errorField === 'projName' ? 'true' : undefined} aria-describedby={errorField === 'projName' ? 'sc-err' : undefined} value={name} onChange={(e) => setName(e.target.value)} />
+              <textarea style={{ ...STYLE.input, minHeight: 90, resize: 'vertical' }} placeholder="Brief / deskripsi project…" aria-label="Brief" aria-invalid={errorField === 'projBrief' ? 'true' : undefined} aria-describedby={errorField === 'projBrief' ? 'sc-err' : undefined} value={brief} onChange={(e) => setBrief(e.target.value)} />
               <button type="button" style={STYLE.btn} onClick={create} disabled={busy}>{busy ? 'Membuat + menjalankan container…' : 'Buat project & jalankan container'}</button>
             </div>
           )}

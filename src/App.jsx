@@ -969,7 +969,7 @@ export default function App() {
         <ActionMenu sceneRef={sceneRef} onFlash={flash} actionMenuRef={actionMenuApi} onOpenSettings={() => setShowSettings(true)} />
         {tbWanted && <Suspense fallback={null}><TaskBoard onFlash={flash} onAsk={setAsk} onChunkReady={isTaskBoardGateReady() ? undefined : taskBoardGateFlush} /></Suspense>}
 
-        <Dashboard onOpenBoard={() => dispatchTaskBoardEvent('wfs-open-task-board', { view: 'kanban' })} onOpenProjects={() => window.dispatchEvent(new CustomEvent('wfs-open-project-panel', { detail: {} }))} />
+        <Dashboard onOpenBoard={(opt) => dispatchTaskBoardEvent('wfs-open-task-board', { view: 'kanban', ...(opt && opt.taskId != null ? { taskId: opt.taskId } : {}) })} onOpenProjects={() => window.dispatchEvent(new CustomEvent('wfs-open-project-panel', { detail: {} }))} />
         <ProjectPanel />
         <TeamStats />
         <button type="button" className="ibtn" onClick={toggleMute} onContextMenu={(e) => { e.preventDefault(); setShowSettings(true) }} title={muted ? 'Nyalakan suara notifikasi (shortcut M) — Klik kanan untuk opsi volume' : 'Bisukan suara notifikasi (shortcut M) — Klik kanan untuk opsi volume'} aria-label={muted ? 'Nyalakan suara' : 'Bisukan suara'} aria-pressed={muted}>

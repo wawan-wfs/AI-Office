@@ -156,7 +156,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
               <button type="button" className="btn" onClick={() => { setOpen(false); onOpenProjects?.() }}>Buka daftar proyek</button>
             </nav>
             <SecureProjectPanel />
-            {!stats && !err && <div className="skeleton" role="status">Memuat dashboard…</div>}
+            {!stats && !err && <div className="skeleton" role="status" aria-busy="true">Memuat dashboard…</div>}
             {err && <div id="db-err" role="alert" className="msg err" style={{ maxWidth: '100%' }}>Data belum lengkap — sebagian layanan tidak dapat dihubungi. <button type="button" className="btn" style={{ minHeight: 32, marginLeft: 6 }} onClick={() => load()}>Coba lagi</button></div>}
             {stats && (
               <>
@@ -208,7 +208,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                     {tasks?.length === 0 && <div className="skeleton">Belum ada task. Klik ＋ Task.</div>}
                     {(tasks || []).slice(0, 7).map(t => (
                       <button type="button" key={`t-${normalizeClipText(t.id)}`} className="dash-row" style={{ borderLeft: `3px solid ${taskStatusColor(t.status) || TASK_STATUS_COLORS.review}` }}
-                        onClick={() => { setOpen(false); onOpenBoard && onOpenBoard() }}
+                        onClick={() => { setOpen(false); onOpenBoard && onOpenBoard({ taskId: t.id }) }}
                         aria-label={`Task ${normalizeClipText(t.id)}: ${normalizeClipText(t.title)} status ${taskStatusLabel(normalizeTaskStatus(t.status)) || normalizeSecondary(t.status)}`}>
                         <span className="dash-row-t">{clip(t.title, 30)}</span>
                         <span className="dash-row-s">

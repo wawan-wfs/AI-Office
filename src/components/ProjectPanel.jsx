@@ -92,9 +92,9 @@ export default function ProjectPanel() {
               <span className="sr-only">✕</span>
             </button>
           </div>
-          <div style={{ padding: '12px 14px', overflowY: 'auto' }}>
+          <div style={{ padding: '12px 14px', overflowY: 'auto' }} aria-busy={!d && !err || undefined}>
             {err && <div id="pp-err" className="msg err" role="alert">Gagal memuat data proyek. <button type="button" className="btn" onClick={() => load()}>Coba lagi</button></div>}
-            {!d && !err && <div className="skeleton">Memuat data proyek…</div>}
+            {!d && !err && <div className="skeleton" role="status">Memuat data proyek…</div>}
             {d && (
               <>
                 {/* Progres task engine */}
@@ -175,7 +175,7 @@ export default function ProjectPanel() {
                     </div>
                   </div>
                 ) : S.online === false ? (
-                  <div className="msg err" style={{ margin: '6px 0 14px' }}>Backend SaaS tidak merespons</div>
+                  <div className="msg err" role="alert" style={{ margin: '6px 0 14px' }}>Backend SaaS tidak merespons</div>
                 ) : (
                   <div className="note" role="status" style={{
                     margin: '6px 0 14px', padding: '10px 12px',

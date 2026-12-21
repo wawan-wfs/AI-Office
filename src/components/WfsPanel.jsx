@@ -49,7 +49,10 @@ export default function WfsPanel() {
   const [chatBusy, setChatBusy] = useState(false)
   const [cfgBusy, setCfgBusy] = useState(false)
   const [cfg, setCfg] = useState({ base_url: '', api_key: '', model: '', instructions: '', key_hint: '' })
-  const [cfgMsg, setCfgMsg] = useState('')
+  const [cfgMsg, setCfgMsg] = useState(null)
+  // Siklus 815: null = tanpa pesan; { text, err } memilih semantik live region —
+  // sukses → role=status (polite), gagal → role=alert (assertive) agar screen
+  // reader tidak mengumumkan error pelan / melewatkannya.
   const [stat, setStat] = useState({})
   const cfgRid = useRef(0)
   const selectedAgentIdRef = useRef(null)
@@ -81,7 +84,7 @@ export default function WfsPanel() {
 
   const loadCfg = useCallback(async (a) => {
     const rid = ++cfgRid.current
-    setCfgMsg('')
+    setCfgMsg(null)
     try {
       const d = await api('config/' + a.id)
       // Responses can arrive out of order when switching agents; never show
@@ -91,7 +94,7 @@ export default function WfsPanel() {
     } catch {
       if (rid !== cfgRid.current || selectedAgentIdRef.current !== a.id) return
       setCfg({ base_url: '', api_key: '', model: '', instructions: '', key_hint: '' })
-      setCfgMsg('⚠ Gagal memuat konfigurasi')
+      setCfgMsg({ text: '⚠ Gagal memuat konfigurasi', err: true })
     }
   }, [])
 
@@ -158,7 +161,7 @@ export default function WfsPanel() {
   const saveCfg = async (reset = false) => {
     if (cfgInFlight.current) return
     cfgInFlight.current = true
-    setCfgBusy(true); setCfgMsg('')
+    setCfgBusy(true); setCfgMsg(null)
     try {
       const body = reset ? { base: '-', key: '-', model: '-', prompt: '-' }
         : { base: cfg.base_url, key: cfg.api_key, model: cfg.model, prompt: cfg.instructions }
@@ -167,10 +170,10 @@ export default function WfsPanel() {
       if (selectedAgentIdRef.current === activeId) {
         await loadCfg(sel)
         if (selectedAgentIdRef.current === activeId) {
-          setCfgMsg(d.ok ? (reset ? '✅ Direset ke default' : '✅ Tersimpan') : '⚠ ' + (normalizeClipText(d.error) || 'gagal'))
+          setCfgMsg(d.ok ? { text: reset ? '✅ Direset ke default' : '✅ Tersimpan' } : { text: '⚠ ' + (normalizeClipText(d.error) || 'gagal'), err: true })
         }
       }
-    } catch (e) { setCfgMsg('⚠ ' + normalizeClipText(e.message)) }
+    } catch (e) { setCfgMsg({ text: '⚠ ' + normalizeClipText(e.message), err: true }) }
     cfgInFlight.current = false
     setCfgBusy(false)
   }
@@ -178,11 +181,11 @@ export default function WfsPanel() {
   const testCfg = async () => {
     if (cfgInFlight.current) return
     cfgInFlight.current = true
-    setCfgBusy(true); setCfgMsg('⏳ Menguji…')
+    setCfgBusy(true); setCfgMsg({ text: '⏳ Menguji…' })
     try {
       const d = await api('test', { method: 'POST', body: { base: cfg.base_url, key: cfg.api_key, model: cfg.model } })
-      setCfgMsg(d.ok ? '✅ OK — ' + (d.models != null ? d.models + ' model tersedia' : 'tersambung') : '⚠ ' + (normalizeClipText(d.error) || 'gagal'))
-    } catch (e) { setCfgMsg('⚠ ' + normalizeClipText(e.message)) }
+      setCfgMsg(d.ok ? { text: '✅ OK — ' + (d.models != null ? d.models + ' model tersedia' : 'tersambung') } : { text: '⚠ ' + (normalizeClipText(d.error) || 'gagal'), err: true })
+    } catch (e) { setCfgMsg({ text: '⚠ ' + normalizeClipText(e.message), err: true }) }
     cfgInFlight.current = false
     setCfgBusy(false)
   }
@@ -212,7 +215,7 @@ export default function WfsPanel() {
             </button>
           </div>
           <div style={{ padding: '8px 12px 0' }}>
-            {loading && <div className="skeleton" role="status">Memuat agent…</div>}
+            {loading && <div className="skeleton" role="status" aria-busy="true">Memuat agent…</div>}
             {loadErr && <div id="wp-err" role="alert" className="msg err" style={{ maxWidth: '100%', marginBottom: 8 }}>{loadErr} <button type="button" className="btn" style={{ minHeight: 32, marginLeft: 6 }} onClick={loadAgents}>Muat ulang</button></div>}
             {agents.length > 0 && (
               <select className="sel" aria-label="Pilih agent" value={sel ? sel.id : ''} onChange={e => choose(agents.find(a => a.id === e.target.value))}>
@@ -239,7 +242,7 @@ export default function WfsPanel() {
                 {chatBusy && <div className="note" style={{ color: 'var(--amber)' }}>⏳ {sel ? sel.name : 'Agent'} mengetik…</div>}
               </div>
               <div style={{ display: 'flex', gap: 6, padding: 10, borderTop: '1px solid var(--border)' }}>
-                <input ref={inputRef} className="fld" style={{ marginBottom: 0 }} value={input} aria-label="Pesan" placeholder="Ketik pesan… (Enter kirim)"
+                <input ref={inputRef} className="fld" style={{ marginBottom: 0 }} value={input} aria-label="Pesan" aria-busy={chatBusy || undefined} placeholder="Ketik pesan… (Enter kirim)"
                   onChange={e => setInput(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); send() } }} />
                 <button type="button" className="btn primary" onClick={send} disabled={chatBusy || !input.trim() || !sel}>Kirim</button>
@@ -268,7 +271,7 @@ export default function WfsPanel() {
                   <span>Reset default</span>
                 </button>
               </div>
-              {cfgMsg && <div role="status" className="note" style={{ color: 'var(--amber)', marginTop: 8 }}>{cfgMsg}</div>}
+              {cfgMsg && <div role={cfgMsg.err ? 'alert' : 'status'} aria-live={cfgMsg.err ? 'assertive' : 'polite'} className="note" style={{ color: 'var(--amber)', marginTop: 8 }}>{cfgMsg.text}</div>}
             </div>
           )}
         </div>

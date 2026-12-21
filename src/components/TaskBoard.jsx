@@ -123,6 +123,9 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
   const [sortBy, setSortBy] = useState(() => loadTaskBoardPrefs().sortBy || 'newest')
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(null)
+  // Siklus 809 — taskId deep-link saat `tasks` belum termuat: ditunda di ref,
+  // diresolusi effect pasca list tiba (lihat handleOpen di bawah).
+  const pendingTaskIdRef = useRef(null)
   // Siklus 236 — detail lengkap task terbuka (GET /tasks/{id}: prompt brief +
   // result output agen, yang TIDAK ada di list poll ramping). null = memuat /
   // gagal memuat → modal tetap tampil dari data list, tanpa blok kosong palsu.
@@ -358,6 +361,16 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
       setTasks(d.tasks || [])
       // refresh detail yang sedang terbuka agar status/files selalu terbaru
       setSel(s => (s ? (d.tasks || []).find(t => String(t.id) === String(s.id)) || s : s))
+      // Siklus 809 — resolusi pendingTaskId deep-link yang ditunda (tasks
+      // belum ada saat event 'wfs-open-task-board' tiba). Task ada → dialog
+      // detail lengkap; tidak ada di list → stub minimal, detail modal tetap
+      // memuat dari GET /tasks/{id} (effect detail di bawah).
+      if (pendingTaskIdRef.current != null) {
+        const pid = pendingTaskIdRef.current
+        pendingTaskIdRef.current = null
+        const found = (d.tasks || []).find(t => String(t.id) === String(pid))
+        setSel(found || { id: pid, title: `Task #${String(pid)}`, status: 'pending' })
+      }
       setErr(false)
     }
     catch (e) { if (e.name !== 'AbortError' && rid === pollRid.current) setErr(true) }
@@ -366,6 +379,10 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
   useEffect(() => {
     const handleOpen = (e) => {
       setOpen(true)
+      // Siklus 809 — sebelum menyentuh filter, kosongkan pendingTaskId lama
+      // BILA event ini bukan deep-link task (toggle/filter biasa tak boleh
+      // membuka dialog detail task dari event sebelumnya yang belum tuntas).
+      if (!(e?.detail?.taskId != null)) pendingTaskIdRef.current = null
       if (e?.detail?.view) setViewMode(e.detail.view)
       if (e?.detail?.filter) setFilter(e.detail.filter)
       if (e?.detail?.divPreset) {
@@ -392,9 +409,21 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
         if (cr.end || cr.endDate) setCustomEndDate(cr.end || cr.endDate)
       }
       if (e?.detail?.sortBy) setSortBy(e.detail.sortBy)
-      if (e?.detail?.taskId && tasks) {
-        const found = tasks.find(t => String(t.id) === String(e.detail.taskId))
-        if (found) setSel(found)
+      // Siklus 809 — taskId TANPA tasks (list poll belum selesai / poll gagal):
+      // dulu event deep-link task (ProjectPanel/AgentInspector) diam-diam
+      // diabaikan bila `tasks` masih null — papan terbuka tapi dialog detail
+      // tidak. pendingTaskIdRef menunda resolusi sampai data list tiba; bila
+      // task tak ada di list pun dialog detail tetap dibuka dari GET /tasks/{id}.
+      if (e?.detail?.taskId != null) {
+        if (tasks) {
+          const found = tasks.find(t => String(t.id) === String(e.detail.taskId))
+          if (found) setSel(found)
+          else {
+            setSel({ id: e.detail.taskId, title: `Task #${String(e.detail.taskId)}`, status: 'pending' })
+          }
+        } else {
+          pendingTaskIdRef.current = e.detail.taskId
+        }
       }
     }
     window.addEventListener('wfs-open-task-board', handleOpen)
@@ -1629,7 +1658,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                 )}
               </div>
               {err && <div id="tb-err" style={{ padding: '0 12px 8px' }}><div className="msg err" role="alert">Gagal memuat task. <button type="button" className="btn" onClick={() => load()}>Coba lagi</button></div></div>}
-              {!tasks && !err && <div style={{ padding: '0 12px 12px' }}><div className="skeleton" role="status">Memuat task…</div></div>}
+              {!tasks && !err && <div style={{ padding: '0 12px 12px' }}><div className="skeleton" role="status" aria-busy="true">Memuat task…</div></div>}
               {tasks && <div role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>{`${list.length} task ditampilkan`}</div>}
               {tasks && list.length === 0 && <div style={{ padding: '0 12px 12px' }}><div className="skeleton">Tidak ada task yang cocok.</div></div>}
 

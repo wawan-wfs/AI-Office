@@ -42,6 +42,12 @@ export default function SecureProjectPanel() {
   const [invoiceCheck, setInvoiceCheck] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  // Siklus 812 — a11y state validasi: field mana yang menyebabkan error
+  // terakhir ('project'|'token'|'taskId'|'title'|'brief'|null). Input
+  // terkait menerima aria-invalid + aria-describedby ke alert, paritas
+  // TaskModal 85 (aria-invalid) & ShConsole 486 (aria-busy).
+  const [errorField, setErrorField] = useState(null)
+  const fail = (field, msg) => { setErrorField(field); setError(msg) }
   const [notice, setNotice] = useState('')
   const pending = useRef(null)
   const actInFlight = useRef(false) // siklus 497: lock ref reentrancy act()
@@ -87,17 +93,16 @@ export default function SecureProjectPanel() {
   }
 
   const act = async (kind, value) => {
-    if (!SAFE_ID.test(project) || token.length < 20) {
-      setError('Masukkan project ID dan bearer token dari operator yang sah.')
-      return
-    }
+    if (!SAFE_ID.test(project)) { fail('project', 'Project ID tidak valid — masukkan ID sah, lalu bearer token dari operator.'); return }
+    if (token.length < 20) { fail('token', 'Masukkan bearer token dari operator yang sah (project ID sudah terisi).'); return }
     if (kind === 'create' && (briefTitle.trim().length < 3 || briefText.trim().length < 30 ||
       briefTitle.length > 120 || briefText.length > 12000)) {
-      setError('Judul minimal 3 karakter dan brief minimal 30 karakter (maks. 12.000).')
+      fail(briefTitle.trim().length < 3 || briefTitle.length > 120 ? 'title' : 'brief',
+        'Judul minimal 3 karakter dan brief minimal 30 karakter (maks. 12.000).')
       return
     }
     if (kind === 'enqueue' && !SAFE_NUMBER.test(taskId)) {
-      setError('Task ID harus berupa angka.')
+      fail('taskId', 'Task ID harus berupa angka.')
       return
     }
     if (actInFlight.current) return // siklus 497: lock dobel klik — abort ctrl lama tak menahan POST baru
@@ -107,9 +112,12 @@ export default function SecureProjectPanel() {
     pending.current = ctrl
     setBusy(true)
     setError('')
+    setErrorField(null)
     setNotice('')
     try {
-      if (kind === 'create') {
+      if (kind === 'refresh') {
+        // Siklus 812: 'refresh' tidak punya cabang — hanya memuat jobs/budget/events.
+      } else if (kind === 'create') {
         if (!briefKey.current) {
           if (typeof crypto?.randomUUID !== 'function') {
             throw new Error('Browser tidak menyediakan ID aman; gunakan koneksi HTTPS.')
@@ -184,11 +192,16 @@ export default function SecureProjectPanel() {
           <div className="wfs-secure-inputs">
             <label>Project ID
               <input aria-label="Project ID terautentikasi" autoComplete="off" value={project}
+                aria-invalid={errorField === 'project' ? 'true' : undefined}
+                aria-describedby={errorField === 'project' ? 'wfs-secure-err' : undefined}
                 onChange={e => setProject(e.target.value)} placeholder="project-001" />
             </label>
             <label>Bearer token
               <input type="password" aria-label="Bearer token operator" autoComplete="off"
-                spellCheck={false} value={token} onChange={e => setToken(e.target.value)}
+                spellCheck={false} value={token}
+                aria-invalid={errorField === 'token' ? 'true' : undefined}
+                aria-describedby={errorField === 'token' ? 'wfs-secure-err' : undefined}
+                onChange={e => setToken(e.target.value)}
                 placeholder="Token dari operator lokal" />
             </label>
             <button type="button" className="btn" onClick={() => act('refresh')} disabled={busy}>
@@ -200,10 +213,14 @@ export default function SecureProjectPanel() {
             <p>Hanya Python backend yang dapat diantrekan saat worker QA telah disetujui. Pembuatan file, pengujian Docker dan publikasi preview adalah tahap terpisah, bukan simulasi instan.</p>
             <label>Judul tugas
               <input aria-label="Judul brief coding" value={briefTitle} maxLength={120}
+                aria-invalid={errorField === 'title' ? 'true' : undefined}
+                aria-describedby={errorField === 'title' ? 'wfs-secure-err' : undefined}
                 onChange={e => { briefKey.current = null; setBriefTitle(e.target.value) }} placeholder="API inventori dengan tes unittest" />
             </label>
             <label>Instruksi aplikasi
               <textarea aria-label="Instruksi brief coding" value={briefText} maxLength={12000}
+                aria-invalid={errorField === 'brief' ? 'true' : undefined}
+                aria-describedby={errorField === 'brief' ? 'wfs-secure-err' : undefined}
                 onChange={e => { briefKey.current = null; setBriefText(e.target.value) }} rows={4}
                 placeholder="Jelaskan fitur API, format data dan kebutuhan tes objektif…" />
             </label>
@@ -220,7 +237,10 @@ export default function SecureProjectPanel() {
               </button>
             </div>
           </div>
-          {error && <p className="wfs-secure-error" role="alert">{error}</p>}
+          {/* Siklus 812 — alert diberi id: input field bermasalah dirujuk via
+              aria-describedby (pola TaskModal tm-err) — screen reader membacakan
+              error kontekstual, bukan alert mengambang tanpa asosiasi. */}
+          {error && <p id="wfs-secure-err" className="wfs-secure-error" role="alert">{error}</p>}
           {notice && <p className="wfs-secure-notice" role="status">{notice}</p>}
           {budget && <div className="wfs-secure-budget" aria-label="Budget proyek">
             <b>{budget.approved ? 'Approved' : 'Belum disetujui'}</b>
@@ -264,6 +284,8 @@ export default function SecureProjectPanel() {
                 <strong>Job database ({jobs.length})</strong>
                 <div className="wfs-secure-enqueue">
                   <input aria-label="Task ID numerik" value={taskId}
+                    aria-invalid={errorField === 'taskId' ? 'true' : undefined}
+                    aria-describedby={errorField === 'taskId' ? 'wfs-secure-err' : undefined}
                     onChange={e => setTaskId(e.target.value)} placeholder="Task ID" />
                   <button type="button" className="btn" onClick={() => act('enqueue')} disabled={busy}>Enqueue</button>
                 </div>

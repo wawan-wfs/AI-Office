@@ -75,7 +75,7 @@ export default function TaskModal({ show, onClose, onDone }) {
   }
   return (
     <div className="modal-scrim" role="presentation" onClick={onClose}>
-      <form ref={box} className="modal" role="dialog" aria-modal="true" aria-labelledby="tm-t" aria-describedby={err ? 'tm-err' : undefined} onClick={e => e.stopPropagation()} onSubmit={e => { e.preventDefault(); submit(false) }}>
+      <form ref={box} className="modal" role="dialog" aria-modal="true" aria-busy={busy || undefined} aria-labelledby="tm-t" aria-describedby={err ? 'tm-err' : undefined} onClick={e => e.stopPropagation()} onSubmit={e => { e.preventDefault(); submit(false) }}>
         <button type="button" className="x" onClick={onClose} title="Tutup form task (Esc)" aria-label="Tutup form task">
           <IconClose size={16} />
           <span className="sr-only">✕</span>

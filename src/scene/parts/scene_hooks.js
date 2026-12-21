@@ -39,7 +39,7 @@ export const SCENE_HOOKS = [
   '__toggleNeon', '__openTaskBoard', '__whiteboard', '__projectBoard',
   // status debug & poll
   '__dbg', '__meet', '__lunch', '__pollBadges', '__wfsAgentIdMap',
-  '__wfsRunningTasks',
+  '__wfsRunningTasks', '__wfsProjectNames',
   // audio
   '__officeSound', '__audio',
   // konteks WebGL (siklus 172 — status glLost utk probe E2E)

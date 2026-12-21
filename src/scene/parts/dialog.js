@@ -4,8 +4,22 @@
 // ═══════════════════════════════════════════════════
 
 import { SCENE_NAME_TO_ID } from './running_tasks.js';
-import { normalizeClipText } from '../../lib/clip.js';
+import { normalizeClipText, clip } from '../../lib/clip.js';
 import { safeText } from './nameplate_spec.js';
+
+// Siklus 807 — bubble obrolan auto menampilkan nama proyek readabel.
+// runningTasks.byAgent[rid].project bisa id numerik ('6'); pemetaan
+// id→nama (dari GET /projects) diberikan pemanggil via window.__wfsProjectNames
+// (array {id,name} diisi OfficeScene.pollStatus). Nama apa adanya, id tak
+// dikenal → fallback nilai mentah, tanpa project → tanpa segmen.
+export function projectBubbleSegment(project, projectNames) {
+  const s = String(project ?? '').trim();
+  if (!s) return '';
+  const arr = Array.isArray(projectNames) ? projectNames : [];
+  const hit = arr.find(p => String(p?.id) === s);
+  const label = hit?.name ? String(hit.name) : s;
+  return ' · ' + clip(label, 24);
+}
 
 // Dialog & frasa agent diekstrak murni (tanpa THREE/canvas) agar bisa di-unit-test.
 export const chatPhrases=[
@@ -55,7 +69,7 @@ export const autoTalkDelay = (rng = Math) => 7000 + rng.random() * 8000;
 // 1) task running utk agent ini → 'Task #id: judul' (status kerja nyata)
 // 2) else frasa per-role (roleTalk), fallback '“Fokus dulu…”'
 // runningTasks: {byAgent:{[id]:{id,title}}} atau null/undefined.
-export function autoTalkText(ad, runningTasks, agentIdMap, rng = Math) {
+export function autoTalkText(ad, runningTasks, agentIdMap, rng = Math, projectNames = null) {
   if (!ad) return null;
   const rt = runningTasks;
   if (rt && rt.byAgent) {
@@ -63,7 +77,8 @@ export function autoTalkText(ad, runningTasks, agentIdMap, rng = Math) {
     const rid = (agentIdMap && (agentIdMap[ad.agent?.name] || agentIdMap[rawName])) || SCENE_NAME_TO_ID[rawName];
     const run = rid && rt.byAgent[rid];
     // siklus 510: title non-string (objek bentuk sah API) dinormalisasi, bukan '[object Object]'
-    if (run) return 'Task #' + run.id + ': ' + clampBubbleText(normalizeClipText(run.title));
+    if (run) return 'Task #' + run.id + ': ' + clampBubbleText(normalizeClipText(run.title))
+      + projectBubbleSegment(run.project, projectNames);
   }
   const name = ad.agent?.name ? String(ad.agent.name).toUpperCase() : '';
   const role = ad.agent?.role ? String(ad.agent.role).toUpperCase() : '';
