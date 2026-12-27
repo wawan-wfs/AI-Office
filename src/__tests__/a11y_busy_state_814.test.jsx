@@ -49,6 +49,7 @@ describe('siklus 814 — aria-busy state asinkron', () => {
     const skel = screen.getByText('Memuat data proyek…')
     const body = skel.parentElement
     expect(skel.getAttribute('role')).toBe('status')
+    expect(skel.getAttribute('aria-busy')).toBe('true')
     expect(body.getAttribute('aria-busy')).toBe('true')
     resolvers.forEach(r => r())
     await waitFor(() => expect(screen.queryByText('Memuat data proyek…')).toBeNull())

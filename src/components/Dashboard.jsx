@@ -131,6 +131,9 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
   const totalFiles = (tasks || []).reduce((n, t) => n + fileCount(t?.files), 0)
   const running = statusCounts.running
   const agentsBusy = (tasks || []).filter(t => t && normalizeTaskStatus(t.status) === 'running' && t.agent_id).map(t => t.agent_id)
+  // Siklus 833: expose the initial dashboard fetch as one busy subtree;
+  // partial-service errors are not loading and therefore do not stay busy.
+  const dashboardLoading = !stats && !err
   const card = (label, val, color) => (
     <div key={label} className="dash-card" role="group" aria-label={label}>
       <b style={{ color }}>{val}</b>
@@ -150,7 +153,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
               <span className="sr-only">✕</span>
             </button>
           </div>
-          <div className="dash-body" aria-live="polite">
+          <div className="dash-body" aria-live="polite" aria-busy={dashboardLoading ? 'true' : undefined}>
             <nav className="dash-nav" aria-label="Navigasi dashboard">
               <button type="button" className="btn" onClick={() => { setOpen(false); onOpenBoard?.() }}>Buka papan task</button>
               <button type="button" className="btn" onClick={() => { setOpen(false); onOpenProjects?.() }}>Buka daftar proyek</button>
@@ -187,8 +190,8 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                       <span>Proyek</span>
                       <button type="button" className="btn" style={{ minHeight: 28 }} onClick={() => { setOpen(false); onOpenProjects && onOpenProjects() }}>Buka panel proyek</button>
                     </div>
-                    {projects === null && <p>Data proyek tidak tersedia.</p>}
-                    {projects?.length === 0 && <div className="skeleton">Belum ada proyek.</div>}
+                    {projects === null && <p role="status">Data proyek tidak tersedia.</p>}
+                    {projects?.length === 0 && <div className="skeleton" role="status">Belum ada proyek.</div>}
                     {(projects || []).slice(0, 6).map(p => (
                       <button type="button" key={`p-${normalizeClipText(p.id)}`} className="dash-row" onClick={() => { setOpen(false); onOpenProjects && onOpenProjects() }}
                         aria-label={`Proyek ${normalizeClipText(p.name)} status ${taskStatusLabel(normalizeTaskStatus(p.status)) || normalizeSecondary(p.status)}`}
@@ -204,8 +207,8 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
 
                   <section aria-label="Task terkini">
                     <div className="dash-sec"><span>Task terkini</span><span className="note">{byStatus.running || 0} jalan</span></div>
-                    {tasks === null && <p>Data task tidak tersedia.</p>}
-                    {tasks?.length === 0 && <div className="skeleton">Belum ada task. Klik ＋ Task.</div>}
+                    {tasks === null && <p role="status">Data task tidak tersedia.</p>}
+                    {tasks?.length === 0 && <div className="skeleton" role="status">Belum ada task. Klik ＋ Task.</div>}
                     {(tasks || []).slice(0, 7).map(t => (
                       <button type="button" key={`t-${normalizeClipText(t.id)}`} className="dash-row" style={{ borderLeft: `3px solid ${taskStatusColor(t.status) || TASK_STATUS_COLORS.review}` }}
                         onClick={() => { setOpen(false); onOpenBoard && onOpenBoard({ taskId: t.id }) }}
@@ -235,8 +238,8 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                         <span className="sr-only">Simulasi: {normalizeClipText(presence.total)} avatar di kantor — {normalizeClipText(presence.text)}</span>
                       </div>
                     )}
-                    {!res && <p>Data container tidak tersedia.</p>}
-                    {res && (res.containers || []).length === 0 && <div className="skeleton">Tidak ada container.</div>}
+                    {!res && <p role="status">Data container tidak tersedia.</p>}
+                    {res && (res.containers || []).length === 0 && <div className="skeleton" role="status">Tidak ada container.</div>}
                     {(res?.containers || []).filter(c => /wfs-sandbox|sbx|dibantuin|omniroute/.test(normalizeClipText(c.name))).slice(0, 8).map(c => (
                       <div key={`c-${normalizeClipText(c.name)}`} className="dash-row" style={{ cursor: 'default' }}>
                         <span className="dash-row-t">{normalizeClipText(String(c.name ?? '').replace('wfs-sandbox-', 'sbx · ').replace('saas-dibantuin-', 'dbt · ').replace('wfs-office-', ''))}</span>
@@ -248,7 +251,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                 </div>
 
                 <div className="dash-sec" style={{ marginTop: 10 }}><span>Log aktivitas terbaru</span></div>
-                <div className="dash-log" aria-label="Log aktivitas" aria-live="polite">
+                <div className="dash-log" role="log" aria-label="Log aktivitas" aria-live="polite">
                   {/* Siklus 573: aria-live polite — baris log baru diumumkan
                       ke screen reader tanpa memindahkan fokus. */}
                   {(Array.isArray(stats.logs) ? stats.logs : []).slice(0, 8).map(l => (
@@ -262,7 +265,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                       Menampilkan 8 log terbaru dari {stats.logs.length} — sisanya di Log aktivitas.
                     </p>
                   )}
-                  {(Array.isArray(stats.logs) ? stats.logs : []).length === 0 && <div className="skeleton">Belum ada log.</div>}
+                  {(Array.isArray(stats.logs) ? stats.logs : []).length === 0 && <div className="skeleton" role="status">Belum ada log.</div>}
                 </div>
 
                 {res && (

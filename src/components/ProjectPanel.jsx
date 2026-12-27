@@ -94,7 +94,7 @@ export default function ProjectPanel() {
           </div>
           <div style={{ padding: '12px 14px', overflowY: 'auto' }} aria-busy={!d && !err || undefined}>
             {err && <div id="pp-err" className="msg err" role="alert">Gagal memuat data proyek. <button type="button" className="btn" onClick={() => load()}>Coba lagi</button></div>}
-            {!d && !err && <div className="skeleton" role="status">Memuat data proyek…</div>}
+            {!d && !err && <div className="skeleton" role="status" aria-busy="true">Memuat data proyek…</div>}
             {d && (
               <>
                 {/* Progres task engine */}
@@ -195,7 +195,7 @@ export default function ProjectPanel() {
                       borderRadius: 8, padding: '3px 10px', fontWeight: 600,
                     }}>{isSandboxUp(a.status) ? '●' : '○'} {normalizeClipText(a.name)}</span>
                   ))}
-                  {!(d.agents || []).length && <span className="note">Tidak ada agent aktif</span>}
+                  {!(d.agents || []).length && <span className="note" role="status">Tidak ada agent aktif</span>}
                 </div>
 
                 {/* OmniRoute Router AI */}

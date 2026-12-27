@@ -58,7 +58,7 @@ export default function ActivityLog({ show, items, onClose, onClear, onAsk }) {
   if (!show) return null
   return (
     <div className="modal-scrim" role="presentation" onClick={onClose}>
-      <div ref={box} className="modal" role="dialog" aria-label="Log aktivitas" aria-modal="true" onClick={e => e.stopPropagation()}>
+      <div ref={box} className="modal" role="dialog" aria-label="Log aktivitas" aria-modal="true" aria-busy={projectNames === null ? 'true' : undefined} onClick={e => e.stopPropagation()}>
         <button type="button" className="x" onClick={onClose} title="Tutup log aktivitas (Esc)" aria-label="Tutup log aktivitas">
           <IconClose size={16} />
           <span className="sr-only">✕</span>
@@ -69,7 +69,7 @@ export default function ActivityLog({ show, items, onClose, onClear, onAsk }) {
             Di luar cabang bersyarat agar tetap ada saat items kosong. */}
         <p className="sr-only" aria-live="polite">{items.length} perubahan status task</p>
         {items.length === 0
-          ? <p>Belum ada perubahan status task sejak log dipantau.</p>
+          ? <p role="status">Belum ada perubahan status task sejak log dipantau.</p>
           : <>
               {/* Siklus 779: persistensi log dibatasi ACTIVITY_LOG_MAX (50) di
                   saveActivityLog — saat cap tercapai, entri lebih lama dibuang

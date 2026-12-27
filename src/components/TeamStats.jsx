@@ -121,10 +121,10 @@ export default function TeamStats() {
               <span className="sr-only">✕</span>
             </button>
           </div>
-          <div style={{ padding: '4px 14px 14px', overflowY: 'auto' }} aria-live="polite">
+          <div style={{ padding: '4px 14px 14px', overflowY: 'auto' }} aria-live="polite" aria-busy={!data && !err || undefined}>
             {!data && !err && <div className="skeleton" role="status" aria-busy="true">Memuat statistik…</div>}
             {err && <div id="ts-err" role="alert" className="msg err" style={{ maxWidth: '100%', marginBottom: 8 }}>Gateway offline. <button type="button" className="btn" style={{ minHeight: 32, marginLeft: 6 }} onClick={() => load()}>Coba lagi</button></div>}
-            {data && data.length === 0 && <div className="skeleton">Belum ada task. Klik ＋ Task untuk membuat.</div>}
+            {data && data.length === 0 && <div className="skeleton" role="status">Belum ada task. Klik ＋ Task untuk membuat.</div>}
             {data && data.length > 0 && (
               <>
                 <div className="stat-grid">

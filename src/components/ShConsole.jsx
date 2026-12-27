@@ -83,6 +83,7 @@ export default function ShConsole({ show, onClose }) {
   const [termCmd, setTermCmd] = useState('')
   const [termOut, setTermOut] = useState('')
   const [approvals, setApprovals] = useState([])
+  const [approvalsLoading, setApprovalsLoading] = useState(false)
   const [gitMsg, setGitMsg] = useState('')
   const [tFilter, setTFilter] = useState('')
   const [bulkBusy, setBulkBusy] = useState(false)
@@ -186,12 +187,14 @@ export default function ShConsole({ show, onClose }) {
   }, [])
   const loadApprovals = useCallback(async () => {
     const rid = ++tabRid.current.approvals
+    setApprovalsLoading(true)
     try {
       const d = await api('approvals')
       if (!guardTab('approvals', rid)) return
       setApprovals(d.approvals || []); setErr('')
     }
     catch (e) { if (!guardTab('approvals', rid)) return; setErr(normErr(e.message)) }
+    finally { if (guardTab('approvals', rid)) setApprovalsLoading(false) }
   }, [])
   const decideApproval = async (aid, action) => {
     if (approvalInFlight.current) return // siklus 498: dobel klik cepat tak mengirim POST decide kedua
@@ -504,7 +507,7 @@ export default function ShConsole({ show, onClose }) {
                     {projects.map((p) => <option key={`p-${normalizeClipText(p.id)}`} value={p.id}>{normalizeClipText(p.name || p.title)}</option>)}
                   </select>
                 </div>
-                {tasks.length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada task.</div>}
+                {tasks.length === 0 && <div role="status" style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada task.</div>}
                 {tasks.map((t) => (
                   <div key={`t-${normalizeClipText(t.id)}`} style={STYLE.row}>
                     <div style={{ flex: 1 }}>
@@ -530,7 +533,7 @@ export default function ShConsole({ show, onClose }) {
             <div>
               <div style={STYLE.card}>
                 <div style={{ fontWeight: 700, marginBottom: 8 }}>Agents ({agents.length})</div>
-                {agents.length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada data agent.</div>}
+                {agents.length === 0 && <div role="status" style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada data agent.</div>}
                 {agents.map((a) => (
                   <div key={`a-${normalizeClipText(a.id)}`} style={STYLE.row}>
                     <div style={{ flex: 1 }}>
@@ -586,7 +589,7 @@ export default function ShConsole({ show, onClose }) {
                         </div>
                       );
                     })}
-                    {entries.length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>(folder kosong)</div>}
+                    {entries.length === 0 && <div role="status" style={{ color: MUTED_TEXT, fontSize: 13 }}>(folder kosong)</div>}
                     {fileView && (
                       <pre role="region" aria-label={`Isi file ${normalizeClipText(fileView.name)}`}
                         style={{ ...STYLE.pre, maxHeight: 220, fontSize: 12, marginTop: 8 }}
@@ -651,12 +654,15 @@ export default function ShConsole({ show, onClose }) {
           )}
           {tab === 'approvals' && (
             <div>
-              <div style={STYLE.card}>
+              <div style={STYLE.card} aria-busy={approvalsLoading ? 'true' : undefined}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                   <div style={{ fontWeight: 700 }}>Menunggu persetujuan ({approvals.length})</div>
-                  <button type="button" style={STYLE.btnGhost} onClick={loadApprovals}>Refresh</button>
+                  <button type="button" style={STYLE.btnGhost} onClick={loadApprovals} disabled={approvalsLoading} aria-busy={approvalsLoading}>
+                    {approvalsLoading ? 'Memuat…' : 'Refresh'}
+                  </button>
                 </div>
-                {approvals.length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>Tidak ada approval pending.</div>}
+                {approvalsLoading && <div role="status" style={{ color: MUTED_TEXT, fontSize: 13 }}>Memuat approval…</div>}
+                {!approvalsLoading && approvals.length === 0 && <div role="status" style={{ color: MUTED_TEXT, fontSize: 13 }}>Tidak ada approval pending.</div>}
                 {approvals.map((a) => (
                   <div key={`a-${normalizeClipText(a.id)}`} style={{ ...STYLE.row, alignItems: 'flex-start' }}>
                     <div style={{ flex: 1 }}>
@@ -776,7 +782,7 @@ function Overview({ ov, liveLogs, esState }) {
       </div>
       <div style={STYLE.card}>
         <div style={{ fontWeight: 700, marginBottom: 8 }}>Task per status</div>
-        {mergedTaskByStatus.length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada task.</div>}
+        {mergedTaskByStatus.length === 0 && <div role="status" style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada task.</div>}
         {mergedTaskByStatus.map(([k, v]) => (
           // Siklus 614: kunci digabung per status kanonik — sinonim sah API
           // ('done'+'completed') tidak lagi tampil sbg 2 baris berlabel sama.
@@ -809,7 +815,7 @@ function Overview({ ov, liveLogs, esState }) {
               ⚠ Stream log terputus — daftar di bawah adalah log terakhir, bukan realtime.
             </div>
           )}
-          {(liveLogs && liveLogs.length) ? null : (ov.recent_logs || []).length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada log.</div>}
+          {(liveLogs && liveLogs.length) ? null : (ov.recent_logs || []).length === 0 && <div role="status" style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada log.</div>}
           {/* siklus 778: liveLogs dibatasi 30 entri (setLiveLogs slice(0,30)) —
               saat batas tercapai, log lebih lama hilang diam-diam; beri notice */}
           {liveLogs && liveLogs.length >= 30 && (
@@ -829,7 +835,7 @@ function Overview({ ov, liveLogs, esState }) {
 function Projects({ projects, onRefresh, onOpenWorkspace }) {
   if (!projects) return <p style={{ color: MUTED_TEXT }}>Memuat daftar project…</p>
   if (projects.length === 0) {
-    return <div style={STYLE.card}><div style={{ color: MUTED_TEXT }}>Belum ada project. Buat lewat tab "Project Baru".</div></div>
+    return <div style={STYLE.card}><div role="status" style={{ color: MUTED_TEXT }}>Belum ada project. Buat lewat tab "Project Baru".</div></div>
   }
   return (
     <div>

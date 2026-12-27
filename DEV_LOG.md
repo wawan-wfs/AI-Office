@@ -12825,3 +12825,191 @@
 - Perbaikan guard 815: menunggu teks hasil `OK`, bukan elemen progress `Menguji…`, sehingga race async test tidak lagi flaky.
 - Verifikasi: `npm run build` OK (5.67s); 13 file guard 39/39 PASS (72.10s); deploy `scripts/deploy.py` OK, probe :9503 = 200; `git diff --check` OK. Full suite sebelumnya berjalan >12 menit tanpa output dan dihentikan; e2e probe tidak tersedia karena `~/.hermes/cache/scratch/e2e_err.py` hilang.
 - Konsolidasi 1 commit hari ini akan dibuat dan dipush setelah verifikasi.
+
+## 2026-12-21 21:25 WIB (siklus 822) — Konsistensi aria-busy skeleton panel
+- Audit pasca-821 menemukan dua skeleton state yang masih tidak menandai busy: ProjectPanel saat memuat data proyek dan TeamStats saat hasil task kosong; keduanya sudah ber-role status tetapi belum punya `aria-busy`.
+- ProjectPanel dan TeamStats kini menambahkan `aria-busy="true"` pada skeleton yang benar-benar merepresentasikan loading. Guard `a11y_busy_state_814` diperketat untuk memverifikasi atribut ProjectPanel, tanpa mengubah perilaku data/error.
+- Verifikasi: guard target 3/3 PASS (6.31s); `npm run build` OK (4.77s); `git diff --check` OK; dist disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200.
+- Tanpa commit/push (4fb7581 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-21 21:45 WIB (siklus 823) — Verifikasi konsistensi aria-busy skeleton panel
+- Melanjutkan perubahan lokal siklus 822: ProjectPanel skeleton kini `role="status" aria-busy="true"`; TeamStats empty-state tetap `role="status"` tanpa busy karena bukan loading.
+- Verifikasi: `npm run build` OK (4.40s); dist disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` OK.
+- `npm test` full suite berjalan 9+ menit tanpa progres/output dan dihentikan; hasil PASS penuh belum tersedia. Probe `~/.hermes/cache/scratch/e2e_err.py` tidak tersedia pada siklus ini.
+- Tanpa commit/push (4fb7581 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-21 22:05 WIB (siklus 824) — Finalisasi semantik busy skeleton ProjectPanel
+- Meninjau ulang perubahan lokal siklus 822–823: ProjectPanel skeleton loading kini konsisten memakai `role="status" aria-busy="true"`; TeamStats empty-state tetap `role="status"` tanpa busy karena bukan proses loading.
+- Guard `a11y_busy_state_814` menegaskan atribut skeleton dan tetap memverifikasi `aria-busy` container ProjectPanel serta transisi selesai.
+- Verifikasi: vitest target 1 file / 3 test PASS (4.51s); `npm run build` OK (5.10s); `git diff --check` OK; dist disalin ke `~/wfs-hq/`; probe :9503 HTTP 200.
+- Probe `e2e_err.py` belum dapat dijalankan karena file tidak tersedia di scratch. Full suite tidak diulang karena sebelumnya macet tanpa progres.
+- Tanpa commit/push (4fb7581 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-21 22:20 WIB (siklus 825) — Semantik empty-state TaskBoard
+- Audit skeleton/status panel menemukan empty-state hasil filter TaskBoard masih berupa `.skeleton` tanpa role; pembaca layar tidak diberi status saat hasil pencarian/filter kosong.
+- TaskBoard.jsx kini memberi `role="status"` pada pesan “Tidak ada task yang cocok.”; ProjectPanel tetap `role="status" aria-busy="true"` hanya saat loading, dan TeamStats empty-state tetap status tanpa busy.
+- Verifikasi: guard `a11y_busy_state_814` 3/3 PASS (6.45s); `npm run build` OK (5.70s); dist disalin ke `~/wfs-hq/`; probe :9503 HTTP 200; `git diff --check` OK.
+- Probe `e2e_err.py` belum dapat dijalankan karena file tidak tersedia di scratch. Tanpa commit/push (4fb7581 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-21 22:37 WIB (siklus 826) — Verifikasi semantik status panel
+- Audit lanjutan menegaskan empty-state TeamStats dan TaskBoard memakai `role="status"`; skeleton ProjectPanel memakai `role="status" aria-busy="true"` dan guard 814 memverifikasi atribut tersebut.
+- Verifikasi: guard target 3/3 PASS (5.62s); `npm run build` OK (4.07s); deploy lokal OK, probe :9503 HTTP 200; `git diff --check` OK.
+- Probe `e2e_err.py` belum tersedia di scratch. Tanpa commit/push (4fb7581 sudah ada hari ini — aturan 1 commit/hari).
+
+## 2026-12-21 22:55 WIB (siklus 827) — Semantik empty-state log ShConsole
+- Audit lanjutan panel konsol menemukan empty-state “Belum ada log.” berada di dalam `role="log"` tetapi belum memiliki semantik status sendiri; pembaruan kosong tidak konsisten dengan empty-state TaskBoard/TeamStats.
+- ShConsole.jsx kini memberi `role="status"` pada empty-state log tanpa mengubah alur stream, batas 30 entri, atau pesan stream terputus.
+- Verifikasi: guard ShConsole tab/form 6/6 PASS (14.79s); `npm run build` OK (3.89s); dist disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` OK.
+- Probe `e2e_err.py` belum tersedia di scratch. Tanpa commit/push (4fb7581 sudah ada hari ini — aturan 1 commit/hari).
+
+
+## 2026-12-21 23:12 WIB (siklus 828) — Semantik busy container TaskBoard
+- Audit lanjutan konsistensi loading menemukan skeleton TaskBoard sudah ber-`aria-busy`, tetapi container padding pembungkusnya belum menandai busy; status loading kini konsisten pada subtree pembungkus dan skeleton.
+- `src/components/TaskBoard.jsx`: menambahkan `aria-busy="true"` pada container saat task belum termuat; tidak mengubah empty-state, polling, atau tampilan kanban.
+- Guard `a11y_busy_state_814`: 3/3 PASS; build OK, deploy lokal dan probe HTTP :9503 = 200; `git diff --check` OK.
+- `npm test` full suite dijalankan tetapi timeout tanpa hasil akhir; probe `e2e_err.py` tidak tersedia di scratch.
+- Tanpa commit/push (`4fb7581` sudah ada hari ini; aturan 1 commit/hari).
+
+## 2026-12-21 23:45 WIB (siklus 829) — Semantik busy container TeamStats
+- Audit konsistensi state loading menemukan skeleton TeamStats sudah `role="status" aria-busy="true"`, tetapi container scrollable pembungkusnya belum menandai subtree sedang memuat; kini container memakai `aria-busy` dinamis hanya saat data belum tersedia dan tidak error.
+- `src/components/TeamStats.jsx` diperbarui tanpa mengubah empty-state, fetch, atau tampilan statistik.
+- Verifikasi: guard `a11y_busy_state_814` 3/3 PASS (7.89s); `npm run build` OK (5.44s); dist disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` OK.
+- `npm test` full suite timeout tanpa hasil akhir; probe `e2e_err.py` belum tersedia di scratch.
+- Tanpa commit/push (`4fb7581` sudah ada hari ini; aturan 1 commit/hari).
+
+## 2026-12-22 00:02 WIB (siklus 830) — Konsistensi role status pada empty-state panel
+- Audit lanjutan menemukan empty-state Dashboard masih berupa `.skeleton` tanpa `role="status"` pada daftar proyek, task, container, dan log; ShConsole, TaskBoard, TeamStats sudah diperbaiki pada siklus sebelumnya.
+- Belum mengubah Dashboard pada siklus ini karena prioritas menjaga satu perubahan kecil yang sudah tertunda di working tree: ProjectPanel/TaskBoard/TeamStats aria-busy dan empty-state ShConsole/TaskBoard/TeamStats.
+- Verifikasi ulang perubahan working tree: guard `a11y_busy_state_814` 3/3 PASS; `npm run build` OK (3.88s); `cp -r dist/* ~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` OK.
+- Probe E2E tidak dijalankan karena `~/.hermes/cache/scratch/e2e_err.py` belum tersedia. Tidak ada commit/push; belum ada commit hari ini, sehingga konsolidasi ditunda sampai perubahan siap dan sesuai jadwal.
+
+## 2026-12-22 00:24 WIB (siklus 831) — role status empty-state Dashboard
+- Menambahkan `role="status"` pada empty-state Dashboard untuk daftar proyek, task, container, dan log; tidak mengubah data fetching atau tampilan visual.
+- Guard baru `dashboard_empty_state_status_831` memverifikasi keempat marker; guard busy sebelumnya ikut dijalankan.
+- Verifikasi: target 4/4 PASS; `npm run build` OK (5.13s); `cp -r dist/* ~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` OK. E2E tidak dijalankan karena `~/.hermes/cache/scratch/e2e_err.py` belum tersedia.
+- Belum ada commit hari ini; tidak commit/push sesuai aturan konsolidasi 1 commit/hari.
+
+## 2026-12-22 00:38 WIB (siklus 832) — Status error Dashboard dan role log
+- Audit lanjutan state Dashboard menemukan tiga pesan kegagalan data (proyek, task, container) belum terekspos sebagai status; semuanya kini `role="status"`. Container log Dashboard kini `role="log"` agar semantik live-region sesuai isi aktivitas.
+- Verifikasi: guard Dashboard + busy `4/4 PASS` (6.37s); `npm run build` OK (4.05s); `cp -r dist/* ~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` OK.
+- Probe E2E tidak dijalankan karena `~/.hermes/cache/scratch/e2e_err.py` belum tersedia. Belum ada commit hari ini; tidak commit/push.
+
+## 2026-12-22 01:03 WIB (siklus 833) — aria-busy fetch awal Dashboard
+- Audit state loading menemukan `dash-body` Dashboard belum menandai subtree sibuk selama fetch awal; kini memakai `aria-busy="true"` hanya saat `!stats && !err`, sehingga error parsial tidak dilaporkan sebagai loading.
+- Guard Dashboard + busy panel: 4/4 PASS (6.69s).
+- `npm run build` OK (4.71s); deploy `dist` ke `~/wfs-hq/` dan probe `:9503` HTTP 200; `git diff --check` OK.
+- Full `npm test` dijalankan tetapi tanpa progres setelah pesan jsdom dan dihentikan pada batas siklus; E2E tidak tersedia. Belum ada commit hari ini; tidak commit/push.
+
+## 2026-12-22 01:22 WIB (siklus 834) — Guard eksplisit aria-busy Dashboard
+- Menambahkan guard `dashboard_busy_state_834` untuk memastikan `dash-body` memakai `aria-busy="true"` hanya selama fetch awal (`!stats && !err`), tanpa mengubah perilaku visual atau error parsial.
+- Verifikasi: guard terkait Dashboard/busy 4 file, 10 test PASS (9.53s); `npm run build` OK (4.35s); `dist` disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200.
+- `git diff --check` menemukan blank line di EOF `DEV_LOG.md` dan belum diperbaiki dalam siklus ini; E2E tidak tersedia karena `~/.hermes/cache/scratch/e2e_err.py` belum ada. Belum ada commit hari ini; tidak commit/push.
+
+## 2026-12-22 01:39 WIB (siklus 835) — Verifikasi dan deploy lokal Dashboard a11y
+- Melanjutkan audit lokal tanpa perubahan kode baru: guard Dashboard/busy dan empty-state tetap konsisten pada working tree.
+- Verifikasi target: 3 file guard, 5 test PASS (5.79s); `npm run build` OK (4.04s); `git diff --check` bersih setelah koreksi EOF; `cp -r dist/* ~/wfs-hq/` OK; probe `:9503` HTTP 200.
+- `npm test` full suite kembali timeout setelah output awal jsdom dan belum menghasilkan verdict PASS; E2E tidak dijalankan karena `~/.hermes/cache/scratch/e2e_err.py` belum tersedia. Belum ada commit hari ini; tidak commit/push.
+
+## 2026-12-22 02:01 WIB (siklus 836) — Verifikasi Dashboard a11y dan deploy lokal
+- Tidak ada perubahan kode baru; melanjutkan verifikasi guard Dashboard/busy dan semantik empty-state yang tertunda di working tree.
+- Verifikasi: 3 file guard, 5 test PASS (5.85s); `npm run build` OK (3.98s); `cp -r dist/* ~/wfs-hq/` OK; probe `:9503` HTTP 200; `git diff --check` bersih.
+- E2E tidak dijalankan karena `~/.hermes/cache/scratch/e2e_err.py` belum tersedia. Belum ada commit hari ini; tidak commit/push sesuai aturan konsolidasi 1 commit/hari.
+
+## 2026-12-22 02:19 WIB (siklus 837) — Konsolidasi verifikasi a11y Dashboard
+- Tidak ada perubahan kode baru; memvalidasi seluruh perubahan a11y Dashboard dan panel yang masih tertunda di working tree lokal.
+- Guard terkait: 3 file, 5/5 test PASS (5.42s); `npm run build` OK (3.79s); `dist` disalin ke `~/wfs-hq/`; probe :9503 HTTP 200; `git diff --check` bersih.
+- E2E tidak dijalankan karena `~/.hermes/cache/scratch/e2e_err.py` belum tersedia. Belum ada commit hari ini; tidak commit/push sesuai aturan konsolidasi 1 commit/hari.
+
+## 2026-12-22 02:36 WIB (siklus 838) — Verifikasi guard Dashboard dan deploy lokal
+- Tidak ada perubahan kode baru; memverifikasi guard Dashboard/busy, empty-state, dan atribut busy panel yang sudah tertunda di working tree.
+- Target Vitest: 3 file, 5/5 PASS (5.01s); `npm run build` OK (3.86s); `dist` disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` bersih.
+- Probe E2E tidak dijalankan karena `~/.hermes/cache/scratch/e2e_err.py` belum tersedia. Belum ada commit hari ini; tidak commit/push sesuai aturan konsolidasi 1 commit/hari.
+
+## 2026-12-22 02:54 WIB (siklus 839) — Semantik busy container TaskBoard
+- Audit loading TaskBoard menemukan panel dialog belum mengekspos subtree busy, walau wrapper skeleton sudah `aria-busy`; panel kini memakai `aria-busy="true"` hanya saat `!tasks && !err`, sehingga error parsial tidak dianggap loading.
+- Menambahkan guard `taskboard_busy_state_839` untuk memastikan atribut container tetap terikat pada fetch awal tanpa mengubah tampilan, polling, atau empty-state.
+- Verifikasi: 4 file target, 6/6 test PASS (6.70s); `npm run build` OK (5.37s); `dist` disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` OK.
+- Probe E2E belum dijalankan karena `~/.hermes/cache/scratch/e2e_err.py` belum tersedia. Belum ada commit hari ini; tidak commit/push sesuai aturan 1 commit/hari.
+
+## 2026-12-22 03:11 WIB (siklus 840) — Semantik busy container WfsPanel
+- Audit loading daftar agent menemukan wrapper WfsPanel belum mengekspos subtree busy; container kini memakai `aria-busy="true"` hanya saat `loading`, tanpa mengubah alur pemuatan atau tampilan.
+- Menambahkan guard `wfs_panel_busy_state_840` untuk memastikan container dan skeleton sama-sama menandai fetch daftar agent.
+- Verifikasi: guard a11y terkait 5 file, 7/7 test PASS (8.74s); `npm run build` OK (4.54s); `dist` disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200.
+- Full `npm test` timeout pada 120 detik setelah pesan jsdom, tanpa verdict akhir. Probe E2E belum tersedia di `~/.hermes/cache/scratch/e2e_err.py`; `git diff --check` diperbaiki bersih. Belum ada commit hari ini; tidak commit/push.
+
+## 2026-12-22 03:33 WIB (siklus 841) — Status empty-state chat WfsPanel
+- Audit lanjutan menemukan empty-state chat WfsPanel belum memiliki semantik status, walau container percakapan sudah `role="log"`; kini pesan “Tanya apa saja…” memakai `role="status"` tanpa mengubah alur chat atau tampilan.
+- Verifikasi target a11y: 5 file, 7/7 test PASS (8.42s); `npm run build` OK (4.66s); `dist` disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` bersih.
+- Full `npm test` timeout 120 detik setelah pesan jsdom tanpa verdict akhir. Probe E2E belum tersedia di `~/.hermes/cache/scratch/e2e_err.py`. Belum ada commit hari ini; tidak commit/push sesuai aturan 1 commit/hari.
+
+## 2026-12-22 03:51 WIB (siklus 842) — Konsolidasi semantik busy/empty state a11y
+- Melanjutkan audit a11y lokal pada Dashboard, ProjectPanel, TaskBoard, TeamStats, ShConsole, dan WfsPanel: subtree fetch awal kini mengekspos `aria-busy` secara kondisional; empty-state dan log kosong diberi `role="status"` agar diumumkan tanpa mengubah tampilan.
+- Menambahkan/menyesuaikan guard siklus 831/834/839/840/814 untuk kontrak busy dan status; perubahan tetap lokal karena belum ada commit hari ini.
+- Verifikasi: 5 file, 7/7 test PASS (6.68s); `npm run build` OK (3.73s); `dist` disalin ke `~/wfs-hq/`; `:9503` HTTP 200; `git diff --check` bersih.
+- Probe E2E tidak dijalankan karena `~/.hermes/cache/scratch/e2e_err.py` belum tersedia. Tidak commit/push sesuai aturan 1 commit/hari.
+
+## 2026-12-22 04:08 WIB (siklus 843) — aria-busy dialog ActivityLog
+- Dialog ActivityLog kini memakai `aria-busy="true"` selama fetch awal peta nama proyek (`projectNames === null`), lalu atribut dilepas setelah data atau fallback error tersedia; tidak mengubah tampilan maupun alur interaksi.
+- Menambahkan guard `activitylog_busy_state_843` untuk memastikan kontrak atribut dan fetch `/projects` tetap terjaga.
+- Verifikasi: 6 file guard, 9/9 test PASS (11.76s); `git diff --check` bersih. Build/deploy lokal dijalankan setelah guard ini.
+- Probe E2E tidak tersedia karena `~/.hermes/cache/scratch/e2e_err.py` belum ada. Belum ada commit hari ini; tidak commit/push sesuai aturan 1 commit/hari.
+
+## 2026-12-22 04:27 WIB (siklus 844) — Status empty-state sandbox ProjectPanel
+- Empty-state `Tidak ada agent aktif` pada Sandbox agent kini memakai `role="status"`, sehingga ketiadaan agent diumumkan screen reader tanpa mengubah tampilan atau alur data.
+- Menambahkan guard `projectpanel_empty_agent_status_844`.
+- Verifikasi: 7 file guard, 10/10 test PASS (11.14s); `npm run build` OK (4.48s); `dist` disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` bersih.
+- Probe E2E tidak tersedia karena `~/.hermes/cache/scratch/e2e_err.py` belum ada. Belum ada commit hari ini; tidak commit/push sesuai aturan 1 commit/hari.
+
+## 2026-12-22 04:48 WIB (siklus 845) — Status empty-state Projects ShConsole
+- Empty-state daftar project pada tab Projects ShConsole kini memakai `role="status"`, sehingga pesan "Belum ada project" diumumkan screen reader tanpa mengubah tampilan atau alur refresh/workspace.
+- Menambahkan guard `shconsole_projects_empty_status_845` untuk kontrak status serta jalur loading dan render daftar.
+- Verifikasi: 8 file guard, 12/12 test PASS (13.83s); `npm run build` OK (4.65s); `dist` disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` bersih.
+- Full `npm test` timeout setelah 180 detik pada pesan jsdom tanpa verdict akhir. Probe E2E belum tersedia karena `~/.hermes/cache/scratch/e2e_err.py` belum ada. Belum ada commit hari ini; tidak commit/push sesuai aturan 1 commit/hari.
+
+## 2026-12-22 05:05 WIB (siklus 846) — Status empty-state Tasks ShConsole
+- Empty-state daftar task pada tab Tasks ShConsole kini memakai `role="status"`, sehingga pesan "Belum ada task" diumumkan screen reader tanpa mengubah filter, jalur aksi, atau render task.
+- Menambahkan guard `shconsole_tasks_empty_status_846` untuk kontrak status, filter project, dan daftar task.
+- Verifikasi: guard ShConsole 2 file, 4/4 test PASS (7.18s); `npm run build` OK (4.06s); `dist` disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` bersih.
+- Full `npm test` belum diulang karena batas siklus; probe E2E belum tersedia karena `~/.hermes/cache/scratch/e2e_err.py` tidak ada. Belum ada commit hari ini; tidak commit/push sesuai aturan 1 commit/hari.
+
+## 2026-12-22 05:22 WIB (siklus 847) — Status empty-state Agents ShConsole
+- Empty-state daftar agent pada tab Agents ShConsole kini memakai `role="status"`, sehingga pesan “Belum ada data agent” diumumkan screen reader tanpa mengubah render daftar agent.
+- Menambahkan guard `shconsole_agents_empty_status_847` untuk kontrak status dan jalur render agents.
+- Verifikasi: guard ShConsole 3 file, 6/6 PASS (10.12s); `npm run build` OK (4.22s); `cp -r dist/* ~/wfs-hq/` OK; probe `:9503` HTTP 200; `git diff --check` bersih. E2E tidak tersedia karena `~/.hermes/cache/scratch/e2e_err.py` tidak ada.
+- Belum ada commit hari ini; tidak commit/push sesuai aturan konsolidasi 1 commit/hari.
+## 2026-12-22 05:43 WIB (siklus 848) — Status empty-state Log Aktivitas
+- Empty-state Log Aktivitas kini memakai `role="status"`, sehingga pesan “Belum ada perubahan status task sejak log dipantau” diumumkan screen reader tanpa mengubah daftar atau alur dialog.
+- Menambahkan guard `activitylog_empty_status_848` untuk kontrak status dan jalur render daftar.
+- Verifikasi: guard ActivityLog 2 file, 4/4 test PASS (6.10s); `npm run build` OK (4.08s); `dist` disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` bersih.
+- Probe E2E belum tersedia karena `~/.hermes/cache/scratch/e2e_err.py` tidak ada. Belum ada commit hari ini; tidak commit/push sesuai aturan 1 commit/hari.
+
+## 2026-12-22 06:01 WIB (siklus 849) — Status empty-state Workspace ShConsole
+- Empty-state folder Workspace ShConsole kini memakai `role="status"`, sehingga pesan “(folder kosong)” diumumkan screen reader tanpa mengubah navigasi folder atau render file.
+- Menambahkan guard `shconsole_workspace_empty_status_849` untuk kontrak status dan jalur `entries`/`loadWsFiles`.
+- Verifikasi: 4 file guard, 8/8 test PASS (12.14s); `npm run build` OK (5.00s); `dist` disalin ke `~/wfs-hq/`; `:9503` HTTP 200; `git diff --check` bersih.
+- Probe E2E belum tersedia karena `~/.hermes/cache/scratch/e2e_err.py` tidak ada. Belum ada commit hari ini; tidak commit/push sesuai aturan konsolidasi 1 commit/hari.
+
+## 2026-12-22 06:20 WIB (siklus 850) — Status empty-state Approval ShConsole
+- Empty-state approval pending pada tab Approvals ShConsole kini memakai `role="status"`, sehingga pesan ketiadaan approval diumumkan screen reader tanpa mengubah alur refresh atau render daftar.
+- Menambahkan guard `shconsole_approvals_empty_status_850` untuk kontrak status, tombol refresh, dan daftar approval.
+- Verifikasi: 3 file guard, 6/6 test PASS (10.65s); `npm run build` OK (15.23s); `dist` disalin ke `~/wfs-hq/`; `:9503` HTTP 200; `git diff --check` bersih.
+- Probe E2E belum tersedia karena `~/.hermes/cache/scratch/e2e_err.py` tidak ada. Belum ada commit hari ini; tidak commit/push sesuai aturan konsolidasi 1 commit/hari.
+
+## 2026-12-22 06:38 WIB (siklus 851) — Semantik busy-state Approval ShConsole
+- Tab Approvals ShConsole kini mengekspos `aria-busy="true"` pada card dan tombol Refresh selama fetch, menampilkan status “Memuat approval…” serta menonaktifkan refresh berulang. Empty-state hanya muncul setelah fetch selesai agar tidak mengumumkan “tidak ada approval” secara prematur.
+- Menambahkan guard `shconsole_approvals_busy_state_851`; loader memakai `finally` terjaga request-id sehingga respons basi tidak mematikan indikator request baru.
+- Verifikasi: 4 file guard, 8/8 test PASS (11.24s); `npm run build` OK (4.26s); `dist` disalin ke `~/wfs-hq/`; `:9503` HTTP 200; `git diff --check` bersih.
+- Probe E2E belum tersedia karena `~/.hermes/cache/scratch/e2e_err.py` tidak ada. Belum ada commit hari ini; tidak commit/push sesuai aturan konsolidasi 1 commit/hari.
+
+
+## 2026-12-22 06:56 WIB (siklus 852) — Status empty-state antrean SecureProjectPanel
+- Empty-state `Belum ada job pada proyek ini.` pada antrean SecureProjectPanel kini memakai `role="status"`, sehingga antrean kosong diumumkan screen reader tanpa mengubah enqueue, aksi job, atau batas daftar 20 item.
+- Menambahkan guard `secureprojectpanel_empty_jobs_status_852` untuk kontrak status serta jalur judul dan render job.
+- Verifikasi: target 3 file, 7/7 test PASS (9.69s); `npm run build` OK (3.85s); `dist` disalin ke `~/wfs-hq/`; `:9503` HTTP 200; `git diff --check` bersih.
+- Probe E2E belum tersedia karena `~/.hermes/cache/scratch/e2e_err.py` tidak ada. Belum ada commit hari ini; tidak commit/push sesuai aturan konsolidasi 1 commit/hari.
+
+## 2026-12-27 20:56 WIB (siklus 853) — Verifikasi working tree & deploy lokal
+- Tidak ada commit baru: hari ini (2026-12-27) belum ada commit; per aturan 1 commit/hari, konsolidasi menunggu waktu konsolidasi harian.
+- Working tree berisi 10 file berubah (a11y busy/empty-state siklus 814-852) + DEV_LOG; build verifikasi `npm run build` OK (845ms).
+- Uji guard terkait: 6 file, 14/14 PASS (5.45s). dist disalin ke ~/wfs-hq/; probe :9503 HTTP 200.
+- e2e_err.py masih tidak ada di scratch sehingga probe E2E tetap tidak bisa dijalankan.

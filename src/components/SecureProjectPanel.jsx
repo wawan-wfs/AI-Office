@@ -291,7 +291,7 @@ export default function SecureProjectPanel() {
                 </div>
               </div>
               <div className="wfs-secure-jobs" aria-label="Daftar antrean nyata">
-                {jobs.length === 0 && <p>Belum ada job pada proyek ini.</p>}
+                {jobs.length === 0 && <p role="status">Belum ada job pada proyek ini.</p>}
                 {jobs.slice(0, 20).map(job => (
                   <div key={`job-${normalizeClipText(job.id)}`} className="wfs-secure-job">
                     <div><b>{normalizeSecondary(job.role)}</b> <span>{taskStatusLabel(normalizeTaskStatus(job.status)) || normalizeSecondary(job.status)}</span>
