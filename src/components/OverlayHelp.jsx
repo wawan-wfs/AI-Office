@@ -117,7 +117,7 @@ export default function OverlayHelp({ show, onClose }) {
                 <p className="sr-only" role="status">{visibleShortcuts.length} shortcut ditampilkan</p>
               </div>
               {isEmpty ? (
-                <p className="help-shortcut-empty">Tidak ada shortcut yang cocok dengan “{query}”.</p>
+                <p className="help-shortcut-empty" role="status">Tidak ada shortcut yang cocok dengan “{query}”.</p>
               ) : (
                 <div className="help-shortcut-grid" role="tabpanel" id="help-tabpanel" aria-labelledby={'help-tab-' + category}>
                   {visibleShortcuts.map(s => (

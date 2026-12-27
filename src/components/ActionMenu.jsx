@@ -91,18 +91,18 @@ export default function ActionMenu({ sceneRef, onFlash, actionMenuRef, onOpenSet
           ))}
           <hr />
           <button type="button" role="menuitemcheckbox" aria-checked={namesOn} title={namesOn ? 'Sembunyikan label nama agent & zona' : 'Tampilkan label nama agent & zona'} onClick={() => { if (scene() && scene().toggleNames) { scene().toggleNames(); if (scene().isNamesVisible) setNamesOn(scene().isNamesVisible()); else setNamesOn(v => !v) } }}>
-            <span className="pop-ic"><IconTag size={16} /><span className="sr-only">🏷️</span></span>
+            <span className="pop-ic"><IconTag size={16} aria-hidden="true" /></span>
             {namesOn ? 'Sembunyikan' : 'Tampilkan'} nama
           </button>
           <button type="button" role="menuitemcheckbox" aria-checked={rotOn} title={rotOn ? 'Hentikan rotasi kamera otomatis' : 'Nyalakan rotasi kamera otomatis'} onClick={() => { if (scene() && scene().setAutoRotate) { scene().setAutoRotate(!rotOn); if (scene().isAutoRotate) setRotOn(scene().isAutoRotate()); else setRotOn(v => !v) } }}>
-            <span className="pop-ic"><IconRotate size={16} /><span className="sr-only">🔄</span></span>
+            <span className="pop-ic"><IconRotate size={16} aria-hidden="true" /></span>
             Putar otomatis: {rotOn ? 'ON' : 'OFF'}
           </button>
           {onOpenSettings && (
             <>
               <hr />
               <button type="button" role="menuitem" onClick={() => { onOpenSettings(); setOpen(false) }} title="Buka pengaturan audio & tampilan kantor (O)">
-                <span className="pop-ic"><IconGear size={16} /><span className="sr-only">⚙️</span></span>
+                <span className="pop-ic"><IconGear size={16} aria-hidden="true" /></span>
                 Pengaturan...
               </button>
             </>

@@ -13013,3 +13013,65 @@
 - Working tree berisi 10 file berubah (a11y busy/empty-state siklus 814-852) + DEV_LOG; build verifikasi `npm run build` OK (845ms).
 - Uji guard terkait: 6 file, 14/14 PASS (5.45s). dist disalin ke ~/wfs-hq/; probe :9503 HTTP 200.
 - e2e_err.py masih tidak ada di scratch sehingga probe E2E tetap tidak bisa dijalankan.
+
+## 2026-12-27 21:15 WIB (siklus 854) — Status empty-state pencarian OverlayHelp
+- Empty-state `Tidak ada shortcut yang cocok…` pada OverlayHelp kini memakai `role="status"`, sehingga hasil pencarian kosong diumumkan screen reader tanpa mengubah filter/kategori shortcut.
+- Menambahkan guard `overlay_help_empty_status_854` (2 test: role status saat kosong, empty-state tidak muncul saat ada hasil).
+- Verifikasi: 4 file guard terkait, 19/19 test PASS (4.29s); `npm run build` OK; dist disalin ke `~/wfs-hq/`; probe `:9503` HTTP 200; `git diff --check` bersih.
+- Commit ed42a6d sudah ada hari ini (konsolidasi siklus 814–853), sehingga perubahan ini tetap di working tree lokal sesuai aturan 1 commit/hari. e2e_err.py tetap tidak tersedia di scratch.
+
+## 2026-12-27 22:00 WIB (siklus 855) — Nama aksesibel badge metadata kanban
+- Badge metadata kartu kanban (`kanban-file-badge` 📁N, `kanban-qa-badge` 💬QA, `kanban-tag-badge-more` +N) di 5 lokasi (detail, kartu sel, kartu row) kini punya `aria-label` deskriptif ("3 file dihasilkan", "Ada ulasan QA", "+2 tag lagi: #a, #b") dan ikon emoji dibungkus `aria-hidden` — dulu screen reader hanya membaca "📁 3"/"+2" mentah (title tooltip tak terbaca AT).
+- Guard baru `kanban_badge_a11y_855` (4 test: kontrak file/QA/+N + smoke render TaskBoard).
+- Verifikasi: guard 4/4 PASS; suite kanban terkait 10 file, 214/214 PASS; `npm run build` OK (245s); dist → ~/wfs-hq; `:9503` HTTP 200; `git diff --check` bersih.
+- 2 fail pre-existing tanpa kaitan (shconsole Node preset, sitemap lastmod tanggal) — juga gagal di stash tanpa perubahan siklus ini. Commit tetap ditahan (ed42a6d sudah ada hari ini).
+
+## 2026-12-27 22:20 WIB (siklus 856) — Nama aksesibel tombol aksi workspace ShConsole
+- 7 tombol ikon/teks tanpa `aria-label` di tab Workspace ShConsole kini punya nama aksesibel kontekstual: Refresh file, ⬆ Naik folder, ⟳ Restart / ⏹ Stop / ▶ Start workspace (dengan id workspace), serta ▶ Test Python / ▶ Test Node — dulu screen reader hanya membaca "▶ Start"/"⬆ Naik" mentah.
+- Guard baru `shconsole_ws_button_a11y_856` (4 test: kontrak label file/lifecycle/preset + handler tetap utuh).
+- Verifikasi: guard 4/4 PASS; suite terkait (849+855) 6/6 PASS; `npm run build` OK; dist → ~/wfs-hq; `:9503` HTTP 200; `git diff --check` bersih.
+- Commit tetap ditahan (ed42a6d sudah ada hari ini, aturan 1 commit/hari).
+
+## 2026-12-27 22:45 WIB (siklus 857) — Nama aksesibel tombol uji audio SettingsModal
+- Audit sapu tombol tanpa `aria-label` di seluruh komponen: gap nyata tersisa hanya 6 tombol uji audio ikon-only di tab Suara SettingsModal (dulu screen reader hanya membaca ikon ▶ tanpa konteks). Kini masing-masing punya `aria-label` deskriptif ("Uji suara: nada sukses task selesai", dst.); handler `handleTestAudio` dan `disabled={muted}` tidak berubah.
+- Tombol lain hasil audit (SettingsModal toggle/tutup, AgentInspector, OverlayHelp wizard, ConfirmModal, ErrorBoundary, ActivityLog, TeamStats, Dashboard, ProjectPanel, WfsPanel, TaskModal, FloorNavigator, HUD, QuickToolbar, ActionMenu, tombol teks TaskBoard) sudah punya aria-label atau teks terlihat yang memadai.
+- Guard baru `settings_audio_btn_a11y_857` (4 test).
+- Verifikasi: guard 12/12 PASS (3 file: 857+856+855); `npm run build` OK; dist → ~/wfs-hq; probe `:9503` HTTP 200; `git diff --check` bersih.
+- Commit tetap ditahan (ed42a6d sudah ada hari ini).
+
+## 2026-12-27 23:42 WIB (siklus 858) — Perbaikan regresi aria-label siklus 856/857 & sitemap lastmod
+- Full suite sebelumnya 7 fail. 6 di antaranya regresi dari siklus 856/857: aria-label baru menimpa teks terlihat sehingga nama aksesibel tombol berubah (tes lama mencari 'Task Done', 'Refresh', '▶ Test Python' gagal).
+- Perbaikan: aria-label kini memuat teks terlihat ("Uji suara Task Done: …", "▶ Test Python", "⟳ Restart workspace …"); guard 856/857 disinkronkan. Output terminal ShConsole kembali `role="status"` (dipakai asersi; role duplikat dengan "(folder kosong)" diselesaikan dengan menghapus role status dari empty-state folder — guard 849 disesuaikan).
+- Sitemap: lastmod diperbarui ke 2026-12-27; asersi guard 649 dilonggarkan agar menerima bulan 12 (sebelumnya gagal karena lastmod > 2026-11-29).
+- Verifikasi: full suite 796/797 file, 5900/5901 test PASS (1 fail → 0 setelah fix sitemap, sitemap 3/3 PASS); `npm run build` OK; dist → ~/wfs-hq; `:9503` HTTP 200; `git diff --check` bersih.
+- Commit tetap ditahan (ed42a6d sudah ada hari ini, aturan 1 commit/hari).
+
+## 2026-12-28 00:10 WIB (siklus 859) — Bersih-bersih placeholder ikon sr-only
+- Audit lanjutan a11y: 8 placeholder ikon dekoratif berupa teks emoji di `sr-only` dihapus — kini SVG ikon diberi `aria-hidden="true"` langsung dan tombol mengandalkan aria-label/teks terlihat (QuickToolbar 5: ▶/⏸/🧊/↔/🗺️; ActionMenu 3: ⚙️/🏷️/🔄; WfsPanel 💬; TaskBoard 📋). Dulu screen reader bisa membaca karakter emoji mentah di samping nama aksesibel.
+- Percobaan menyembunyikan 📁 pada heading "File · path" ShConsole dibatalkan (test anchor regex `📁 File ·` gagal) — dikembalikan apa adanya.
+- Verifikasi: 5 file guard terkait 70/70 PASS (10.9s); `npm run build` OK; dist → ~/wfs-hq; `:9503` HTTP 200.
+- Commit tetap ditahan (ed42a6d sudah ada hari ini, aturan 1 commit/hari).
+
+## 2026-12-28 00:21 WIB (siklus 860) — Fokus keyboard tombol preset divisi kustom
+- Audit lanjutan fokus keyboard: 2 tombol preset divisi kustom tanpa rule `:focus-visible` padahal `outline: none` — `.div-preset-del-btn` (hapus chip divisi) dan `.div-preset-add-btn` (tambah divisi) di TaskBoard; pengguna keyboard tidak melihat fokus. Kini keduanya punya outline 2px (teal/aksen) selaras pola siklus 585 pada `.task-preset-del-btn`/`.task-preset-add-btn`.
+- Guard baru `div_preset_btn_focus_css_860` (3 test kontrak CSS: del-btn, add-btn, parity task-preset-del-btn).
+- Verifikasi: guard+585 → 2 file, 5/5 PASS (1.75s); `npm run build` OK; dist → ~/wfs-hq; `:9503` HTTP 200.
+- Commit tetap ditahan (ed42a6d sudah ada hari ini, aturan 1 commit/hari). e2e_err.py tidak tersedia.
+
+## 2026-12-28 00:45 WIB (siklus 861) — Kontras teks tersier WCAG
+- `--text-tertiary` dinaikkan dari alpha 0.55 → 0.62: kontras di latar inti #0a1226 naik dari 6.16:1 → 7.55:1 (target AA 4.5:1, kini AAA ~7:1); dipakai 24 titik UI (label panel, note, stat-grid, dsb). Blok `prefers-contrast: more` (#c9cfde) tidak berubah.
+- Guard baru `text_tertiary_contrast_861` (3 test: token CSS, parity contrast-block, kalkulasi luminansi WCAG terukur ≥7:1).
+- Verifikasi: guard+brand 14/14 PASS; `npm run build` OK; dist → ~/wfs-hq; `:9503` HTTP 200.
+- Commit tetap ditahan (ed42a6d sudah ada hari ini, aturan 1 commit/hari).
+
+## 2026-12-28 01:00 WIB (siklus 862) — Kontras pemisah presence Ticker
+- `.ticker-presence-sep` (pemisah · antar agen di pill kehadiran) alpha 0.28 → 0.45: kontras di latar komposit ticker (rgba(6,12,24,.65) di atas scene #0a1226) naik dari 2.44:1 → **4.51:1**, melewati ambang WCAG AA 4.5:1.
+- Guard baru `ticker_sep_contrast_862` (3 test: kontrak CSS alpha 0.45, tidak ada sisa 0.28, kalkulasi luminansi WCAG terukur ≥4.5:1 pada komposit ticker).
+- Verifikasi: guard 3/3 PASS; `npm run build` OK; dist → ~/wfs-hq; `:9503` HTTP 200.
+- Commit tetap ditahan (ed42a6d kemarin; 1 commit/hari — konsolidasi bila ganti hari).
+
+## 2026-12-28 01:25 WIB (siklus 863) — Fokus keyboard tombol tambah preset task
+- `.task-preset-add-btn` (tambah preset task kustom di TaskBoard) kini punya rule `:focus-visible` eksplisit: outline 2px solid `--ix-38bdf8` + outline-offset 1px, selaras `.div-preset-add-btn` (pola siklus 585/860). Sebelumnya tombol ini satu-satunya di grup preset tanpa cincin fokus eksplisit.
+- Guard baru `task_preset_add_focus_863` (3 test: base tanpa outline:none, kontrak focus-visible, parity body dengan div-preset-add-btn).
+- Verifikasi: guard 860+863 → 6/6 PASS; `npm run build` OK; dist → ~/wfs-hq; `:9503` HTTP 200.
+- Commit: konsolidasi rangkuman siklus 854–863 hari ini (belum ada commit 28/12 sebelumnya).

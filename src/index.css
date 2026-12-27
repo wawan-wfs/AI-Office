@@ -39,7 +39,7 @@
   --purple: #9f86e9;
   --text-primary: rgba(255, 255, 255, 0.96);
   --text-secondary: rgba(255, 255, 255, 0.78);
-  --text-tertiary: rgba(255, 255, 255, 0.55);
+  --text-tertiary: rgba(255, 255, 255, 0.62);
   --border: rgba(191, 178, 228, 0.17);
   --border-highlight: rgba(216, 187, 132, 0.33);
   --fs-xs: 11px; --fs-sm: 12px; --fs-md: 14px;
@@ -887,7 +887,9 @@ button { font-family: inherit; }
   width: 6px; height: 6px; border-radius: 50%; flex: none;
   box-shadow: 0 0 5px currentColor;
 }
-.ticker .ticker-presence-sep { color: rgba(255, 255, 255, 0.28); margin: 0 1px; }
+/* Siklus 862: alpha 0.28 → 0.45 — kontras pemisah presence di latar
+   komposit ticker naik dari 2.44:1 → 4.51:1 (melewati AA 4.5:1 utk elemen
+   non-teks & teks kecil). */.ticker .ticker-presence-sep { color: rgba(255, 255, 255, 0.45); margin: 0 1px; }
 
 @media (max-width: 760px) {
   /* Siklus 185 — offset ADAPTIF era-eksak: dock kini bisa 2 baris di 561-760px
@@ -2177,6 +2179,13 @@ button { font-family: inherit; }
   border-radius: 6px;
 }
 
+/* Siklus 863: tombol tambah preset task kini punya focus-visible
+   selaras div-preset-add-btn — sebelumnya outline:none tanpa cincin fokus. */
+.task-preset-add-btn:focus-visible {
+  outline: 2px solid var(--ix-38bdf8);
+  outline-offset: 1px;
+}
+
 .task-preset-del-btn {
   display: inline-flex;
   align-items: center;
@@ -2520,6 +2529,11 @@ button { font-family: inherit; }
   transform: scale(1.15);
 }
 
+.div-preset-del-btn:focus-visible {
+  outline: 2px solid var(--teal, var(--c-accent));
+  outline-offset: 1px;
+}
+
 .div-preset-add-btn {
   display: inline-flex;
   align-items: center;
@@ -2544,6 +2558,11 @@ button { font-family: inherit; }
   border-color: var(--ix-38bdf8);
   color: var(--ix-ffffff);
   transform: translateY(-1px);
+}
+
+.div-preset-add-btn:focus-visible {
+  outline: 2px solid var(--ix-38bdf8);
+  outline-offset: 1px;
 }
 
 /* Panel Creator Preset Divisi Kustom */

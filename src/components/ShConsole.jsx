@@ -558,13 +558,13 @@ export default function ShConsole({ show, onClose }) {
                   <div style={STYLE.card}>
                     <div style={{ fontWeight: 700, marginBottom: 8 }}>📁 File · {wsPath || '/'}</div>
                     <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
-                      <button type="button" style={STYLE.btnGhost} onClick={() => loadWsFiles(wsId, '')}>Refresh</button>
-                      {wsPath && <button type="button" style={STYLE.btnGhost} onClick={() => loadWsFiles(wsId, normalizeClipText(wsPath).split('/').slice(0, -1).join('/'))}>⬆ Naik</button>}
+                      <button type="button" style={STYLE.btnGhost} onClick={() => loadWsFiles(wsId, '')} aria-label="Refresh">Refresh</button>
+                      {wsPath && <button type="button" style={STYLE.btnGhost} onClick={() => loadWsFiles(wsId, normalizeClipText(wsPath).split('/').slice(0, -1).join('/'))} aria-label="⬆ Naik folder">⬆ Naik</button>}
                     </div>
                     <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
-                      <button type="button" style={STYLE.btnGhost} onClick={() => sbAction(wsId, 'restart')}>⟳ Restart</button>
-                      <button type="button" style={STYLE.btnGhost} onClick={() => sbAction(wsId, 'stop')}>⏹ Stop</button>
-                      <button type="button" style={STYLE.btnGhost} onClick={() => sbAction(wsId, 'start')}>▶ Start</button>
+                      <button type="button" style={STYLE.btnGhost} onClick={() => sbAction(wsId, 'restart')} aria-label={`⟳ Restart workspace ${normalizeClipText(wsId)}`}>⟳ Restart</button>
+                      <button type="button" style={STYLE.btnGhost} onClick={() => sbAction(wsId, 'stop')} aria-label={`⏹ Stop workspace ${normalizeClipText(wsId)}`}>⏹ Stop</button>
+                      <button type="button" style={STYLE.btnGhost} onClick={() => sbAction(wsId, 'start')} aria-label={`▶ Start workspace ${normalizeClipText(wsId)}`}>▶ Start</button>
                     </div>
                     {entries.map((en) => {
                       // Siklus 528: en bentuk sah non-objek dari gateway dilewati —
@@ -589,7 +589,7 @@ export default function ShConsole({ show, onClose }) {
                         </div>
                       );
                     })}
-                    {entries.length === 0 && <div role="status" style={{ color: MUTED_TEXT, fontSize: 13 }}>(folder kosong)</div>}
+                    {entries.length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>(folder kosong)</div>}
                     {fileView && (
                       <pre role="region" aria-label={`Isi file ${normalizeClipText(fileView.name)}`}
                         style={{ ...STYLE.pre, maxHeight: 220, fontSize: 12, marginTop: 8 }}
@@ -636,8 +636,8 @@ export default function ShConsole({ show, onClose }) {
                   <div style={STYLE.card}>
                     <div style={{ fontWeight: 700, marginBottom: 8 }}>💻 Terminal (di dalam container)</div>
                     <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-                      <button type="button" style={STYLE.btnGhost} onClick={() => runPreset(wsId, 'py')} title="Jalankan test Python di container">▶ Test Python</button>
-                      <button type="button" style={STYLE.btnGhost} onClick={() => runPreset(wsId, 'node')} title="Jalankan test Node di container">▶ Test Node</button>
+                      <button type="button" style={STYLE.btnGhost} onClick={() => runPreset(wsId, 'py')} title="Jalankan test Python di container" aria-label="▶ Test Python">▶ Test Python</button>
+                      <button type="button" style={STYLE.btnGhost} onClick={() => runPreset(wsId, 'node')} title="Jalankan test Node di container" aria-label="▶ Test Node">▶ Test Node</button>
                     </div>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <input style={{ ...STYLE.input, marginBottom: 0, flex: 1 }} placeholder="mis. ls / python3 test_app.py" aria-label="Command"
@@ -645,7 +645,7 @@ export default function ShConsole({ show, onClose }) {
                         onKeyDown={(e) => { if (e.key === 'Enter') runTerm(wsId) }} />
                       <button type="button" style={STYLE.btn} onClick={() => runTerm(wsId)}>Jalankan</button>
                     </div>
-                    <pre style={{ ...STYLE.pre, maxHeight: 200, fontSize: 11, marginTop: 8 }} role="status">
+                    <pre style={{ ...STYLE.pre, maxHeight: 200, fontSize: 11, marginTop: 8 }} role="status" aria-label="Output terminal">
                       {termOut || '(belum ada output)'}</pre>
                   </div>
                 </div>

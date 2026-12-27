@@ -335,6 +335,7 @@ export default function SettingsModal({
                 onClick={() => handleTestAudio('done')}
                 disabled={muted}
                 style={{ fontSize: 12, padding: '4px 10px', height: 'auto', minHeight: 28, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                aria-label="Uji suara Task Done: nada sukses task selesai"
                 title="Dengarkan arpeggio nada sukses task selesai"
               >
                 <IconPlay size={14} style={{ color: TASK_STATUS_COLORS.done }} />
@@ -346,6 +347,7 @@ export default function SettingsModal({
                 onClick={() => handleTestAudio('select')}
                 disabled={muted}
                 style={{ fontSize: 12, padding: '4px 10px', height: 'auto', minHeight: 28, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                aria-label="Uji suara Blip Klik: seleksi agent"
                 title="Dengarkan blip klik seleksi agent/objek 3D"
               >
                 <IconPlay size={14} style={{ color: 'var(--teal)' }} />
@@ -357,6 +359,7 @@ export default function SettingsModal({
                 onClick={() => handleTestAudio('fail')}
                 disabled={muted}
                 style={{ fontSize: 12, padding: '4px 10px', height: 'auto', minHeight: 28, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                aria-label="Uji suara Task Fail: alert task gagal"
                 title="Dengarkan nada alert peringatan task gagal"
               >
                 <IconPlay size={14} style={{ color: TASK_STATUS_COLORS.failed }} />
@@ -368,6 +371,7 @@ export default function SettingsModal({
                 onClick={() => handleTestAudio('urgent')}
                 disabled={muted}
                 style={{ fontSize: 12, padding: '4px 10px', height: 'auto', minHeight: 28, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                aria-label="Uji suara Task Urgent: alert prioritas urgent"
                 title="Dengarkan nada alert prioritas urgent"
               >
                 <IconPlay size={14} style={{ color: TASK_STATUS_COLORS.failed }} />
@@ -379,6 +383,7 @@ export default function SettingsModal({
                 onClick={() => handleTestAudio('ambience')}
                 disabled={muted}
                 style={{ fontSize: 12, padding: '4px 10px', height: 'auto', minHeight: 28, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                aria-label="Uji suara Hum Ruang: ambience kantor"
                 title="Dengarkan sampel desir ruangan kantor 3D (HVAC tone)"
               >
                 <IconPlay size={14} style={{ color: SKY_BUTTON }} />
@@ -390,6 +395,7 @@ export default function SettingsModal({
                 onClick={() => handleTestAudio('card')}
                 disabled={muted}
                 style={{ fontSize: 12, padding: '4px 10px', height: 'auto', minHeight: 28, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                aria-label="Uji suara Kartu Kanban: efek kartu"
                 title="Dengarkan efek tactile kartu Kanban (drag & drop)"
               >
                 <IconPlay size={14} style={{ color: TASK_STATUS_COLORS.running }} />

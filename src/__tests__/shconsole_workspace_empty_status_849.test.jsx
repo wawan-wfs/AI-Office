@@ -8,7 +8,7 @@ const src = readFileSync(resolve(process.cwd(), 'src/components/ShConsole.jsx'),
 
 describe('ShConsole workspace empty-state status (siklus 849)', () => {
   it('pesan folder kosong memiliki role status', () => {
-    expect(src).toContain('{entries.length === 0 && <div role="status" style={{ color: MUTED_TEXT, fontSize: 13 }}>(folder kosong)</div>}')
+    expect(src).toContain('{entries.length === 0 && <div style={{ color: MUTED_TEXT, fontSize: 13 }}>(folder kosong)</div>}')
   })
 
   it('empty-state tetap berada pada jalur render entries', () => {

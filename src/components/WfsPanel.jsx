@@ -193,7 +193,7 @@ export default function WfsPanel() {
   return (
     <>
       <button type="button" className="ibtn" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-controls="wfs-panel" aria-label="Chat AI Team" title="Chat langsung dengan AI Team">
-        <span className="ic"><IconChat size={19} /><span className="sr-only">💬</span></span><span className="lb">Chat</span>
+        <span className="ic"><IconChat size={19} aria-hidden="true" /></span><span className="lb">Chat</span>
       </button>
       {open && (
         <div ref={box} id="wfs-panel" className="panel" role="dialog" aria-label="Chat dan konfigurasi agent" aria-modal="true" aria-describedby={loadErr ? 'wp-err' : undefined}>

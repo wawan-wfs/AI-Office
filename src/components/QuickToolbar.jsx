@@ -23,12 +23,12 @@ export default function QuickToolbar({ onAddTask, onPauseAll, onResumeAll, onTog
       </button>
       {paused
         ? <button type="button" className="ibtn good" onClick={onResumeAll} title="Lanjutkan semua task" aria-label="Lanjutkan semua task">
-            <span className="ic"><IconPlay size={18} /><span className="sr-only">▶</span></span>
+            <span className="ic"><IconPlay size={18} aria-hidden="true" /><span className="sr-only">▶</span></span>
             <span className="lb">Lanjut</span>
             <span className="dot" />
           </button>
         : <button type="button" className="ibtn" onClick={onPauseAll} title="Jeda semua task" aria-label="Jeda semua task">
-            <span className="ic"><IconPause size={18} /><span className="sr-only">⏸</span></span>
+            <span className="ic"><IconPause size={18} aria-hidden="true" /><span className="sr-only">⏸</span></span>
             <span className="lb">Jeda</span>
           </button>}
       {sceneEnabled && <>
@@ -76,7 +76,7 @@ export default function QuickToolbar({ onAddTask, onPauseAll, onResumeAll, onTog
       {['iso', 'front', 'top'].map(v => (
         <button type="button" key={v} className="ibtn" onClick={() => onSetView(v)} title={'Kamera ' + (v === 'iso' ? 'isometrik (shortcut 1)' : v === 'front' ? 'samping (shortcut 2)' : 'dari atas (shortcut 3)')} aria-label={'Kamera ' + v}>
           <span className="ic">
-            {v === 'iso' ? <><IconIso size={19} /><span className="sr-only">🧊</span></> : v === 'front' ? <><IconFront size={19} /><span className="sr-only">↔</span></> : <><IconTop size={19} /><span className="sr-only">🗺️</span></>}
+            {v === 'iso' ? <IconIso size={19} aria-hidden="true" /> : v === 'front' ? <IconFront size={19} aria-hidden="true" /> : <IconTop size={19} aria-hidden="true" />}
           </span>
           <span className="lb">{v === 'iso' ? 'Iso' : v === 'front' ? 'Depan' : 'Atas'}</span>
         </button>

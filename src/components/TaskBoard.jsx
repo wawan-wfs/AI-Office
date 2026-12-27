@@ -745,7 +745,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
   return (
     <>
       <button type="button" className="ibtn" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-controls="task-board" aria-label="Papan task" title="Papan task (Kanban) — shortcut T">
-        <span className="ic"><IconBoard size={19} /><span className="sr-only">📋</span></span>
+        <span className="ic"><IconBoard size={19} aria-hidden="true" /></span>
         <span className="lb">Papan</span>
       </button>
       {open && (
@@ -907,13 +907,13 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center', margin: '4px 0 10px', flexWrap: 'wrap' }}>
                     <label className="note" style={{ margin: 0 }}>Metadata</label>
                     {detailBadges.fileCount > 0 && (
-                      <span className="kanban-file-badge" title={`${detailBadges.fileCount} file dihasilkan`}>
-                        📁 {detailBadges.fileCount}
+                      <span className="kanban-file-badge" title={`${detailBadges.fileCount} file dihasilkan`} aria-label={`${detailBadges.fileCount} file dihasilkan`}>
+                        <span aria-hidden="true">📁</span> {detailBadges.fileCount}
                       </span>
                     )}
                     {detailBadges.hasReview && (
-                      <span className="kanban-qa-badge" title="Ada ulasan QA">
-                        💬 QA
+                      <span className="kanban-qa-badge" title="Ada ulasan QA" aria-label="Ada ulasan QA">
+                        <span aria-hidden="true">💬</span> QA
                       </span>
                     )}
                   </div>
@@ -1849,18 +1849,19 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                                         <span
                                           className="kanban-tag-badge-more"
                                           title={badges.tags.slice(2).map((tg) => `#${normalizeClipText(tg.label)}`).join(', ')}
+                                          aria-label={`+${badges.tags.length - 2} tag lagi: ${badges.tags.slice(2).map((tg) => `#${normalizeClipText(tg.label)}`).join(', ')}`}
                                         >
-                                          +{badges.tags.length - 2}
+                                          <span aria-hidden="true">+{badges.tags.length - 2}</span>
                                         </span>
                                       )}
                                       {badges.fileCount > 0 && (
-                                        <span className="kanban-file-badge" title={`${badges.fileCount} file dihasilkan`}>
-                                          📁 {badges.fileCount}
+                                        <span className="kanban-file-badge" title={`${badges.fileCount} file dihasilkan`} aria-label={`${badges.fileCount} file dihasilkan`}>
+                                          <span aria-hidden="true">📁</span> {badges.fileCount}
                                         </span>
                                       )}
                                       {badges.hasReview && (
-                                        <span className="kanban-qa-badge" title="Ada ulasan QA">
-                                          💬 QA
+                                        <span className="kanban-qa-badge" title="Ada ulasan QA" aria-label="Ada ulasan QA">
+                                          <span aria-hidden="true">💬</span> QA
                                         </span>
                                       )}
                                     </div>
@@ -1953,13 +1954,13 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                           )}
                           <span className="kanban-status-badge" style={{ color: stLookup(t.status)[1] || UNKNOWN_STROKE }}>{stLookup(t.status)[0] || normalizeSecondary(t.status)}</span>
                           {rowBadges.fileCount > 0 && (
-                            <span className="kanban-file-badge" title={`${rowBadges.fileCount} file dihasilkan`}>
-                              📁 {rowBadges.fileCount}
+                            <span className="kanban-file-badge" title={`${rowBadges.fileCount} file dihasilkan`} aria-label={`${rowBadges.fileCount} file dihasilkan`}>
+                              <span aria-hidden="true">📁</span> {rowBadges.fileCount}
                             </span>
                           )}
                           {rowBadges.hasReview && (
-                            <span className="kanban-qa-badge" title="Ada ulasan QA">
-                              💬 QA
+                            <span className="kanban-qa-badge" title="Ada ulasan QA" aria-label="Ada ulasan QA">
+                              <span aria-hidden="true">💬</span> QA
                             </span>
                           )}
                         </div>
@@ -1996,8 +1997,9 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                                 <span
                                   className="kanban-tag-badge-more"
                                   title={rowBadges.tags.slice(3).map((tg) => `#${normalizeClipText(tg.label)}`).join(', ')}
+                                  aria-label={`+${rowBadges.tags.length - 3} tag lagi: ${rowBadges.tags.slice(3).map((tg) => `#${normalizeClipText(tg.label)}`).join(', ')}`}
                                 >
-                                  +{rowBadges.tags.length - 3}
+                                  <span aria-hidden="true">+{rowBadges.tags.length - 3}</span>
                                 </span>
                               )}
                             </div>
