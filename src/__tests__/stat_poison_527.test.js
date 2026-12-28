@@ -47,7 +47,7 @@ describe('siklus 527 — kartu & stat angka satu sumber normalizer', () => {
 
   it('TeamStats: state data di-guard array (d.tasks non-array → [])', () => {
     const src = read('src/components/TeamStats.jsx');
-    expect(src).toMatch(/setData\(Array\.isArray\(d\.tasks\) \? d\.tasks : \[\]\)/);
+    expect(src).toMatch(/const tv = Array\.isArray\(d\.tasks\) \? d\.tasks : \[\]\s*setData\(p => pollStateEqual\(p, tv\) \? p : tv\)/);
     expect(src).not.toMatch(/setData\(d\.tasks \|\| \[\]\)/);
   });
 });

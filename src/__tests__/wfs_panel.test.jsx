@@ -113,7 +113,7 @@ describe('WfsPanel — gateway chat AI + konfigurasi agent', () => {
     fireEvent.click(screen.getByRole('button', { name: /Simpan/ }))
     await waitFor(() => expect(saves.length).toBe(1))
     expect(saves[0].model).toBe('gpt-4o')
-    expect(await screen.findByText(/✅ Tersimpan/)).toBeTruthy()
+    expect(await screen.findByText(/Tersimpan/)).toBeTruthy()
   })
 
   it('Test koneksi → POST /wfs-api/test dan informasi model tersedia', async () => {
@@ -132,7 +132,7 @@ describe('WfsPanel — gateway chat AI + konfigurasi agent', () => {
     // masih '' saat Test diklik (flaky), padahal form sudah kelihatan terisi
     await screen.findByDisplayValue('gpt-4o-mini')
     fireEvent.click(screen.getByRole('button', { name: /Test/ }))
-    expect(await screen.findByText(/✅ OK — 3 model tersedia/)).toBeTruthy()
+    expect(await screen.findByText(/OK — 3 model tersedia/)).toBeTruthy()
     expect(tests.length).toBe(1)
     expect(tests[0].model).toBe('gpt-4o-mini')
   })

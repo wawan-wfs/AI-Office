@@ -40,7 +40,7 @@ describe('taskboard list row tag overflow (siklus 781)', () => {
 
   it('5 tag di baris list → maks 3 badge tag + indikator +2', async () => {
     await openList([TASK('t1', ['api', 'bug', 'ui', 'dok', 'infra'])])
-    expect(screen.getAllByText('#API').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('API').length).toBeGreaterThan(0)
     expect(screen.getByText('+2'))
     expect(screen.getByTitle('#Dok, #Infra'))
     expect(screen.queryByText('#Dok')).toBeNull()

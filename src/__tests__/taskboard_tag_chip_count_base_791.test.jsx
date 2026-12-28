@@ -76,6 +76,6 @@ describe('taskboard tag chip count basis filter aktif (siklus 791)', () => {
     })
     const strip = screen.getByRole('group', { name: 'Filter berdasarkan tag task' })
     expect(strip.textContent).toContain('2') // t1 (Docker) + t3 (Security) hari ini
-    expect(screen.queryByText('Security')).not.toBeNull()
+    expect(screen.getAllByText('Security').length).toBeGreaterThan(0)
   })
 })

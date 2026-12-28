@@ -26,6 +26,8 @@ vi.mock('../lib/api', () => ({
 }))
 vi.mock('../scene/parts/agent_status.js', () => ({
   tickerPresenceSummary: () => null,
+  sceneStateEqual: (a, b) => a === b,
+  pollStateEqual: (a, b) => a === b,
   STATUS_HEX: {},
 }))
 vi.mock('../lib/uptime', () => ({ fmtUptime: () => '1 jam' }))

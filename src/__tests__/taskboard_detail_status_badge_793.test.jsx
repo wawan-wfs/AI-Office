@@ -39,7 +39,7 @@ describe('taskboard detail status badge (siklus 793)', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: new RegExp(task.title) }))
     await waitFor(() => {
-      expect(screen.getByText('← Kembali')).toBeTruthy()
+      expect(screen.getByText((_, el) => el?.textContent === '← Kembali')).toBeTruthy()
     })
   }
 

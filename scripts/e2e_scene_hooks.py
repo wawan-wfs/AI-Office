@@ -40,8 +40,11 @@ def __wfs_pick_chrome():
         return int(m.group(1)) if m else 0
     base = _o.path.expanduser("~/.cache/ms-playwright")
     cand = sorted(_g.glob(base + "/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell"), key=_rev)
+    cand = [c for c in cand if _o.path.getsize(c) > 0]
     if not cand:
         cand = sorted(_g.glob(base + "/chromium-*/chrome-linux*/chrome"), key=_rev)
+    # Chromium for Testing 145+: --headless=new perlu dinyalakan (remote debugging
+    # tanpa flag ini tidak listen di port — siklus 888); flag dipasang di main().
     return cand[-1] if cand else ""
 
 CHROME = __wfs_pick_chrome()
@@ -156,7 +159,7 @@ def main():
         xv = subprocess.Popen(["Xvfb", ":99", "-screen", "0", "1366x768x24"],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-    p = subprocess.Popen([CHROME, "--no-sandbox", f"--remote-debugging-port={PORT}",
+    p = subprocess.Popen([CHROME, "--no-sandbox", "--headless=new", f"--remote-debugging-port={PORT}",
                           "--enable-unsafe-swiftshader",
                           "--window-size=1366,768", "--disable-dev-shm-usage", URL],
                          env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

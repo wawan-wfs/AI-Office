@@ -36,12 +36,12 @@ describe('taskboard detail metadata from API (siklus 795)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Papan task' }))
     await waitFor(() => expect(document.body.textContent).toContain(task.title))
     fireEvent.click(screen.getByRole('button', { name: new RegExp(task.title) }))
-    await waitFor(() => expect(screen.getByText('← Kembali')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText((_, el) => el?.textContent === '← Kembali')).toBeTruthy())
   }
 
   it('list tanpa files/review tapi detail API memuat → badge tetap tampil', async () => {
     await openDetail(TASK('t1', 'done'), { id: 't1', files: ['out/x.log', 'out/y.log'], review: 'QA ok' })
-    const detailHost = screen.getByText('← Kembali').parentElement
+    const detailHost = screen.getByText((_, el) => el?.textContent === '← Kembali').parentElement
     expect(detailHost.querySelector('.kanban-file-badge').textContent).toContain('2')
     expect(detailHost.querySelector('.kanban-qa-badge').textContent).toContain('QA')
     expect(screen.getByText('QA ok')).toBeTruthy()
@@ -49,7 +49,7 @@ describe('taskboard detail metadata from API (siklus 795)', () => {
 
   it('detail kosong (files/review null) tetap fallback ke data list', async () => {
     await openDetail(TASK('t2', 'review', { files: ['a.txt'], review: 'list-review' }), { id: 't2', files: null, review: null })
-    const detailHost = screen.getByText('← Kembali').parentElement
+    const detailHost = screen.getByText((_, el) => el?.textContent === '← Kembali').parentElement
     expect(detailHost.querySelector('.kanban-file-badge').textContent).toContain('1')
     expect(detailHost.querySelector('.kanban-qa-badge')).toBeTruthy()
     expect(screen.getByText('list-review')).toBeTruthy()

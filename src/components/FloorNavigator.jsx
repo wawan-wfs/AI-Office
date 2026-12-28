@@ -7,7 +7,7 @@ import React, { useState } from 'react'
 // lantai AgentInspector siklus 142), polling 1 dtk selama komponen terpasang.
 // floorOccupancy murni tinggal di scene/parts/agent_status.js (bisa diuji unit,
 // aturan react-refresh: file komponen tak mengekspor non-komponen).
-import { floorOccupancy, FLOOR_ZONE_PREFIX } from '../scene/parts/agent_status.js'
+import { floorOccupancy, sceneStateEqual, FLOOR_ZONE_PREFIX } from '../scene/parts/agent_status.js'
 import { TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
 import { useVisibilityPoll } from '../lib/dialogA11y'
 import { CYAN_NEON } from '../lib/ui_palette.js'
@@ -84,7 +84,8 @@ export default function FloorNavigator({ onSelectFloor, currentFloor }) {
   const [occupancy, setOccupancy] = useState(null)
   // Siklus 337: poll okupansi satu sumber via useVisibilityPoll (gerbang
   // visibilityState + refresh segera saat tab kembali visible).
-  useVisibilityPoll(() => setOccupancy(floorOccupancy(window.__agentData)), 1000)
+  let v
+  useVisibilityPoll(() => setOccupancy(o => sceneStateEqual(o, (v = floorOccupancy(window.__agentData))) ? o : v), 1000)
   const isControlled = currentFloor !== undefined && currentFloor !== null
   const activeFloor = isControlled ? currentFloor : internalFloor
 

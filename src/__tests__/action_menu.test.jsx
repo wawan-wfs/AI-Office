@@ -118,6 +118,9 @@ describe('ActionMenu — toggle nama & rotasi', () => {
   })
 
   it('isAutoRotate tidak tersedia → fallback membalik state lokal (false→true)', () => {
+    // Siklus 864: nilai awal rotOn kini mengikuti default scene (true tanpa
+    // pref) — untuk menguji jalur fallback false→true, pref diset '0'.
+    localStorage.setItem('wfs_autorot', '0')
     const scene = mkScene()
     delete scene.isAutoRotate
     renderMenu(scene)
@@ -127,6 +130,7 @@ describe('ActionMenu — toggle nama & rotasi', () => {
     expect(scene.setAutoRotate).toHaveBeenCalledWith(true)
     expect(cb.getAttribute('aria-checked')).toBe('true')
     expect(cb.textContent).toContain('ON')
+    localStorage.removeItem('wfs_autorot')
   })
 
   it('inisialisasi state nama & rotasi sinkron dari localStorage saat render awal', () => {

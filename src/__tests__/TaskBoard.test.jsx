@@ -491,10 +491,10 @@ describe('TaskBoard', () => {
 
     // Buka detail task #10
     fireEvent.click(screen.getByText(/Auth Service/))
-    await waitFor(() => screen.getByRole('button', { name: 'Filter tag #Security' }))
+    await waitFor(() => screen.getByRole('button', { name: 'Filter task berdasarkan tag #Security' }))
 
     // Klik tag #Security di modal
-    fireEvent.click(screen.getByRole('button', { name: 'Filter tag #Security' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Filter task berdasarkan tag #Security' }))
 
     // Modal tertutup, papan tersaring hanya menampilkan task Security
     expect(screen.getByText(/Auth Service/)).toBeTruthy()
@@ -1357,7 +1357,7 @@ describe('TaskBoard — guard poll out-of-order (rid): respons LAMA tak menimpa 
     await waitFor(() => expect(pr).toBeTruthy())
     fireEvent.click(screen.getByRole('button', { name: 'Task #2: Halaman admin' })) // buka detail — dulu: rid di-bump → poll #2 basi
     await act(async () => { pr({ ok: true, status: 200, json: async () => ({ tasks: [{ id: 2, title: 'Halaman admin BARU', agent_id: 'fe1', status: 'running', role: 'fe' }] }) }) }) // poll #2 tiba belakangan
-    fireEvent.click(screen.getByText('← Kembali')) // tutup detail — kode lama: daftar beku data lama
+    fireEvent.click(screen.getByText((_, el) => el?.textContent === '← Kembali')) // tutup detail — kode lama: daftar beku data lama
     expect(screen.getByText(/Halaman admin BARU/)).toBeTruthy()
   })
 })

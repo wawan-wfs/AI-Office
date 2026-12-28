@@ -482,7 +482,7 @@ export default function ShConsole({ show, onClose }) {
           ))}
         </div>
         <div style={STYLE.body}>
-          {err && <div id="sc-err" style={STYLE.err} role="alert">⚠ {err}</div>}
+          {err && <div id="sc-err" style={STYLE.err} role="alert"><span aria-hidden="true">⚠ </span>{err}</div>}
           {tab === 'overview' && <Overview ov={ov} liveLogs={liveLogs} esState={esState} />}
           {tab === 'projects' && <Projects projects={projects} onRefresh={loadProjects} onOpenWorkspace={(pid) => { setTab('ws'); selectWsProject(pid) }} />}
           {tab === 'tasks' && (
@@ -499,7 +499,7 @@ export default function ShConsole({ show, onClose }) {
               <div style={STYLE.card}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                   <div style={{ fontWeight: 700 }}>Daftar task ({tasks.length})</div>
-                  <button type="button" style={STYLE.btnGhost} onClick={(e) => { e?.stopPropagation?.(); runAllPending() }} disabled={bulkBusy} aria-busy={bulkBusy} title="Jalankan semua task pending/review/failed">▶ Jalankan Semua Pending</button>
+                  <button type="button" style={STYLE.btnGhost} onClick={(e) => { e?.stopPropagation?.(); runAllPending() }} disabled={bulkBusy} aria-busy={bulkBusy} title="Jalankan semua task pending/review/failed"><span aria-hidden="true">▶ </span>Jalankan Semua Pending</button>
                 </div>
                 <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
                   <select style={STYLE.select} aria-label="Filter project" disabled={bulkBusy} value={tFilter} onChange={(e) => setTFilter(e.target.value)}>
@@ -556,15 +556,15 @@ export default function ShConsole({ show, onClose }) {
               {wsId && (
                 <div>
                   <div style={STYLE.card}>
-                    <div style={{ fontWeight: 700, marginBottom: 8 }}>📁 File · {wsPath || '/'}</div>
+                    <div style={{ fontWeight: 700, marginBottom: 8 }}><span aria-hidden="true">📁 </span>File · {wsPath || '/'}</div>
                     <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
                       <button type="button" style={STYLE.btnGhost} onClick={() => loadWsFiles(wsId, '')} aria-label="Refresh">Refresh</button>
-                      {wsPath && <button type="button" style={STYLE.btnGhost} onClick={() => loadWsFiles(wsId, normalizeClipText(wsPath).split('/').slice(0, -1).join('/'))} aria-label="⬆ Naik folder">⬆ Naik</button>}
+                      {wsPath && <button type="button" style={STYLE.btnGhost} onClick={() => loadWsFiles(wsId, normalizeClipText(wsPath).split('/').slice(0, -1).join('/'))} aria-label="Naik satu folder"><span aria-hidden="true">⬆ </span>Naik</button>}
                     </div>
                     <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
-                      <button type="button" style={STYLE.btnGhost} onClick={() => sbAction(wsId, 'restart')} aria-label={`⟳ Restart workspace ${normalizeClipText(wsId)}`}>⟳ Restart</button>
-                      <button type="button" style={STYLE.btnGhost} onClick={() => sbAction(wsId, 'stop')} aria-label={`⏹ Stop workspace ${normalizeClipText(wsId)}`}>⏹ Stop</button>
-                      <button type="button" style={STYLE.btnGhost} onClick={() => sbAction(wsId, 'start')} aria-label={`▶ Start workspace ${normalizeClipText(wsId)}`}>▶ Start</button>
+                      <button type="button" style={STYLE.btnGhost} onClick={() => sbAction(wsId, 'restart')} aria-label={`Restart workspace ${normalizeClipText(wsId)}`}><span aria-hidden="true">⟳ </span>Restart</button>
+                      <button type="button" style={STYLE.btnGhost} onClick={() => sbAction(wsId, 'stop')} aria-label={`Stop workspace ${normalizeClipText(wsId)}`}><span aria-hidden="true">⏹ </span>Stop</button>
+                      <button type="button" style={STYLE.btnGhost} onClick={() => sbAction(wsId, 'start')} aria-label={`Start workspace ${normalizeClipText(wsId)}`}><span aria-hidden="true">▶ </span>Start</button>
                     </div>
                     {entries.map((en) => {
                       // Siklus 528: en bentuk sah non-objek dari gateway dilewati —
@@ -584,7 +584,7 @@ export default function ShConsole({ show, onClose }) {
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEntry(); }
                           }}>
-                          <span>{en.type === 'dir' ? '📁 ' : '📄 '}{nm}</span>
+                          <span>{en.type === 'dir' ? <span aria-hidden="true">📁 </span> : <span aria-hidden="true">📄 </span>}{nm}</span>
                           {en.size != null && <span style={STYLE.tag}>{normalizeClipText(en.size)}{' '}B</span>}
                         </div>
                       );
@@ -597,14 +597,14 @@ export default function ShConsole({ show, onClose }) {
                     )}
                   </div>
                   <div style={STYLE.card}>
-                    <div style={{ fontWeight: 700, marginBottom: 8 }}>🪵 Container Logs</div>
+                    <div style={{ fontWeight: 700, marginBottom: 8 }}><span aria-hidden="true">🪵</span> Container Logs</div>
                     <button type="button" style={STYLE.btnGhost} onClick={() => loadWsLogs(wsId)}>Muat ulang</button>
                     <pre role="region" aria-label="Container logs" style={{ ...STYLE.pre, maxHeight: 180, fontSize: 11 }}>
                       {logs.length ? logs.join('\n') : '(log kosong)'}</pre>
                   </div>
                   <div style={STYLE.card}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                      <div style={{ fontWeight: 700 }}>🌿 Git</div>
+                      <div style={{ fontWeight: 700 }}><span aria-hidden="true">🌿</span> Git</div>
                       <button type="button" style={STYLE.btnGhost} onClick={() => loadWsGit(wsId)}>Status</button>
                     </div>
                     {gitInfo && (gitInfo.repo
@@ -634,10 +634,10 @@ export default function ShConsole({ show, onClose }) {
                         </div>)}
                   </div>
                   <div style={STYLE.card}>
-                    <div style={{ fontWeight: 700, marginBottom: 8 }}>💻 Terminal (di dalam container)</div>
+                    <div style={{ fontWeight: 700, marginBottom: 8 }}><span aria-hidden="true">💻 </span>Terminal (di dalam container)</div>
                     <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-                      <button type="button" style={STYLE.btnGhost} onClick={() => runPreset(wsId, 'py')} title="Jalankan test Python di container" aria-label="▶ Test Python">▶ Test Python</button>
-                      <button type="button" style={STYLE.btnGhost} onClick={() => runPreset(wsId, 'node')} title="Jalankan test Node di container" aria-label="▶ Test Node">▶ Test Node</button>
+                      <button type="button" style={STYLE.btnGhost} onClick={() => runPreset(wsId, 'py')} title="Jalankan test Python di container" aria-label="Test Python di container"><span aria-hidden="true">▶ </span>Test Python</button>
+                      <button type="button" style={STYLE.btnGhost} onClick={() => runPreset(wsId, 'node')} title="Jalankan test Node di container" aria-label="Test Node di container"><span aria-hidden="true">▶ </span>Test Node</button>
                     </div>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <input style={{ ...STYLE.input, marginBottom: 0, flex: 1 }} placeholder="mis. ls / python3 test_app.py" aria-label="Command"
@@ -812,7 +812,7 @@ function Overview({ ov, liveLogs, esState }) {
           )}
           {esState === 'error' && (
             <div style={{ fontSize: 11, color: STALE_TEXT, marginBottom: 6 }} data-testid="live-log-stale" role="status">
-              ⚠ Stream log terputus — daftar di bawah adalah log terakhir, bukan realtime.
+              <span aria-hidden="true">⚠ </span>Stream log terputus — daftar di bawah adalah log terakhir, bukan realtime.
             </div>
           )}
           {(liveLogs && liveLogs.length) ? null : (ov.recent_logs || []).length === 0 && <div role="status" style={{ color: MUTED_TEXT, fontSize: 13 }}>Belum ada log.</div>}
@@ -854,7 +854,7 @@ function Projects({ projects, onRefresh, onOpenWorkspace }) {
               <button type="button" style={STYLE.btn} onClick={() => {
                 const u = p.preview_url || p.direct_url;
                 if (isSafeHttpUrl(u)) window.open(u, '_blank', 'noopener,noreferrer');
-              }}>Buka Preview ↗</button>
+              }}>Buka Preview <span aria-hidden="true">↗</span></button>
             )}
             <button type="button" style={{ ...STYLE.btn, background: TAB_BG }} onClick={onRefresh}>Refresh</button>
           </div>

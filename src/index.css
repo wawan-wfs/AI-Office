@@ -2847,8 +2847,14 @@ button { font-family: inherit; }
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 6px;
   color: #fff;
-  outline: none;
   transition: border-color 0.15s ease, background 0.15s ease;
+}
+/* Siklus 900: input sebelumnya outline:none — meng-override global :focus-visible
+   (urutan file menang atas baris 120), dan :focus di bawah hanya border/background
+   → pengguna keyboard tidak melihat ring fokus. Outline eksplisit dikembalikan. */
+.help-shortcut-search:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
 }
 .help-shortcut-search:focus {
   border-color: var(--teal);

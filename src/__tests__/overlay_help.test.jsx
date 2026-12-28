@@ -20,16 +20,16 @@ describe('components/OverlayHelp', () => {
     expect(dlg.getAttribute('aria-modal')).toBe('true')
     expect(screen.getByText('Navigasi 3D')).toBeTruthy()
     expect(screen.getByRole('heading', { level: 3 }).textContent).toContain('(1/6)')
-    expect(screen.getByRole('button', { name: '← Sebelumnya' }).disabled).toBe(true)
-    expect(screen.getByRole('button', { name: 'Berikutnya →' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Sebelumnya/ }).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: /Berikutnya/ })).toBeTruthy()
   })
 
   it('navigasi ke langkah berikutnya & kembali', () => {
     render(h(OverlayHelp, { show: true, onClose: vi.fn() }))
-    fireEvent.click(screen.getByRole('button', { name: 'Berikutnya →' }))
+    fireEvent.click(screen.getByRole('button', { name: /Berikutnya/ }))
     expect(screen.getByText('Chat & Konfigurasi Agent')).toBeTruthy()
     expect(screen.getByRole('heading', { level: 3 }).textContent).toContain('(2/6)')
-    const prev = screen.getByRole('button', { name: '← Sebelumnya' })
+    const prev = screen.getByRole('button', { name: /Sebelumnya/ })
     expect(prev.disabled).toBe(false)
     fireEvent.click(prev)
     expect(screen.getByText('Navigasi 3D')).toBeTruthy()
@@ -39,7 +39,7 @@ describe('components/OverlayHelp', () => {
     const onClose = vi.fn()
     render(h(OverlayHelp, { show: true, onClose }))
     for (let i = 0; i < 5; i++) {
-      fireEvent.click(screen.getByRole('button', { name: 'Berikutnya →' }))
+      fireEvent.click(screen.getByRole('button', { name: /Berikutnya/ }))
     }
     expect(screen.getByRole('region', { name: 'Daftar shortcut keyboard' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Selesai' }))

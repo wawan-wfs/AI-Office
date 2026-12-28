@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
 import { drawScreenFrame, screenTickGate, shouldRedrawScreenTime } from '../scene/parts/effects.js';
+import { autorotNoPrefDefault } from '../lib/storage_prefs.js';
 
 it('initializes all 26 low-quality monitor textures before freezing their redraws', () => {
   const src = readFileSync(new URL('../scene/OfficeScene.js', import.meta.url), 'utf8');
@@ -36,8 +37,9 @@ it('reports rotation off by default in low quality but honors explicit user over
   const rotation = src.match(/ {2}if\(autoRot[^\n]+autoRotateStep\(sph,delta\);updCam\(\)\}/)[0];
   const listener = src.match(/const __prmListener=\(e\)=>\{[^\n]+/)[0];
   const setter = src.match(/setAutoRotate: \(v\) => (\{[^\n]+\}),/)[1];
-  const run = new Function('__quality', '__userRot', '__prm', 'localStorage', 'autoRotateStep', 'setAutoRotatePref',
-    `${defaults}\nlet autoRot=autoRotDefault(); const sph={theta:0}; const delta=1; const updCam=()=>{};
+  const run = new Function('__quality', '__userRot', '__prm', 'localStorage', 'autoRotateStep', 'setAutoRotatePref', 'autorotNoPrefDefault',
+    `var autorotNoPrefDefault=${autorotNoPrefDefault.toString()};
+     ${defaults}\nlet autoRot=autoRotDefault(); const sph={theta:0}; const delta=1; const updCam=()=>{};
      ${listener}\n__prmListener({matches:false}); const initial=autoRot;
      ${rotation}\nconst initialTheta=sph.theta;
      const setAutoRotate=(v)=>${setter}; setAutoRotate(true);

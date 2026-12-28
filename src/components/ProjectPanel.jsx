@@ -6,7 +6,7 @@ import { useDialogA11y, useEscapeClose, useVisibilityPoll, useWindowEvent } from
 import { fetchWithTimeout } from '../lib/fetch_timeout.js'
 import { IconRocket, IconClose } from './Icons'
 import { normalizeTaskStatus, formatTaskId } from '../scene/parts/projectboard_data'
-import { isSandboxUp } from '../scene/parts/agent_status'
+import { isSandboxUp, pollStateEqual } from '../scene/parts/agent_status'
 import { pctDone } from '../scene/parts/kanban_spec.js'
 import { POLL_PANEL_MS } from '../lib/connection_spec.js'
 import { taskStatusColor, taskStatusLabel, TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
@@ -51,7 +51,7 @@ export default function ProjectPanel() {
       const payload = await r.json()
       // JSON decoding can itself be async; check freshness AFTER it resolves.
       if (rid !== loadRid.current) return
-      setD(payload); setErr(false)
+      setD(p => pollStateEqual(p, payload) ? p : payload); setErr(false)
     } catch (e) { if (e.name !== 'AbortError' && rid === loadRid.current) setErr(true) }
   }, [])
 
@@ -75,7 +75,7 @@ export default function ProjectPanel() {
   return (
     <>
       <button type="button" className="ibtn" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-controls="project-panel" aria-label="Proyek dibantuin.com" title="Ringkasan proyek live dibantuin.com — shortcut P">
-        <span className="ic"><IconRocket size={19} /><span className="sr-only">🚀</span></span><span className="lb">Proyek</span>
+        <span className="ic"><IconRocket size={19} /><span aria-hidden="true">🚀</span></span><span className="lb">Proyek</span>
       </button>
       {open && (
         <section ref={box} id="project-panel" className="panel left" role="dialog" aria-label="Proyek dibantuin.com" aria-modal="true" aria-describedby={err ? 'pp-err' : undefined}>
@@ -89,7 +89,7 @@ export default function ProjectPanel() {
             </div>
             <button type="button" className="x" onClick={() => setOpen(false)} aria-label="Tutup panel proyek" title="Tutup panel proyek (Esc)">
               <IconClose size={18} />
-              <span className="sr-only">✕</span>
+              <span aria-hidden="true">✕</span>
             </button>
           </div>
           <div style={{ padding: '12px 14px', overflowY: 'auto' }} aria-busy={!d && !err || undefined}>
@@ -158,7 +158,7 @@ export default function ProjectPanel() {
                     title="Buka seluruh task di Papan Kanban Sprint"
                     aria-label="Buka seluruh task di Papan Kanban Sprint"
                   >
-                    <span>📋 Buka Papan Sprint Kanban ↗</span>
+                    <span><span aria-hidden="true">📋</span> Buka Papan Sprint Kanban <span aria-hidden="true">↗</span></span>
                   </button>
                 </div>
 

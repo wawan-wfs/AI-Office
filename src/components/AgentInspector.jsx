@@ -7,7 +7,7 @@ import { TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
 import { ACCENT_BLUE, accentAlpha, amberAlpha, cyanAlpha, greenAlpha, whiteAlpha, AVATAR_TEXT, PANEL_SOFT_TEXT , PURE_TEXT, agentHexSafe} from '../lib/ui_palette.js'
 import { resolveAgentId } from '../scene/parts/running_tasks.js'
 import { findTeamByAgent } from '../scene/parts/team_spec.js'
-import { agentLiveStatus, findAgentLiveEntry, agentLiveLevel, floorZonePrefix, FLOOR_ZONE_PREFIX } from '../scene/parts/agent_status.js'
+import { agentLiveStatus, findAgentLiveEntry, agentLiveLevel, floorZonePrefix, FLOOR_ZONE_PREFIX, pollStateEqual } from '../scene/parts/agent_status.js'
 import { normalizeTaskStatus } from '../scene/parts/projectboard_data.js' // siklus 802: satu sumber status
 import { taskStatusLabel, taskStatusColor } from '../lib/task_status_colors.js'
 import { dispatchTaskBoardEvent } from '../lib/taskboard_gate.js'
@@ -34,8 +34,10 @@ export default function AgentInspector({ agent, onClose, onChatWith, onFocusFloo
   useVisibilityPoll(() => {
     if (!agent) return
     const entry = findAgentLiveEntry(window.__agentData, agent && agent.name)
-    setLive(agentLiveStatus(entry))
-    setLiveFloor(agentLiveLevel(entry))
+    const st = agentLiveStatus(entry)
+    setLive(p => pollStateEqual(p, st) ? p : st)
+    const lv = agentLiveLevel(entry)
+    setLiveFloor(n => (n === lv ? n : lv))
   }, 1000)
   // Siklus 327: kartu inspektur wajib mendaftar di flag modal TERPUSAT
   // (useModalFlag) — sebelumnya satu-satunya overlay yang lolos: saat kartu
@@ -207,7 +209,7 @@ export default function AgentInspector({ agent, onClose, onChatWith, onFocusFloo
           >
             <span style={{ fontSize: 10, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: 0.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 3 }}>
               <span>Lokasi Lantai</span>
-              {onFocusFloor && <span style={{ fontSize: 9, color: 'var(--teal)', fontWeight: 700 }}>FOKUS ↗</span>}
+              {onFocusFloor && <span style={{ fontSize: 9, color: 'var(--teal)', fontWeight: 700 }} aria-hidden="true">FOKUS ↗</span>}
             </span>
             <div style={{ fontSize: 12, color: PURE_TEXT, fontWeight: 600 }}>
               {floorBadgeText}
@@ -344,9 +346,9 @@ export default function AgentInspector({ agent, onClose, onChatWith, onFocusFloo
               onClose()
             }}
             title="Buka konsol manajemen proyek software house WFS"
-            aria-label="🖥️ Buka Konsol Software House"
+            aria-label="Buka Konsol Software House"
           >
-            🖥️ Buka Konsol Software House
+            <span aria-hidden="true">🖥️ </span>Buka Konsol Software House
           </button>
         )}
 
@@ -372,9 +374,9 @@ export default function AgentInspector({ agent, onClose, onChatWith, onFocusFloo
             onClose()
           }}
           title={`Buka papan sprint kanban untuk divisi ${normalizeClipText(findTeamByAgent(agent.name)?.name || agent.name)}`}
-          aria-label={`📋 Papan Kanban ${findTeamByAgent(agent.name)?.shortName ? `(${normalizeClipText(findTeamByAgent(agent.name).shortName)})` : ''}`}
+          aria-label={`Papan Kanban ${findTeamByAgent(agent.name)?.shortName ? `(${normalizeClipText(findTeamByAgent(agent.name).shortName)})` : ''}`}
         >
-          📋 Papan Kanban {findTeamByAgent(agent.name)?.shortName ? `(${normalizeClipText(findTeamByAgent(agent.name).shortName)})` : ''}
+          <span aria-hidden="true">📋</span> Papan Kanban {findTeamByAgent(agent.name)?.shortName ? `(${normalizeClipText(findTeamByAgent(agent.name).shortName)})` : ''}
         </button>
 
         <button type="button"

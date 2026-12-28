@@ -160,7 +160,7 @@ describe('drift-gate sumber OfficeScene.js — oklusi terpasang di jalur relayou
     expect(iOcc).toBeGreaterThan(iSweep); // pass oklusi SETELAH sweep/clamp (posisi final)
   });
   it('fade diterapkan ke material.opacity label dgn floor OCCL_MIN_OPACITY + dist kamera dibangun di pts', () => {
-    expect(src).toMatch(/dist:camera\.position\.distanceTo\(a\.label\.position\)/);
+    expect(src).toMatch(/dist:a\.label\.__sigDist\?\?camera\.position\.distanceTo\(a\.label\.position\)/); // siklus 906: dist sekali (dedupe)
     expect(src).toMatch(/p\.a\.label\.material\.opacity=OCCL_MIN_OPACITY\+prevO\*\(1-OCCL_MIN_OPACITY\)/);
     expect(src).toMatch(/window\.__occlFade/); // hook probe e2e
   });

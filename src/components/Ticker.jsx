@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { normalizeClipText } from '../lib/clip.js'
 import { api } from '../lib/api'
 import { clip } from '../lib/clip.js'
-import { tickerPresenceSummary, STATUS_HEX } from '../scene/parts/agent_status.js'
+import { tickerPresenceSummary, sceneStateEqual, pollStateEqual, STATUS_HEX } from '../scene/parts/agent_status.js'
 import { useVisibilityPoll } from '../lib/dialogA11y'
+
+const OFFLINE_MSGS = [{ text: 'Gateway offline — mencoba lagi…', color: TASK_STATUS_COLORS.failed }]
 
 import { taskStatusColor, taskStatusLabel, TASK_STATUS_COLORS } from '../lib/task_status_colors.js'
 import { normalizeTaskStatus } from '../scene/parts/kanban_spec.js'
@@ -37,7 +39,8 @@ export default function Ticker({ conn }) {
   const [presence, setPresence] = useState(null)
 
   // Siklus 337: poll presence satu sumber via useVisibilityPoll.
-  useVisibilityPoll(() => setPresence(tickerPresenceSummary(window.__agentData)), 1000)
+  let v
+  useVisibilityPoll(() => setPresence(p => sceneStateEqual(p, (v = tickerPresenceSummary(window.__agentData))) ? p : v), 1000)
 
   // Siklus 337: poll API ticker satu sumber via useVisibilityPoll. Guard
   // out-of-order (pola TaskBoard siklus 131) via ref di level komponen:
@@ -142,9 +145,9 @@ export default function Ticker({ conn }) {
           const pct = Math.min(99, Math.max(1, Math.round(100 * dU / dT)))
           out.push({ text: `Host DISK terpakai ${pct}% (${normalizeClipText(dU)}/${normalizeClipText(dT)} GB)`, color: VIOLET_STATS })
         }
-      if (!apiStop.current && my === apiRid.current) setMsgs(out)
+      if (!apiStop.current && my === apiRid.current) setMsgs(p => pollStateEqual(p, out) ? p : out)
     } catch {
-      if (!apiStop.current && my === apiRid.current) setMsgs([{ text: 'Gateway offline — mencoba lagi…', color: TASK_STATUS_COLORS.failed }])
+      if (!apiStop.current && my === apiRid.current) setMsgs(p => pollStateEqual(p, OFFLINE_MSGS) ? p : OFFLINE_MSGS)
     }
   }, [])
   useVisibilityPoll(load, 20000)

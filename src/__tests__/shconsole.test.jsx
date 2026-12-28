@@ -53,7 +53,7 @@ describe('ShConsole — konsol software house', () => {
     render(<ShConsole show onClose={() => {}} />)
     clickTab('Projects')
     expect(await screen.findByText('Demo')).toBeTruthy()
-    expect(screen.getByText('Buka Preview ↗')).toBeTruthy()
+    expect(screen.getByText((_, el) => el?.textContent === 'Buka Preview ↗')).toBeTruthy()
     expect(screen.getByText('Jalan')).toBeTruthy()
   })
 
@@ -594,8 +594,8 @@ describe('ShConsole — guard loader Workspace (files/file/logs/git): out-of-ord
     await t.settle('/files', 1, { path: 'src', entries: [{ name: 'App.jsx', type: 'file', size: 5 }] }) // LAMA menyusul
     expect(screen.queryByRole('button', { name: 'File: App.jsx' })).toBeNull() // kode lama: daftar mundur ke respons basi
     expect(screen.getByRole('button', { name: 'File: main.jsx' })).toBeTruthy()
-    expect(screen.getByText(/^📁 File · src$/)).toBeTruthy() // heading wsPath="src" — teks JSX terpisah, anchor agar tak match div luar
-    expect(screen.queryByText(/^📁 File · \/$/)).toBeNull() // kode lama: heading mundur ke root basi
+    expect(screen.getByText(/^File · src$/)).toBeTruthy() // heading wsPath="src" — emoji aria-hidden, teks JSX terpisah, anchor agar tak match div luar
+    expect(screen.queryByText(/^File · \/$/)).toBeNull() // kode lama: heading mundur ke root basi
   })
 
   it('files: refresh LAMA GAGAL setelah refresh BARU sukses → banner HTTP 503 basi tidak muncul', async () => {
@@ -920,7 +920,7 @@ describe('ShConsole — guard aksi POST/exec (terminal, commit, sandbox, approva
   it('terminal: preset Test Python menggantung, exec manual BARU tampil → hasil preset telat tak menimpa (termOut satu permukaan)', async () => {
     const t = stubDeferred({ '/exec': null }, WS_INSTANT)
     await openWs()
-    fireEvent.click(screen.getByRole('button', { name: '▶ Test Python' })) // exec #1 (preset, menggantung)
+    fireEvent.click(screen.getByRole('button', { name: 'Test Python di container' })) // exec #1 (preset, menggantung)
     await waitFor(() => expect(t.countD()).toBe(1))
     fireEvent.change(screen.getByLabelText('Command'), { target: { value: 'echo hai' } })
     fireEvent.click(screen.getByRole('button', { name: 'Jalankan' })) // exec #2 (manual)

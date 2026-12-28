@@ -16,7 +16,7 @@ import { clip, normalizeClipText } from '../lib/clip.js'
 import { fileCount } from '../lib/files'
 import { computeStatusCounts, normalizeTaskStatus } from '../scene/parts/kanban_spec.js'
 import { fmtTime } from '../lib/format_time.js'
-import { dashboardPresenceSummary } from '../scene/parts/agent_status.js'
+import { dashboardPresenceSummary, sceneStateEqual } from '../scene/parts/agent_status.js'
 
 /* Dashboard — overview penuh software house: proyek, task, agen, sandbox, host.
    Semua data NYATA dari /api (task engine, docker stats, dashboard stats). */
@@ -110,7 +110,8 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
   const [presence, setPresence] = useState(null)
   // Siklus 337: poll presence satu sumber via useVisibilityPoll (gate
   // visibilityState + refresh segera saat tab kembali visible).
-  useVisibilityPoll(() => setPresence(dashboardPresenceSummary(window.__agentData)), 4000, { enabled: open })
+  let v
+  useVisibilityPoll(() => setPresence(p => sceneStateEqual(p, (v = dashboardPresenceSummary(window.__agentData))) ? p : v), 4000, { enabled: open })
 
   // Siklus 354: penghitung status satu sumber via computeStatusCounts
   // (kanban_spec) — pengganti salinan forEach byStatus; totalFiles tetap
@@ -150,7 +151,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
             <div className="t">Dashboard<small>overview software house · refresh 10 dtk</small></div>
             <button type="button" className="x" onClick={() => setOpen(false)} aria-label="Tutup dashboard" title="Tutup dashboard (Esc)">
               <IconClose size={18} />
-              <span className="sr-only">✕</span>
+              <span aria-hidden="true">✕</span>
             </button>
           </div>
           <div className="dash-body" aria-live="polite" aria-busy={dashboardLoading ? 'true' : undefined}>
@@ -269,9 +270,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
                 </div>
 
                 {res && (
-                  <div className="dash-host">
-                    🖥 HOST · load {normalizeSecondary(res.load)} · RAM {normalizeSecondary(res.ram_mb)} MB · {normalizeSecondary(res.containers?.length || 0)} container
-                  </div>
+                  <div className="dash-host"><span aria-hidden="true">🖥</span> HOST · load {normalizeSecondary(res.load)} · RAM {normalizeSecondary(res.ram_mb)} MB · {normalizeSecondary(res.containers?.length || 0)} container</div>
                 )}
               </>
             )}
@@ -280,7 +279,7 @@ export default function Dashboard({ onOpenBoard, onOpenProjects }) {
         </div>, document.body
       )}
       <button type="button" className="ibtn accent" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="dashboard" aria-label="Dashboard" title="Dashboard — overview proyek, task, agen, sandbox (shortcut D)">
-        <span className="ic"><IconStats size={19} /><span className="sr-only">📊</span></span><span className="lb">Dashboard</span>
+        <span className="ic"><IconStats size={19} /><span aria-hidden="true">📊</span></span><span className="lb">Dashboard</span>
       </button>
     </>
   )

@@ -9,7 +9,7 @@ afterEach(cleanup);
 
 async function openShortcutStep() {
   render(<OverlayHelp show onClose={() => {}} />);
-  for (let i = 0; i < 5; i++) fireEvent.click(screen.getByText('Berikutnya →'));
+  for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: /Berikutnya/ }));
   return screen.getByLabelText('Cari shortcut');
 }
 

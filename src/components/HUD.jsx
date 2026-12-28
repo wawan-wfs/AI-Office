@@ -35,7 +35,10 @@ export default function HUD({
   const [wallClock, setWallClock] = useState('')
   // Siklus 337: jam host satu sumber via useVisibilityPoll (interval digerbang
   // visibilityState; chip tak menampilkan jam usang saat tab kembali visible).
-  useVisibilityPoll(() => setWallClock(clockNowId()), 10000)
+  useVisibilityPoll(() => {
+    const t = clockNowId()
+    setWallClock(cur => (cur === t ? cur : t))
+  }, 10000)
   const statusLabel = getAmbienceStatusLabel({ enabled: ambienceEnabled, muted, volume: ambienceVolume })
   const tooltipText = getAmbienceTooltip({ enabled: ambienceEnabled, muted, volume: ambienceVolume })
   const ariaLabelText = getAmbienceAriaLabel({ enabled: ambienceEnabled, muted, volume: ambienceVolume })

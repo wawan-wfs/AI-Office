@@ -22,12 +22,23 @@ describe('pemanggil spec preset/volume tanpa try/catch redundan (353)', () => {
     expect(tb).not.toMatch(/try\s*\{\s*saveAudioVolume/)
     expect(os).not.toMatch(/try\s*\{.*saveAudioVolume/)
     // pemanggil tetap ada
-    expect(tb).toMatch(/loadCustomPresets\(null\)/)
-    expect(tb).toMatch(/loadCustomDivPresets\(null\)/)
-    expect(tb).toMatch(/saveCustomPresets\(null,/)
-    expect(tb).toMatch(/saveCustomDivPresets\(null,/)
-    expect(os).toMatch(/loadAudioVolume\(null\)/)
-    expect(os).toMatch(/saveAudioVolume\(null,/)
+    // Siklus 868: preset kustom TaskBoard kini membaca/menulis localStorage
+    // nyata (tanpa null) — dulu loadCustomPresets(null) selalu [] dan
+    // saveCustomPresets(null,…) diam-diam gagal menulis.
+    expect(tb).toMatch(/loadCustomPresets\(\)/)
+    expect(tb).toMatch(/loadCustomDivPresets\(\)/)
+    expect(tb).toMatch(/saveCustomPresets\(localStorage,/)
+    expect(tb).toMatch(/saveCustomDivPresets\(localStorage,/)
+    // Siklus 867: loader volume/ambience kini MEMBACA localStorage nyata
+    // (tanpa argumen null) — dulu loadAudioVolume(null) selalu default.
+    // Siklus 869: saver volume/ambience kini MENULIS localStorage nyata
+    // (localStorage, …) — dulu (null, …) diam-diam gagal menulis.
+    expect(os).toMatch(/let audioVolume=loadAudioVolume\(\)/)
+    expect(os).toMatch(/saveAudioVolume\(localStorage,/)
+    expect(os).toMatch(/saveAmbienceEnabled\(localStorage,/)
+    expect(os).toMatch(/saveAmbienceVolume\(localStorage,/)
+    expect(os).not.toMatch(/saveAudioVolume\(null,/)
+    expect(os).not.toMatch(/saveAmbience(Enabled|Volume)\(null,/)
   })
 
   it('loader preset tahan storage rusak & return []', () => {

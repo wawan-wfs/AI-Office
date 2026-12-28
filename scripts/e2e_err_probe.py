@@ -206,8 +206,14 @@ def main():
     # fetch (REQ tanpa RESP); profil default sehat. Chunk scene basi dari
     # cache/SW lama ditangani blok "clear + reload" di bawah (terbukti:
     # sesudahnya a=26, canvas=True, pageerror kosong).
+    # Siklus 893: tanpa --user-data-dir eksplisit, chrome mewarisi profil default
+    # dan singkton-nya menyerahkan peluncuran ke instance chrome lain yang masih
+    # hidup -> proses langsung exit, port CDP refused (URLError 111). Profil
+    # segar per-run + --no-first-run mencegah singleton clash.
     p = subprocess.Popen([CHROME, "--no-sandbox",
                           f"--remote-debugging-port={PORT}",
+                          f"--user-data-dir=/tmp/eep-prof-{os.getpid()}",
+                          "--no-first-run",
                           "--enable-unsafe-swiftshader", f"--window-size={w},{h}",
                           "--disable-dev-shm-usage", URL],
                          env=env, stdout=open("/tmp/eep_chrome.log","w"), stderr=subprocess.STDOUT)

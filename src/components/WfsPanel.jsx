@@ -6,6 +6,7 @@ import { IconChat, IconClose, IconGear, IconSave, IconPlay, IconRotate } from '.
 import { taskStatusColor, taskStatusLabel } from '../lib/task_status_colors.js'
 import { POLL_PANEL_MS } from '../lib/connection_spec.js'
 import { normalizeClipText } from '../lib/clip.js'
+import { pollStateEqual } from '../scene/parts/agent_status.js'
 
 // Siklus 517 — ANTI-POISONING: field chat/agent bentuk sah API non-string
 // (d.reply objek, e.message non-string, sel.name/role numerik) dulu dirender
@@ -91,10 +92,10 @@ export default function WfsPanel() {
       // agent A's API key hint/model in agent B's form.
       if (rid !== cfgRid.current || selectedAgentIdRef.current !== a.id) return
       setCfg({ base_url: d.base || '', api_key: '', model: d.model || '', instructions: d.prompt || '', key_hint: d.key_hint || '' })
-    } catch {
+    } catch (e) {
       if (rid !== cfgRid.current || selectedAgentIdRef.current !== a.id) return
       setCfg({ base_url: '', api_key: '', model: '', instructions: '', key_hint: '' })
-      setCfgMsg({ text: '⚠ Gagal memuat konfigurasi', err: true })
+      setCfgMsg({ text: 'Gagal memuat konfigurasi: ' + (e && e.message ? e.message : ''), err: true })
     }
   }, [])
 
@@ -109,7 +110,7 @@ export default function WfsPanel() {
     setLoading(true); setLoadErr('')
     api('agents').then(d => {
       const list = Array.isArray(d) ? d : (d.agents || [])
-      setAgents(list); agentsRef.current = list
+      setAgents(p => pollStateEqual(p, list) ? p : list); agentsRef.current = list
       if (list.length) setSel(s => s || list[0])
       window.__wfsAgentIdList = list.map(a => ({ name: a.name, id: a.id }))
       window.__wfsSelectAgent = (id) => {
@@ -134,7 +135,10 @@ export default function WfsPanel() {
   // (dua effect berpasangan 322 digabung ke lib).
   useVisibleLoad(loadAgents, { deps: [loadAgents] })
   // Siklus 337: poll status agents satu sumber via useVisibilityPoll.
-  useVisibilityPoll(() => api('agents/status').then(d => setStat(d.agents || {})).catch(() => {}), POLL_PANEL_MS, { enabled: open })
+  useVisibilityPoll(() => api('agents/status').then(d => {
+    const v = d.agents || {}
+    setStat(p => pollStateEqual(p, v) ? p : v)
+  }).catch(() => {}), POLL_PANEL_MS, { enabled: open })
   useEffect(() => { if (sel) { selectedAgentIdRef.current = sel.id; loadCfg(sel) } }, [sel, loadCfg])   // eslint-disable-line react-hooks/set-state-in-effect
   useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight }, [logs, chatBusy])
   useEscapeClose(open, () => setOpen(false)) // Siklus 333: satu sumber Escape
@@ -149,9 +153,9 @@ export default function WfsPanel() {
     setInput(''); setChatBusy(true); pushLog(id, { who: 'me', text: q })
     try {
       const d = await api('chat', { method: 'POST', body: { agent_id: id, message: q, history } })
-      if (d && d.ok === false) pushLog(id, { who: 'err', text: '⚠ ' + (normalizeClipText(d.error) || 'Gagal'), retry: q })
+      if (d && d.ok === false) pushLog(id, { who: 'err', text: normalizeClipText(d.error) || 'Gagal', retry: q })
       else pushLog(id, { who: 'ai', text: d && d.reply != null ? normalizeClipText(d.reply) : '(kosong)' })
-    } catch (e) { pushLog(id, { who: 'err', text: '⚠ ' + normalizeClipText(e.message), retry: q }) }
+    } catch (e) { pushLog(id, { who: 'err', text: normalizeClipText(e.message), retry: q }) }
     chatInFlight.current = false
     setChatBusy(false)
   }
@@ -170,10 +174,10 @@ export default function WfsPanel() {
       if (selectedAgentIdRef.current === activeId) {
         await loadCfg(sel)
         if (selectedAgentIdRef.current === activeId) {
-          setCfgMsg(d.ok ? { text: reset ? '✅ Direset ke default' : '✅ Tersimpan' } : { text: '⚠ ' + (normalizeClipText(d.error) || 'gagal'), err: true })
+          setCfgMsg(d.ok ? { text: reset ? 'Direset ke default' : 'Tersimpan' } : { text: normalizeClipText(d.error) || 'Gagal', err: true })
         }
       }
-    } catch (e) { setCfgMsg({ text: '⚠ ' + normalizeClipText(e.message), err: true }) }
+    } catch (e) { setCfgMsg({ text: normalizeClipText(e.message) || 'Gagal', err: true }) }
     cfgInFlight.current = false
     setCfgBusy(false)
   }
@@ -181,11 +185,11 @@ export default function WfsPanel() {
   const testCfg = async () => {
     if (cfgInFlight.current) return
     cfgInFlight.current = true
-    setCfgBusy(true); setCfgMsg({ text: '⏳ Menguji…' })
+    setCfgBusy(true); setCfgMsg({ text: 'Menguji…' })
     try {
       const d = await api('test', { method: 'POST', body: { base: cfg.base_url, key: cfg.api_key, model: cfg.model } })
-      setCfgMsg(d.ok ? { text: '✅ OK — ' + (d.models != null ? d.models + ' model tersedia' : 'tersambung') } : { text: '⚠ ' + (normalizeClipText(d.error) || 'gagal'), err: true })
-    } catch (e) { setCfgMsg({ text: '⚠ ' + normalizeClipText(e.message), err: true }) }
+      setCfgMsg(d.ok ? { text: 'OK — ' + (d.models != null ? d.models + ' model tersedia' : 'tersambung') } : { text: normalizeClipText(d.error) || 'Gagal', err: true })
+    } catch (e) { setCfgMsg({ text: normalizeClipText(e.message) || 'Gagal', err: true }) }
     cfgInFlight.current = false
     setCfgBusy(false)
   }
@@ -201,7 +205,7 @@ export default function WfsPanel() {
             <div className="t">{sel ? normalizeClipText(sel.name) : 'Chat AI Team'}<small>{sel ? normalizeClipText(sel.role) : ''} · {tab === 'chat' ? 'percakapan' : 'konfigurasi model'}</small></div>
             <button type="button" className="x" onClick={() => setOpen(false)} aria-label="Tutup panel chat" title="Tutup panel chat (Esc)">
               <IconClose size={18} />
-              <span className="sr-only">✕</span>
+              <span aria-hidden="true">✕</span>
             </button>
           </div>
           <div className="tabs" role="tablist" aria-label="Panel chat / konfigurasi" onKeyDown={e => tabKeys(e, setTab, tabFocusTmr)}>
@@ -239,7 +243,7 @@ export default function WfsPanel() {
                     {m.retry && i === log.length - 1 && <div><button type="button" className="btn" style={{ minHeight: 32, marginTop: 6 }} onClick={() => { setInput(m.retry); inputRef.current && inputRef.current.focus() }}>Kirim ulang</button></div>}
                   </div>
                 ))}
-                {chatBusy && <div className="note" style={{ color: 'var(--amber)' }}>⏳ {sel ? sel.name : 'Agent'} mengetik…</div>}
+                {chatBusy && <div className="note" style={{ color: 'var(--amber)' }} role="status"><span aria-hidden="true">⏳</span> {sel ? sel.name : 'Agent'} mengetik…</div>}
               </div>
               <div style={{ display: 'flex', gap: 6, padding: 10, borderTop: '1px solid var(--border)' }}>
                 <input ref={inputRef} className="fld" style={{ marginBottom: 0 }} value={input} aria-label="Pesan" aria-busy={chatBusy || undefined} placeholder="Ketik pesan… (Enter kirim)"

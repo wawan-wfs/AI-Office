@@ -31,7 +31,7 @@ describe('SysMeter a11y aria-label (siklus 415)', () => {
 
   it('aria-label memuat nilai data, bukan teks generik', async () => {
     render(<SysMeter />)
-    await waitFor(() => expect(screen.getByText('⚡ 4.71')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText((_, el) => el?.classList?.contains('sm-item') && el.textContent === '⚡ 4.71')).toBeTruthy())
     const load = [...document.querySelectorAll('.sm-item')].find(el => el.textContent.includes('4.71'))
     expect(load.getAttribute('aria-label')).toContain('4.71')
     const ram = [...document.querySelectorAll('.sm-item')].find(el => el.textContent.includes('3833'))
@@ -55,7 +55,7 @@ describe('SysMeter a11y aria-label (siklus 415)', () => {
     api.mockResolvedValueOnce({ ok: true, agents: 15, custom_cfg: 3, uptime_s: 100 })
     api.mockResolvedValueOnce({ load: '1.00', ram_mb: '10/20' })
     render(<SysMeter />)
-    await waitFor(() => expect(screen.getByText('🔑 3 agen custom')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText((_, el) => el?.classList?.contains('sm-item') && el.textContent === '🔑 3 agen custom')).toBeTruthy())
     const cfg = [...document.querySelectorAll('.sm-item')].find(el => el.textContent.includes('agen custom'))
     expect(cfg.getAttribute('aria-label')).toContain('3')
     // null → fallback '—', tanpa crash
@@ -63,7 +63,7 @@ describe('SysMeter a11y aria-label (siklus 415)', () => {
     api.mockResolvedValueOnce({ ok: true, agents: 15, custom_cfg: null, uptime_s: 100 })
     api.mockResolvedValueOnce({ load: '1.00', ram_mb: '10/20' })
     render(<SysMeter />)
-    await waitFor(() => expect(screen.getByText('🔑 — agen custom')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText((_, el) => el?.classList?.contains('sm-item') && el.textContent === '🔑 — agen custom')).toBeTruthy())
   })
 
   it('guard sumber: tidak ada sm-item tanpa aria-label di SysMeter.jsx', () => {

@@ -15,7 +15,7 @@ describe('migrasi sisa polling visibility ke hook (siklus 339)', () => {
     const s = read('src/components/SysMeter.jsx')
     expect(s.match(/useVisibilityPoll\(/g)?.length).toBe(2)
     expect(s).toMatch(/useVisibilityPoll\(load, 12000\)/)
-    expect(s).toMatch(/useVisibilityPoll\(\(\) => setSceneAgents\(/)
+    expect(s).toMatch(/setSceneAgents\(n => \(n === v \? n : v\)\)/)
     expect(s).toMatch(/4000\)/)
     expect(s).not.toContain("setInterval(() => { if (document.visibilityState === 'visible') load() }, 12000)")
     expect(s).not.toContain("setInterval(() => { if (document.visibilityState === 'visible') readScene() }, 4000)")

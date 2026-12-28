@@ -13,7 +13,7 @@ import {
   loadAmbienceVolume, saveAmbienceVolume,
   clampAmbienceVolume, formatAmbiencePercent,
 } from '../scene/parts/sound_spec'
-import { namesPrefOn, autoRotatePrefOn } from '../lib/storage_prefs.js'
+import { namesPrefOn, autoRotatePrefOn, hasStoredPref, PREF_AUTOROT_KEY, autorotNoPrefDefault } from '../lib/storage_prefs.js'
 import { accentAlpha, failedAlpha, greenAlpha, whiteAlpha, SKY_BUTTON, PANEL_SOFT_TEXT, ITEM_TITLE_TEXT , PURE_TEXT} from '../lib/ui_palette.js'
 
 export default function SettingsModal({
@@ -42,7 +42,11 @@ export default function SettingsModal({
 
   const [namesOn, setNamesOn] = useState(namesPrefOn)
 
-  const [rotOn, setRotOn] = useState(autoRotatePrefOn)
+  // Siklus 866: nilai awal rotOn memakai default scene SATU SUMBER yang sama
+  // dengan OfficeScene/ActionMenu (autorotNoPrefDefault) — dulu selalu OFF
+  // (autoRotatePrefOn hanya true bila pref '1'), drift dari bug siklus 864.
+  const hasRotPref = hasStoredPref(PREF_AUTOROT_KEY)
+  const [rotOn, setRotOn] = useState(hasRotPref ? autoRotatePrefOn : autorotNoPrefDefault)
 
   const [testTip, setTestTip] = useState('')
   const box = useRef(null)
@@ -92,7 +96,7 @@ export default function SettingsModal({
     if (s && s.setAudioVolume) {
       s.setAudioVolume(next)
     } else {
-      saveAudioVolume(null, next)
+      saveAudioVolume(localStorage, next)
     }
   }
 
@@ -104,7 +108,7 @@ export default function SettingsModal({
       s.setAudioVolume(next)
       if (!muted && s.playSelect) s.playSelect()
     } else {
-      saveAudioVolume(null, next)
+      saveAudioVolume(localStorage, next)
     }
   }
 
@@ -116,7 +120,7 @@ export default function SettingsModal({
       s.setAmbienceEnabled(next)
       if (next && !muted && s.playSelect) s.playSelect()
     } else {
-      saveAmbienceEnabled(null, next)
+      saveAmbienceEnabled(localStorage, next)
       try {
         if (typeof window !== 'undefined' && window.dispatchEvent) {
           window.dispatchEvent(new CustomEvent('wfs-ambience-changed', { detail: { enabled: next, volume: ambienceVol } }))
@@ -134,7 +138,7 @@ export default function SettingsModal({
     if (s && s.setAmbienceVolume) {
       s.setAmbienceVolume(next)
     } else {
-      saveAmbienceVolume(null, next)
+      saveAmbienceVolume(localStorage, next)
       try {
         if (typeof window !== 'undefined' && window.dispatchEvent) {
           window.dispatchEvent(new CustomEvent('wfs-ambience-changed', { detail: { enabled: ambienceOn, volume: next } }))
@@ -224,7 +228,7 @@ export default function SettingsModal({
           aria-label="Tutup pengaturan"
         >
           <IconClose size={16} />
-          <span className="sr-only">✕</span>
+          <span aria-hidden="true">✕</span>
         </button>
 
         <h3 id="sm-title" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 4px 0' }}>
@@ -445,10 +449,11 @@ export default function SettingsModal({
             {ambienceOn && (
               <div style={{ marginTop: 8, padding: '8px 10px', background: whiteAlpha(0.02), borderRadius: 8, border: `1px solid ${whiteAlpha(0.04)}` }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: 'var(--text-tertiary)', marginBottom: 4 }}>
-                  <span>Level Ambience:</span>
+                  <label htmlFor="sm-amb-slider" style={{ margin: 0 }}>Level Ambience:</label>
                   <span style={{ fontFamily: "'DM Mono', monospace", color: PANEL_SOFT_TEXT }}>{formatAmbiencePercent(ambienceVol)}</span>
                 </div>
                 <input
+                  id="sm-amb-slider"
                   type="range"
                   min="0.05"
                   max="1.0"

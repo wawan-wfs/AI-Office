@@ -35,12 +35,12 @@ describe('taskboard detail metadata badges (siklus 794)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Papan task' }))
     await waitFor(() => expect(document.body.textContent).toContain(task.title))
     fireEvent.click(screen.getByRole('button', { name: new RegExp(task.title) }))
-    await waitFor(() => expect(screen.getByText('← Kembali')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText((_, el) => el?.textContent === '← Kembali')).toBeTruthy())
   }
 
   it('task dgn files+review menampilkan badge 📁 2 & 💬 QA di dialog detail', async () => {
     await openDetail(TASK('t1', 'done', { files: ['out/a.log', 'out/b.txt'], review: 'Looks good' }))
-    const detailHost = screen.getByText('← Kembali').parentElement
+    const detailHost = screen.getByText((_, el) => el?.textContent === '← Kembali').parentElement
     expect(detailHost.querySelector('.kanban-file-badge').textContent).toContain('2')
     expect(detailHost.querySelector('.kanban-file-badge').getAttribute('title')).toContain('2 file dihasilkan')
     expect(detailHost.querySelector('.kanban-qa-badge').textContent).toContain('QA')

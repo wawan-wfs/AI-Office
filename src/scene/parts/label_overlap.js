@@ -183,7 +183,7 @@ export function worldPerPx(dist, fovDeg, clientHeight) {
 // Agent: dy = offY×0.004, dx = clamp(offX×0.004, ±AGENT_DX_LIMIT).
 // Zona : dyz = offY×0.004, dxz = clamp(offX×0.004, ±36).
 // Return {dy, dx} utk agent (baseY+dy/baseX+dx) atau {dyz, dxz} utk zona.
-export function labelWorldOffset(p, wpp) {
+export function labelWorldOffset(p, _wpp) {
   // siklus 717: faktor 1.2 + wpp penuh membuat offY pass (100-200px) menjadi
   // 6-11 unit dunia — jauh melebihi clamp -1.2..1.6 di konsumen, label mentok
   // dan osilasi. Skala diturunkan: 1px ≈ 0.004 unit (offset pass terealisasi

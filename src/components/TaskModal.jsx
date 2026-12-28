@@ -78,7 +78,7 @@ export default function TaskModal({ show, onClose, onDone }) {
       <form ref={box} className="modal" role="dialog" aria-modal="true" aria-busy={busy || undefined} aria-labelledby="tm-t" aria-describedby={err ? 'tm-err' : undefined} onClick={e => e.stopPropagation()} onSubmit={e => { e.preventDefault(); submit(false) }}>
         <button type="button" className="x" onClick={onClose} title="Tutup form task (Esc)" aria-label="Tutup form task">
           <IconClose size={16} />
-          <span className="sr-only">✕</span>
+          <span aria-hidden="true">✕</span>
         </button>
         <h3 id="tm-t">＋ Task Baru</h3>
         <label htmlFor="tm-title">Judul</label>

@@ -8,15 +8,21 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
-const SRC = ['ProjectPanel', 'TeamStats', 'WfsPanel', 'QuickToolbar', 'ActionMenu']
+const SRC = ['ProjectPanel', 'TeamStats', 'WfsPanel', 'ActionMenu']
   .map(n => readFileSync(join(root, 'components', n + '.jsx'), 'utf8'))
+// QuickToolbar dulu bagian daftar, kini dock flat tanpa state open — kode mati
+// useEscapeClose dihapus (siklus 901), bukan regresi pola 333.
+const QT = readFileSync(join(root, 'components', 'QuickToolbar.jsx'), 'utf8')
 
 describe('siklus 333 — useEscapeClose satu sumber', () => {
-  it('semua 5 komponen memakai useEscapeClose', () => {
+  it('semua komponen popover/dialog memakai useEscapeClose', () => {
     for (const s of SRC) {
       expect(s).toMatch(/useEscapeClose\(open,/)
       expect(s).toMatch(/useEscapeClose[,}\s\w]*\}\s*from\s*'\.\.\/lib\/dialogA11y'/)
     }
+    // QuickToolbar tanpa popover: tak boleh punya salinan Escape inline maupun kode mati
+    expect(QT.includes('useEscapeClose')).toBe(false)
+    expect(QT.includes("e.key === 'Escape'")).toBe(false)
   })
 
   it('tidak ada lagi salinan handler Escape-close inline di 5 komponen', () => {

@@ -38,11 +38,14 @@ describe('zone_lod — anchor sumber (anti-regresi)', () => {
   it('OfficeScene menerapkan LOD SEBELUM buildZonePts (kolisi memakai ukuran digambar)', () => {
     const src = read('src/scene/OfficeScene.js')
     expect(src).toContain("import { applyZoneLod } from './parts/zone_lod.js'")
-    expect(src).toMatch(/window\.__zoneLabels\.forEach\(zt=>applyZoneLod\(zt,camera\.position\.distanceTo\(zt\.position\)\)\)/)
-    const applyIdx = src.indexOf('applyZoneLod(zt,camera.position.distanceTo')
+    expect(src).toMatch(/window\.__zoneLabels\.forEach\(zt=>\{\s*\n\s*zt\.__sigDist=camera\.position\.distanceTo\(zt\.position\);\s*\n\s*applyZoneLod\(zt,zt\.__sigDist\);/)
+    const applyIdx = src.indexOf('applyZoneLod(zt,zt.__sigDist)')
     const buildIdx = src.indexOf('buildZonePts(zents,kz,pxW,pxH)')
     expect(applyIdx).toBeGreaterThan(-1)
     expect(buildIdx).toBeGreaterThan(applyIdx) // LOD dulu, box kolisi kemudian
+    // siklus 905: proyeksi & jarak zona sekali — anti-regresi hitung ulang
+    expect(src).toContain('zt.__sigProj=')
+    expect(src).not.toContain('proj:zt.position.clone().project(camera)')
   })
   it('modul zone_lod.js ada & konstanta terdokumentasi (clamp tak dilonggarkan diam-diam)', () => {
     const src = read('src/scene/parts/zone_lod.js')

@@ -21,7 +21,7 @@ export default function ConfirmModal({ show, title, text, confirmLabel = 'Ya, la
       <div ref={box} className="modal" role="alertdialog" aria-modal="true" aria-labelledby="cf-t" aria-describedby={textId} onClick={e => e.stopPropagation()}>
         <button type="button" className="x" onClick={onCancel} title="Batal (Esc)" aria-label="Tutup dialog konfirmasi">
           <IconClose size={16} />
-          <span className="sr-only">✕</span>
+          <span aria-hidden="true">✕</span>
         </button>
         <h3 id="cf-t" style={{ paddingRight: 32 }}>{normalizeClipText(title)}</h3>
         <p id="cf-d">{normalizeClipText(text)}</p>

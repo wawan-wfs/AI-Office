@@ -1,6 +1,4 @@
-import React, { useState, useRef } from 'react'
-import { useModalFlag } from '../lib/modal'
-import { useEscapeClose, useOutsideClose } from '../lib/dialogA11y'
+import React from 'react'
 import { TASK_STATUS_COLORS } from '../lib/task_status_colors'
 import { CYAN_NEON } from '../lib/ui_palette.js'
 import {
@@ -10,42 +8,37 @@ import {
 
 // Menu kecil untuk zoom + pencahayaan + preset sudut kamera (popover di atas dock)
 export default function QuickToolbar({ onAddTask, onPauseAll, onResumeAll, onToggleTheme, theme, onZoomIn, onZoomOut, onSetView, onGoHome, onSnapshot, onCycleAgent, onCycleAgentBack, paused, sceneEnabled = true }) {
-  const [open, setOpen] = useState(false)
-  useModalFlag(open)
-  const ref = useRef(null)
-  useOutsideClose(open, ref, () => setOpen(false)) // Siklus 335: satu sumber klik-di-luar
-  useEscapeClose(open, () => setOpen(false)) // Siklus 333: satu sumber Escape
   return (
     <>
       <button type="button" className="ibtn accent" onClick={onAddTask} title="Tambah task baru ke papan proyek" aria-label="Tambah task baru">
-        <span className="ic"><IconPlus size={19} /><span className="sr-only">＋</span></span>
+        <span className="ic"><IconPlus size={19} /><span aria-hidden="true">＋</span></span>
         <span className="lb">Task</span>
       </button>
       {paused
         ? <button type="button" className="ibtn good" onClick={onResumeAll} title="Lanjutkan semua task" aria-label="Lanjutkan semua task">
-            <span className="ic"><IconPlay size={18} aria-hidden="true" /><span className="sr-only">▶</span></span>
+            <span className="ic"><IconPlay size={18} aria-hidden="true" /><span aria-hidden="true">▶</span></span>
             <span className="lb">Lanjut</span>
             <span className="dot" />
           </button>
         : <button type="button" className="ibtn" onClick={onPauseAll} title="Jeda semua task" aria-label="Jeda semua task">
-            <span className="ic"><IconPause size={18} aria-hidden="true" /><span className="sr-only">⏸</span></span>
+            <span className="ic"><IconPause size={18} aria-hidden="true" /><span aria-hidden="true">⏸</span></span>
             <span className="lb">Jeda</span>
           </button>}
       {sceneEnabled && <>
       <span className="sep" />
       <button type="button" className="ibtn" onClick={onZoomOut} title="Zoom out — lihat lebih luas (shortcut -)" aria-label="Perkecil">
-        <span className="ic"><IconZoomOut size={19} /><span className="sr-only">🔍</span></span>
+        <span className="ic"><IconZoomOut size={19} /><span aria-hidden="true">🔍</span></span>
         <span className="lb">Jauh</span>
       </button>
       <button type="button" className="ibtn" onClick={onZoomIn} title="Zoom in — perbesar ruangan (shortcut +)" aria-label="Perbesar">
-        <span className="ic"><IconZoomIn size={19} /><span className="sr-only">🔎</span></span>
+        <span className="ic"><IconZoomIn size={19} /><span aria-hidden="true">🔎</span></span>
         <span className="lb">Dekat</span>
       </button>
       {/* Siklus 176: padanan mobile tombol Escape — kamera balik ke overview &
           seleksi dihapus (kontrak resetFocus scene; dulu hanya ada di keyboard). */}
       {onGoHome && (
         <button type="button" className="ibtn" onClick={onGoHome} title="Kembali ke tampilan awal (shortcut Esc)" aria-label="Kembali ke tampilan awal">
-          <span className="ic"><IconHome size={19} /><span className="sr-only">🏠</span></span>
+          <span className="ic"><IconHome size={19} /><span aria-hidden="true">🏠</span></span>
           <span className="lb">Rumah</span>
         </button>
       )}
@@ -53,7 +46,7 @@ export default function QuickToolbar({ onAddTask, onPauseAll, onResumeAll, onTog
           cara = screenshot browser. Prop opsional — tanpa prop tak dirender, kompat). */}
       {onSnapshot && (
         <button type="button" className="ibtn" onClick={onSnapshot} title="Simpan foto kantor sebagai PNG (screenshot 3D bersih tanpa tombol)" aria-label="Simpan foto kantor">
-          <span className="ic"><IconCamera size={19} /><span className="sr-only">📷</span></span>
+          <span className="ic"><IconCamera size={19} /><span aria-hidden="true">📷</span></span>
           <span className="lb">Foto</span>
         </button>
       )}
@@ -61,7 +54,7 @@ export default function QuickToolbar({ onAddTask, onPauseAll, onResumeAll, onTog
           Paritas pola G↔FOTO (179): prop opsional — tanpa prop tak dirender. */}
       {onCycleAgent && (
         <button type="button" className="ibtn" onClick={() => onCycleAgent(false)} title="Fokus ke agen berikutnya (shortcut C)" aria-label="Agen berikutnya">
-          <span className="ic"><IconUserNext size={19} /><span className="sr-only">👤</span></span>
+          <span className="ic"><IconUserNext size={19} /><span aria-hidden="true">👤</span></span>
           <span className="lb">Agen</span>
         </button>
       )}
@@ -69,7 +62,7 @@ export default function QuickToolbar({ onAddTask, onPauseAll, onResumeAll, onTog
           Jauh/Dekat & Iso/Depan/Atas). Prop opsional — tanpa prop tak dirender. */}
       {onCycleAgentBack && (
         <button type="button" className="ibtn" onClick={() => onCycleAgentBack(true)} title="Fokus ke agen sebelumnya (shortcut Shift+C)" aria-label="Agen sebelumnya">
-          <span className="ic"><IconUserPrev size={19} /><span className="sr-only">👤</span></span>
+          <span className="ic"><IconUserPrev size={19} /><span aria-hidden="true">👤</span></span>
           <span className="lb">Mundur</span>
         </button>
       )}
@@ -90,7 +83,7 @@ export default function QuickToolbar({ onAddTask, onPauseAll, onResumeAll, onTog
       >
         <span className="ic">
           {!theme ? <IconSun size={19} style={{ color: TASK_STATUS_COLORS.running }} /> : <IconMoon size={19} style={{ color: CYAN_NEON }} />}
-          <span className="sr-only">💡</span>
+          <span aria-hidden="true">💡</span>
         </span>
         <span className="lb">{!theme ? 'Terang' : 'Gelap'}</span>
       </button>

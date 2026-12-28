@@ -14,11 +14,12 @@ const AM = readFileSync(join(root, 'components', 'ActionMenu.jsx'), 'utf8')
 const LIB = readFileSync(join(root, 'lib', 'dialogA11y.js'), 'utf8')
 
 describe('siklus 335 — useOutsideClose satu sumber klik-di-luar', () => {
-  it('kedua komponen popover memakai useOutsideClose', () => {
-    expect(QT).toMatch(/useOutsideClose\(open,\s*ref,\s*\(\) => setOpen\(false\)\)/)
+  it('popover tersisa (ActionMenu) memakai useOutsideClose — QuickToolbar kini dock tanpa popover (siklus 901)', () => {
+    // QuickToolbar dulu popover, kini dock flat tanpa state open — kode mati
+    // useModalFlag/useEscapeClose/useOutsideClose+ref dihapus (siklus 901).
+    expect(QT.includes('useOutsideClose')).toBe(false)
+    expect(QT.includes('useModalFlag')).toBe(false)
     expect(AM).toMatch(/useOutsideClose\(open,\s*wrap,\s*\(\) => setOpen\(false\)\)/)
-    expect(QT).toMatch(/useOutsideClose/)
-    expect(AM).toMatch(/useOutsideClose/)
   })
 
   it('tidak ada lagi salinan handler pointerdown click-outside inline', () => {

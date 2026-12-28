@@ -138,6 +138,26 @@ export function floorOccupancy(agentData) {
   return occ;
 }
 
+// ── Siklus 902 — dedupe poll memori scene ──────────────────────────────────
+// Poller scene (Ticker presence, FloorNavigator okupansi, TeamStats/Dashboard
+// presence) menghasilkan OBJEK BARU tiap tick — setState dgn referensi baru
+// memaksa React re-render tiap interval walau isi identik (2 komponen × 1/dtk
+// + 2 panel × 1/4 dtk re-render percuma saat kantor diam). Helper murni ini
+// dipakai setter fungsional: data sama → referensi lama (React bail out, tanpa
+// re-render); data berubah/null↔objek → objek baru. JSON.stringify aman:
+// payload kecil (array ≤5 pill / {1,2,3} / {total,text}) dan tak ada循环.
+export function sceneStateEqual(a, b) {
+  if (a === b) return true;
+  if (a === null || b === null) return false;
+  if (typeof a !== 'object' || typeof b !== 'object') return false;
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+// Alias pollStateEqual — dedupe state poll UI panel (satu sumber dgn
+// sceneStateEqual; pola siklus 902/903: setter fungsional `p => eq(p, v) ? p : v`
+// membuat referensi sama saat data identik → React bail out).
+export const pollStateEqual = sceneStateEqual;
+
 // ── Ringkasan kehadiran untuk Ticker (siklus 149) ─────────────────────────
 // Pita info teratas selama ini hanya membawa task/host — keadaan agen KANTOR
 // (duduk kerja, rapat, makan siang, berjalan, pulang, offsite) tidak tampak di

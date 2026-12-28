@@ -204,10 +204,10 @@ export default function App() {
     return audioMutedPref()
   })
   const [ambienceEnabled, setAmbienceEnabled] = useState(() => {
-    return loadAmbienceEnabled(null)
+    return loadAmbienceEnabled()
   })
   const [ambienceVolume, setAmbienceVolume] = useState(() => {
-    return loadAmbienceVolume(null)
+    return loadAmbienceVolume()
   })
   const [selectedAgent, setSelectedAgent] = useState(null)
   const [currentFloor, setCurrentFloor] = useState(1)
@@ -305,7 +305,7 @@ export default function App() {
         s.setAmbienceVolume(nextVol)
         if (!muted && s.playSelect) s.playSelect()
       } else {
-        saveAmbienceVolume(null, nextVol)
+        saveAmbienceVolume(localStorage, nextVol)
       }
       flash(`Volume ambience kantor: ${formatAmbiencePercent(nextVol)}`)
       return
@@ -322,7 +322,7 @@ export default function App() {
       s.setAmbienceEnabled(next)
       if (next && s.playSelect) s.playSelect()
     } else {
-      saveAmbienceEnabled(null, next)
+      saveAmbienceEnabled(localStorage, next)
     }
     flash(next ? `Ambience kantor aktif (${formatAmbiencePercent(ambienceVolume)})` : 'Ambience kantor dinonaktifkan')
   }, [ambienceEnabled, ambienceVolume, muted, flash])
@@ -335,7 +335,7 @@ export default function App() {
       s.setAmbienceVolume(nextVol)
       if (!muted && s.playSelect) s.playSelect()
     } else {
-      saveAmbienceVolume(null, nextVol)
+      saveAmbienceVolume(localStorage, nextVol)
     }
     flash(`Volume ambience kantor: ${formatAmbiencePercent(nextVol)}`)
   }, [ambienceVolume, muted, flash])
@@ -473,7 +473,9 @@ export default function App() {
   // ---- judul tab dinamis: status task & jam kantor terlihat dari tab browser ----
   useEffect(() => {
     const base = 'WFS Project HQ'
-    const m = { busy: '● ', off: '⚠ ', '': '' }
+    // Siklus 899: prefix piktograf dihapus — simbol mentah tidak diucapkan
+    // screen reader & ikon tab tak lagi pengganti a11y yang buruk.
+    const m = { busy: '[Aktif] ', off: '[Koneksi lambat] ', '': '' }
     document.title = `${m[statusKind] || ''}${status} — ${base}`
   }, [status, statusKind])
 
@@ -541,6 +543,13 @@ export default function App() {
         // useEffect sinkron lama bergantung [flash] tidak jalan lagi setelah init async,
         // jadi neon persist di localStorage tidak terpantul di tombol dock Neon.
         if (sceneRef.current.isAudioMuted) setMuted(!!sceneRef.current.isAudioMuted())
+        // siklus 871: paritas mute — ambience on/off & volume juga disinkronkan
+        // dari scene saat (re)init agar UI App tidak drift dari state scene.
+        if (sceneRef.current.isAmbienceEnabled) setAmbienceEnabled(!!sceneRef.current.isAmbienceEnabled())
+        if (sceneRef.current.getAmbienceVolume) {
+          const v = sceneRef.current.getAmbienceVolume()
+          if (typeof v === 'number' && !Number.isNaN(v)) setAmbienceVolume(v)
+        }
         setCyberpunk(!!sceneRef.current.isCyberpunk())
         // dua arah: pilih agent di panel chat → tampilkan cincin emas di scene
         // peta id gateway → nama agent di scene (desk 3D). Siklus 370: SATU
@@ -974,27 +983,27 @@ export default function App() {
         <TeamStats />
         <button type="button" className="ibtn" onClick={toggleMute} onContextMenu={(e) => { e.preventDefault(); setShowSettings(true) }} title={muted ? 'Nyalakan suara notifikasi (shortcut M) — Klik kanan untuk opsi volume' : 'Bisukan suara notifikasi (shortcut M) — Klik kanan untuk opsi volume'} aria-label={muted ? 'Nyalakan suara' : 'Bisukan suara'} aria-pressed={muted}>
           <span className="ic">
-            {muted ? <><IconVolumeMute size={19} /><span className="sr-only">🔇</span></> : <><IconVolume size={19} /><span className="sr-only">🔊</span></>}
+            {muted ? <><IconVolumeMute size={19} /><span aria-hidden="true">🔇</span></> : <><IconVolume size={19} /><span aria-hidden="true">🔊</span></>}
           </span>
           <span className="lb">{muted ? 'Suara Mati' : 'Suara'}</span>
         </button>
         <button type="button" className="ibtn" onClick={() => { setShowLog(true); activityMarkSeen() }} title="Log aktivitas kantor — shortcut L" aria-label={logUnread > 0 ? `Log aktivitas — ${logUnread} item belum dilihat` : 'Log aktivitas'}>
-          <span className="ic"><IconScroll size={19} /><span className="sr-only">📜</span>{logUnread > 0 && <ActivityBadge count={logUnread} />}</span>
+          <span className="ic"><IconScroll size={19} /><span aria-hidden="true">📜</span>{logUnread > 0 && <ActivityBadge count={logUnread} />}</span>
           <span className="lb">Log</span>
         </button>
         <span className="sep" />
         <WfsPanel />
         <Suspense fallback={null}><CsWidget /></Suspense>
         <button type="button" className="ibtn" onClick={() => setShowConsole(true)} title="Konsol Software House (Overview · Projects · Buat project)" aria-label="Konsol Software House">
-          <span className="ic"><span aria-hidden="true">🖥️</span><span className="sr-only">🖥️</span></span>
+          <span className="ic"><span aria-hidden="true">🖥️</span><span aria-hidden="true">🖥️</span></span>
           <span className="lb">Konsol</span>
         </button>
         <button type="button" className="ibtn" onClick={() => setShowSettings(true)} title="Pengaturan audio & tampilan kantor — shortcut O" aria-label="Pengaturan">
-          <span className="ic"><IconGear size={19} /><span className="sr-only">⚙️</span></span>
+          <span className="ic"><IconGear size={19} /><span aria-hidden="true">⚙️</span></span>
           <span className="lb">Atur</span>
         </button>
         <button type="button" className="ibtn" onClick={() => setShowHelp(true)} title="Panduan penggunaan kantor — shortcut H atau ?" aria-label="Bantuan">
-          <span className="ic"><IconHelp size={19} /><span className="sr-only">❔</span></span>
+          <span className="ic"><IconHelp size={19} /><span aria-hidden="true">❔</span></span>
           <span className="lb">Bantuan</span>
         </button>
       </div>

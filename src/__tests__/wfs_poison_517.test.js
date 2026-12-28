@@ -39,7 +39,7 @@ describe('sweep titik render WfsPanel dibungkus normalizeClipText', () => {
     expect(src).toContain('d.reply != null ? normalizeClipText(d.reply)')
   })
   it('pesan konfigurasi (d.error/e.message) dinormalisasi', () => {
-    expect(src).toContain("normalizeClipText(d.error) || 'gagal'")
+    expect(src).toContain("normalizeClipText(d.error) || 'Gagal'")
     expect(src).not.toContain("+ e.message")
     expect(src).toContain("normalizeClipText(e.message)")
   })

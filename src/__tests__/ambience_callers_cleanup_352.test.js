@@ -19,10 +19,12 @@ describe('pemanggil ambience spec bersih (352)', () => {
     expect(app).not.toMatch(/try\s*\{\s*(return\s+)?(load|save)Ambience/)
     expect(scene).not.toMatch(/try\s*\{\s*(return\s+)?(load|save)Ambience/)
     // pemanggil tetap ada (regresi import)
-    expect(app).toMatch(/loadAmbienceEnabled\(null\)/)
-    expect(app).toMatch(/saveAmbienceVolume\(null, nextVol\)/)
-    expect(scene).toMatch(/loadAmbienceEnabled\(null\)/)
-    expect(scene).toMatch(/saveAmbienceVolume\(null, ambienceVolume\)/)
+    expect(app).toMatch(/loadAmbienceEnabled\(\)/)
+    // Siklus 869: saver ambience menulis localStorage nyata (dulu null → gagal diam).
+    expect(app).toMatch(/saveAmbienceVolume\(localStorage, nextVol\)/)
+    // Siklus 867: loader scene membaca localStorage nyata (tanpa null).
+    expect(scene).toMatch(/let ambienceEnabled=loadAmbienceEnabled\(\)/)
+    expect(scene).toMatch(/saveAmbienceVolume\(localStorage, ambienceVolume\)/)
   })
 
   it('loader tahan storage rusak tanpa pemanggil try/catch', () => {

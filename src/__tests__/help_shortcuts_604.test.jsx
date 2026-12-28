@@ -34,14 +34,14 @@ describe('help_shortcuts_604 — OverlayHelp pencarian & kategori shortcut', () 
 
   it('dialog help membuka langkah Shortcut Keyboard dan menampilkan kartu registri', () => {
     render(<OverlayHelp show onClose={() => {}} />);
-    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByText('Berikutnya →'));
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: /Berikutnya/ }));
     expect(screen.getByRole('region', { name: 'Daftar shortcut keyboard' })).toBeTruthy();
     expect(screen.getAllByText('Papan Task (Kanban)').length).toBeGreaterThan(0);
   });
 
   it('pencarian shortcut menyaring daftar sesuai input (case-insensitive)', () => {
     render(<OverlayHelp show onClose={() => {}} />);
-    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByText('Berikutnya →'));
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: /Berikutnya/ }));
     const input = screen.getByLabelText('Cari shortcut');
     fireEvent.change(input, { target: { value: 'kamera' } });
 
@@ -53,7 +53,7 @@ describe('help_shortcuts_604 — OverlayHelp pencarian & kategori shortcut', () 
 
   it('tab kategori memfilter daftar kartu shortcut', () => {
     render(<OverlayHelp show onClose={() => {}} />);
-    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByText('Berikutnya →'));
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: /Berikutnya/ }));
     const audioTab = screen.getByRole('tab', { name: 'Audio & Ambience' });
     fireEvent.click(audioTab);
 
@@ -66,7 +66,7 @@ describe('help_shortcuts_604 — OverlayHelp pencarian & kategori shortcut', () 
 
   it('menampilkan pesan kosong bila pencarian tidak cocok', () => {
     render(<OverlayHelp show onClose={() => {}} />);
-    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByText('Berikutnya →'));
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: /Berikutnya/ }));
     const input = screen.getByLabelText('Cari shortcut');
     fireEvent.change(input, { target: { value: 'zzzz_tidak_ada' } });
 

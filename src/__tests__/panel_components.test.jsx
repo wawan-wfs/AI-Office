@@ -107,7 +107,7 @@ describe('WfsPanel — buka/tutup & tab', () => {
     fireEvent.change(screen.getByLabelText('Base URL'), { target: { value: 'https://x/v1' } })
     fireEvent.change(screen.getByLabelText('Model'), { target: { value: 'm1' } })
     fireEvent.click(screen.getByRole('button', { name: /Simpan/ }))
-    expect(await screen.findByText('✅ Tersimpan')).toBeTruthy()
+    expect(await screen.findByText('Tersimpan')).toBeTruthy()
     expect(apiMock.mock.calls.some(c => c[0] === 'config/be1' && c[1]?.method === 'POST' && c[1]?.body?.model === 'm1')).toBe(true)
   })
 

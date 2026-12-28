@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { api } from '../lib/api'
 import { normalizeClipText, normalizeClipText as normPresetLabel, normalizeClipText as normErr } from '../lib/clip'
+import { pollStateEqual } from '../scene/parts/agent_status.js'
 import { normalizeSecondary } from '../lib/normalize_secondary.js' // siklus 579: satu sumber (eks duplikat lokal)
 import { useModalFlag } from '../lib/modal'
 import { useDialogA11y, useEscapeClose, useVisibilityPoll, useWindowEvent } from '../lib/dialogA11y'
-import { parseFileList } from '../lib/files'
 import { setupCardDragData, formatDragDropNotification } from '../lib/kanban_drag'
 import { sfx, playDropFor } from '../lib/sfx'
 // normalizeTaskStatus sudah diekspor dari import kanban_spec di atas (baris 30-an)
@@ -24,7 +24,6 @@ import {
   KANBAN_COLUMNS,
   getTaskRoleLabel,
   getTaskCardBadges,
-  matchTaskDivision,
   groupTasksByKanbanColumn,
   computeSprintMetrics,
   extractTaskDivisions,
@@ -143,14 +142,14 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
   }, [open, projectNames])
   const [draggedTaskId, setDraggedTaskId] = useState(null)
   const [dragOverCol, setDragOverCol] = useState(null)
-  const [customPresets, setCustomPresets] = useState(() => loadCustomPresets(null))
+  const [customPresets, setCustomPresets] = useState(() => loadCustomPresets())
   const [showPresetCreator, setShowPresetCreator] = useState(false)
   const [presetFormName, setPresetFormName] = useState('')
   const [presetFormIcon, setPresetFormIcon] = useState('⚡')
   const [presetFormColor, setPresetFormColor] = useState(SKY_DIVISION)
   const [presetFormTags, setPresetFormTags] = useState([])
 
-  const [customDivPresets, setCustomDivPresets] = useState(() => loadCustomDivPresets(null))
+  const [customDivPresets, setCustomDivPresets] = useState(() => loadCustomDivPresets())
   const [showDivPresetCreator, setShowDivPresetCreator] = useState(false)
   const [divPresetFormName, setDivPresetFormName] = useState('')
   const [divPresetFormIcon, setDivPresetFormIcon] = useState('⚡')
@@ -251,7 +250,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
 
     const updated = [...customPresets, newPreset]
     setCustomPresets(updated)
-    saveCustomPresets(null, updated)
+    saveCustomPresets(localStorage, updated)
 
     setSelectedTag(newPreset.tags)
     setShowPresetCreator(false)
@@ -267,7 +266,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
 
     const updated = deleteCustomPreset(presetKey, customPresets)
     setCustomPresets(updated)
-    saveCustomPresets(null, updated)
+    saveCustomPresets(localStorage, updated)
 
     if (isPresetActive(presetKey, selectedTag, customPresets)) {
       setSelectedTag('all')
@@ -327,7 +326,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
 
     const updated = [...customDivPresets, newPreset]
     setCustomDivPresets(updated)
-    saveCustomDivPresets(null, updated)
+    saveCustomDivPresets(localStorage, updated)
 
     setDivision(newPreset.key)
     setShowDivPresetCreator(false)
@@ -343,7 +342,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
 
     const updated = deleteCustomDivPreset(presetKey, customDivPresets)
     setCustomDivPresets(updated)
-    saveCustomDivPresets(null, updated)
+    saveCustomDivPresets(localStorage, updated)
 
     if (isDivisionPresetActive(presetKey, division, customDivPresets) || division === presetKey) {
       setDivision('all')
@@ -358,7 +357,10 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
     try {
       const d = await api('tasks', { signal })
       if (rid !== pollRid.current) return // poll lebih baru sudah menulis / unmount
-      setTasks(d.tasks || [])
+      {
+        const v = d.tasks || []
+        setTasks(p => pollStateEqual(p, v) ? p : v)
+      }
       // refresh detail yang sedang terbuka agar status/files selalu terbaru
       setSel(s => (s ? (d.tasks || []).find(t => String(t.id) === String(s.id)) || s : s))
       // Siklus 809 — resolusi pendingTaskId deep-link yang ditunda (tasks
@@ -643,7 +645,8 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
     return normalizeCustomDateRange(customRange)
   }, [customRange])
   const tagStatBase = useMemo(
-    () => filterTasks(tasks, { filter: 'all', q, division, sortBy, tag: 'all', tagMode, dateRange, customRange, customDivPresets }),
+    // tagMode sengaja tak dikirim: tag:'all' tidak menyentuh matchTaskTags (iner)
+    () => filterTasks(tasks, { filter: 'all', q, division, sortBy, tag: 'all', dateRange, customRange, customDivPresets }),
     [tasks, q, division, sortBy, dateRange, customRange, customDivPresets]
   )
   const tagCloud = useMemo(() => computeTagCloud(tagStatBase, { divisionFilter: 'all', customDivPresets }), [tagStatBase, customDivPresets])
@@ -815,7 +818,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
             )}
             <button type="button" className="x" onClick={() => setOpen(false)} aria-label="Tutup papan task" title="Tutup papan task (Esc)">
               <IconClose size={18} />
-              <span className="sr-only">✕</span>
+              <span aria-hidden="true">✕</span>
             </button>
           </div>
           {/* Sprint Progress Bar (Visual Progress) */}
@@ -845,10 +848,10 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
               <button type="button" className="btn" onClick={() => {
                 sfx.playSelect()
                 setSel(null)
-              }} style={{ marginBottom: 10 }}>← Kembali</button>
+              }} style={{ marginBottom: 10 }}><span aria-hidden="true">← </span>Kembali</button>
               <h3 style={{ fontSize: 15, marginBottom: 6 }}>#{normalizeClipText(sel.id)} {normalizeClipText(sel.title)}</h3>
               <p className="note" style={{ marginBottom: 8 }}>
-                Agent: {normalizeSecondary(sel.agent_id) || '—'} · Role: {normalizeSecondary(sel.role) || '—'} ({getTaskRoleLabel(sel.role)}){projectLabel ? <> · Proyek: <b>{normalizeClipText(projectLabel)}</b></> : null} · Prioritas: <b style={{ color: getTaskPriorityInfo(sel.priority).color }}>{getTaskPriorityInfo(sel.priority).icon} {getTaskPriorityInfo(sel.priority).label}</b> · <span className="kanban-status-badge" style={{ color: stLookup(sel.status)[1] }}>{stLookup(sel.status)[0] || normalizeSecondary(sel.status)}</span>{parseTaskTimestamp(sel) ? <> · Waktu: <b>{formatTaskDate(sel)}</b></> : null}
+                Agent: {normalizeSecondary(sel.agent_id) || '—'} · Role: {normalizeSecondary(sel.role) || '—'} ({getTaskRoleLabel(sel.role)}){projectLabel ? <> · Proyek: <b>{normalizeClipText(projectLabel)}</b></> : null} · Prioritas: <b style={{ color: getTaskPriorityInfo(sel.priority).color }}><span aria-hidden="true">{getTaskPriorityInfo(sel.priority).icon} </span>{getTaskPriorityInfo(sel.priority).label}</b> · <span className="kanban-status-badge" style={{ color: stLookup(sel.status)[1] }}>{stLookup(sel.status)[0] || normalizeSecondary(sel.status)}</span>{parseTaskTimestamp(sel) ? <> · Waktu: <b>{formatTaskDate(sel)}</b></> : null}
               </p>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
                 <button
@@ -862,7 +865,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                   }}
                   title="Filter Kanban berdasarkan divisi task ini"
                 >
-                  🔍 Filter Divisi {(findTeamByRole(sel.role) || findTeamByAgent(sel.agent_id))?.shortName || 'Terkait'}
+                  <span aria-hidden="true">🔍 </span>Filter Divisi {(findTeamByRole(sel.role) || findTeamByAgent(sel.agent_id))?.shortName || 'Terkait'}
                 </button>
                 <button
                   type="button"
@@ -876,7 +879,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                   }}
                   title="Fokus kamera 3D ke pod tim pelaksana task ini"
                 >
-                  🎯 Fokus Pod Tim 3D ↗
+                  <span aria-hidden="true">🎯</span> Fokus Pod Tim 3D <span aria-hidden="true">↗</span>
                 </button>
                 {sel.agent_id && (
                   <button
@@ -892,7 +895,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                     }}
                     title={`Fokus kamera 3D langsung ke meja agen ${normalizeClipText(sel.agent_id)}`}
                   >
-                    🎯 Fokus Agen ({normalizeSecondary(sel.agent_id)}) ↗
+                    <span aria-hidden="true">🎯</span> Fokus Agen ({normalizeSecondary(sel.agent_id)}) <span aria-hidden="true">↗</span>
                   </button>
                 )}
               </div>
@@ -967,9 +970,9 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                               setSel(null)
                             }}
                             title={`Lihat semua task dengan tag #${normalizeClipText(tg.label)}`}
-                            aria-label={`Filter tag #${normalizeClipText(tg.label)}`}
+                            aria-label={`Filter task berdasarkan tag #${normalizeClipText(tg.label)}`}
                           >
-                            #{tg.label}
+                            <span aria-hidden="true">#</span>{tg.label}
                           </button>
                         )
                       })}
@@ -1078,8 +1081,9 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                         title={formatDateRangeSummary(dateRange, dateStats[dateRange] ?? 0, { customRange })}
                       >
                         {DATE_RANGE_PRESETS.map(opt => (
-                          <option key={opt.key} value={opt.key}>
-                            {opt.icon} {opt.shortLabel} ({dateStats[opt.key] ?? 0})
+                          /* Siklus 889: ikon dihapus dari teks option — emoji terbaca mentah oleh screen reader; ikon visual tetap tampil di ikon kalender wrapper. */
+                          <option key={opt.key} value={opt.key} title={opt.icon ? `${opt.icon} ${opt.description || opt.label}` : (opt.description || opt.label)}>
+                            {opt.shortLabel} ({dateStats[opt.key] ?? 0})
                           </option>
                         ))}
                       </select>
@@ -1111,9 +1115,10 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                       aria-label="Urutkan task"
                       title="Urutan task"
                     >
+                      {/* Siklus 889: ikon dihapus dari teks option (emoji terbaca mentah screen reader); label teks tetap informatif. */}
                       {SORT_OPTIONS.map(opt => (
                         <option key={opt.key} value={opt.key}>
-                          {opt.icon} {opt.label}
+                          {opt.label}
                         </option>
                       ))}
                     </select>
@@ -1131,7 +1136,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                       aria-pressed={sortBy === 'priority'}
                       aria-label={`Filter prioritas urgent (${priorityBreakdown.urgent} task)`}
                     >
-                      🔥 {priorityBreakdown.urgent}
+                      <span aria-hidden="true">🔥</span> {priorityBreakdown.urgent}
                     </button>
                   )}
                 </div>
@@ -1242,7 +1247,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                         title={activeDivList.length === 1 ? `Fokus kamera 3D ke pod ${normalizeClipText(activeDivision?.fullName || activeDivList[0])}` : 'Fokus kamera 3D ke gambaran kampus'}
                         aria-label={activeDivList.length === 1 ? `Fokus kamera 3D ke pod ${normalizeClipText(activeDivision?.fullName || activeDivList[0])}` : 'Fokus kamera 3D ke gambaran kampus'}
                       >
-                        <span>{activeDivList.length === 1 ? 'Fokus Pod 3D ↗' : 'Fokus Kampus 3D ↗'}</span>
+                        <span>{activeDivList.length === 1 ? 'Fokus Pod 3D ' : 'Fokus Kampus 3D '}<span aria-hidden="true">↗</span></span>
                       </button>
                     )}
                   </div>
@@ -1568,10 +1573,10 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                       type="text"
                       className="task-preset-input"
                       placeholder="Nama preset (misal: Cloud & Infra)..."
+                      aria-label="Nama preset task kustom"
                       value={presetFormName}
                       onChange={(e) => setPresetFormName(e.target.value)}
                       maxLength={32}
-                      aria-label="Nama preset kustom"
                       autoFocus
                     />
                     <div className="task-preset-icon-picker" role="group" aria-label="Pilih ikon preset">
@@ -1840,8 +1845,9 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                                                 handleTagClick(tg.tag, e)
                                               }
                                             }}
+                                            aria-label={`Filter task berdasarkan tag #${normalizeClipText(tg.label)}`}
                                           >
-                                            #{tg.label}
+                                            <span aria-hidden="true">#</span>{tg.label}
                                           </span>
                                         )
                                       })}
@@ -1945,7 +1951,7 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                             }}
                             title={`Fokus kamera 3D ke meja agen ${normalizeClipText(t.agent_id)}`}
                             aria-label={`Fokus kamera 3D ke agen ${normalizeClipText(t.agent_id)}`}
-                          >🎯 {normalizeSecondary(t.agent_id)}</span>
+                          ><span aria-hidden="true">🎯</span> {normalizeSecondary(t.agent_id)}</span>
                         ) : 'unassigned'}{parseTaskTimestamp(t) ? <> · {formatTaskDate(t)}</> : null}</div>
                         <div style={{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap', marginTop: 3 }}>
                           <span className="kanban-role-badge" style={{ color: rowBadges.roleColor }}>{rowBadges.roleLabel}</span>
@@ -1988,8 +1994,9 @@ export default function TaskBoard({ onFlash, onAsk, onChunkReady }) {
                                         handleTagClick(tg.tag, e)
                                       }
                                     }}
+                                    aria-label={`Filter task berdasarkan tag #${normalizeClipText(tg.label)}`}
                                   >
-                                    #{tg.label}
+                                    <span aria-hidden="true">#</span>{tg.label}
                                   </span>
                                 )
                               })}

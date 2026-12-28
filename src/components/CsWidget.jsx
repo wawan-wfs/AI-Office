@@ -28,14 +28,14 @@ export default function CsWidget() {
             </div>
             <button type="button" className="x" onClick={() => setOpen(false)} aria-label="Tutup widget CS" title="Tutup widget CS (Esc)">
               <IconClose size={18} />
-              <span className="sr-only">✕</span>
+              <span aria-hidden="true">✕</span>
             </button>
           </div>
           <iframe src={import.meta.env.VITE_CS_WIDGET_URL || '/cs-widget/'} style={{ border: 0, width: '100%', flex: 1 }} title="AI CS dibantuin" />
         </div>
       )}
       <button type="button" className="ibtn" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="cs-widget" aria-label="Buka widget AI CS" title="AI Customer Service Widget">
-        <span className="ic"><IconHeadset size={19} /><span className="sr-only">🛎</span></span><span className="lb">AI CS</span>
+        <span className="ic"><IconHeadset size={19} /><span aria-hidden="true">🛎</span></span><span className="lb">AI CS</span>
       </button>
     </>
   )

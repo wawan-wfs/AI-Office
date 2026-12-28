@@ -45,10 +45,10 @@ describe('taskboard deep-link taskId tanpa tasks (siklus 809)', () => {
     await waitFor(() => expect(screen.getByRole('dialog', { name: 'Papan task' })).toBeTruthy())
     // deep-link saat tasks masih null
     act(() => { window.dispatchEvent(new CustomEvent('wfs-open-task-board', { detail: { taskId: 'x9', view: 'kanban' } })) })
-    await waitFor(() => expect(screen.queryByText('← Kembali')).toBeNull())
+    await waitFor(() => expect(screen.queryByText((_, el) => el?.textContent === '← Kembali')).toBeNull())
     // list tiba belakangan → pendingTaskId diresolusi
     await act(async () => { resolveTasks({ tasks: [TASK('x9')] }) })
-    await waitFor(() => expect(screen.getByText('← Kembali')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText((_, el) => el?.textContent === '← Kembali')).toBeTruthy())
     expect(screen.getByText(/Tugas x9/)).toBeTruthy()
   })
 
@@ -61,7 +61,7 @@ describe('taskboard deep-link taskId tanpa tasks (siklus 809)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Papan task' }))
     await waitFor(() => expect(screen.getByText(/Tugas k1/)).toBeTruthy())
     act(() => { window.dispatchEvent(new CustomEvent('wfs-open-task-board', { detail: { taskId: 'k1', view: 'kanban' } })) })
-    await waitFor(() => expect(screen.getByText('← Kembali')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText((_, el) => el?.textContent === '← Kembali')).toBeTruthy())
   })
 
   it('taskId tidak ada di list → stub dialog detail, GET /tasks/{id} tetap dipanggil', async () => {
@@ -74,7 +74,7 @@ describe('taskboard deep-link taskId tanpa tasks (siklus 809)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Papan task' }))
     await waitFor(() => expect(screen.getByText(/Tugas k1/)).toBeTruthy())
     act(() => { window.dispatchEvent(new CustomEvent('wfs-open-task-board', { detail: { taskId: 'zz9', view: 'kanban' } })) })
-    await waitFor(() => expect(screen.getByText('← Kembali')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText((_, el) => el?.textContent === '← Kembali')).toBeTruthy())
     await waitFor(() => expect(screen.getByText(/zz9/)).toBeTruthy())
   })
 
@@ -87,6 +87,6 @@ describe('taskboard deep-link taskId tanpa tasks (siklus 809)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Papan task' }))
     await waitFor(() => expect(screen.getByText(/Tugas k1/)).toBeTruthy())
     act(() => { window.dispatchEvent(new CustomEvent('wfs-open-task-board', { detail: { view: 'kanban' } })) })
-    await waitFor(() => expect(screen.queryByText('← Kembali')).toBeNull())
+    await waitFor(() => expect(screen.queryByText((_, el) => el?.textContent === '← Kembali')).toBeNull())
   })
 })

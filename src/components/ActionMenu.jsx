@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useModalFlag } from '../lib/modal'
 import { useDialogA11y, useEscapeClose, useOutsideClose } from '../lib/dialogA11y'
 import { IconBolt, IconMeeting, IconCoffee, IconBriefcase, IconWalk, IconTag, IconRotate, IconGear } from './Icons'
-import { namesPrefOn, autoRotatePrefOn } from '../lib/storage_prefs.js'
+import { namesPrefOn, autoRotatePrefOn, hasStoredPref, PREF_AUTOROT_KEY, autorotNoPrefDefault } from '../lib/storage_prefs.js'
 
 export default function ActionMenu({ sceneRef, onFlash, actionMenuRef, onOpenSettings }) {
   const [open, setOpen] = useState(false)
@@ -15,9 +15,24 @@ export default function ActionMenu({ sceneRef, onFlash, actionMenuRef, onOpenSet
   const closeMenu = useCallback(() => onCloseRef.current(), [])
   useDialogA11y({ open, onClose: closeMenu, ref: pop })
   const [namesOn, setNamesOn] = useState(namesPrefOn)
-  const [rotOn, setRotOn] = useState(autoRotatePrefOn)
+  // Siklus 864/865: dulu rotOn selalu mulai false (autoRotatePrefOn() hanya true
+  // bila pref tersimpan '1') padahal scene default-nya auto-rotate ON di GPU
+  // sehat tanpa pref tersimpan → menu tampil "OFF" meski kamera sedang berputar.
+  // Kini nilai awal memakai default scene SATU SUMBER yang sama dengan
+  // OfficeScene (autorotNoPrefDefault: ON kecuali GPU low-quality atau
+  // prefers-reduced-motion), lalu disinkronkan dari scene sungguhan (efek mount).
+  const hasRotPref = hasStoredPref(PREF_AUTOROT_KEY)
+  const [rotOn, setRotOn] = useState(hasRotPref ? autoRotatePrefOn() : autorotNoPrefDefault())
   const wrap = useRef(null)
 
+  // Siklus 864: sinkron rotOn dari scene sungguhan begitu scene siap — tanpa
+  // ini nilai awal (default ON tanpa pref) bisa berbeda dari scene nyata
+  // (mis. low-quality GPU: auto-rotate default OFF).
+  useEffect(() => {
+    const s = sceneRef && sceneRef.current
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sinkronisasi sekali saat scene siap (ref non-reaktif, pola sama dgn sinkron open)
+    if (s && s.isAutoRotate) setRotOn(s.isAutoRotate())
+  }, [sceneRef])
   // expose aksi nama/rotasi agar shortcut keyboard (K/R) bisa memicunya dari App
   const amRef = useRef(null)
   useEffect(() => {
@@ -84,7 +99,7 @@ export default function ActionMenu({ sceneRef, onFlash, actionMenuRef, onOpenSet
             <button type="button" key={key} role="menuitem" onClick={() => act(key, msg)} title={msg}>
               <span className="pop-ic">
                 {ic === '📢' ? <IconMeeting size={16} /> : ic === '☕' ? <IconCoffee size={16} /> : ic === '💼' ? <IconBriefcase size={16} /> : <IconWalk size={16} />}
-                <span className="sr-only">{ic}</span>
+                <span aria-hidden="true">{ic}</span>
               </span>
               {label}
             </button>
@@ -110,7 +125,7 @@ export default function ActionMenu({ sceneRef, onFlash, actionMenuRef, onOpenSet
         </div>
       )}
       <button type="button" className="ibtn" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-haspopup="menu" aria-label="Aksi" title="Aksi cepat tim (Meeting, Break, Tour)">
-        <span className="ic"><IconBolt size={19} /><span className="sr-only">⚡</span></span>
+        <span className="ic"><IconBolt size={19} /><span aria-hidden="true">⚡</span></span>
         <span className="lb">Aksi</span>
       </button>
     </span>

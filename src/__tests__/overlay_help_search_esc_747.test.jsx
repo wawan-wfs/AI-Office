@@ -8,7 +8,7 @@ describe('help search Escape parity (siklus 747)', () => {
   it('Escape di input dengan query terisi: hapus query, dialog tetap terbuka', () => {
     const onClose = vi.fn()
     render(React.createElement(OverlayHelp, { show: true, onClose }))
-    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: 'Berikutnya →' }))
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: /Berikutnya/ }))
     const inp = screen.getByLabelText('Cari shortcut')
     fireEvent.change(inp, { target: { value: 'kamera' } })
     fireEvent.keyDown(inp, { key: 'Escape' })
@@ -20,7 +20,7 @@ describe('help search Escape parity (siklus 747)', () => {
   it('Escape di input kosong: perilaku lama — dialog tertutup', () => {
     const onClose = vi.fn()
     render(React.createElement(OverlayHelp, { show: true, onClose }))
-    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: 'Berikutnya →' }))
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: /Berikutnya/ }))
     const inp = screen.getByLabelText('Cari shortcut')
     fireEvent.keyDown(inp, { key: 'Escape' })
     expect(onClose).toHaveBeenCalledTimes(1)

@@ -38,7 +38,7 @@ describe('taskboard detail project label (siklus 797)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Papan task' }))
     await waitFor(() => expect(document.body.textContent).toContain(task.title))
     fireEvent.click(screen.getByRole('button', { name: new RegExp(task.title) }))
-    await waitFor(() => expect(screen.getByText('← Kembali')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText((_, el) => el?.textContent === '← Kembali')).toBeTruthy())
   }
 
   it('project id numerik di-resolve ke nama dari GET /projects', async () => {

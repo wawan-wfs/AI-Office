@@ -41,6 +41,18 @@ export const hasStoredPref = (key) => {
   return v === '0' || v === '1'
 }
 
+// ── Siklus 865: default auto-rotate scene satu sumber ──
+// Dulu ekspresi "tanpa pref tersimpan → ON kecuali GPU low-quality atau
+// prefers-reduced-motion" hanya ada di OfficeScene; ActionMenu menebak
+// default-nya sendiri (mulanya selalu OFF, lalu siklus 864 selalu ON) —
+// dua sumber kebenaran yang bisa drift. Kini dipakai keduanya.
+export const autorotNoPrefDefault = (opts = {}) => {
+  const prm = (typeof window !== 'undefined' && window.matchMedia)
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null
+  return !(opts.lowQuality === true) && (!prm || !prm.matches)
+}
+
 // ── Siklus 347: view mode / neon / audio mute satu sumber ──
 // Sebelumnya: 2 salinan try/catch wfs_view_mode di App.jsx, 2 salinan
 // wfs_neon di App.jsx & OfficeScene.js, 2 salinan wfs_audio_muted di

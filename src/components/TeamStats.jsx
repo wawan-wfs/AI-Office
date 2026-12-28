@@ -14,6 +14,7 @@ import { fileCount } from '../lib/files'
 import { POLL_PANEL_MS } from '../lib/connection_spec.js'
 import { IconStats, IconClose } from './Icons'
 import { computeTeamStats, teamPresenceSummary } from '../scene/parts/team_spec.js'
+import { sceneStateEqual, pollStateEqual } from '../scene/parts/agent_status.js'
 import { computeStatusCounts, normalizeTaskStatus } from '../scene/parts/kanban_spec.js'
 import { TASK_STATUS_COLORS, TASK_STATUS_LABELS, taskStatusColor, taskStatusLabel } from '../lib/task_status_colors'
 
@@ -41,7 +42,8 @@ export default function TeamStats() {
     try {
       const d = await api('tasks', { signal })
       if (rid !== loadRid.current) return // poll lebih baru / panel ditutup — basi, abaikan
-      setData(Array.isArray(d.tasks) ? d.tasks : []); setErr(false)
+      const tv = Array.isArray(d.tasks) ? d.tasks : []
+      setData(p => pollStateEqual(p, tv) ? p : tv); setErr(false)
     // Siklus 750: rid guard juga untuk resources — dulu hanya tasks yang
     // dilindungi; respons resources poll LAMA (jaringan lambat) tiba belakangan
     // menimpa host/containers BARU (varian bug poll out-of-order 136).
@@ -90,7 +92,8 @@ export default function TeamStats() {
   const taskProjectLabel = (t) => resolveProjectLabel(t?.project)
   // Siklus 337: poll presence satu sumber via useVisibilityPoll (gate
   // visibilityState + refresh segera saat tab kembali visible, paritas 317).
-  useVisibilityPoll(() => setPresence(teamPresenceSummary(window.__agentData)), 4000, { enabled: open })
+  let v
+  useVisibilityPoll(() => setPresence(p => sceneStateEqual(p, (v = teamPresenceSummary(window.__agentData))) ? p : v), 4000, { enabled: open })
 
   // Siklus 354: penghitung status satu sumber via computeStatusCounts
   // (kanban_spec) — pengganti salinan forEach byStatus; totalFiles tetap
@@ -118,7 +121,7 @@ export default function TeamStats() {
             <div className="t">Statistik Tim<small>task engine · refresh 15 dtk</small></div>
             <button type="button" className="x" onClick={() => setOpen(false)} aria-label="Tutup statistik" title="Tutup statistik (Esc)">
               <IconClose size={18} />
-              <span className="sr-only">✕</span>
+              <span aria-hidden="true">✕</span>
             </button>
           </div>
           <div style={{ padding: '4px 14px 14px', overflowY: 'auto' }} aria-live="polite" aria-busy={!data && !err || undefined}>
@@ -270,7 +273,7 @@ export default function TeamStats() {
             )}
             {res && (
               <div style={{ marginTop: 10, background: whiteAlpha(0.05), borderRadius: 8, padding: '8px 10px', fontSize: 12 }}>
-                <div style={{ color: TASK_STATUS_COLORS.done, fontWeight: 700, marginBottom: 4 }}>🖥 HOST: load {normalizeSecondary(res.load)} · RAM {normalizeSecondary(res.ram_mb)} MB</div>
+                <div style={{ color: TASK_STATUS_COLORS.done, fontWeight: 700, marginBottom: 4 }}><span aria-hidden="true">🖥</span> HOST: load {normalizeSecondary(res.load)} · RAM {normalizeSecondary(res.ram_mb)} MB</div>
                 {(res.containers || []).slice(0, 9).map(c => (
                   <div key={`c-${normalizeClipText(c.name)}`} style={{ display: 'flex', justifyContent: 'space-between', padding: '1px 0', color: 'var(--text-tertiary)' }}>
                     <span>{normalizeClipText(String(c.name ?? '').replace('saas-dibantuin-', '').replace('wfs-sandbox-', '').replace('wfs-agent-', 'sbx-'))}</span>
@@ -291,7 +294,7 @@ export default function TeamStats() {
         </div>
       )}
       <button type="button" className="ibtn" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="team-stats" aria-label="Statistik tim" title="Statistik & performa tim">
-        <span className="ic"><IconStats size={19} /><span className="sr-only">📊</span></span><span className="lb">Statistik</span>
+        <span className="ic"><IconStats size={19} /><span aria-hidden="true">📊</span></span><span className="lb">Statistik</span>
       </button>
     </>
   )

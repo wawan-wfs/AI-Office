@@ -16,7 +16,7 @@ import { overlapPass, sweepClampRounds, worldPerPx, labelWorldOffset, accumulate
 import { applyZoneLod } from './parts/zone_lod.js';
 import { occlusionPass, OCCL_MIN_OPACITY } from './parts/label_occlusion.js';
 import { perfStep } from './parts/perf_quality.js';
-import { namesPrefOn, autoRotatePrefOn, setNamesPref, setAutoRotatePref, hasStoredPref, PREF_AUTOROT_KEY } from '../lib/storage_prefs.js';
+import { namesPrefOn, autoRotatePrefOn, setNamesPref, setAutoRotatePref, hasStoredPref, PREF_AUTOROT_KEY, autorotNoPrefDefault } from '../lib/storage_prefs.js';
 import { startupQuality, applyLightBudget, applySunShadowConfig } from './parts/render_startup.js';
 import { updateFollowGoal, focusStep, autoRotateStep, ensureHomeRadius, saveCam, resetFocusGoal, agentFocusPos } from './parts/kamera_focus.js';
 import { nextAgentIndex } from './parts/agent_cycle.js';
@@ -53,7 +53,7 @@ import {
   DEFAULT_AMBIENCE_ENABLED, DEFAULT_AMBIENCE_VOLUME, loadAmbienceEnabled, saveAmbienceEnabled,
   loadAmbienceVolume, saveAmbienceVolume, clampAmbienceVolume,
 } from './parts/sound_spec.js';
-import { audioMutedPref, setAudioMutedPref, neonPrefOn, setNeonPref, clearNeonPref } from '../lib/storage_prefs.js';
+import { audioMutedPref, setAudioMutedPref, neonPrefOn, setNeonPref } from '../lib/storage_prefs.js';
 import { advanceSimClock, setSimManual, SIM_SEC_PER_MIN as __SIM_SPM, MANUAL_RESUME_MS as __SIM_RESUME } from './parts/sim_clock.js';
 import { simClockSeconds, SIM_SEC_PER_MIN as __CLK_SPM } from './parts/clock_units.js';
 import { createSoundEngine } from './parts/sound_engine.js';
@@ -203,7 +203,9 @@ const tgt=new THREE.Vector3(0,1.0,0.6);
 // Preferensi auto-rotate: hormati prefers-reduced-motion bila user belum set eksplisit (localStorage wfs_autorot 0/1)
 const __prm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null;
 let __userRot=hasStoredPref(PREF_AUTOROT_KEY)?autoRotatePrefOn():null
-const autoRotDefault=()=>__userRot!==null?__userRot:(!__quality.low && (!__prm || !__prm.matches));
+// Siklus 865: default no-pref satu sumber (storage_prefs.autorotNoPrefDefault)
+// — ekspresi sama yang dipakai ActionMenu agar state menu tidak drift dari scene.
+const autoRotDefault=()=>__userRot!==null?__userRot:autorotNoPrefDefault({lowQuality:__quality.low});
 let autoRot=autoRotDefault(),autoTmr;
 const __prmListener=(e)=>{if(__userRot===null)autoRot=!__quality.low && !e.matches}; // bernama: destroy() bisa melepas (siklus 123)
 __prm&&__prm.addEventListener&&__prm.addEventListener('change',__prmListener);
@@ -322,9 +324,13 @@ __onCanvas('touchcancel',()=>{
 // ═══════════════════════════════════════════════════
 let audioMuted=audioMutedPref();
 function saveMuted(){setAudioMutedPref(audioMuted)}
-let audioVolume=loadAudioVolume(null);
-let ambienceEnabled=loadAmbienceEnabled(null);
-let ambienceVolume=loadAmbienceVolume(null);
+// Siklus 867: pref audio & ambience dibaca dari localStorage yang SUNGGUH —
+// dulu loadAudioVolume(null)/loadAmbience*(null) (argumen null menonaktifkan
+// pembacaan storage) sehingga volume & ambience tersimpan kembali ke default
+// tiap scene (re)init — drift pola bug siklus 864 (UI tampil nilai scene default).
+let audioVolume=loadAudioVolume();
+let ambienceEnabled=loadAmbienceEnabled();
+let ambienceVolume=loadAmbienceVolume();
 const __sound=createSoundEngine({
   ctxFactory:()=>new(window.AudioContext||window.webkitAudioContext)(),
   initialVolume:audioVolume,
@@ -449,7 +455,7 @@ __onCanvas('pointerup',e=>{
     agentData, board:window.__projectBoard, whiteboard:window.__whiteboard, nexus:nxChar,
     meetingFigures:__meet?__meet.figures:null
   }),true);
-  if(!hits.length){ if(focusGoal)focusGoal=resetFocusGoal(HOME_TGT,homeRadius,sph.radius); selectedIdx=-1;applySelected(); if(onSelectAgent)onSelectAgent(null); return; }
+  if(!hits.length){ if(focusGoal)focusGoal=resetFocusGoal(HOME_TGT,homeRadius,sph.radius); selectedIdx=-1;applySelected(); if(onSelectAgent)onSelectAgent(null); delete sph.__saved; return; }
   // REGRESI siklus 119: figur peserta rapat kini target raycast — cabang baru
   // SEBELUM findAgentRoot (figur bukan bagian sittingChar/walker agen).
   const mf=findMeetingFigureOwner(hits[0].object,__meet?__meet.figures:null);
@@ -554,18 +560,35 @@ __onCanvas('dblclick',e=>{
     // menimpa goal r:16 klik pertama; kini goal kamera idempoten (posisi
     // nexus, r 16, seleksi -2 dari klik pertama dipertahankan).
     if(isNexusHit(hits[0].object,nxChar)){
+      // Siklus 878: paritas __saved dgn jalur fokus lain (board/whiteboard/agen/
+      // figur rapat) — dulu goal nexus dibuat TANPA saveCam: snapshot kamera
+      // yatim → Escape "kembali" tidak berfungsi setelah dblclick nexus.
+      const hr=ensureHomeRadius(homeRadius,sph.radius); homeRadius=hr.homeRadius;
+      saveCam(sph);
       focusGoal={t:new THREE.Vector3(7.6,1.20+0.8,6.1),r:16};
       return;
     }
     const pg=dblclickPointGoal(hits[0].point,sph.radius);
-    if(pg)focusGoal={t:new THREE.Vector3(pg.t.x,pg.t.y,pg.t.z),r:pg.r};
+    if(pg){
+      // Siklus 878: paritas __saved — dblclick titik generik juga jalur fokus
+      // (kamera bergeser), snapshot harus tersimpan agar Escape kembali.
+      const hr=ensureHomeRadius(homeRadius,sph.radius); homeRadius=hr.homeRadius;
+      saveCam(sph);
+      focusGoal={t:new THREE.Vector3(pg.t.x,pg.t.y,pg.t.z),r:pg.r};
+    }
   }
   else{
     // Siklus 146: flag `blank` — goal ini hanya maju 30% dari posisi orbit
     // saat ini (zoom idle), BUKAN pindah lantai → goalFloor mengabaikannya
     // (tanpa flag, kamera di rumah terlapor "L2" palsu).
     const bg=dblclickBlankGoal(tgt,sph.radius);
-    if(bg)focusGoal={t:new THREE.Vector3(bg.t.x,bg.t.y,bg.t.z),r:bg.r,blank:true};
+    if(bg){
+      // Siklus 878: paritas __saved — dblclick kosong (zoom 30%) juga mengubah
+      // kamera; snapshot tersimpan agar Escape memulihkan pose sebelumnya.
+      const hr=ensureHomeRadius(homeRadius,sph.radius); homeRadius=hr.homeRadius;
+      saveCam(sph);
+      focusGoal={t:new THREE.Vector3(bg.t.x,bg.t.y,bg.t.z),r:bg.r,blank:true};
+    }
   }
 });
 
@@ -1867,8 +1890,7 @@ updateTime(timeOfDay);
 // ═══════════════════════════════════════════════════
 // CYBERPUNK LIGHTS OFF MODE
 // ═══════════════════════════════════════════════════
-let cyberpunkMode=neonPrefOn();
-// btn handled by React
+let cyberpunkMode = neonPrefOn(); // siklus 872: pref neon TIDAK dihapus lagi saat init (blok hapus-pref dihapus permanen)
 
 // Store ceiling tube light refs
 const tubeLights=[];
@@ -1939,10 +1961,12 @@ function toggleCyberpunk() {
   setNeonPref(cyberpunkMode);
   return cyberpunkMode;
 }
-clearNeonPref();
-cyberpunkMode = false;
-if (__terraces && __terraces.setMode) __terraces.setMode(false);
-
+// siklus 872: terapkan neon tersimpan saat init — neonPrefOn() '1' harus langsung
+// menyala (pola siklus 59/171). Dulu ada blok hapus-pref + reset mode di sini
+// (sisa commit 4e17450, dibawa ke bentuk baru di siklus 347) yang menghapus
+// pref neon user SETIAP refresh & memaksa mode terang — regresi yang sama
+// pernah difix di siklus 59; kini blok tersebut dihapus permanen.
+if (cyberpunkMode) __neon.toggle();
 // ═══════════════════════════════════════════════════
 // PARTICLES
 // ═══════════════════════════════════════════════════
@@ -3027,9 +3051,14 @@ function animate(){
       // thd gerak label). Satuan PIKSEL layar (bukan NDC) supaya threshold rounding
       // bermakna visual: perubahan <1px tak memicu pass ulang (bob ambient ±0.36px).
       agents: agentData.filter(a=>a.label&&a.label.visible&&a.state!=='offsite').map(a=>{
+        // siklus 906: proyeksi & dist dihitung SEKALI per label (disimpan di
+        // userData) dan dipakai ulang oleh buildAgentPts di bawah — dulu
+        // dihitung 2× per agen (26 agen = 26 clone+project + 26 distanceTo
+        // percuma per pass yang lolos gate).
         const pr=a.label.position.clone().project(camera);
-        return {a,label:a.label,dist:camera.position.distanceTo(a.label.position),
-          proj:{x:(pr.x*0.5+0.5)*container.clientWidth,y:(-pr.y*0.5+0.5)*container.clientHeight}};
+        a.label.__sigDist=camera.position.distanceTo(a.label.position);
+        a.label.__sigProj={x:(pr.x*0.5+0.5)*container.clientWidth,y:(-pr.y*0.5+0.5)*container.clientHeight};
+        return {a,label:a.label,dist:a.label.__sigDist,proj:a.label.__sigProj};
       }),
       zones: window.__zoneLabels||[], bubbles: chatBubbles,
     });
@@ -3046,7 +3075,7 @@ function animate(){
     // pembangunan pts (agent/zona/bubble) via parts/label_overlap.js (murni, diuji unit).
     const k=PX_PER_TAN(container.clientHeight,camera.fov);
     const pxW=container.clientWidth/2, pxH=container.clientHeight/2; // NDC → piksel layar dari pusat
-    const pts=buildAgentPts(vis.map(a=>({...a,proj:a.label.position.clone().project(camera),dist:camera.position.distanceTo(a.label.position)})),k,pxW,pxH);
+      const pts=buildAgentPts(vis.map(a=>({...a,proj:a.label.__sigProj||a.label.position.clone().project(camera),dist:a.label.__sigDist??camera.position.distanceTo(a.label.position)})),k,pxW,pxH);
     pts.sort((p,q)=>p.y-q.y);
     // label ZONA statis ikut dihitung (sebagai penghalang): agent yang menumpuk zona digeser, zona tidak bergerak.
     // fade & jitter via buildZonePts; penerapan opacity/visible di sini (butuh sprite nyata).
@@ -3056,11 +3085,21 @@ function animate(){
       // menutupi objek yang dilihat, mis. rak server) & utuh saat kamera rumah.
       // Diterapkan SEBELUM entri dibangun agar zw/zh (box kolisi) & pw (fade)
       // memakai ukuran yang benar-benar digambar — paritas oklusi 240.
-      window.__zoneLabels.forEach(zt=>applyZoneLod(zt,camera.position.distanceTo(zt.position)));
+      // Siklus 905: jarak & proyeksi zona dihitung SEKALI di sini — dulu
+      // distanceTo dijalankan 2× per zona (LOD + zents) dan proyeksi dibangun
+      // terpisah untuk zents; kini satu hitungan disimpan di sprite dan dipakai
+      // ulang oleh zents (signature zona tetap membaca posisi dunia mentah,
+      // tidak terpengaruh).
+      window.__zoneLabels.forEach(zt=>{
+        zt.__sigDist=camera.position.distanceTo(zt.position);
+        applyZoneLod(zt,zt.__sigDist);
+        const pr=zt.position.clone().project(camera);
+        zt.__sigProj={x:(pr.x*0.5+0.5)*container.clientWidth,y:(-pr.y*0.5+0.5)*container.clientHeight,z:pr.z};
+      });
       const zents=window.__zoneLabels.map(zt=>{
         const zb=(window.__zoneBase&&window.__zoneBase.get(zt))||{y:zt.position.y,x:zt.position.x};
-        return {ref:zt,visible:zt.visible,proj:zt.position.clone().project(camera),
-          dist:camera.position.distanceTo(zt.position),label:zt.userData.label,
+        return {ref:zt,visible:zt.visible,proj:zt.__sigProj,
+          dist:zt.__sigDist,label:zt.userData.label,
           base:zb,antiY:zt.userData.antiY,antiX:zt.userData.antiX,scale:zt.scale};
       });
       const zpts=buildZonePts(zents,kz,pxW,pxH);
@@ -3544,21 +3583,24 @@ window.addEventListener('keydown',onKey);
     },
     setView: (name) => {
       const targetPhi = (sph.phi < 0.7 || sph.phi > 1.35) ? 1.05 : undefined;
+      // Siklus 875: ganti sudut LANTAI kamera juga membatalkan fokus/pilihan agent —
+      // paritas focusFloor/focusTeam/Escape/klik kosong. Dulu hanya iso/front/top yang
+      // membersihkan (fix parsial 3215): shortcut lantai (App setView('lN')) &
+      // fallback handleFloorSelect meninggalkan cincin seleksi menyala & __saved
+      // yatim di sudut kamera baru.
+      if(selectedIdx!==-1){selectedIdx=-1;applySelected();if(onSelectAgent)onSelectAgent(null);}
+      delete sph.__saved;
       if(name==='l1'||name==='floor1'){ focusGoal={t:new THREE.Vector3(0,0.5,-3.0),r:18,phi:targetPhi}; return true; }
       if(name==='l2'||name==='floor2'){ focusGoal={t:new THREE.Vector3(0,1.1,1.5),r:19,phi:targetPhi}; return true; }
       if(name==='l3'||name==='floor3'){ focusGoal={t:new THREE.Vector3(0,1.8,6.0),r:21,phi:targetPhi}; return true; }
-      if(name==='iso'||name==='front'||name==='top'){
-        // ganti sudut kamera = batalkan fokus/pilihan agent (konsisten dgn Escape & klik kosong)
-        if(selectedIdx!==-1){selectedIdx=-1;applySelected();if(onSelectAgent)onSelectAgent(null);}
-        delete sph.__saved;
-      }
+      // Siklus 876: __saved dihapus di awal setView → blok restore setelahnya
+      // tidak pernah terjangkau (mati sejak fix 875); dihapus agar kode jujur.
       focusGoal=null; tgt.copy(HOME_TGT);
       if(name==='iso'){sph.theta=Math.PI*0.78;sph.phi=1.0}
       else if(name==='front'){sph.theta=0;sph.phi=1.2}
       else if(name==='top'){sph.theta=Math.PI*0.78;sph.phi=0.35}
       else return false;
-      if(sph.__saved){sph.theta=sph.__saved.theta;sph.phi=sph.__saved.phi;sph.radius=clamp(sph.__saved.radius,24,60);}
-      else{
+      {
         const asp=computeAspect(container.clientWidth,container.clientHeight);
         const homeMobile=asp<0.6?48:asp<0.8?48:null;
         sph.radius=(name==='top')?(asp<1.2?60:56):(homeRadius||homeMobile||clamp(sph.radius,24,60));
@@ -3598,14 +3640,14 @@ window.addEventListener('keydown',onKey);
     setAudioVolume: (v) => {
       audioVolume = clampVolume(v);
       __sound.setVolume(audioVolume);
-      saveAudioVolume(null, audioVolume);
+      saveAudioVolume(localStorage, audioVolume);
       __sound.dbg(s=>{window.__audio=s;});
     },
     getAudioVolume: () => audioVolume,
     setAmbienceEnabled: (v) => {
       ambienceEnabled = !!v;
       __sound.setAmbienceEnabled(ambienceEnabled);
-      saveAmbienceEnabled(null, ambienceEnabled);
+      saveAmbienceEnabled(localStorage, ambienceEnabled);
       __sound.dbg(s=>{window.__audio=s;});
       try {
         if (typeof window !== 'undefined' && window.dispatchEvent) {
@@ -3617,7 +3659,7 @@ window.addEventListener('keydown',onKey);
     setAmbienceVolume: (v) => {
       ambienceVolume = clampAmbienceVolume(v);
       __sound.setAmbienceVolume(ambienceVolume);
-      saveAmbienceVolume(null, ambienceVolume);
+      saveAmbienceVolume(localStorage, ambienceVolume);
       __sound.dbg(s=>{window.__audio=s;});
       try {
         if (typeof window !== 'undefined' && window.dispatchEvent) {

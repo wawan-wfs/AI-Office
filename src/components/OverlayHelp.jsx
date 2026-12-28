@@ -1,13 +1,13 @@
-import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import React, { useState, useRef, useEffect, useMemo } from 'react'
 import { useDialogA11y } from '../lib/dialogA11y'
 import { IconClose } from './Icons'
 import { formatShortcutHelpSummary, KEYBOARD_SHORTCUTS, SHORTCUT_CATEGORIES } from '../scene/parts/shortcut_spec'
 
 const STEPS = [
-  { title: 'Navigasi 3D', text: 'Tarik untuk memutar, scroll / cubit untuk zoom, atau pakai tombol 🔍＋ / 🔍－. Geser slider untuk mengubah waktu.' },
-  { title: 'Chat & Konfigurasi Agent', text: 'Klik 💬 Chat AI Team atau klik karakter / nama agent untuk ngobrol dan mengatur model API tiap agent.' },
-  { title: 'Aksi Tim', text: 'Tombol ⚡ Aksi Tim: kumpulkan meeting, coffee break, kembali kerja, atau office tour.' },
-  { title: 'Task', text: '＋ Task membuat task baru, ⏸ Jeda menghentikan semua task yang berjalan, ▶ Lanjut menjalankan ulang task yang menunggu.' },
+  { title: 'Navigasi 3D', text: 'Tarik untuk memutar, scroll / cubit untuk zoom, atau pakai tombol Zoom In / Zoom Out. Geser slider untuk mengubah waktu.' },
+  { title: 'Chat & Konfigurasi Agent', text: 'Klik tombol Chat AI Team atau klik karakter / nama agent untuk ngobrol dan mengatur model API tiap agent.' },
+  { title: 'Aksi Tim', text: 'Tombol Aksi Tim: kumpulkan meeting, coffee break, kembali kerja, atau office tour.' },
+  { title: 'Task', text: 'Tombol Task membuat task baru, Jeda menghentikan semua task yang berjalan, Lanjut menjalankan ulang task yang menunggu.' },
   { title: 'Warna Badge', text: 'Warna dada karakter = status task: hijau selesai, kuning berjalan, merah gagal, biru review.' },
   { title: 'Shortcut Keyboard', text: formatShortcutHelpSummary() },
 ]
@@ -36,15 +36,16 @@ export default function OverlayHelp({ show, onClose }) {
   // Escape berikutnya menutup. Tombol scrim/X memakai jalur close langsung:
   // klik eksplisit selalu menutup penuh, tak terpengaruh query terisi.
   const close = () => { setStep(0); setQuery(''); setCategory('all'); onClose() }
-  const closeHelpEsc = useCallback(() => {
+  // Tanpa useCallback: React Compiler tidak bisa mempertahankan memoisasi
+  // manual di sini (deps terinfer `close` ≠ deps manual [query]) — fungsi
+  // biasa + ref pattern memberi perilaku identik tanpa error compiler.
+  const closeHelpEsc = () => {
     if (query) { setQuery(''); return }
     close()
-  }, [query])
+  }
 
-  const closeRef = useRef(close)
   const escRef = useRef(closeHelpEsc)
   useEffect(() => { escRef.current = closeHelpEsc })
-  useEffect(() => { closeRef.current = close })
   useDialogA11y({ open: show, onClose: () => escRef.current(), ref })
 
   const visibleShortcuts = useMemo(
@@ -59,7 +60,7 @@ export default function OverlayHelp({ show, onClose }) {
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="help-t" tabIndex={-1} ref={ref} onClick={e => e.stopPropagation()}>
         <button type="button" className="x" onClick={close} title="Tutup panduan (Esc)" aria-label="Tutup panduan">
           <IconClose size={16} />
-          <span className="sr-only">✕</span>
+          <span aria-hidden="true">✕</span>
         </button>
         <div aria-live="polite">
           <h3 id="help-t">{STEPS[step].title} <span style={{ opacity: .6, fontSize: 12 }}>({step + 1}/{STEPS.length})</span></h3>
@@ -137,9 +138,9 @@ export default function OverlayHelp({ show, onClose }) {
           )}
         </div>
         <div className="modal-actions" style={{ justifyContent: 'space-between' }}>
-          <button type="button" className="btn" disabled={step === 0} onClick={() => setStep(s => s - 1)}>← Sebelumnya</button>
+          <button type="button" className="btn" disabled={step === 0} onClick={() => setStep(s => s - 1)}><span aria-hidden="true">←</span> Sebelumnya</button>
           {step < STEPS.length - 1
-            ? <button type="button" className="btn primary" onClick={() => setStep(s => s + 1)}>Berikutnya →</button>
+            ? <button type="button" className="btn primary" onClick={() => setStep(s => s + 1)}>Berikutnya <span aria-hidden="true">→</span></button>
             : <button type="button" className="btn primary" onClick={close}>Selesai</button>}
         </div>
         <div style={{ textAlign: 'center', marginTop: 8 }}><button type="button" className="btn" style={{ border: 'none', background: 'none', color: 'var(--text-tertiary)' }} onClick={close}>Tutup (Esc)</button></div>

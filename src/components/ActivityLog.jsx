@@ -61,7 +61,7 @@ export default function ActivityLog({ show, items, onClose, onClear, onAsk }) {
       <div ref={box} className="modal" role="dialog" aria-label="Log aktivitas" aria-modal="true" aria-busy={projectNames === null ? 'true' : undefined} onClick={e => e.stopPropagation()}>
         <button type="button" className="x" onClick={onClose} title="Tutup log aktivitas (Esc)" aria-label="Tutup log aktivitas">
           <IconClose size={16} />
-          <span className="sr-only">✕</span>
+          <span aria-hidden="true">✕</span>
         </button>
         <h3>Log Aktivitas</h3>
         {/* Siklus 571: region aria-live sr-only di bawah <h3> — jumlah item
@@ -119,7 +119,7 @@ export default function ActivityLog({ show, items, onClose, onClear, onAsk }) {
               }}
               title="Salin log aktivitas ke clipboard"
               aria-label="Salin log aktivitas ke clipboard"
-            >{copied ? 'Tersalin ✓' : 'Salin'}</button>
+            >{copied ? <><span aria-hidden="true">✓ </span>Tersalin</> : 'Salin'}</button>
           )}
           {items.length > 0 && (
             <button type="button"

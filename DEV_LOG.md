@@ -13075,3 +13075,287 @@
 - Guard baru `task_preset_add_focus_863` (3 test: base tanpa outline:none, kontrak focus-visible, parity body dengan div-preset-add-btn).
 - Verifikasi: guard 860+863 → 6/6 PASS; `npm run build` OK; dist → ~/wfs-hq; `:9503` HTTP 200.
 - Commit: konsolidasi rangkuman siklus 854–863 hari ini (belum ada commit 28/12 sebelumnya).
+## 2026-12-28 02:02 WIB (siklus 864) — Sinkronisasi status rotasi otomatis di menu aksi
+- Bug UI: menu ⚡ (ActionMenu) selalu tampil "Putar otomatis: OFF" saat pertama dibuka padahal kamera sedang auto-rotate (default scene ON di GPU sehat tanpa pref tersimpan; autoRotatePrefOn() hanya true bila localStorage 'wfs_autorot'='1').
+- Fix: nilai awal rotOn mengikuti default scene (true tanpa pref, baca hasStoredPref(PREF_AUTOROT_KEY)) + efek mount menyinkronkan dari scene sungguhan (isAutoRotate) — menangani juga GPU low-quality (default OFF).
+- Guard baru actionmenu_rotate_sync_864 (3 test); test lama ActionMenu disesuaikan (fallback false→true kini via pref '0').
+- Bonus: ticker_sep_contrast_862.test.js dimigrasikan node:test → vitest (sebelumnya gagal "No test suite found" karena runner mismatch — full suite kini hijau penuh).
+- Verifikasi: full suite 802/802 file, 5916 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 02:35 WIB (siklus 865) — Default auto-rotate scene satu sumber
+- Refactor tindak lanjut siklus 864: ekspresi default auto-rotate ("ON kecuali GPU low-quality atau prefers-reduced-motion") kini diekstrak ke `storage_prefs.autorotNoPrefDefault()` dan dipakai OfficeScene SEKALIGUS ActionMenu — sebelumnya dua sumber kebenaran terpisah yang rawan drift (penyebab bug menu "OFF" siklus 864).
+- Guard baru `autorot_default_single_source_865` (3 test); guard 864 disinkronkan; test `render_startup` (eval snippet autoRotDefault) kini menyuntikkan helper asli via `toString()` sehingga tetap menguji perilaku nyata.
+- Verifikasi: full suite 803/803 file, 5919 PASS + 6 skip, 0 fail; `npm run build` OK; dist → ~/wfs-hq; `:9503` HTTP 200.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+
+## 2026-12-28 03:10 WIB (siklus 866) — Sinkron status rotasi di modal Pengaturan
+- Sisa drift pola bug siklus 864 ditemukan di SettingsModal.jsx: `rotOn` awal masih `autoRotatePrefOn()` (selalu OFF tanpa pref tersimpan) — modal Pengaturan tampil "Putar otomatis: OFF" padahal kamera sedang auto-rotate (default scene ON di GPU sehat).
+- Fix: nilai awal memakai satu sumber yang sama dengan OfficeScene/ActionMenu — `hasStoredPref(PREF_AUTOROT_KEY) ? autoRotatePrefOn : autorotNoPrefDefault`; sinkronisasi dari scene saat modal dibuka sudah ada dan tidak diubah.
+- Guard baru `settingsmodal_rotate_sync_866` (3 test).
+- Verifikasi: full suite 804/804 file, 5922 PASS + 6 skip, 0 fail; `npm run build` OK; dist → ~/wfs-hq; :9503 HTTP 200.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 03:48 WIB (siklus 867) — Pref audio/ambience scene dibaca dari localStorage nyata
+- Audit lanjutan UI↔scene state: bug serius ditemukan di OfficeScene.js — `audioVolume`, `ambienceEnabled`, `ambienceVolume` dimuat via `loadAudioVolume(null)` / `loadAmbience*(null)`; argumen `null` MENONAKTIFKAN pembacaan localStorage (loader return default), jadi volume & ambience tersimpan user hilang tiap scene (re)init. Paritas App.jsx (juga `(null)`). Drift pola bug siklus 864.
+- Fix: loader kini memanggil default `loadAudioVolume()` dst. (localStorage nyata) di OfficeScene + App.jsx; saver tetap `(null, …)` (tulis eksplisit, tahan storage rusak).
+- Guard baru `scene_audio_pref_storage_867` (3 test: loader tanpa null, saver null tetap, kontrak default loader); guard 352/353 disinkronkan.
+- Verifikasi: full suite 805/805 file, 5925 PASS + 6 skip, 0 fail; `npm run build` OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e: 26 agen, exception NONE.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 04:20 WIB (siklus 868) — Preset task/divisi kustom TaskBoard persisten
+- Tindak lanjut audit siklus 867: catatan sebelumnya salah — `loadCustomPresets(null)`/`loadCustomDivPresets(null)` di TaskBoard TIDAK aman; argumen `null` menimpa default (localStorage), jadi loader selalu return [] dan `saveCustom*(null,…)` diam-diam gagal menulis (return false). Preset task & divisi kustom user hilang tiap remount.
+- Fix: TaskBoard.jsx — 4 loader jadi `loadCustom*Presets()` dan 4 saver jadi `saveCustom*Presets(localStorage, …)`.
+- Guard baru `taskboard_preset_storage_868` (3 test: loader tanpa null, saver localStorage, kontrak loader/saver storage nyata); guard 353 disinkronkan.
+- Verifikasi: full suite 806 file, 5928 PASS + 6 skip, 0 fail; `npm run build` OK; dist → ~/wfs-hq; :9503 HTTP 200. e2e_err.py tidak tersedia di scratch.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 04:55 WIB (siklus 869) — Saver audio/ambience menulis localStorage nyata
+- Koreksi siklus 867: guard lama salah anggap `saveAudioVolume(null,…)` "aman (tulis eksplisit)" — argumen null membuat saver return false TANPA menulis, jadi volume master, ambience on/off & volume ambience yang diubah user tidak pernah persist (pola bug saver 868).
+- Fix: 3 saver di OfficeScene, 3 di SettingsModal, 3 di App.jsx → `(localStorage, …)`; total 10 pemanggil audio/ambience kini baca+tulis storage nyata.
+- Guard baru `scene_audio_saver_storage_869` (3 test); guard 867, 352, 353 disinkronkan.
+- Verifikasi: full suite 807 file, 5931 PASS + 6 skip, 0 fail; `npm run build` OK; dist → ~/wfs-hq; :9503 HTTP 200. e2e_err.py tidak tersedia.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 05:20 WIB (siklus 870) — Bug fallback volume ambience SettingsModal
+- Audit preferensi tersisa (names/neon/mute) menunjukkan semuanya sudah satu sumber (storage_prefs.js) tanpa loader/saver null — TIDAK ada bug pola 867/868/869 di sana. Sebaliknya ditemukan bug lain: fallback `handleAmbienceVolChange` saat scene tidak aktif menulis `saveAmbienceVolume(localStorage, nextVol)` — `nextVol` variabel tak terdefinisi (undefined) → nilai tersimpan invalid & perubahan slider ambience hilang.
+- Fix: `nextVol` → `next` (nilai slider yang sama dengan path scene).
+- Guard baru `settingsmodal_ambience_fallback_870` (2 test: tanpa nextVol, fallback menulis next).
+- Verifikasi: full suite 808 file, 5933 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200. e2e_err.py tidak tersedia.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 05:45 WIB (siklus 871) — Sinkron ambience App saat scene init
+- Audit paritas sinkronisasi state awal UI↔scene: App.jsx hanya menyinkronkan muted & cyberpunk dari scene saat (re)init; ambienceEnabled & ambienceVolume tidak — UI App bisa drift dari state scene (pola drift siklus 866).
+- Fix: setelah scene init, App kini memanggil isAmbienceEnabled()/getAmbienceVolume() scene untuk setAmbienceEnabled/setAmbienceVolume (guard Number).
+- Guard baru `app_ambience_init_sync_871` (3 test).
+- Verifikasi: full suite 809 file, 5936 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200. e2e_err.py tetap tidak tersedia.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 06:30 WIB (siklus 872) — Regresi pref neon dihapus tiap refresh (permanen)
+- Bug kritis ditemukan di OfficeScene.js: blok `clearNeonPref(); cyberpunkMode=false; setMode(false)` (sisa commit 4e17450, diganti nama clearNeonPref di siklus 347) menghapus localStorage wfs_neon user SETIAP halaman dimuat & memaksa mode terang — regresi yang persis sama sudah pernah difix di siklus 59, lalu kembali lewat rename siklus 347. App.jsx membaca neonPrefOn() saat mount, tapi scene menghapus pref → toggle neon tak pernah persist lintas refresh.
+- Fix: blok hapus-pref dihapus permanen; import clearNeonPref dibersihkan; neon tersimpan kini diterapkan saat init (`if (cyberpunkMode) __neon.toggle()` setelah definisi toggleCyberpunk, pola siklus 59/171 — aman TDZ).
+- Guard baru `scene_neon_no_clear_872` (3 test: tanpa clearNeonPref, tanpa reset cyberpunkMode=false, kontrak init-toggle). Guard awal sempat gagal menangkap literal kode di komentar milik sendiri — komentar dirapikan.
+- Verifikasi: full suite 810 file, 5939 PASS + 6 skip, 0 fail (run kedua; run pertama 1 fail yang tidak teridentifikasi file-nya dan tidak terulang di run penuh kedua — dicatat sebagai flake tak terverifikasi, bukan keberhasilan dikarang); npm run build OK (precache 45, 1813.26 KiB); dist → ~/wfs-hq; :9503 HTTP 200. e2e_err.py tetap tidak tersedia di scratch.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 07:00 WIB (siklus 873) — Audit lanjutan pref persisten: tidak ada bug baru; pref neon kini dihapus dari API
+- Audit menyeluruh sisa preferensi tersimpan (neon, mute, view mode 2d/3d, autorotate, names, taskboard prefs, preset task/divisi kustom, log aktivitas & set seen, ambience, volume master): SEMUA loader/saver kini satu sumber (storage_prefs.js / sound_spec.js / kanban_spec.js / activity_seen.js) tanpa argumen null dan tanpa variabel hantu — tidak ada bug pola 867/868/869/870/872 yang tersisa. Sinkronisasi UI↔scene (App init-sync siklus 871, SettingsModal open-sync, ActionMenu rotate-sync 864) tercakup lengkap.
+- Bersih-bersih API: clearNeonPref() di storage_prefs.js kini hanya dipakai guard test 347 (bukan kode produk) — API hapus-pref neon disimpan apa adanya, guard 872 yang mencegah pemakaian ulang di scene.
+- Verifikasi: full suite 810 file, 5939 PASS + 6 skip, 0 fail (dua run berturut-turut, flake run sebelumnya tidak terulang); npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200. e2e_err.py tetap tidak tersedia di scratch.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 07:45 WIB (siklus 874) — E2E browser kembali tersedia & verifikasi penuh
+- e2e_867.py ditemukan kembali di scratch (pengganti e2e_err.py yang hilang) → jalur uji end-to-end browser hidup lagi: app dimuat headless Chromium (swiftshader), 26 agen terekspos via window.__agentData, 0 exception console.
+- Audit lanjutan pola persisten di App.jsx (pemanggil localStorage langsung sisa): seluruh 3 pemanggil sisa (toggleAmbience shift+vol, fallback no-scene, cycleAmbienceVolume) sudah benar memakai storage nyata & variabel terdefinisi — konsisten dgn kesimpulan audit siklus 873, tidak ada bug baru.
+- Verifikasi: e2e CDP PASS (agents: 26, errors: NONE); full suite 810 file, 5939 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 08:15 WIB (siklus 875) — setView jalur lantai tidak membersihkan seleksi agen
+- Bug paritas kamera ditemukan: `setView('l1'/'l2'/'l3')` (dipakai shortcut lantai App.jsx `setView('l${next}')` & fallback handleFloorSelect) TIDAK membatalkan seleksi agen dan TIDAK membersihkan `sph.__saved` — cincin emas agen terpilih tetap menyala di sudut kamera lantai baru & snapshot kamera jadi yatim. Cabang iso/front/top sudah membersihkan (fix parsial 3215), focusFloor/focusTeam juga — jalur lantai di setView satu-satunya yang lolos.
+- Fix OfficeScene.js: pembatalan seleksi + `delete sph.__saved` dinaikkan ke awal setView (sebelum semua cabang preset), cabang iso/front/top tak lagi duplikat.
+- Guard baru `scene_setview_floor_clear_875` (4 test: urutan clear sebelum cabang lantai, __saved dibersihkan, saveCam jalur fokus agen tetap utuh).
+- Verifikasi: full suite 811 file, 5943 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP PASS (agents 26, errors NONE).
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 08:45 WIB (siklus 876) — Dead code restore __saved di setView dihapus
+- Tindak lanjut siklus 875: setelah `delete sph.__saved` dinaikkan ke awal setView, cabang kedua `if(name==='iso'||...){delete sph.__saved}` jadi redundan dan blok restore `if(sph.__saved){...}` setelahnya TIDAK PERNAH terjangkau (mati sejak 875). Kode mati dihapus: cabang delete kedua + blok restore; cabang else radius di-inline.
+- Guard baru `setview_dead_restore_876` (3 test); guard 875 disinkronkan (regex blok setView kini sampai cabang l3).
+- Verifikasi: full suite 812 file, 5946 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP PASS (agents 26, errors NONE).
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 09:25 WIB (siklus 877) — Klik kosong tidak membersihkan snapshot kamera __saved
+- Audit paritas jalur reset kamera: Escape (onKey), resetFocus, focusFloor, focusTeam & setView (875) semua membersihkan `sph.__saved`, TAPI klik kosong (pointerup raycast tanpa hit) TIDAK — snapshot kamera yatim: `saveCam` berikutnya return false (snapshot pose fokus agen baru tak pernah tersimpan) dan onResize menolak radius responsif selama `!focusGoal && !sph.__saved` gagal.
+- Fix OfficeScene.js: cabang klik kosong kini `delete sph.__saved;` sebelum return (paritas Escape 3336).
+- Guard baru `scene_empty_click_saved_877` (3 test: delete di cabang klik kosong, tepat satu, focusAgentRoot tetap saveCam).
+- Verifikasi: full suite 813 file, 5949 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP PASS (agents 26, errors NONE).
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 08:50 WIB (siklus 878) — Dblclick nexus/titik/blank tidak membuat snapshot kamera
+- Audit paritas lanjutan jalur dblclick: cabang papan (project board), whiteboard, agen & figur rapat semuanya memanggil ensureHomeRadius+saveCam sebelum focusGoal, TAPI tiga cabang tersisa TIDAK — nexus dblclick, dblclick titik generik (dblclickPointGoal) & dblclick kosong (zoom 30%, dblclickBlankGoal). Snapshot kamera yatim → Escape "kembali" tidak berfungsi setelah dblclick tersebut.
+- Fix OfficeScene.js: ketiga cabang kini ensureHomeRadius + saveCam(sph) sebelum focusGoal (flag blank:true dipertahankan, goalFloor tetap mengabaikannya).
+- Guard baru scene_dblclick_saved_878 (5 test: saveCam di ketiga cabang sebelum goal, tepat satu per cabang, cabang agen dblclick tetap delegasi focusAgentRoot tanpa saveCam dobel).
+- Verifikasi: full suite 814 file, 5954 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP PASS (agents 26, errors NONE).
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 10:25 WIB (siklus 879) — Audit ulang siklus 878: tidak ada bug baru; perubahan diverifikasi ulang
+- Audit menyeluruh area kamera pasca-878: jalur wheel/pinch/dtap (zoom jujur, goal dijaga), onKey Escape, __onOrbitKey, setView/focusFloor/focusTeam/focusMeetingRoom/focusAgent, klik-kosong & dblclick (semua cabang saveCam) — tidak ditemukan jalur fokus yang lolos ensureHomeRadius+saveCam atau __saved yatim baru. SCENE_HOOKS purge dicek ulang: semua hook window.__* milik scene terdaftar (5 sisa bukan milik scene, sesuai kontrak).
+- Verifikasi ulang penuh (regresi-aman): full suite 814 file, 5954 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP PASS (agents 26, errors NONE).
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 10:45 WIB (siklus 880) — Bersih-bersih lint: dead import/variabel dihapus, argsIgnorePattern underscore
+- Audit lint penuh (npx eslint src) menemukan 5 error: import tak terpakai parseFileList & matchTaskDivision di TaskBoard.jsx, parameter wpp tak terpakai di label_overlap.js (sisa skala tetap S=0.004 dari siklus 717), plus 2 error react-hooks pre-existing (ActionMenu set-state-in-effect, OverlayHelp preserve-manual-memoization) yang tidak disentuh karena berisiko perubahan perilaku.
+- Fix: dua import mati dihapus; parameter diganti _wpp (signature publik 2-arg tetap — test siklus 717 tak tersentuh); eslint no-unused-vars kini punya argsIgnorePattern '^_'. Sisa eslint: 2 error react-hooks pre-existing + 2 warning deps (dicatat, tidak diubah).
+- Guard baru lint_cleanup_880 (3 test). Verifikasi: full suite 815 file, 5957 PASS + 6 skip, 0 fail; npm run build OK (precache 45, 1813.24 KiB); dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP PASS (agents 26, errors NONE).
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 11:15 WIB (siklus 881) — Fix lint OverlayHelp: memoisasi manual useCallback dihapus
+- Error react-hooks/preserve-manual-memoization di OverlayHelp.jsx diatasi: `useCallback(closeHelpEsc, [query])` dihapus (compiler terinfer deps `close` ≠ deps manual) dan diganti fungsi biasa; pola ref escRef + useEffect sinkronisasi dipertahankan sehingga perilaku Escape (query terisi → clear query dulu) tidak berubah. Import useCallback tak terpakai turut dihapus. Sisa eslint: 1 error react-hooks (ActionMenu, set-state-in-effect) + 1 warning deps TaskBoard — backlog.
+- Verifikasi: eslint OverlayHelp bersih (0 error/warning); full suite 815 file, 5957 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP PASS (agents 26, errors NONE).
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 11:45 WIB (siklus 882) — eslint kini 0 error: ActionMenu disable berjustifikasi
+- Error terakhir react-hooks/set-state-in-effect di ActionMenu.jsx (efek sinkronisasi rotOn dari scene saat mount, ref non-reaktif) diberi eslint-disable inline dengan justifikasi — pola konsisten dengan sinkronisasi open (baris 62); refactor ke state eksternal dianggap terlalu berisiko untuk siklus ini.
+- Guard baru actionmenu_lint_882 (2 test: semua disable set-state-in-effect wajib punya justifikasi; tidak ada setState dalam effect tanpa disable).
+- Sisa eslint: 0 error, 1 warning deps TaskBoard (backlog). Verifikasi: full suite 816 file, 5959 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP PASS (agents 26, errors NONE).
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 12:15 WIB (siklus 883) — Warning eslint terakhir dihapus: tagMode iner di useMemo tagStatBase
+- Warning react-hooks/exhaustive-deps `tagMode` di useMemo tagStatBase (TaskBoard.jsx) dihapus: cabang `tag: 'all'` di filterTasks tidak pernah menyentuh matchTaskTags (kanban_spec.js:1324 hanya memanggil matchTaskTags saat tag !== all), jadi tagMode memang iner — dihapus dari argumen + deps dengan komentar alasan, bukan sekadar disable.
+- Guard baru taskboard_lint_883 (1 test: useMemo tagStatBase bebas tagMode + alasan terdokumentasi).
+- Verifikasi: npx eslint src kini 0 error 0 warning; full suite sebelum edit 816 file PASS + 6 skip; guard baru PASS; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP: agents 26, exceptions NONE.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 12:55 WIB (siklus 884) — Konsistensi stroke ikon vektor (1.75px semua)
+- Audit Icons.jsx: dari 38 svg, 6 masih strokeWidth="2" padahal header dokumen menyatakan "stroke konsisten 1.75px" — terlihat sebagai ketebalan tidak seragam antar ikon toolbar/panel (IconClose, IconList, IconKanban, IconSearch, IconDownload, dan 1 lainnya).
+- Fix: ke-6 svg dinormalkan ke 1.75; fill-only ikon (Play/Pause) tidak tersentuh.
+- Guard baru icons_stroke_884 (2 test: semua strokeWidth == 1.75, tidak ada nilai numerik lain).
+- Verifikasi: full suite 818 file, 5962 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP: agents 26, errors NONE.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 13:20 WIB (siklus 885) — Piktograf sr-only diganti aria-hidden (semantik ganda)
+- Audit a11y: 20 span `.sr-only` berisi emoji/piktograf (＋ ▶ ⏸ 🔍 🔎 🏠 📷 👤 💡 🖥️ ⚙️ ❔ 🔇 🔊 📜 ⚡ 🚀 🛎 📊 ✕) PADAHAL tombolnya sudah punya aria-label deskriptif → screen reader membaca dua kali (label + nama emoji). Sisanya (label form, deskripsi kehadiran, dsb.) benar.
+- Fix: 20 span diganti `aria-hidden="true"` di 7 file (App, QuickToolbar, ActionMenu, ProjectPanel, CsWidget, TeamStats, Dashboard) — teks sr-only non-piktograf (✕ hanya ketika tanpa aria-label, ternyata semua ✕ sudah berlabel) tidak tersentuh.
+- Guard baru sronly_visual_885 (2 test: sr-only bebas piktograf; token piktograf klasik wajib aria-hidden).
+- Verifikasi: full suite 819 file, 5964 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP: agents 26, errors NONE.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+- Kendala: disk penuh (100%) sempat gagalkan deploy — dibersihkan via docker prune + ~/.cache (100%→94%); chromium e2e dipindah ke /opt/ms-playwright (path skrip e2e_867 diperbarui).
+
+## 2026-12-28 14:10 WIB (siklus 886) — Tag kanban interaktif dapat nama aksesibel
+- Audit a11y lanjutan: badge tag `kanban-tag-badge` (kartu kanban & baris list) punya `role="button"` + `title` tapi TANPA nama aksesibel — screen reader membaca teks mentah "#tag" tanpa konteks aksi (beda dengan chip strip tag yang sudah berlabel sejak 855).
+- Fix TaskBoard.jsx: 3 elemen tag interaktif kini punya `aria-label="Filter task berdasarkan tag #X"`; tanda `#` visual dibungkus `<span aria-hidden>` agar tidak dibaca mentah (kartu kanban, baris list, chip detail task).
+- Guard baru `tag_kanban_a11y_886` (2 test); 3 test lama disinkronkan ke nama baru (TaskBoard.test, chip_count_base_791, row_tag_overflow_781).
+- Verifikasi: eslint src 0 error 0 warning; full suite 820 file, 5966 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP: agents 26, errors NONE.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 14:45 WIB (siklus 887) — Piktograf dibersihkan dari nama aksesibel (ShConsole & AgentInspector)
+- Audit a11y lanjutan (pola 885 diperluas): emoji/piktograf masih nempel di aria-label ShConsole (⬆ Naik, ⟳ Restart, ⏹ Stop, ▶ Start, ▶ Test Python/Node) dan AgentInspector (🖥️) → screen reader membaca simbol mentah di nama aksesibel; emoji visual di teks JSX belum aria-hidden (2 heading kardus, emoji entry folder/file, tombol).
+- Fix: 8 aria-label jadi teks murni (contoh "Start workspace <id>", "Test Python di container"); 10 emoji visual dibungkus <span aria-hidden> (▶ ⟳ ⏹ ⬆ 📁 📄 💻 🖥️). Teks terlihat tidak berubah.
+- Guard baru piktograph_sronly_887 (4 test: aria-label bebas piktograf di semua komponen + emoji visual wajib aria-hidden); 4 test lama disinkronkan ke nama baru (shconsole.test 2 query, guard 856).
+- Verifikasi: eslint src 0 error 0 warning; full suite 821 file, 5970 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP: agents 26, errors NONE.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 15:30 WIB (siklus 888) — Input form tanpa nama aksesibel dilabeli + guard input label
+- Audit a11y lanjutan: 10 `<input>` di JSX tanpa aria-label disaring — 8 sudah sah (id dirujuk label htmlFor / aria-label ada di tag multiline). Dua benar-benar tanpa nama: slider "Level Ambience" (SettingsModal) dan input "Nama preset task" (TaskBoard, form preset kustom).
+- Fix: slider ambience kini `<label htmlFor="sm-amb-slider">` + id (klik label ikut fokus); input preset task diberi `aria-label="Nama preset task kustom"` (aria-label dobel di tag sama dihapus). Tampilan tidak berubah.
+- Guard baru input_label_a11y_888 (3 test, vitest: semua <input> komponen wajib aria-label atau id↔htmlFor; scan fixture __tests__ dikecualikan).
+- Perbaikan tooling: chromium_headless_shell di /opt ms-playwright ternyata file kosong (0 byte) → resolver e2e kini filter size>0; Chromium for Testing 145 perlu `--headless=new` agar remote-debugging listen (script e2e_scene_hooks.py dipatch; symlink ~/.cache/ms-playwright → /opt/ms-playwright dibuat).
+- Verifikasi: eslint src 0 error 0 warning; full suite 822 file, 5973 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP scene hooks: agents 26, destroy→sisa hook 0, recreate OK, konsol bersih.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 15:55 WIB (siklus 889) — Emoji dibersihkan dari teks <option> dropdown kanban
+- Audit a11y lanjutan (pola 885/887): teks <option> di TaskBoard masih menyisipkan emoji — dropdown rentang waktu (📅 ☀️ ⏮️ 🗓️ 📆 ⚙️) dan urutkan (🕒 ⏳ ✏️ 🔥 🔤 👤); screen reader membaca simbol mentah sebelum label.
+- Fix: ikon dihapus dari teks option (6+6), label teks tetap informatif ("Semua (12)", "Prioritas"); dropdown rentang dapat title berisi deskripsi preset.
+- Guard baru option_pictograph_a11y_889 (2 test: blok map option bebas opt.icon & emoji di teks literal).
+- Verifikasi: eslint TaskBoard 0 error; full suite 823 file, 5975 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP: agents 26, errors NONE.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 16:25 WIB (siklus 890) — Piktograf dibersihkan dari nama aksesibel SysMeter
+- Audit a11y lanjutan (pola 887): SysMeter punya 7 emoji di JSX — 6 chip metrik (⚡ 🌡 🧠 💾 🔑 ⏱) + badge "⚠ data usang" — tanpa aria-hidden padahal aria-label sudah deskriptif; screen reader membaca simbol mentah. Badge "data usang" juga tanpa nama aksesibel.
+- Fix: 6 emoji chip + ⚠ dibungkus <span aria-hidden>; badge alert diberi aria-label "Data usang (poll terakhir gagal), diperbarui <ts>". Tampilan tidak berubah.
+- Guard baru sysmeter_pictograph_a11y_890 (2 test: aria-label bebas piktograf; emoji visual wajib aria-hidden, komentar JS dikecualikan). 2 test lama disinkronkan (sys_meter, sysmeter_aria_labels_415 — query getByText teks-utuh → match class sm-item via textContent).
+- Verifikasi: eslint src 0 error 0 warning; full suite 824 file, 5977 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP: agents 26, errors NONE.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 16:55 WIB (siklus 891) — Teks panduan OverlayHelp bebas piktograf
+- Audit a11y lanjutan (pola 885/887/889): kalimat langkah panduan OverlayHelp menyisipkan emoji (🔍＋ 🔍－ 💬 ⚡ ＋ ⏸ ▶) — screen reader membaca simbol mentah di tengah kalimat tanpa konteks tombol.
+- Fix: 4 langkah STEPS ditulis deskriptif murni ("tombol Zoom In / Zoom Out", "tombol Chat AI Team", dst); panah ← / → tombol navigasi dibungkus <span aria-hidden> (nama aksesibel kini "Sebelumnya"/"Berikutnya"). ✕ tombol tutup sudah aria-hidden sejak lama.
+- Guard baru overlayhelp_pictograph_a11y_891 (2 test: STEPS bebas piktograf; emoji visual wajib aria-hidden). 4 test lama disinkronkan: query getByText('Berikutnya →')/name literal → getByRole name regex /Berikutnya/, /Sebelumnya/ (overlay_help, ui_components, help_shortcuts_604, overlay_help_empty_status_854, overlay_help_search_esc_747).
+- Verifikasi: eslint src 0 error 0 warning; full suite 825 file, 5979 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e CDP: agents 26, errors NONE.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 17:55 WIB (siklus 892) — Pesan status dinamis WfsPanel bebas piktograf
+- Audit a11y lanjutan (pola 885/887/889/890/891): pesan status dinamis WfsPanel masih menyisipkan emoji — cfgMsg (⚠ gagal, ✅ tersimpan/OK, ⏳ Menguji) dan bubble error chat (⚠) → screen reader membaca simbol mentah.
+- Fix: semua string status ditulis teks murni ("Gagal", "Tersimpan", "OK — N model tersedia", "Menguji…"); indikator ⏳ "mengetik…" di JSX dibungkus <span aria-hidden> + role="status". Tampilan tidak berubah.
+- Guard baru wfspanel_status_pictograph_a11y_892 (2 test: string status bebas piktograf; emoji visual wajib aria-hidden). 4 test lama disinkronkan (panel_components, wfs_panel x2, wfs_poison_517).
+- Verifikasi: eslint src 0 error 0 warning; full suite 826 file, 5981 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200.
+- E2E probe (e2e_err_probe.py) timeout >150s dulu tersambung CDP — Chrome headless tak lagi jawab /json/list dalam batas; diinvestigasi siklus berikutnya.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 18:25 WIB (siklus 893) — E2E err probe diperbaiki: profil segar per-run
+- Akar gagal CDP refused (sejak siklus 892): probe meluncurkan chrome TANPA --user-data-dir eksplisit -> mewarisi profil default; singleton-nya menyerahkan peluncuran ke instance chrome 1254 yang masih hidup (pid lama) -> proses probe exit seketika, port 9461 refused (URLError 111). Terbukti manual: profil segar + DISPLAY=:99 jawab /json/list 200.
+- Fix: scripts/e2e_err_probe.py kini --user-data-dir=/tmp/eep-prof-<pid> + --no-first-run (profil segar per-run, tanpa singleton clash). 1 run probe desktop: OK penuh — 26 agen, 0 console/pageerror, hooks OK, shot 534 KB, piksel 8491 warna/nonbg 99.6%, perf 1113 calls, hygiene 39 refs 0 missing.
+- Verifikasi: full suite 826 file, 5981 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 19:10 WIB (siklus 894) — Emoji 🖥 baris HOST dibersihkan dari nama aksesibel
+- Audit a11y lanjutan (pola 887/890): baris host resource di Dashboard (`dash-host`) dan TeamStats masih menempel emoji 🖥 di depan teks "HOST · load/RAM" tanpa aria-hidden → screen reader membaca simbol monitor mentah sebelum data.
+- Fix: emoji 🖥 dibungkus <span aria-hidden> di kedua komponen; teks data tidak berubah, tampilan sama.
+- Guard baru hostline_pictograph_a11y_894 (2 test: emoji host wajib aria-hidden di Dashboard.jsx & TeamStats.jsx, variation selector di-handle).
+- Verifikasi: full suite 827 file, 5983 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e_err_probe: OK — 26 agen, 0 console/pageerror, shot 538 KB, pixels nonbg 99.6%.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 19:45 WIB (siklus 895) — Emoji ShConsole & tombol Kanban dibersihkan dari nama aksesibel
+- Audit a11y lanjutan (pola 887/890/891/894): judul kartu ShConsole "🪵 Container Logs" & "🌿 Git" serta tombol "📋 Papan Kanban" AgentInspector menyisipkan emoji tanpa aria-hidden → screen reader membaca simbol mentah.
+- Fix: 🪵/🌿 dibungkus <span aria-hidden>; aria-label tombol Kanban dihapus 📋 (teks label murni), emoji visual tetap tampil dengan aria-hidden. Tampilan tidak berubah.
+- Guard baru shconsole_pictograph_a11y_895 (4 test).
+- Verifikasi: eslint src 0 error 0 warning; full suite 828 file, 5987 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e_err: tanpa 'Scene init failed'/error.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 20:15 WIB (siklus 896) — Emoji & panah fokus TaskBoard/panel lain dibersihkan dari nama aksesibel
+- Audit a11y lanjutan (pola 887/890/891/894/895): TaskBoard — tombol 🔥 urgent, tombol 🎯 "Fokus Pod Tim 3D"/"Fokus Agen" (detail), badge agen 🎯 di kartu kanban, panah ↗ (3 tombol fokus); ProjectPanel tombol "📋 Buka Papan Sprint Kanban ↗"; ShConsole tombol "Buka Preview ↗"; AgentInspector badge "FOKUS ↗" — semua masuk nama aksesibel tanpa aria-hidden.
+- Fix: emoji/panah dibungkus <span aria-hidden> (badge FOKUS seluruhnya aria-hidden karena dekoratif); aria-label sudah deskriptif sebelumnya. Tampilan tidak berubah.
+- Guard baru taskboard_pictograph_a11y_896 (4 test). Verifikasi: eslint src 0 error 0 warning; full suite 829 file PASS 0 fail (duration 250s); npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e_err_probe OK — 26 agen, 0 console/pageerror, shot 538 KB, nonbg 99.6%.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+- Catatan siklus 898 (audit non-kode): 6 test "skipped" terverifikasi legit — semua `it.skipIf(WFS_RUN_LIVE_AUDITS !== '1')` (audit live DB/HEAD/omniroute/JWT butuh env eksplisit), bukan test rusak. 0 TODO/FIXME di src non-test; eslint `src` & repo penuh = 0 error 0 warning (warning deps TaskBoard & error ActionMenu dari catatan lama sudah tidak ada).
+
+## 2026-12-28 20:50 WIB (siklus 897) — Simbol tersisa TaskBoard/ShConsole/ActivityLog dibersihkan dari nama aksesibel
+- Audit a11y lanjutan (pola 887-896): sisa simbol mentah di nama aksesibel — TaskBoard tombol "← Kembali" detail, "🔍 Filter Divisi", ikon prioritas (🔥/🔺/▫️/🔽) di baris meta detail; ShConsole ⚠ pada role=alert error tab Tasks & badge "⚠ Stream log terputus"; ActivityLog "Tersalin ✓".
+- Fix: semua simbol dibungkus <span aria-hidden="true">; teks label murni, tampilan tidak berubah. 8 test lama getByText('← Kembali') disinkronkan ke matcher textContent (teks terpecah span); shconsole.test.jsx "Buka Preview ↗" ikut disinkronkan (sisa siklus 896).
+- Guard baru pictograph_a11y_897 (4 test). Verifikasi: eslint src 0 error; full suite 830 file, 5995 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e_err_probe OK — 26 agen, 0 console/pageerror, shot 536 KB, nonbg 99.6%.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 21:20 WIB (siklus 899) — Prefix piktograf judul tab dinamis diganti teks
+- Audit a11y lanjutan (pola 887-897): judul tab dinamis App.jsx memakai prefix simbol mentah `●` (busy) dan `⚠` (off) → nama tab dibaca screen reader sebagai "bullet"/"warning" tanpa konteks; glyph di judul tab juga tak bisa diberi aria-hidden.
+- Fix: prefix diganti teks deskriptif `[Aktif] ` dan `[Koneksi lambat] `; base `WFS Project HQ` dan format satu baris dipertahankan.
+- Guard baru tab_title_pictograph_a11y_899 (2 test: map prefix bebas piktograf; blok judul tab bebas simbol). 1 test lama (tab_title_reduce_toast_765) tetap lolos.
+- Verifikasi: eslint App.jsx 0 error; full suite 831 file, 5997 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e_err_probe OK — 26 agen, 0 console/pageerror, shot 538 KB, nonbg 99.6%.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 22:10 WIB (siklus 900) — Ring fokus keyboard input pencarian shortcut dipulihkan
+- Audit non-a11y-piktograf pasca-899 (lint 0 error; label form via <label htmlFor> lengkap; dialog/tab/aria-current OK): satu delta nyata — `.help-shortcut-search` (OverlayHelp) memakai `outline: none` yang meng-override global `:focus-visible` (spesifisitas+urutan file), sementara `:focus` hanya mengubah border/background → pengguna keyboard tak melihat ring fokus di field pencarian bantuan.
+- Fix: `outline: none` dihapus; rule `.help-shortcut-search:focus-visible` eksplisit `2px solid var(--teal)` (pola sama dgn chip/field lain). Tampilan non-fokus tak berubah.
+- Guard baru focus_visible_help_search_900 (2 test). Audit menyimpulkan backlog a11y HABIS — siklus berikutnya pindah ke area non-a11y.
+- Verifikasi: npx eslint src 0 error; full suite 832 file, 5999 PASS + 6 skip, 0 fail; npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; e2e_err_probe OK — 26 agen, 0 console/pageerror, shot 537 KB, nonbg 99.6%, hygiene 39 refs 0 missing.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 23:45 WIB (siklus 902) — Re-render percuma poller memori scene didedupe
+- Audit performa render pasca-901: 4 poller memori scene (Ticker presence & FloorNavigator okupansi 1/dtk; TeamStats & Dashboard presence 1/4 dtk) selalu setState dengan OBJEK BARU hasil tickerPresenceSummary/floorOccupancy/teamPresenceSummary/dashboardPresenceSummary — walau data scene diam, referensi baru memaksa React re-render tiap tick (±60 re-render/menit percuma saat kantor normal).
+- Fix: helper murni sceneStateEqual(a,b) di agent_status.js (satu sumber dgn fungsi agregator); keempat setter jadi fungsional `p => sceneStateEqual(p, v) ? p : v` → data sama = referensi lama (React bail out), data berubah/null↔objek tetap mengalir. Perilaku tampilan tak berubah; latensi update tetap ≤1 dtk.
+- Guard baru scene_poll_dedupe_902 (3 test: paritas helper, array pill, terpasang di 4 komponen). 1 mock lama ticker_project_label_805 disinkronkan (tambah sceneStateEqual).
+- Verifikasi: npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; eslint src 0 error; full suite 833 file, 6002 PASS + 6 skip, 0 fail; e2e probe 26 agen, glLost=false, 0 exception/console error, shot 528 KB (CDP chromium-1208; catatan: path chromium-1254 & script ~/.hermes/cache/scratch/e2e_err.py+shot.sh TIDAK ADA di VM — probe dijalankan via /tmp/e2e_err5.py).
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-28 22:57 WIB (siklus 901) — Kode mati popover lama QuickToolbar dihapus
+- Audit non-a11y pasca-900 (lint 0 error, TODO habis, polling/teardown scene & panel diaudit bersih): satu delta nyata — QuickToolbar.jsx masih membawa sisa era popover: state `open` yang TIDAK PERNAH diubah (dock kini flat, tak ada tombol toggle), plus useModalFlag + useEscapeClose + useOutsideClose + ref mati → 3 hook useless jalan tiap render (pasang/bongkar 2 listener document percuma), React state bonus per render.
+- Fix: seluruh blok mati dihapus; komponen jadi stateless murni. 2 guard lama pola 333/335 disinkronkan (QuickToolbar keluar daftar popover, kini guard negatif: TIDAK boleh membawa useEscapeClose/useModalFlag/handler Escape inline — anti-regresi kode mati).
+- Verifikasi: npm run build OK; dist → ~/wfs-hq; :9503 HTTP 200; eslint src 0 error; full suite 832 file, 5999 PASS + 6 skip, 0 fail; e2e_err_probe OK — 26 agen, 0 console/pageerror, shot 537 KB, nonbg 99,6%, hygiene 39 refs 0 missing.
+- Commit: ditahan — b3dbfd5 sudah ada hari ini (aturan 1 commit/hari).
+
+## 2026-12-29 00:25 WIB (siklus 903) — Re-render percuma poller UI panel didedupe (lanjutan 902)
+- Audit performa lanjutan pasca-902: sisa setter poll UI yang selalu setState objek/array baru walau data identik — SysMeter poll API 12 dtk + sceneAgents 4 dtk, HUD wallClock 10 dtk, AgentInspector live 1 dtk, WfsPanel stat 15 dtk, ProjectPanel d 15 dtk, TaskBoard tasks 8 dtk, TeamStats data 15 dtk.
+- Fix: alias `pollStateEqual` (satu sumber dgn sceneStateEqual, agent_status.js); setter jadi fungsional `p => pollStateEqual(p, v) ? p : v` (atau pembanding primitif) → data sama = referensi lama (React bail out). SetUpdatedAt/setWallClock dibuat idempoten (string sama → tanpa re-render). Tampilan tak berubah.
+- Guard baru ui_poll_dedupe_903 (6 test); 2 guard lama disinkronkan (stat_poison_527, visibility_poll_leftovers_339).
+- Verifikasi: npm run build OK; dist → ~/wfs-hq (:9503 HTTP 200); eslint src 0 error; full suite 834 file, 6008 PASS + 6 skip, 0 fail; e2e probe CDP (uv+websocket-client, /tmp/e2e_err5.py): 26 agen, glLost=false, shot 703 KB.
+- Commit: ditahan — b3dbfd5 sudah ada kemarin & aturan 1 commit/hari; perubahan menunggu konsolidasi.
+
+## 2026-12-29 01:15 WIB (siklus 904) — Sisa setter poll Ticker & WfsPanel didedupe
+- Audit performa lanjutan pasca-903: dua setter poll tersisa yang masih setState objek/array baru tiap tick — Ticker msgs (poll 20 dtk; sukses & offline) dan WfsPanel loadAgents (mount + refresh visible).
+- Fix: setter fungsional `p => pollStateEqual(p, v) ? p : v` (satu sumber sceneStateEqual); payload offline Ticker diangkat ke konstanta modul OFFLINE_MSGS agar idempoten (dulu objek baru per gagal → re-render percuma tiap 20 dtk saat offline).
+- Guard baru ui_poll_dedupe_904 (3 test: Ticker dedupe + anti-regresi konstanta, WfsPanel setAgents, paritas lib); mock agent_status di ticker_project_label_805 disinkronkan (tambah pollStateEqual).
+- Verifikasi: npm run build OK; dist → ~/wfs-hq (:9503 HTTP 200); eslint src 0 error; full suite 835 file, 6011 PASS + 6 skip, 0 fail; e2e probe CDP (uv+websocket-client, /tmp/e2e_err5.py): 26 agen, glLost=false, shot 699 KB.
+- Commit: ditahan — belum ada commit 29/12, ditunggu konsolidasi harian (aturan 1 commit/hari).
+
+## 2026-12-29 01:55 WIB (siklus 905) — Hitungan ganda proyeksi/jarak zona di relayout label didedupe
+- Audit performa render pasca-904: di blok relayout label, tiap label zona menjalankan camera.position.distanceTo(zt.position) 2× (LOD + zents) dan position.clone().project(camera) terpisah — 5 zona = 10 distanceTo + 10 alokasi Vector3 per tick relayout yang tidak di-skip gate 716.
+- Fix: jarak dihitung sekali (zt.__sigDist) lalu dipakai applyZoneLod & zents; proyeksi sekali (zt.__sigProj) dipakai zents. Signature zona tetap membaca posisi dunia mentah — perilaku tampilan tak berubah.
+- Guard zone_lod_guard.test.js disinkronkan (anchor siklus 905 + anti-regresi 'proj:zt.position.clone()' dilarang).
+- Verifikasi: npm run build OK; dist → ~/wfs-hq (:9503 HTTP 200); eslint OfficeScene.js bersih; full suite 835 file, 6011 PASS + 6 skip, 0 fail; e2e probe CDP (uv+websocket-client, /tmp/e2e_err5.py): 26 agen, glLost=false, shot 701 KB.
+- Commit: ditahan — belum ada commit 29/12, ditunggu konsolidasi harian (aturan 1 commit/hari).
+
+## 2026-12-29 02:20 WIB (siklus 906) — Bug culling z-hilang diperbaiki + dedupe proyeksi/dist label agen
+- Audit lanjutan pasca-905 menemukan bug nyata: `zt.__sigProj` dari 905 kehilangan field `z`, padahal buildZonePts memeriksa `v.z>1` (label zona di belakang kamera) → culling MATI SENYAP (`undefined>1` = false). Fix: `z:pr.z` ditambahkan.
+- Dedupe lanjutan: proyeksi + dist label agen dihitung 2× per pass (signature gate & buildAgentPts); kini sekali (`label.__sigDist`/`__sigProj`) dipakai ulang — 26 agen = 26 clone+project+26 distanceTo percuma dihilangkan per pass yang lolos gate.
+- Guard label_occlusion.test.js disinkronkan (anchor siklus 906).
+- Verifikasi: npm run build OK; dist → ~/wfs-hq (:9503 HTTP 200); eslint 0 error; full suite 835 file, 6011 PASS + 6 skip, 0 fail; e2e probe CDP (/tmp/e2e_err5.py): 26 agen, glLost=false, shot 693 KB.
+- Commit: konsolidasi harian 29/12 dilakukan di siklus ini (1 commit/hari).
